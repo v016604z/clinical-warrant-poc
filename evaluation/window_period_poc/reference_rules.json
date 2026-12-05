@@ -1,0 +1,39 @@
+{
+  "schema_version": "1.0",
+  "title": "HIV test window period upper bounds",
+  "checked_on": "2026-12-05",
+  "sources": [
+    {
+      "title": "CDC Getting Tested for HIV",
+      "url": "https://www.cdc.gov/hiv/testing/index.html"
+    },
+    {
+      "title": "CDC HIV Testing",
+      "url": "https://www.cdc.gov/hivpartners/php/hiv-testing/"
+    }
+  ],
+  "scope": "Synthetic cases assume one possible exposure, no later exposures, and no PEP, PrEP, ART, or other antiretroviral medication interference. These ranges do not guarantee that HIV infection is absent.",
+  "judgment_rule": "met when elapsed_days >= the method's upper_bound_days; otherwise not_met",
+  "methods": {
+    "nat": {
+      "name_zh": "核酸檢驗（NAT）",
+      "detection_range_days": [10, 33],
+      "upper_bound_days": 33
+    },
+    "lab_ag_ab": {
+      "name_zh": "靜脈血實驗室抗原／抗體檢驗",
+      "detection_range_days": [18, 45],
+      "upper_bound_days": 45
+    },
+    "rapid_ag_ab": {
+      "name_zh": "指尖血快速抗原／抗體檢驗",
+      "detection_range_days": [18, 90],
+      "upper_bound_days": 90
+    },
+    "antibody": {
+      "name_zh": "抗體檢驗",
+      "detection_range_days": [23, 90],
+      "upper_bound_days": 90
+    }
+  }
+}
