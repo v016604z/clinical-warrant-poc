@@ -10,8 +10,6 @@ A proof-of-concept for clinical warrant-based response decision support using se
 clinical-warrant-poc/
 ├── evaluation/
 │   └── synthetic_hiv_cases.jsonl  # 獨立的合成評估資料
-├── datasets/
-│   └── tw_cdc_hiv_qa/          # CDC 愛滋 QA 蒐集輸出（raw、逐題資料與 manifest）
 ├── tools/
 │   └── crawl_cdc_hiv_qa.py     # 限定 CDC 愛滋主題範圍的資料蒐集器
 ├── pyproject.toml             # 套件、CLI 與 pytest 設定
@@ -24,7 +22,8 @@ clinical-warrant-poc/
 │   ├── infrastructure/        # 共用 JSON catalog loader
 │   ├── interfaces/cli.py      # CLI adapter
 │   ├── bootstrap/             # 組裝應用程式與 adapters
-│   ├── data/                  # 套件內研究用途 JSON 資料
+│   ├── data/                  # 套件內研究用途 JSON 資料與 CDC 蒐集快照
+│   │   └── tw_cdc_hiv_qa/     # CDC 愛滋 QA 蒐集輸出（raw、逐題資料與 manifest）
 │   ├── __init__.py            # 套件版本
 │   └── __main__.py            # python -m clinical_warrant 入口
 ├── tests/                     # 離線單元及 CLI 測試
@@ -62,7 +61,75 @@ python -m venv .venv
 
 單筆決策 CLI 的 JSON 格式、三態優先順序與限制見[決策 CLI 文件](docs/decision-cli.md)。
 
+Context Intake 的 14 類分類、個案欄位收集、Coverage 公式與分階段驗收見[功能規格](docs/context-intake-spec.md)、[實作計畫](docs/context-intake-implementation-plan.md)及[架構文件](docs/architecture.md)。Context Intake 分類評估是獨立的研究流程；分類指標不代表欄位抽取正確性或臨床效能，多輪評估結果亦須依實際執行狀態標示。
+
+### Context Intake 即時對話與離線示範
+
+執行即時對話前，需依[分類器文件](docs/classifier.md)的順序先安裝 PyTorch CPU wheel，再安裝 OpenAI 與模型 extras：
+
+```powershell
+.\.venv\Scripts\python.exe -m pip install torch==2.14.1 --index-url https://download.pytorch.org/whl/cpu
+.\.venv\Scripts\python.exe -m pip install -e ".[dev,openai,model]"
+```
+
+即時對話使用 OpenAI API（在專案 `.env` 或程序環境設定 `OPENAI_API_KEY`，可用 `OPENAI_MODEL` 指定模型），並將匿名 Participant ID、Session/Case ID、結構化欄位及回合 metadata 保存到本機 SQLite。預設資料庫為 `runtime-data/context-intake.sqlite3`；SQLite 不保存 API Key 或完整對話原文。`--threshold` 預設 `0.5` 是 POC 起始值，正式研究評估須另行校準 14 類分類器門檻。離開後以原有 Participant ID 和 Session ID 恢復；缺少其中一個、ID 不符或 Session 不存在時，CLI 會拒絕恢復：
+
+```powershell
+.\.venv\Scripts\clinical-warrant.exe intake chat
+.\.venv\Scripts\clinical-warrant.exe intake chat --session-id SESSION_ID --participant-id PARTICIPANT_ID
+```
+
+互動中輸入自由文字；`:case` 查看目前個案，`:use CASE_ID` 切換，`:clear` 清除目前關聯但保留既有個案，`:exit` 離開。每輪顯示 Category、選取/已知欄位、補問與 Coverage。OpenAI API 發生錯誤時，該輪不會寫入未完成狀態。不要在共享電腦或未受保護的資料夾保存真實個案資料。
+
+Commit 5 的 synthetic SQLite 端到端 runner、可重現命令、報告欄位與測試結果解讀見[驗收文件](docs/context-intake-commit5-validation.md)。該 runner 使用 Fake classifier/provider，不呼叫外部 API；結果只驗證工程流程，不代表真實模型品質或臨床效能。
+
+離線示範使用固定的合成多輪對話 fixture，接線的是 fixture classifier / extractor，不呼叫真實模型、不連網，也不代表實際使用者或臨床評估。`demo --step` 只在每輪暫停供人工檢視，仍會自動依 fixture 回放，不能輸入自由文字。
+
+```powershell
+.\.venv\Scripts\clinical-warrant.exe intake demo --fixture evaluation/context_intake/synthetic_multiturn.json
+.\.venv\Scripts\clinical-warrant.exe intake demo --fixture evaluation/context_intake/synthetic_multiturn.json --step
+.\.venv\Scripts\clinical-warrant.exe intake evaluate --input evaluation/context_intake/synthetic_multiturn.json --output evaluation-runs/context-intake-simulation
+```
+
+`demo` 將逐輪輸出與指標印到 stdout，不寫檔；`evaluate` 在輸出目錄建立不可覆寫的 `run-*` 子目錄，內含 `summary.json`、`predictions.jsonl`、`errors.jsonl`。評估指標是 fixture 標註下的抽取 exact match、嚴格型別狀態欄位正確率、重複待答次數、更正前後值與各 Case / Category Coverage，只用於離線流程契約檢查。執行環境若尚未安裝本專案，請先依上方開發步驟建立 `.venv` 並安裝套件。
+
+較早一次離線 fixture 驗收記錄的環境沒有可用 Python runtime，當時未能執行模擬評估；詳情見[驗收紀錄](docs/context-intake-correction-validation.md)。該紀錄只描述當次離線驗收環境，不代表即時對話 CLI 的驗證狀態。
+
+舊 Registry 版本且仍有 Active Category 的 Session 不可直接以新版 Registry 恢復；保留資料需配對舊 Registry，或另行審查 migration。Commit C 的本輪命令、環境與未執行項目記錄見[驗收紀錄](docs/context-intake-correction-validation.md)。
+
 CDC 愛滋公開問答的蒐集範圍、執行方式、原始快照與資料使用限制見[資料蒐集說明](docs/data-collection.md)。
+
+可複用 RAG Knowledge Base 的階段與驗收範圍見[實作計畫](docs/clinical_warrant_rag_kb_pipeline_plan.md)；來源、文件與區塊契約及版本策略見[資料契約 v1](docs/rag-kb-schema.md)。離線命令、權利設定、review evidence 與失敗診斷見[KB 使用與驗收](docs/rag-kb-usage.md)。Commit 6 的 CDC／跨來源驗收曾記錄 384 passed、1 skipped；此歷史結果不代表目前全套測試狀態，最新 Context Intake 驗收見[Commit 5 驗收文件](docs/context-intake-commit5-validation.md)。
+
+### KB command line
+
+Build the checked-in CDC snapshot locally (no collection or network access). `--as-of` and `--stale-after-days` are required; strict mode is opt-in and defaults to false.
+
+```powershell
+.\.venv\Scripts\clinical-warrant.exe kb build --adapter cdc_qa --source-root src/clinical_warrant/data/tw_cdc_hiv_qa --input src/clinical_warrant/data/tw_cdc_hiv_qa/qa.jsonl --output-dir evaluation-runs/kb-cdc --intended-use local_reference --usage-decision unknown --as-of 2026-11-22 --stale-after-days 1095
+.\.venv\Scripts\clinical-warrant.exe kb validate --dataset evaluation-runs/kb-cdc
+.\.venv\Scripts\clinical-warrant.exe kb merge --inputs evaluation-runs/kb-cdc --output-dir evaluation-runs/kb-merged
+```
+
+For `generic_jsonl`, provide `--dataset-id`, `--attribution`, and `--rights-config FILE` containing the complete rights object required by the schema. This repository has no generic rights or mapping config file; create a UTF-8 JSON file for the source and intended use. For the checked-in nonmedical fixture, a minimal conservative `rights.json` is:
+
+```json
+{
+  "status": "unknown",
+  "statement": "Rights have not been verified for this use.",
+  "policy_locators": [],
+  "intended_use": "local_fixture_validation",
+  "usage_decision": "unknown"
+}
+```
+
+Then run the fixture with the standard field names (so no mapping file is needed):
+
+```powershell
+.\.venv\Scripts\clinical-warrant.exe kb build --adapter generic_jsonl --input tests/fixtures/kb_generic.jsonl --output-dir evaluation-runs/kb-generic --dataset-id example_articles --attribution "Example Publisher" --rights-config rights.json --as-of 2026-11-22 --stale-after-days 1095
+```
+
+An optional `--mapping FILE` contains a JSON object of logical fields to source field names. Build publishes a new immutable run directory; an existing output path is an error.
 
 ## 情境評估
 

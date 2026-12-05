@@ -1,1 +1,1 @@
-"""Packaged, research-only JSON examples used by the Clinical Warrant PoC."""
+﻿"""Packaged research and Context Intake JSON resources."""
