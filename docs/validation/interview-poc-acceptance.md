@@ -70,3 +70,60 @@ wheel 使用 `uv build --wheel --no-build-isolation` 建置成功；安裝到獨
 | C12 跨線驗收、啟動及交付 | 本文件所屬 `test(poc)` 提交，最終 SHA 見對話交付 |
 
 後端最後一筆提交曾因子 Agent 的審核未辨識使用者授權而被拒絕；主 Agent 重新核對本次附件第 4／91／446／502 行的直接授權後，同一提交通過審核並整合。沒有另向使用者要求重複確認，亦未繞過審核。
+
+## C12 前端真實 HTTP 補驗收
+
+日期：2026-12-08。此補驗收以 `dev` HEAD `4d62a0b` 為基準，在尚未提交的工作區進行；下列結果不屬於該 SHA。只驗收 `web/` 與本文件，未修改後端、共用契約、研究資料或評分程式。下文的真實 HTTP 指 Chrome 直接操作 FastAPI 與臨時 SQLite；server 使用 `--mode mock`，模型回覆是確定性工程 mock，沒有 live 模型或付費請求。
+
+### 環境與啟動
+
+本機使用 Node.js 24.21.0、npm 11.19.0、Python 3.10 的 C12 TEMP venv、FastAPI 0.162.5、Uvicorn 0.54.0、HTTPX 0.29.0、jsonschema 4.26.0，以及已安裝的 Google Chrome。可由 repo 根目錄重建 server 環境：
+
+```powershell
+$venv = Join-Path $env:TEMP 'clinical-warrant-c12-venv'
+python -m venv $venv
+$python = Join-Path $venv 'Scripts\python.exe'
+& $python -m pip install --upgrade pip setuptools wheel
+& $python -m pip install '.[interview]'
+```
+
+Vite 開發伺服器不由 Playwright 管理。真 HTTP 驗收在第一個終端機以同源 proxy 連到隔離 API port 8001；Real spec 自行啟動／停止自己建立的 API 程序並建立唯一 TEMP SQLite：
+
+```powershell
+cd web
+$env:VITE_API_MODE = 'real'
+$env:VITE_API_PROXY_TARGET = 'http://127.0.0.1:8001'
+npm.cmd run dev -- --host 127.0.0.1 --port 5173 --strictPort
+```
+
+第二個終端機執行：
+
+```powershell
+cd web
+$env:C12_PYTHON = Join-Path $env:TEMP 'clinical-warrant-c12-venv\Scripts\python.exe'
+npm.cmd run test:e2e:real
+```
+
+Playwright 的 real 設定不啟動 Vite 子程序；前端 client 預設使用相對 `/api/v1`，Vite 以 `VITE_API_PROXY_TARGET` 轉送 `/api`。一般開發的 proxy 預設為 `http://127.0.0.1:8000`。若用瀏覽器直接呼叫另一 origin，這份 server 的跨源 409 錯誤回應未能讓 Chrome 讀取：同一 stale-review 請求由 Playwright API request 取得 HTTP 409 與 `revision_conflict`，瀏覽器跨源 fetch 則為 `net::ERR_FAILED`。本次使用同源 proxy 驗收；部署時需配置同源反向代理，或由後端修正錯誤回應的 CORS header。
+
+### 測試結果
+
+Playwright 使用已安裝 Chrome；既有 C07/C08 mock UI 13 項與 API adapter 5 項合計 **18 passed，exit 0**：
+
+```powershell
+npm.cmd run test:e2e -- --workers=1
+```
+
+新增 real HTTP 瀏覽器流程 **4 passed，exit 0**：
+
+```powershell
+npm.cmd run test:e2e:real
+```
+
+四項流程依序涵蓋：建立、送訊息、以真實 server 程序停啟測完成訊息存於同一 SQLite 後刷新、finish/handoff、summary 原始來源 quote 精確定位、人工版本另存／切換、JSON 匯出與刷新回讀；SQLite 注入 `summary_status=failed` 後以真 HTTP 保存無摘要人工註記並驗證 `based_on_summary: null`；真實 review HTTP 已提交但首個瀏覽器回應被丟棄後，以相同 request body／ID 重試且只保留一版；以 request fixture 取得實際 409 並驗證瀏覽器 stale 草稿保留及明確重新載入。沒有 page.route 假後端或假成功 response；lost-response 項目以 `route.fetch()` 呼叫真 server 後只中止第一次回應。
+
+no-summary 項目是對隔離 TEMP SQLite 直接注入失敗狀態，不是模型失敗測試。程序重啟案例驗證已完成對話的持久性，沒有宣稱本輪瀏覽器測到 in-flight 中斷、process crash 或模型錯誤。舊 mock UI 的 failed/interrupted 情境只驗本地 mock transport，不等同真 HTTP 失敗。正式臨床來源、研究個案、live 模型品質與臨床效益均未驗證。
+
+本輪另外完成：`npm.cmd run typecheck` exit 0、`npm.cmd run build` exit 0。真 HTTP handoff 的桌機／手機截圖為 [桌機圖](../../web/docs/screenshots/c12-handoff-desktop.png) 與 [手機圖](../../web/docs/screenshots/c12-handoff-mobile.png)；手機視窗以 Playwright 驗證沒有水平溢出，人工註記全文可讀。舊 C07/C08 截圖測試輸出改存 ignored `web/test-results/`，保留原交付圖片。Playwright artifacts 位於 ignored `web/test-results/`。
+
+此次驗收沒有執行 repo 全套 pytest，也沒有重跑或改寫本文件前段記錄的歷史全 repo 失敗。工作完成時 HEAD 仍為 `4d62a0b`；未 stage、commit 或 push。

@@ -1,5 +1,3 @@
-import { mkdir } from 'node:fs/promises';
-import path from 'node:path';
 import { expect, test, type Page } from '@playwright/test';
 
 const storageKey = 'clinical-warrant.mock.v1';
@@ -55,7 +53,7 @@ test('reload recovers an in-flight turn and retry reuses its patient turn', asyn
   await createInterview(page, `E2E reload ${Date.now()}`);
   await page.getByRole('textbox', { name: '輸入訊息' }).fill('刷新後沿用原訊息');
   await page.getByRole('button', { name: '送出', exact: true }).click();
-  await expect(page.getByText('正在處理這則訊息。')).toBeVisible();
+  await expect(page.locator('.processing-note')).toBeVisible();
   await page.reload();
   await expect(page.getByRole('button', { name: '使用原訊息重試' })).toBeVisible({ timeout: 5_000 });
   const patientTurn = page.locator('.from-patient .message-bubble').filter({ hasText: '刷新後沿用原訊息' });
@@ -82,7 +80,7 @@ test('finish during processing stops the pending assistant follow-up', async ({ 
   await createInterview(page, `E2E finish ${Date.now()}`);
   await page.getByRole('textbox', { name: '輸入訊息' }).fill('處理中要求結束');
   await page.getByRole('button', { name: '送出', exact: true }).click();
-  await expect(page.getByText('正在處理這則訊息。')).toBeVisible();
+  await expect(page.locator('.processing-note')).toBeVisible();
   await page.getByRole('button', { name: '結束並停止後續提問' }).click();
   await expect(page.getByRole('status').getByText('已收到結束要求；目前訊息完成後會停止後續提問。')).toBeVisible();
   await expect(page.getByRole('heading', { name: '訪談已結束' })).toBeVisible({ timeout: 7_000 });
@@ -116,19 +114,17 @@ test('interrupted operation is recovered from persisted state and can be retried
   await expect(page.locator('.from-patient .message-bubble').filter({ hasText: '中斷後仍可重試' })).toHaveCount(1);
 });
 
-test('captures desktop and mobile interview screenshots without exposing research controls', async ({ page }) => {
+test('captures desktop and mobile interview screenshots without exposing research controls', async ({ page }, testInfo) => {
   await createInterview(page, `E2E screenshot ${Date.now()}`);
-  const screenshotDir = path.resolve('docs/screenshots');
-  await mkdir(screenshotDir, { recursive: true });
   await expect(page.getByRole('textbox', { name: '輸入訊息' })).toBeVisible();
   await expect(page.getByText(/system prompt|模型設定|研究控制/i)).toHaveCount(0);
-  await page.screenshot({ path: path.join(screenshotDir, 'c07-interview-desktop.png'), fullPage: true });
+  await page.screenshot({ path: testInfo.outputPath('c07-interview-desktop.png'), fullPage: true });
   await page.setViewportSize({ width: 390, height: 844 });
-  await page.screenshot({ path: path.join(screenshotDir, 'c07-interview-mobile.png'), fullPage: true });
+  await page.screenshot({ path: testInfo.outputPath('c07-interview-mobile.png'), fullPage: true });
   await page.setViewportSize({ width: 1440, height: 1000 });
   await page.goto('/staff/sessions/session-review-demo');
   await expect(page.locator('.handoff-page')).toBeVisible();
-  await page.screenshot({ path: path.join(screenshotDir, 'c08-handoff-desktop.png'), fullPage: true });
+  await page.screenshot({ path: testInfo.outputPath('c08-handoff-desktop.png'), fullPage: true });
   await page.setViewportSize({ width: 390, height: 844 });
-  await page.screenshot({ path: path.join(screenshotDir, 'c08-handoff-mobile.png'), fullPage: true });
+  await page.screenshot({ path: testInfo.outputPath('c08-handoff-mobile.png'), fullPage: true });
 });

@@ -83,6 +83,8 @@ function finalize(session: SessionDetail, state: MockState, requestId: string, e
   if (session.latest_operation?.stop_requested) {
     session.latest_operation.status = 'succeeded'; session.latest_operation.retryable = false;
     if (session.latest_operation.stop_request_id) state.requestResults[session.latest_operation.stop_request_id] = structuredClone(session);
+  } else if (session.latest_operation?.kind === 'finish' && session.latest_operation.client_request_id === requestId) {
+    session.latest_operation.status = 'succeeded'; session.latest_operation.retryable = false;
   }
   session.summary = state.mode === 'summary_failed' ? null : {
     summary_id: uuid(), version: 1, session_revision: session.revision, finish_reason: endReason, created_at: timestamp(), events: [],
@@ -173,7 +175,8 @@ export const mockApi: InterviewApi & { setMode(mode: Mode): void; reset(): void 
     const userMessage = { turn_id: uuid(), session_id: id, round_index: round, role: 'patient' as const, text: input.text, created_at: timestamp(), delivery_status: 'delivered' as const, operation_status: 'processing' as const, client_request_id: requestId };
     session.messages.push(userMessage); session.revision += 1; session.status = 'processing'; session.updated_at = timestamp();
     state.attempts[requestId] = 1;
-    session.latest_operation = { client_request_id: requestId, expected_revision: input.expected_revision, status: 'processing', attempt: 1, retryable: false };
+    session.latest_operation = { client_request_id: requestId, expected_revision: input.expected_revision, status: 'processing', attempt: 1, retryable: false,
+      kind: 'message', retry_payload: { text: input.text } };
     save(state); completeMessage(id, requestId); return structuredClone(session);
   },
   async finishSession(id: string, input: FinishInput) {
@@ -186,7 +189,10 @@ export const mockApi: InterviewApi & { setMode(mode: Mode): void; reset(): void 
       state.requestResults[requestId] = structuredClone(session); save(state); return structuredClone(session);
     }
     if (state.mode === 'conflict') throw apiError('revision_conflict', '??????????????????', session.revision + 1);
-    checkRevision(session, input.expected_revision); finalize(session, state, requestId, input.end_reason); return structuredClone(session);
+    checkRevision(session, input.expected_revision);
+    session.latest_operation = { client_request_id: requestId, expected_revision: input.expected_revision, status: 'processing', attempt: 1,
+      retryable: false, kind: 'finish', retry_payload: { end_reason: input.end_reason } };
+    finalize(session, state, requestId, input.end_reason); return structuredClone(session);
   },
   async getHandoff(id) { await delay(80); return structuredClone(get(load(), id)); },
   async saveReview(id: string, input: ReviewInput) {
