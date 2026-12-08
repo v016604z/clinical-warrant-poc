@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Link, NavLink, Route, Routes, Navigate } from 'react-router-dom';
+import { Link, NavLink, Route, Routes, Navigate, useLocation } from 'react-router-dom';
 import { api, apiMode } from '../api';
 import { mockApi } from '../api/mock';
 import { ApiError, type SessionRecord } from '../api/contracts';
@@ -33,16 +33,18 @@ function SessionList() {
 }
 function Shell() {
   const [mode, setMode] = useState(apiMode);
+  const location = useLocation();
+  const showMockScenario = mode === 'mock' && !location.pathname.startsWith('/interview/');
   const switchMode = (next: 'mock' | 'real') => {
     const url = new URL(window.location.href);
-    if (next === 'real') url.searchParams.set('mode', 'real'); else url.searchParams.delete('mode');
+    url.searchParams.set('mode', next);
     window.location.href = url.toString();
   };
   const mockScenario = (event: React.ChangeEvent<HTMLSelectElement>) => {
     mockApi.setMode(event.target.value as 'normal' | 'empty' | 'failed' | 'interrupted' | 'summary_failed' | 'conflict'); setMode('mock'); setTimeout(() => window.location.reload(), 80);
   };
   return <div className="app-shell">
-    <header className="topbar"><Link className="brand" to="/"><span className="brand-mark">cw</span><span>訪談工作台<small>Clinical Warrant</small></span></Link><div className="topbar-actions"><label className="mode-control"><span>資料來源</span><select value={mode} onChange={(e) => switchMode(e.target.value as 'mock' | 'real')} aria-label="資料來源"><option value="mock">模擬資料</option><option value="real">API 連線</option></select></label>{mode === 'mock' && <label className="mode-control scenario"><span>畫面情境</span><select onChange={mockScenario} defaultValue="normal" aria-label="模擬情境"><option value="normal">一般資料</option><option value="empty">空清單</option><option value="failed">服務失敗</option><option value="interrupted">中斷狀態</option><option value="summary_failed">摘要失敗</option><option value="conflict">版本衝突</option></select></label>}</div></header>
+    <header className="topbar"><Link className="brand" to="/"><span className="brand-mark">cw</span><span>訪談工作台<small>Clinical Warrant</small></span></Link><div className="topbar-actions"><label className="mode-control"><span>資料來源</span><select value={mode} onChange={(e) => switchMode(e.target.value as 'mock' | 'real')} aria-label="資料來源"><option value="mock">模擬資料</option><option value="real">API 連線</option></select></label>{showMockScenario && <label className="mode-control scenario"><span>畫面情境</span><select onChange={mockScenario} defaultValue="normal" aria-label="模擬情境"><option value="normal">一般資料</option><option value="empty">空清單</option><option value="failed">服務失敗</option><option value="interrupted">中斷狀態</option><option value="summary_failed">摘要失敗</option><option value="conflict">版本衝突</option></select></label>}</div></header>
     <div className="layout"><aside className="sidebar"><div className="side-label">工作區</div><NavLink to="/case" className={({ isActive }) => `nav-item ${isActive ? 'active' : ''}`}><span className="nav-icon">＋</span>個案入口</NavLink><NavLink to="/staff" className={({ isActive }) => `nav-item ${isActive ? 'active' : ''}`}><span className="nav-icon">▤</span>個管師入口</NavLink><div className="sidebar-bottom"><span className="privacy-dot" />匿名資料僅供此工作區操作</div></aside>
       <main className="main"><Routes><Route path="/" element={<Navigate to="/case" replace />} /><Route path="/case" element={<><PageHeading eyebrow="個案入口" title="我的訪談" description="查看訪談狀態，或開始新的訪談。" action={<Link className="button button-primary" to="/case/new"><span>＋</span>開始新訪談</Link>} /><SessionList /></>} /><Route path="/case/new" element={<><PageHeading eyebrow="個案入口" title="開始訪談" description="訪談將以匿名識別資料建立。" /><InterviewPage /></>} /><Route path="/interview/:sessionId" element={<><PageHeading eyebrow="個案入口" title="訪談" description="訪談內容會由工作區 API 載入。" /><InterviewPage /></>} /><Route path="/staff" element={<><PageHeading eyebrow="個管師入口" title="訪談總覽" description="依更新時間查看個案訪談與交接狀態。" /><SessionList /></>} /><Route path="/staff/sessions/:sessionId" element={<><PageHeading eyebrow="個管師入口" title="交接審閱" description="摘要來源與人工註記將各自保存。" /><HandoffPage /></>} /><Route path="*" element={<Navigate to="/case" replace />} /></Routes><footer>操作介面範例 <span>·</span> 此工作區資料為模擬或開發資料</footer></main></div>
   </div>;

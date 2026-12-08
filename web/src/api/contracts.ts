@@ -1,11 +1,11 @@
 ﻿export type FactStatus = 'known' | 'not_obtained' | 'unknown' | 'declined' | 'not_applicable' | 'unresolved';
-export type ClaimKind = 'need' | 'fact' | 'education' | 'missing_information' | 'contradiction' | 'follow_up' | 'other';
+export type ClaimKind = 'need' | 'fact' | 'education' | 'missing_information' | 'contradiction' | 'follow_up' | 'limitation' | 'other';
 export type SourceRef =
   | { kind: 'dialogue'; turn_id: string; quote: string; event_id?: string }
   | { kind: 'initial_metadata'; field_key: string; version: number; value: string | null }
   | { kind: 'education'; reference_id: string; title: string; version: string; url: string; passage: string };
 export type OperationStatus = 'processing' | 'succeeded' | 'failed' | 'interrupted';
-export interface OperationRecord { client_request_id: string; status: OperationStatus; attempt: number; retryable: boolean; stop_requested?: boolean; }
+export interface OperationRecord { client_request_id: string; expected_revision: number; status: OperationStatus; attempt: number; retryable: boolean; stop_requested?: boolean; stop_request_id?: string; }
 export interface Message {
   turn_id: string; session_id: string; round_index: number; role: 'patient' | 'assistant'; text: string; created_at: string;
   delivery_status: 'received' | 'delivered' | 'failed'; operation_status: OperationStatus; client_request_id?: string;
@@ -44,7 +44,7 @@ export class ApiError extends Error {
   constructor(readonly detail: ApiErrorShape) { super(detail.message); this.name = 'ApiError'; }
 }
 export interface InterviewApi {
-  listSessions(): Promise<SessionRecord[]>; getSession(sessionId: string): Promise<SessionDetail>;
+  listSessions(): Promise<SessionRecord[]>; getSession(sessionId: string, recoverInterrupted?: boolean): Promise<SessionDetail>;
   createSession(input: CreateSessionInput): Promise<SessionDetail>; sendMessage(sessionId: string, input: MessageInput): Promise<SessionDetail>;
   finishSession(sessionId: string, input: FinishInput): Promise<SessionDetail>; getHandoff(sessionId: string): Promise<SessionDetail>;
   saveReview(sessionId: string, input: ReviewInput): Promise<SessionDetail>; exportHandoff(sessionId: string): Promise<Blob>;
