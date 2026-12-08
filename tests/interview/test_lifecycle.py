@@ -17,6 +17,8 @@ def test_shared_lifecycle_counts_rounds_and_finalizes_once():
     assert life.step(context).patient_message == "ok"
     result = life.step(context)
     assert result.end_reason == "round_limit"
-    assert life.calls_used == 2
+    assert life.calls_used == 1
     assert life.rounds_used == 1
+    assert life.should_finalize(result) == "round_limit"
+    life.finalize(context, "round_limit")
     assert fake.finalize_count == 1
