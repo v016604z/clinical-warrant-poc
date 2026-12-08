@@ -5,6 +5,7 @@ import uuid
 from datetime import datetime, timezone
 from typing import Any
 
+from clinical_warrant.modules.interview.domain.event_refs import event_id_for_ref
 from clinical_warrant.modules.interview.domain.state import Fact, FactRevision, Inquiry, InterviewState
 from clinical_warrant.shared.domain.interview_contracts import FactStatus, Group, Message, RunConfig, SourceRef, SummarySnapshot, VisibleContext, to_dict
 
@@ -22,7 +23,8 @@ class InterviewService:
     def context(self, session: dict[str, Any]) -> VisibleContext:
         messages = tuple(Message(**message) for message in session["messages"])
         return VisibleContext(session["session_id"], {"anonymous_id": session["anonymous_id"],
-            "self_gender": session["self_gender"]}, messages, self.task_policy, self.knowledge_bundle, self.config.time_anchor)
+            "self_gender": session["self_gender"], "version": "initial.v1"}, messages,
+            self.task_policy, self.knowledge_bundle, self.config.time_anchor)
 
     @staticmethod
     def now() -> str:
@@ -30,16 +32,19 @@ class InterviewService:
 
     def run_turn(self, session: dict[str, Any], lifecycle, *, force_end_reason=None):
         output = lifecycle.step(self.context(session))
+        if output.checks:
+            session.setdefault("diagnostics", []).append({"round_index": lifecycle.rounds_used,
+                "calls_used": lifecycle.calls_used, "checks": to_dict(output.checks)})
+        forced_reason = force_end_reason() if callable(force_end_reason) else force_end_reason
+        if forced_reason:
+            session["stop_requested"] = True
+            self.save_final_summary(session, lifecycle.finalize(self.context(session), forced_reason), forced_reason)
+            return output
         if output.end_reason == "technical_failure":
             return output
         if output.end_reason == "budget_exhausted":
             self.save_final_summary(session, lifecycle.finalize(self.context(session), "budget_exhausted"),
                                     "budget_exhausted")
-            return output
-        forced_reason = force_end_reason() if callable(force_end_reason) else force_end_reason
-        if forced_reason:
-            session["stop_requested"] = True
-            self.save_final_summary(session, lifecycle.finalize(self.context(session), forced_reason), forced_reason)
             return output
         state = self.restore_state(session).apply(output.fact_updates)
         if output.patient_message:
@@ -49,7 +54,7 @@ class InterviewService:
                 "round_index": sum(m["role"] == "user" for m in session["messages"]),
                 "created_at": self.now(), "status": "completed"})
             for question in output.question_units:
-                event_id = question.event_ref.get("event_id") if question.event_ref else None
+                event_id = event_id_for_ref(question.event_ref)
                 state = state.record_inquiries(question.target, event_id, turn_id, [question.text])
         session["facts"] = self.serialize_state(state)
         end_reason = lifecycle.should_finalize(output)
@@ -76,18 +81,30 @@ class InterviewService:
     def lifecycle(self, session: dict[str, Any]):
         sid = session["session_id"]
         if sid not in self.lifecycles:
-            holder = {}
+            pending = {}
+            def reserve_attempt(purpose, attempt):
+                if self.mode != "live":
+                    return True
+                row_id = self.repository.reserve_attempt(sid, purpose, attempt, self.config.model)
+                pending[(purpose, attempt)] = row_id
+                return True
             def record_usage(record):
-                self.repository.save_usage(sid, [to_dict(record)])
-                if holder:
-                    self.repository.update_engine_calls(sid, holder["lifecycle"].calls_used)
+                row_id = pending.pop((record.purpose, record.attempt), None)
+                if row_id is not None:
+                    self.repository.complete_attempt(row_id, to_dict(record))
+                else:
+                    self.repository.save_usage(sid, [to_dict(record)])
             if getattr(self.agent_factory, "__name__", None) == "build_interview_lifecycle":
                 lifecycle = self.agent_factory(Group.B, mode=self.mode, config=self.config,
-                    knowledge_bundle=self.knowledge_bundle, cost_recorder=record_usage)
+                    knowledge_bundle=self.knowledge_bundle, cost_guard=reserve_attempt,
+                    cost_recorder=record_usage)
             else:
                 lifecycle = self.agent_factory(Group.B, mode=self.mode, config=self.config,
                     knowledge_bundle=self.knowledge_bundle)
-            holder["lifecycle"] = lifecycle
+                lifecycle.cost_guard = reserve_attempt
+                lifecycle.cost_recorder = record_usage
+                if callable(getattr(lifecycle.agent, "bind_runtime", None)):
+                    lifecycle.agent.bind_runtime(lifecycle.reserve_attempt, lifecycle.record_usage)
             lifecycle.calls_used = max(session.get("engine_calls", 0), self.repository.usage_count(sid))
             lifecycle.rounds_used = session.get("engine_rounds", 0)
             self.lifecycles[sid] = lifecycle

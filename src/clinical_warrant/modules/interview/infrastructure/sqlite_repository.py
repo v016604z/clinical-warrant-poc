@@ -55,10 +55,21 @@ class InterviewRepository:
             session = self.connection.execute("SELECT payload FROM sessions WHERE id=?", (row[0],)).fetchone()
             if session:
                 payload = json.loads(session[0])
-                payload["operation"] = {"client_request_id": row[1], "status": "interrupted", "attempts": 0}
-                if payload.get("status") == "processing":
+                operation = payload.get("operation") or {}
+                if payload.get("stop_operation_id") == row[1] or operation.get("client_request_id") == row[1]:
+                    payload["operation"] = {"client_request_id": row[1], "status": "interrupted", "attempts": operation.get("attempts", 0),
+                                             "error": "process_interrupted"}
+                if payload.get("stop_operation_id"):
+                    payload["stop_requested"] = True
+                    payload["status"] = "stop_requested"
+                elif payload.get("status") == "processing":
                     payload["status"] = "active"
                 self.connection.execute("UPDATE sessions SET payload=? WHERE id=?", (json.dumps(payload, ensure_ascii=False), row[0]))
+        for row in self.connection.execute("SELECT id,payload FROM usage"):
+            payload = json.loads(row[1])
+            if payload.get("status") == "pending":
+                payload["status"] = "interrupted"
+                self.connection.execute("UPDATE usage SET payload=? WHERE id=?", (json.dumps(payload, ensure_ascii=False), row[0]))
         self.connection.commit()
 
     @_serialized
@@ -140,6 +151,12 @@ class InterviewRepository:
     def save_review_revision(self, session: dict[str, Any], expected_revision: int, review: dict[str, Any],
                              request_id: str, digest: str) -> None:
         with self.connection:
+            operation = self.connection.execute("SELECT session_id,digest,status FROM operations WHERE request_id=?",
+                                                (request_id,)).fetchone()
+            if operation and (operation["session_id"] != session["session_id"] or operation["digest"] != digest):
+                raise RequestConflict("review request id was reused")
+            if operation and operation["status"] not in {"processing", "failed", "interrupted"}:
+                raise OperationInProgress(operation["status"])
             row = self.connection.execute("SELECT revision FROM sessions WHERE id=?", (session["session_id"],)).fetchone()
             if row is None or row["revision"] != expected_revision:
                 raise RevisionConflict(row["revision"] if row else -1)
@@ -151,8 +168,9 @@ class InterviewRepository:
                                     (session["session_id"], session["revision"], json.dumps(session, ensure_ascii=False)))
             changed = self.connection.execute("UPDATE operations SET status='succeeded',payload=? WHERE request_id=? AND session_id=? AND digest=?",
                 (json.dumps(review, ensure_ascii=False), request_id, session["session_id"], digest)).rowcount
-            if changed != 1:
-                raise RequestConflict("review operation was not initialized")
+            if changed == 0:
+                self.connection.execute("INSERT INTO operations(request_id,session_id,digest,status,payload) VALUES(?,?,?,?,?)",
+                    (request_id, session["session_id"], digest, "succeeded", json.dumps(review, ensure_ascii=False)))
 
     @_serialized
     def save_usage(self, session_id: str, records: list[dict[str, Any]]) -> None:
@@ -172,6 +190,37 @@ class InterviewRepository:
                 payload = json.loads(row[0]); payload["engine_calls"] = calls
                 self.connection.execute("UPDATE sessions SET payload=? WHERE id=?",
                                         (json.dumps(payload, ensure_ascii=False), session_id))
+
+    @_serialized
+    def reserve_attempt(self, session_id: str, purpose: str, attempt: int, model: str) -> int:
+        with self.connection:
+            row = self.connection.execute("SELECT payload FROM sessions WHERE id=?", (session_id,)).fetchone()
+            if row is None:
+                raise KeyError(session_id)
+            session = json.loads(row[0])
+            session["engine_calls"] = session.get("engine_calls", 0) + 1
+            self.connection.execute("UPDATE sessions SET payload=? WHERE id=?",
+                                    (json.dumps(session, ensure_ascii=False), session_id))
+            cursor = self.connection.execute("INSERT INTO usage(session_id,payload) VALUES(?,?)",
+                (session_id, json.dumps({"status": "pending", "purpose": purpose,
+                                         "attempt": attempt, "model": model}, ensure_ascii=False)))
+            return int(cursor.lastrowid)
+
+    @_serialized
+    def complete_attempt(self, usage_id: int, record: dict[str, Any]) -> None:
+        with self.connection:
+            row = self.connection.execute("SELECT payload FROM usage WHERE id=?", (usage_id,)).fetchone()
+            if row is None:
+                raise KeyError(usage_id)
+            previous = json.loads(row[0])
+            previous.update({"status": "completed", "record": record})
+            self.connection.execute("UPDATE usage SET payload=? WHERE id=?",
+                                    (json.dumps(previous, ensure_ascii=False), usage_id))
+
+    @_serialized
+    def list_usage(self, session_id: str) -> list[dict[str, Any]]:
+        return [json.loads(row[0]) for row in self.connection.execute(
+            "SELECT payload FROM usage WHERE session_id=? ORDER BY id", (session_id,))]
 
     @_serialized
     def add_artifact(self, table: str, artifact_id: str, session_id: str, payload: dict[str, Any]) -> None:

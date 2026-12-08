@@ -332,3 +332,16 @@ def test_every_provider_schema_is_strict_and_has_no_unconstrained_value():
     with pytest.raises(ValueError, match="unconstrained"):
         validate_strict_schema({"type": "object", "properties": {"anything": {}},
                                 "required": ["anything"], "additionalProperties": False})
+
+
+def test_b_source_claim_cannot_truncate_negation_or_separate_limitations():
+    from clinical_warrant.shared.domain.interview_contracts import SourceRef
+
+    source = {"id": "public-1", "version": "v1",
+              "text": "僅在條件 X 成立時適用；不適用時請洽專業人員。",
+              "limitations": ["不適用時請洽專業人員。"]}
+    ref = SourceRef("reference", "public-1", source["text"], "v1")
+
+    assert ModelInterviewAgent._claim_text_supported(source["text"], ref, source)
+    assert not ModelInterviewAgent._claim_text_supported("適用。", ref, source)
+    assert not ModelInterviewAgent._claim_text_supported("僅在條件 X 成立時適用。", ref, source)

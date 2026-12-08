@@ -18,7 +18,18 @@ from clinical_warrant.bootstrap.interview import build_interview_lifecycle
 from clinical_warrant.modules.interview.infrastructure.sqlite_repository import (InterviewRepository, OperationInProgress,
     RequestConflict, RevisionConflict)
 from clinical_warrant.modules.interview.application.service import InterviewService
-from clinical_warrant.shared.domain.interview_contracts import RunConfig
+from clinical_warrant.modules.interview.application.agents import PROMPT_VERSION, prompt_digest
+from clinical_warrant import __version__
+from clinical_warrant.shared.domain.interview_contracts import CONTRACT_VERSION, Group, RunConfig, SummarySnapshot, to_dict
+
+
+class ConfigurationConflict(Exception):
+    pass
+
+
+def _sha256_json(value: Any) -> str:
+    encoded = json.dumps(value, sort_keys=True, ensure_ascii=False, separators=(",", ":")).encode("utf-8")
+    return hashlib.sha256(encoded).hexdigest()
 
 
 class StrictRequest(BaseModel):
@@ -60,11 +71,24 @@ def create_app(*, mode: str = "mock", repository: InterviewRepository | None = N
     if mode not in {"mock", "live"}: raise ValueError("mode must be mock or live")
     if mode == "live" and config is None: raise ValueError("live mode requires explicit RunConfig limits and model")
     active_config = config or RunConfig("engineering-mock")
+    runtime_manifest = {
+        "contract_version": CONTRACT_VERSION,
+        "program_version": __version__,
+        "mode": mode,
+        "run_config": {"model": active_config.model, "max_rounds": active_config.max_rounds,
+            "max_calls": active_config.max_calls, "max_output_tokens": active_config.max_output_tokens,
+            "time_anchor": active_config.time_anchor, "max_attempts": active_config.max_attempts},
+        "task_policy_sha256": _sha256_json(task_policy or {}),
+        "knowledge_bundle_sha256": _sha256_json(knowledge_bundle or {}),
+        "prompt_version": PROMPT_VERSION,
+        "prompt_digest": prompt_digest(Group.B),
+    }
     repo = repository or InterviewRepository()
     service = InterviewService(repo, mode=mode, config=active_config, task_policy=task_policy,
                                knowledge_bundle=knowledge_bundle, agent_factory=agent_factory or build_interview_lifecycle)
     app = FastAPI(title="Clinical Warrant Interview API", version="1.0.0")
     app.state.repository = repo
+    app.state.runtime_manifest = runtime_manifest
     app.state.session_locks = {}
     app.state.lifecycles = service.lifecycles
     app.state.stop_flags = set()
@@ -80,6 +104,7 @@ def create_app(*, mode: str = "mock", repository: InterviewRepository | None = N
             code, status_code, message = "operation_in_progress", 409, "A session operation is already in progress."
         if isinstance(exc, RuntimeError) and str(exc) == "operation_not_retryable": code, status_code, message = "operation_in_progress", 409, "This request is already being processed or requires an explicit retry."
         if isinstance(exc, RuntimeError) and str(exc) == "model_error": code, status_code, message = "model_error", 502, "Model processing failed."
+        if isinstance(exc, ConfigurationConflict): code, status_code, message = "configuration_conflict", 409, "Session configuration changed; this session cannot resume model processing."
         if isinstance(exc, RuntimeError) and str(exc) == "session_finished": code, status_code, message = "session_finished", 409, "The session has already finished."
         if isinstance(exc, KeyError): code, status_code, message = "session_not_found", 404, "Session not found."
         if isinstance(exc, RequestConflict) or (isinstance(exc, ValueError) and str(exc) == "client_request_id_conflict"):
@@ -121,6 +146,10 @@ def create_app(*, mode: str = "mock", repository: InterviewRepository | None = N
                 "summary_status", "summary", "reviews", "end_reason", "created_at", "updated_at", "stop_requested", "summary_error")
         value = {key: session.get(key) for key in keys}
         return value
+
+    def assert_runtime_matches(session):
+        if session.get("runtime_manifest") != runtime_manifest:
+            raise ConfigurationConflict("runtime manifest changed")
 
     def lifecycle_for(session):
         return service.lifecycle(session)
@@ -171,13 +200,14 @@ def create_app(*, mode: str = "mock", repository: InterviewRepository | None = N
         if old:
             if old["digest"] != digest: raise ValueError("client_request_id_conflict")
             if old["status"] == "succeeded" and old["payload"]:
-                return JSONResponse(status_code=200, content=json.loads(old["payload"]))
+                return JSONResponse(status_code=200, content=public_session(json.loads(old["payload"])))
             raise RuntimeError("operation_not_retryable")
         sid, timestamp = str(uuid.uuid4()), now()
         session = {"session_id": sid, "anonymous_id": payload["anonymous_id"], "self_gender": payload["self_gender"],
                    "revision": 0, "status": "active", "messages": [], "facts": [], "operation": None,
                    "summary_status": "not_started", "summary": None, "reviews": [], "end_reason": None,
-                   "created_at": timestamp, "updated_at": timestamp, "stop_requested": False, "summary_error": None}
+                   "created_at": timestamp, "updated_at": timestamp, "stop_requested": False, "summary_error": None,
+                   "stop_operation_id": None, "runtime_manifest": runtime_manifest}
         session["messages"].append({"turn_id": str(uuid.uuid4()), "session_id": sid, "sequence": 1, "role": "assistant",
                                     "text": "Hello. Share only what you are comfortable discussing.", "round_index": 0,
                                     "created_at": timestamp, "status": "completed"})
@@ -211,8 +241,12 @@ def create_app(*, mode: str = "mock", repository: InterviewRepository | None = N
         retrying = bool(prior and prior["status"] in {"failed", "interrupted"} and payload.get("retry"))
         if prior and prior["status"] in {"failed", "interrupted"} and not retrying:
             raise OperationInProgress(prior["status"])
+        assert_runtime_matches(session)
         expected = session["revision"] if retrying else payload["expected_revision"]
         if session["revision"] != expected: raise RevisionConflict(session["revision"])
+        if session["status"] in {"processing", "stop_requested"}:
+            raise OperationInProgress("session processing")
+        if session["status"] == "finished": raise RuntimeError("session_finished")
         if session["status"] != "active": raise ValueError("session is not active")
         lock = app.state.session_locks.setdefault(sid, threading.Lock())
         if not lock.acquire(blocking=False): raise RuntimeError("operation_in_progress")
@@ -246,11 +280,15 @@ def create_app(*, mode: str = "mock", repository: InterviewRepository | None = N
             session["engine_calls"], session["engine_rounds"] = lifecycle.calls_used, lifecycle.rounds_used
             persist(session, expected); lock.release()
             raise RuntimeError("model_error")
-        if output.end_reason == "technical_failure":
-            if sid in app.state.stop_flags:
-                app.state.stop_flags.discard(sid)
+        pending_finish_id = session.get("stop_operation_id")
+        persisted = repo.get_session(sid)
+        if persisted and persisted.get("stop_operation_id"):
+            pending_finish_id = persisted["stop_operation_id"]
+            session["stop_operation_id"] = pending_finish_id
+            session["stop_requested"] = persisted.get("stop_requested", False)
+        stop_completed = bool(session.get("stop_requested") and session.get("status") == "finished")
+        if output.end_reason == "technical_failure" and not stop_completed:
             session["status"] = "active"
-            session["stop_requested"] = False
             session["engine_calls"], session["engine_rounds"] = lifecycle.calls_used, lifecycle.rounds_used
             session["operation"] = {"client_request_id": payload["client_request_id"], "status": "failed",
                                     "attempts": lifecycle.calls_used, "error": output.end_reason}
@@ -264,14 +302,20 @@ def create_app(*, mode: str = "mock", repository: InterviewRepository | None = N
         session["engine_calls"], session["engine_rounds"] = lifecycle.calls_used, lifecycle.rounds_used
         if session["status"] == "processing":
             session["status"] = "active"
-        failed_operation = output.end_reason == "technical_failure"
-        session["operation"] = {"client_request_id": payload["client_request_id"],
-                                 "status": "failed" if failed_operation else "succeeded", "attempts": lifecycle.calls_used,
+        failed_operation = output.end_reason == "technical_failure" and not stop_completed
+        session["operation"] = {"client_request_id": pending_finish_id if stop_completed else payload["client_request_id"],
+                                 "status": "succeeded" if stop_completed or not failed_operation else "failed",
+                                 "attempts": lifecycle.calls_used,
                                  **({"error": output.end_reason} if failed_operation else {})}
         persist(session, expected)
         result = public_session(session)
         repo.save_operation(payload["client_request_id"], sid, operation_digest(sid, "messages", payload),
                             "failed" if failed_operation else "succeeded", result)
+        if stop_completed and pending_finish_id:
+            stop_operation = repo.get_operation(pending_finish_id)
+            if stop_operation:
+                repo.save_operation(pending_finish_id, sid, stop_operation["digest"], "succeeded", result)
+            app.state.stop_flags.discard(sid)
         lock.release()
         return result
 
@@ -284,11 +328,24 @@ def create_app(*, mode: str = "mock", repository: InterviewRepository | None = N
         expected = payload["expected_revision"]
         prior = repo.get_operation(payload["client_request_id"])
         if prior:
-            replay = start_operation(sid, "finish", payload)
-            if replay is not None: return replay
+            digest = operation_digest(sid, "finish", payload)
+            if prior["digest"] != digest:
+                raise RequestConflict("client_request_id was reused with different content")
+            if prior["status"] == "succeeded" and prior["payload"]:
+                return JSONResponse(status_code=200, content=json.loads(prior["payload"]))
+            if prior["status"] == "processing":
+                return JSONResponse(status_code=202, content=public_session(session))
+            if prior["status"] in {"failed", "interrupted"}:
+                if not payload.get("retry"):
+                    raise OperationInProgress(prior["status"])
+                assert_runtime_matches(session)
+                start_operation(sid, "finish", payload)
+            else:
+                raise OperationInProgress(prior["status"])
         else:
             if session["revision"] != expected: raise RevisionConflict(session["revision"])
             if session["status"] == "finished": raise RuntimeError("session_finished")
+            assert_runtime_matches(session)
             replay = start_operation(sid, "finish", payload)
             if replay is not None: return replay
         lock = app.state.session_locks.setdefault(sid, threading.Lock())
@@ -296,11 +353,10 @@ def create_app(*, mode: str = "mock", repository: InterviewRepository | None = N
             app.state.stop_flags.add(sid)
             session["stop_requested"] = True
             session["status"] = "stop_requested"
+            session["stop_operation_id"] = payload["client_request_id"]
             session["operation"] = {"client_request_id": payload["client_request_id"], "status": "processing", "attempts": 0}
             repo.save_session(session, expected_revision=expected)
-            accepted = {"session": public_session(session), "summary": None, "accepted": True}
-            repo.save_operation(payload["client_request_id"], sid, operation_digest(sid, "finish", payload), "succeeded", accepted)
-            return JSONResponse(status_code=202, content=accepted)
+            return JSONResponse(status_code=202, content=public_session(session))
         if prior and prior["status"] in {"failed", "interrupted"}:
             service.lifecycles.pop(sid, None)
         lifecycle = lifecycle_for(session)
@@ -338,17 +394,21 @@ def create_app(*, mode: str = "mock", repository: InterviewRepository | None = N
         if session is None: raise KeyError("session not found")
         prior = repo.get_operation(payload["client_request_id"])
         expected = payload["expected_revision"]
+        if session["status"] in {"processing", "stop_requested"}:
+            raise OperationInProgress("session processing")
         if prior:
-            replay = start_operation(sid, "reviews", payload)
-            if replay is not None: return replay
+            digest = operation_digest(sid, "reviews", payload)
+            if prior["digest"] != digest: raise RequestConflict("client_request_id was reused with different content")
+            if prior["status"] == "succeeded" and prior["payload"]:
+                return json.loads(prior["payload"])
+            if prior["status"] not in {"failed", "interrupted", "processing"}:
+                raise OperationInProgress(prior["status"])
         else:
             if session["revision"] != expected: raise RevisionConflict(session["revision"])
             if payload["session_revision"] > session["revision"]: raise ValueError("review session_revision is from the future")
             summary = session["summary"]
             if payload["based_on_summary"] is not None and (not summary or payload["based_on_summary"] != summary["summary_id"]):
                 raise ValueError("based_on_summary does not belong to this session")
-            replay = start_operation(sid, "reviews", payload)
-            if replay is not None: return replay
         item = {"review_id": str(uuid.uuid4()), "session_id": sid, "session_revision": payload["session_revision"],
                 "based_on_summary": payload.get("based_on_summary"), "text": payload["text"], "created_at": now()}
         session["reviews"].append(item)
