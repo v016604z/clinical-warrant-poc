@@ -59,7 +59,7 @@ SQLite 保存 `catalog_version` 與 selected fields 等事件快照，但不保�
 
 runtime Category Registry 對 `personal_exposure_risk`、`pep_post_exposure`、`symptom_questions`、`window_period` 與 `test_result_interpretation` 使用 `exposure_datetime`，代表目前 Case 所指單一暴露事件的時間。`case_attributes` 以 `(case_id, field_key)` 為鍵，因此跨 Category 談同一事件時可讀取同一值並同步明確更正；「最近一次可能暴露」若可能指另一事件，必須先釐清 Case，不得自動合併。`last_test_date`／`test_date`、`hiv_test_result`／`test_result` 等其他疑似重複 key 本次不合併。
 
-原始 `data/CDC_HIV_FAQ_Problem_Categories_JSON_v2/` 是來源快照，不會因 runtime 欄位正規化而覆寫。runtime Category JSON 的內容指紋決定 Registry `catalog_version`；欄位定義改變會改變版本，分類器應使用同版本 Registry。SQLite 存有事件版本但不含 Registry JSON。啟用 Active Category 的舊 Session 會在恢復時因最近事件版本與當前 Registry 不符而被拒絕；不能直接用新版 Registry 恢復該 Session。若需保留舊 Session，須提供舊 Registry，或另行設計並審核明確 migration。
+原始 `data/archive/taxonomy/CDC_HIV_FAQ_Problem/` 是來源快照，不會因 runtime 欄位正規化而覆寫。runtime Category JSON 的內容指紋決定 Registry `catalog_version`；欄位定義改變會改變版本，分類器應使用同版本 Registry。SQLite 存有事件版本但不含 Registry JSON。啟用 Active Category 的舊 Session 會在恢復時因最近事件版本與當前 Registry 不符而被拒絕；不能直接用新版 Registry 恢復該 Session。若需保留舊 Session，須提供舊 Registry，或另行設計並審核明確 migration。
 
 SQLite schema 由 `PRAGMA user_version` 管理；初始化只建立空資料庫的目前 schema，未知的非零版本會拒絕初始化，不會自動重建或轉換資料。即使資料庫 schema 版本相同，舊欄位值也不能因改名而靜默遺失或搬移：`last_possible_exposure_date` 與 `exposure_datetime` 可能同時存在且值不一致。保留既有資料需另開 migration，核對每個 Case 的值及事件來源，衝突留待人工確認；研究回放可明確改用新資料庫。
 

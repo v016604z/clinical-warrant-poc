@@ -2,7 +2,7 @@
 
 本資料夾保存固定 CDC 參考規則及 12 筆合成情境，供 PoC 使用。目前包含 fixture 驗證、獨立 gold 計算、Case Sufficiency policy、兩組 Agent 及多輪實驗 runner。
 
-完整研究設計與 Commit 範圍見[計畫書](../../docs/clinical-warrant-window-period-poc-plan.md)。
+完整研究設計與 Commit 範圍見[計畫書](../../docs/plans/clinical-warrant-window-period-poc-plan.md)。
 
 ## 規則與範圍
 

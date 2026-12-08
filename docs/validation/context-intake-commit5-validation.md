@@ -10,7 +10,7 @@
 .\.venv\Scripts\python.exe scripts\run_context_intake_synthetic_e2e.py
 ```
 
-可用 `--fixture PATH` 指定 fixture，或用 `--output PATH` 指定報告位置。成功時命令列摘要包含報告路徑、expected check 結果、errors、fake provider call 次數與 external API call 次數；完整 JSON 另含 `metadata`、`metrics`、逐輪 `predictions`、`errors`、最終 `session` 與 `limitations`，目前產物為[synthetic E2E 報告](../evaluation/context_intake/synthetic_e2e_report.json)。有 expected check 不符時 exit code 為 1，否則為 0。重跑會原子替換指定報告檔。
+可用 `--fixture PATH` 指定 fixture，或用 `--output PATH` 指定報告位置。成功時命令列摘要包含報告路徑、expected check 結果、errors、fake provider call 次數與 external API call 次數；完整 JSON 另含 `metadata`、`metrics`、逐輪 `predictions`、`errors`、最終 `session` 與 `limitations`，目前產物為[synthetic E2E 報告](../../evaluation/context_intake/synthetic_e2e_report.json)。有 expected check 不符時 exit code 為 1，否則為 0。重跑會原子替換指定報告檔。
 
 目前固定 fixture 的一次成功執行記錄在上述報告中：5 turns、0 errors、2 次 fake classifier calls、10 次 fake adapter calls（router 5 次、extractor 5 次）、4 次從 SQLite 恢復 Session、1 次重複補問；最後有 2 個 Case，各自的 `personal_exposure_risk` Coverage 是 2/14。報告標示 `external_api_calls=0`、`actual_external_api_cost_usd=0.0`。這些數字是該 fixture 的工程流程結果，不是對未知對話的成功率。
 
@@ -43,7 +43,7 @@ pytest 支援以位置參數指定測試模組或 node ID；`-q` 縮減輸出，
 
 現有的通用 Responses API smoke test 說明與命令見[OpenAI API Smoke Test](openai-api-smoke-test.md)。Context Intake extractor 單項 smoke 旗標為 `RUN_CONTEXT_INTAKE_OPENAI_SMOKE=1`；新跨層 live 測試旗標為 `RUN_CONTEXT_INTAKE_OPENAI_E2E=1`。這些 live API 測試本次均未啟用。
 
-真實模型品質評估不使用此 synthetic runner。分類資料集 `dev.jsonl`/`test.jsonl` 的來源、切分與指標邊界見[14 類分類資料說明](../evaluation/context_intake/README.md)；欄位抽取需要獨立且有證據標註的資料及人工品質審查。
+真實模型品質評估不使用此 synthetic runner。分類資料集 `dev.jsonl`/`test.jsonl` 的來源、切分與指標邊界見[14 類分類資料說明](../../evaluation/context_intake/README.md)；欄位抽取需要獨立且有證據標註的資料及人工品質審查。
 
 ## 模型品質與臨床效能
 

@@ -1,8 +1,8 @@
-﻿# 模擬案例 baseline
+# 模擬案例 baseline
 
 此 baseline 是一次固定設定的虛構情境評估，供重現與檢視，不代表臨床驗證，也沒有前後改善比較。
 
-來源資料：[synthetic_hiv_cases.jsonl](../../../evaluation/synthetic_hiv_cases.jsonl)
+來源資料：[synthetic_hiv_cases.jsonl](../../../evaluation/v1/synthetic_hiv_cases.jsonl)
 
 ## 執行設定
 
@@ -18,7 +18,7 @@
 ```powershell
 $env:HF_HUB_OFFLINE = "1"
 $env:CLINICAL_WARRANT_CACHE = Join-Path (Get-Location) ".venv\model-cache"
-.\.venv\Scripts\clinical-warrant.exe evaluate --input evaluation\synthetic_hiv_cases.jsonl --output "$env:TEMP\clinical-warrant-baseline-runs" --threshold 0.5
+.\.venv\Scripts\clinical-warrant.exe evaluate --input evaluation\v1\synthetic_hiv_cases.jsonl --output "$env:TEMP\clinical-warrant-baseline-runs" --threshold 0.5
 ```
 
 ## 結果檔案

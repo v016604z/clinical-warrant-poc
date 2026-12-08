@@ -1,6 +1,6 @@
 # Context Intake 14 類分類評估資料
 
-`dev.jsonl` 與 `test.jsonl` 是固定、互不重疊的分類資料。CDC 部分使用本 repo 的 `data/tw_cdc_hiv_qa/qa.jsonl` 119 筆問題文字；標籤依 `data/CDC_HIV_FAQ_Problem_Categories_JSON_v2/FAQ_SOURCE_MAPPING.md` 的逐題來源對照，並以其中連結的 `source_anchor` 對回 CDC 記錄。每筆 CDC 記錄的 `id` 與 `source_faq_id` 均是來源 QA 的 SHA-256 ID。
+`dev.jsonl` 與 `test.jsonl` 是固定、互不重疊的分類資料。CDC 部分源自 119 筆問題文字；原始 QA 快照目前未包含在 checkout。分類標籤的逐題來源對照保存在 `data/archive/taxonomy/CDC_HIV_FAQ_Problem/FAQ_SOURCE_MAPPING.md`，其中的 `source_anchor` 可對回 CDC 記錄。每筆 CDC 記錄的 `id` 與 `source_faq_id` 均是來源 QA 的 SHA-256 ID。若需取得快照，請依[資料蒐集指南](../../docs/guides/data-collection.md)使用既有 crawler。
 
 固定切分方法：依 14 類標籤分組，再按 FAQ ID 字典序排列；每類從第一筆開始交錯分配至 dev、test。這使 14 類都同時出現在兩份資料；樣本數為偶數的類別平均切分，奇數類別的多一筆放在 dev。CDC 題目共 63 筆 dev、56 筆 test；其餘 10 筆為手寫的非 HIV 題目，dev/test 各 5 筆，標籤為 `unknown`。兩份檔案中的所有案例 ID 及 CDC FAQ ID 均須不重複。
 

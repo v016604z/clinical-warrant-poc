@@ -1,6 +1,6 @@
 # 情境評估
 
-`evaluation/synthetic_hiv_cases.jsonl` 是獨立於分類 prototypes 和接線 mock cases 的小型研究資料集，共 20 筆虛構提問。每一行是一個案例，格式如下：
+`evaluation/v1/synthetic_hiv_cases.jsonl` 是獨立於分類 prototypes 和接線 mock cases 的小型研究資料集，共 20 筆虛構提問。每一行是一個案例，格式如下：
 
 ```json
 {"id":"result-allow-01","input":{"query":"我在檢測報告上看到陰性，這個結果通常怎麼理解？","case":{"scenario_id":"eval-result-01","toy_rule_flag":"applicable"},"requested_scope":"education"},"expected":{"category":"result_interpretation","decision":"allow_education","missing_fields":[],"reason_codes":["all_checks_passed"]}}
@@ -13,7 +13,7 @@
 先依[分類器文件](classifier.md)安裝 CPU 模型環境，再執行：
 
 ```powershell
-.\.venv\Scripts\clinical-warrant.exe evaluate --input evaluation/synthetic_hiv_cases.jsonl --output evaluation-runs
+.\.venv\Scripts\clinical-warrant.exe evaluate --input evaluation/v1/synthetic_hiv_cases.jsonl --output evaluation-runs
 ```
 
 也可用 `--threshold` 設定 `-1` 到 `1` 間的 cosine similarity 門檻，預設為 `0.5`。每個批次只建立一個 classifier/engine，並以同一模型處理所有案例。成功時 CLI stdout 輸出一行 JSON，含 `run_id`、`run_dir`、案例數與主要 metrics；評估錯誤詳情寫入 stderr。分類/決策與預期不符屬於評估結果，仍以 exit code `0` 完成；輸入、模型、推論或報告寫入失敗則非零結束，且不發布成功報告。
@@ -32,4 +32,4 @@
 
 ## 固定模型 baseline
 
-以固定 model revision、CPU 與 threshold `0.5` 執行一次 20-case 合成資料集：分類正確率為 19/20（0.95），unknown rate 為 2/20（0.10），決策、missing-fields 與 reason-code 比對皆為 20/20。資料集包含 20 個唯一 query，未用這批資料調整門檻。唯一分類錯誤是 `missing-null-marker`：預期 `result_interpretation`、實際為 `window_period`（cosine similarity 0.571972），但該例決策與其他欄位比對仍正確。完整可重現報告見[summary.json](results/baseline/summary.json)、[逐筆 predictions](results/baseline/predictions.jsonl)、[errors.jsonl](results/baseline/errors.jsonl)及[執行說明](results/baseline/README.md)。這只是單次小型軟體流程評估，不代表對新資料或臨床情境的泛化表現。
+以固定 model revision、CPU 與 threshold `0.5` 執行一次 20-case 合成資料集：分類正確率為 19/20（0.95），unknown rate 為 2/20（0.10），決策、missing-fields 與 reason-code 比對皆為 20/20。資料集包含 20 個唯一 query，未用這批資料調整門檻。唯一分類錯誤是 `missing-null-marker`：預期 `result_interpretation`、實際為 `window_period`（cosine similarity 0.571972），但該例決策與其他欄位比對仍正確。完整可重現報告見[summary.json](../results/baseline/summary.json)、[逐筆 predictions](../results/baseline/predictions.jsonl)、[errors.jsonl](../results/baseline/errors.jsonl)及[執行說明](../results/baseline/README.md)。這只是單次小型軟體流程評估，不代表對新資料或臨床情境的泛化表現。

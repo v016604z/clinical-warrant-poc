@@ -1,13 +1,13 @@
 # RAG Knowledge Base 使用與驗收
 
-此文件說明本機離線 build、merge、validate 的最小操作及驗收結果。來源、文件與區塊資料契約見[資料契約 v1](rag-kb-schema.md)。
+此文件說明本機離線 build、merge、validate 的最小操作及驗收結果。來源、文件與區塊資料契約見[資料契約 v1](../design/rag-kb-schema.md)。
 
 ## 建置 CDC 快照
 
-以下命令只讀取 repository 內既有資料，不重新蒐集網頁。`--as-of` 與 `--stale-after-days` 必填；`--usage-decision` 必須依目標用途與來源證據判定。若尚未確認，使用 `unknown`，文件會保留並依品質結果隔離。
+目前 checkout 不含 CDC QA 快照或 manifest。先依[資料蒐集指南](data-collection.md)取得快照，再執行以下命令；命令不會自行蒐集網頁。`--as-of` 與 `--stale-after-days` 必填；`--usage-decision` 必須依目標用途與來源證據判定。若尚未確認，使用 `unknown`，文件會保留並依品質結果隔離。
 
 ```powershell
-.\.venv\Scripts\clinical-warrant.exe kb build --adapter cdc_qa --source-root src/clinical_warrant/data/tw_cdc_hiv_qa --input src/clinical_warrant/data/tw_cdc_hiv_qa/qa.jsonl --output-dir evaluation-runs/kb-cdc --intended-use local_reference --usage-decision unknown --as-of 2026-11-22 --stale-after-days 1095
+.\.venv\Scripts\clinical-warrant.exe kb build --adapter cdc_qa --source-root data/archive/datasets/tw_cdc_hiv_qa --input data/archive/datasets/tw_cdc_hiv_qa/qa.jsonl --output-dir evaluation-runs/kb-cdc --intended-use local_reference --usage-decision unknown --as-of 2026-11-22 --stale-after-days 1095
 .\.venv\Scripts\clinical-warrant.exe kb validate --dataset evaluation-runs/kb-cdc
 ```
 
