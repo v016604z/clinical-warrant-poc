@@ -1,0 +1,31 @@
+{
+  "dataset_id": "clinical-warrant-hiv-interview-development-v1",
+  "version": "1.0.0",
+  "created_date": "2026-12-08",
+  "language": "zh-TW",
+  "dataset_kind": "development",
+  "case_count": 8,
+  "variant_count": 16,
+  "variants_per_case": 2,
+  "case_ids": [
+    "DEV-001",
+    "DEV-002",
+    "DEV-003",
+    "DEV-004",
+    "DEV-005",
+    "DEV-006",
+    "DEV-007",
+    "DEV-008"
+  ],
+  "files": {
+    "cases": "cases.jsonl",
+    "variants": "variants.jsonl",
+    "review_references": "review_references.jsonl",
+    "readme": "README.md",
+    "validator": "validate.py"
+  },
+  "clinical_gold_status": "researcher_provisional_not_clinician_gold",
+  "intended_use": "開發與修正訪談控制、摘要與交接；不是獨立效果測試集",
+  "note": "此資料契約是獨立中性設計稿；若 Codex C09 已定正式 schema，請先建立 mapping/adapter，不直接把本草案宣稱為程式既有格式。",
+  "disclosure_rule": "只有 initial_context、variant.first_patient_message 及後續在模擬對話中揭露的資訊可傳給受測模型； hidden_profile 和 review_references 必須完全隔離。"
+}
