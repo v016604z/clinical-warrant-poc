@@ -28,12 +28,17 @@ def load_dataset(root: str | Path) -> dict[str, Any]:
     root = Path(root).resolve()
     manifest_path = root / "manifest.json"
     manifest = _json(manifest_path)
-    schema = _json(Path(__file__).resolve().parents[4] / "contracts/interview/v1/schema.json")
-    errors = sorted(Draft202012Validator({"$ref": "#/$defs/dataset_manifest", **schema}).iter_errors(manifest), key=lambda e: list(e.path))
+    schema = {"type": "object", "required": ["dataset_kind", "version", "split", "time_anchor", "files", "cases"],
+              "properties": {"dataset_kind": {"enum": ["engineering", "development", "held_out"]},
+                             "version": {"type": "string", "minLength": 1}, "split": {"type": "string", "minLength": 1},
+                             "time_anchor": {"type": "string", "minLength": 1}, "files": {"type": "object"}, "cases": {"type": "array"}}}
+    errors = sorted(Draft202012Validator(schema).iter_errors(manifest), key=lambda e: list(e.path))
     if errors:
         raise DatasetError("invalid dataset manifest: " + "; ".join(e.message for e in errors))
     if manifest["dataset_kind"] not in {"engineering", "development", "held_out"}:
         raise DatasetError("unsupported dataset_kind")
+    if (manifest["dataset_kind"] == "held_out") != (manifest["split"] == "held_out"):
+        raise DatasetError("held_out dataset_kind and split must agree")
     if not manifest["cases"]:
         raise DatasetError("dataset must contain at least one case")
     if len({c.get("case_id") for c in manifest["cases"]}) != len(manifest["cases"]):
@@ -60,6 +65,8 @@ def load_dataset(root: str | Path) -> dict[str, Any]:
     for ref in manifest["cases"]:
         if not isinstance(ref, dict) or not all(ref.get(k) for k in ("case_id", "profile", "script", "reference_spec")):
             raise DatasetError("each case requires case_id, profile, script, and reference_spec paths")
+        if ref.get("split", manifest["split"]) != manifest["split"]:
+            raise DatasetError(f"case {ref['case_id']} belongs to a different split")
         try:
             profile, script, reference = (files[ref[k]] for k in ("profile", "script", "reference_spec"))
         except KeyError as exc:
@@ -81,9 +88,18 @@ def _validate_two_versions(cases: list[dict[str, Any]]) -> None:
         if not isinstance(versions, dict) or len(versions) != 2:
             raise DatasetError(f"{case['case_id']}: script versions must contain exactly two versions")
         projections = []
+        all_fact_ids = set(case["script"].get("facts", {}))
         for name, version in sorted(versions.items()):
             if not isinstance(version, dict) or not isinstance(version.get("responses"), list):
                 raise DatasetError(f"{case['case_id']}: malformed script version {name}")
-            projections.append(sorted((r.get("target"), tuple(sorted(r.get("triggers", []))), r.get("reply"), r.get("event_ref")) for r in version["responses"]))
+            normalized = [json.dumps({"target": r.get("target"), "triggers": sorted(r.get("question_patterns", r.get("triggers", []))),
+                                      "reply": r.get("reply"), "event_ref": r.get("event_ref")}, sort_keys=True, ensure_ascii=False)
+                          for r in version["responses"]]
+            revealed = set(version.get("opening_reveals", []))
+            for entry in version["responses"]:
+                revealed.update(entry.get("reveals", []))
+            if revealed != all_fact_ids:
+                raise DatasetError(f"{case['case_id']}: version {name} does not expose the same complete fact set")
+            projections.append((sorted(normalized), tuple(sorted(revealed))))
         if projections[0] != projections[1]:
             raise DatasetError(f"{case['case_id']}: two script versions do not preserve accessible information")
