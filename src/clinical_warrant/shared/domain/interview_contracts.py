@@ -191,6 +191,7 @@ class AgentTurnOutput:
     raw_output: str | None = None
     # Private diagnostic draft; never sent to the participant API.
     pre_control_output: str | None = None
+    checks: tuple[Mapping[str, Any], ...] = ()
 
 
 class InterviewAgent(Protocol):
