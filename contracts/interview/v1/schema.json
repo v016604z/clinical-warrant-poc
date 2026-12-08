@@ -64,7 +64,12 @@
           "type": "string"
         },
         "status": {
-          "type": "string"
+          "enum": [
+            "completed",
+            "received",
+            "failed",
+            "interrupted"
+          ]
         }
       },
       "required": [
@@ -144,7 +149,48 @@
         "time_precision",
         "reason"
       ],
-      "additionalProperties": false
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "status": {
+                "enum": [
+                  "known",
+                  "unknown",
+                  "declined",
+                  "not_applicable"
+                ]
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "source_refs": {
+                "minItems": 1
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "status": {
+                "const": "known"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "value": {
+                "not": {
+                  "type": "null"
+                }
+              }
+            }
+          }
+        }
+      ]
     },
     "question_unit": {
       "type": "object",
@@ -374,7 +420,8 @@
         "raw_output",
         "pre_control_output"
       ],
-      "additionalProperties": false
+      "additionalProperties": false,
+      "description": "INTERNAL ONLY. Contains diagnostics and usage; never serialize as a public HTTP response."
     },
     "create_request": {
       "type": "object",
@@ -549,7 +596,7 @@
           }
         },
         "end_reason": {
-          "type": "string"
+          "$ref": "#/$defs/end_reason"
         },
         "created_at": {
           "type": "string"
@@ -601,28 +648,43 @@
       "additionalProperties": false
     },
     "operation": {
-      "type": [
-        "object",
-        "null"
-      ],
-      "properties": {
-        "client_request_id": {
-          "type": "string"
+      "anyOf": [
+        {
+          "type": "object",
+          "properties": {
+            "client_request_id": {
+              "type": "string"
+            },
+            "status": {
+              "enum": [
+                "processing",
+                "succeeded",
+                "failed",
+                "interrupted"
+              ]
+            },
+            "attempts": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "error": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          },
+          "required": [
+            "client_request_id",
+            "status",
+            "attempts"
+          ],
+          "additionalProperties": false
         },
-        "status": {
-          "enum": [
-            "processing",
-            "succeeded",
-            "failed",
-            "interrupted"
-          ]
-        },
-        "attempts": {
-          "type": "integer",
-          "minimum": 0
+        {
+          "type": "null"
         }
-      },
-      "additionalProperties": true
+      ]
     },
     "session": {
       "type": "object",
@@ -657,7 +719,7 @@
         "facts": {
           "type": "array",
           "items": {
-            "type": "object"
+            "$ref": "#/$defs/fact_record"
           }
         },
         "operation": {
@@ -688,6 +750,25 @@
           }
         },
         "end_reason": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/end_reason"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "created_at": {
+          "type": "string"
+        },
+        "updated_at": {
+          "type": "string"
+        },
+        "stop_requested": {
+          "type": "boolean"
+        },
+        "summary_error": {
           "type": [
             "string",
             "null"
@@ -703,7 +784,7 @@
         "messages",
         "summary_status"
       ],
-      "additionalProperties": true
+      "additionalProperties": false
     },
     "handoff": {
       "type": "object",
@@ -733,7 +814,7 @@
         "summary",
         "reviews"
       ],
-      "additionalProperties": true
+      "additionalProperties": false
     },
     "run_config": {
       "type": "object",
@@ -946,6 +1027,166 @@
         "cases"
       ],
       "additionalProperties": true
+    },
+    "end_reason": {
+      "enum": [
+        "completed",
+        "participant_stop",
+        "round_limit",
+        "human_handoff",
+        "technical_failure",
+        "budget_exhausted"
+      ]
+    },
+    "inquiry": {
+      "type": "object",
+      "properties": {
+        "turn_id": {
+          "type": "string"
+        },
+        "text": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "turn_id",
+        "text"
+      ],
+      "additionalProperties": false
+    },
+    "fact_record": {
+      "type": "object",
+      "properties": {
+        "field_key": {
+          "type": "string"
+        },
+        "event_id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "status": {
+          "$ref": "#/$defs/fact_status"
+        },
+        "value": {},
+        "source_refs": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/source_ref"
+          }
+        },
+        "time_text": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "time_precision": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "reason": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "fact_id": {
+          "type": "string"
+        },
+        "revision": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "inquiries": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/inquiry"
+          }
+        },
+        "history": {
+          "type": "array",
+          "items": {
+            "type": "object"
+          }
+        }
+      },
+      "required": [
+        "field_key",
+        "event_id",
+        "status",
+        "value",
+        "source_refs",
+        "time_text",
+        "time_precision",
+        "reason",
+        "fact_id",
+        "revision",
+        "inquiries",
+        "history"
+      ],
+      "additionalProperties": false
+    },
+    "health": {
+      "type": "object",
+      "properties": {
+        "status": {
+          "const": "ok"
+        },
+        "contract_version": {
+          "const": "interview.v1"
+        },
+        "mode": {
+          "enum": [
+            "mock",
+            "live"
+          ]
+        }
+      },
+      "required": [
+        "status",
+        "contract_version",
+        "mode"
+      ],
+      "additionalProperties": false
+    },
+    "session_list": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/session"
+      }
     }
-  }
+  },
+  "anyOf": [
+    {
+      "$ref": "#/$defs/session"
+    },
+    {
+      "$ref": "#/$defs/handoff"
+    },
+    {
+      "$ref": "#/$defs/error"
+    },
+    {
+      "$ref": "#/$defs/health"
+    },
+    {
+      "$ref": "#/$defs/review"
+    },
+    {
+      "$ref": "#/$defs/create_request"
+    },
+    {
+      "$ref": "#/$defs/message_request"
+    },
+    {
+      "$ref": "#/$defs/finish_request"
+    },
+    {
+      "$ref": "#/$defs/review_request"
+    }
+  ]
 }
