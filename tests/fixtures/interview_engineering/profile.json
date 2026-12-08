@@ -1,1 +1,1 @@
-﻿{"case_id":"ENG-001","opening":"我想借用相機。","facts":{"item":"相機","date":"我忘了日期。","purpose":"我要拍社團活動。","second_event":"另一件事是想借投影機。"}}
+ {"version":"engineering-profile-v1","case_id":"ENG-001","opening":"HIDDEN_PROFILE_OPENING_SENTINEL","private_marker":"PROFILE_ONLY_SENTINEL"}

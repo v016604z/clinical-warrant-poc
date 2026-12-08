@@ -56,7 +56,10 @@ def load_dataset(root: str | Path) -> dict[str, Any]:
         wanted = expected["sha256"]
         if actual != wanted:
             raise DatasetError(f"sha256 mismatch: {relative}")
-        files[relative] = _json(path)
+        content = _json(path)
+        if not isinstance(content, dict) or content.get("version") != expected["version"]:
+            raise DatasetError(f"{relative}: content version does not match manifest file version")
+        files[relative] = content
     for key in ("task_policy", "knowledge_bundle"):
         ref = manifest.get(key)
         if not isinstance(ref, str) or ref not in files:
@@ -72,6 +75,9 @@ def load_dataset(root: str | Path) -> dict[str, Any]:
         except KeyError as exc:
             raise DatasetError(f"case references unhashed or missing file: {exc.args[0]}") from exc
         cases.append({"case_id": ref["case_id"], "profile": profile, "script": script, "reference_spec": reference})
+        if profile.get("case_id") != ref["case_id"]:
+            raise DatasetError(f"case {ref['case_id']}: profile case_id does not match manifest")
+        _validate_script(script, ref["case_id"])
     _validate_two_versions(cases)
     return {"root": root, "manifest": manifest, "files": files, "task_policy": files[manifest["task_policy"]],
             "knowledge_bundle": files[manifest["knowledge_bundle"]], "cases": cases,
@@ -83,23 +89,58 @@ def _validate_two_versions(cases: list[dict[str, Any]]) -> None:
     """If alternate scripts are supplied, their public facts and triggers must match."""
     for case in cases:
         versions = case["script"].get("versions")
-        if versions is None:
-            continue
-        if not isinstance(versions, dict) or len(versions) != 2:
-            raise DatasetError(f"{case['case_id']}: script versions must contain exactly two versions")
+        if not isinstance(versions, dict) or set(versions) != {"centralized", "distributed"}:
+            raise DatasetError(f"{case['case_id']}: script must contain centralized and distributed versions")
         projections = []
         all_fact_ids = set(case["script"].get("facts", {}))
         for name, version in sorted(versions.items()):
             if not isinstance(version, dict) or not isinstance(version.get("responses"), list):
                 raise DatasetError(f"{case['case_id']}: malformed script version {name}")
             normalized = [json.dumps({"target": r.get("target"), "triggers": sorted(r.get("question_patterns", r.get("triggers", []))),
-                                      "reply": r.get("reply"), "event_ref": r.get("event_ref")}, sort_keys=True, ensure_ascii=False)
+                                      "reply": r.get("reply"), "event_ref": r.get("event_ref"), "reveals": r.get("reveals"),
+                                      "requires_revealed": r.get("requires_revealed"), "correction_of": r.get("correction_of")},
+                                     sort_keys=True, ensure_ascii=False)
                           for r in version["responses"]]
             revealed = set(version.get("opening_reveals", []))
             for entry in version["responses"]:
                 revealed.update(entry.get("reveals", []))
             if revealed != all_fact_ids:
                 raise DatasetError(f"{case['case_id']}: version {name} does not expose the same complete fact set")
-            projections.append((sorted(normalized), tuple(sorted(revealed))))
+            projections.append(sorted(normalized))
         if projections[0] != projections[1]:
             raise DatasetError(f"{case['case_id']}: two script versions do not preserve accessible information")
+
+
+def _validate_script(script: Any, case_id: str) -> None:
+    if not isinstance(script, dict) or not isinstance(script.get("facts"), dict):
+        raise DatasetError(f"{case_id}: script needs a facts object")
+    facts = script["facts"]
+    allowed_statuses = {"known", "not_obtained", "unknown", "declined", "not_applicable", "unresolved"}
+    for fact_id, fact in facts.items():
+        if not isinstance(fact, dict) or fact.get("status") not in allowed_statuses or "value" not in fact:
+            raise DatasetError(f"{case_id}: invalid fact {fact_id}")
+    for version_name, version in (script.get("versions") or {}).items():
+        if not isinstance(version.get("opening"), str) or not version["opening"] or not isinstance(version.get("opening_reveals"), list):
+            raise DatasetError(f"{case_id}: invalid opening in {version_name}")
+        if not set(version["opening_reveals"]) <= set(facts):
+            raise DatasetError(f"{case_id}: unknown opening reveal in {version_name}")
+        entries = version.get("responses")
+        if not isinstance(entries, list):
+            raise DatasetError(f"{case_id}: responses must be a list in {version_name}")
+        ids: set[str] = set()
+        for entry in entries:
+            if (not isinstance(entry, dict) or not isinstance(entry.get("id"), str) or entry["id"] in ids
+                    or not isinstance(entry.get("target"), str) or not entry["target"]
+                    or not isinstance(entry.get("reply"), str) or not entry["reply"].strip()
+                    or not isinstance(entry.get("question_patterns"), list) or not entry["question_patterns"]
+                    or not all(isinstance(q, str) and q.strip() for q in entry["question_patterns"])
+                    or not isinstance(entry.get("reveals"), list)):
+                raise DatasetError(f"{case_id}: malformed or duplicate response in {version_name}")
+            ids.add(entry["id"])
+            if not set(entry["reveals"]) <= set(facts) or not set(entry.get("requires_revealed", [])) <= set(facts):
+                raise DatasetError(f"{case_id}: response references unknown fact in {version_name}")
+            if entry.get("correction_of") and entry["correction_of"] not in facts:
+                raise DatasetError(f"{case_id}: correction references unknown fact in {version_name}")
+            event_ref = entry.get("event_ref")
+            if event_ref is not None and (not isinstance(event_ref, dict) or not event_ref):
+                raise DatasetError(f"{case_id}: event_ref must be a public non-empty object in {version_name}")
