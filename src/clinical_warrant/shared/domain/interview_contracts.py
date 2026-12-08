@@ -39,6 +39,21 @@ class OperationStatus(str, Enum):
     INTERRUPTED = "interrupted"
 
 
+class MessageRole(str, Enum):
+    USER = "user"
+    ASSISTANT = "assistant"
+
+
+class SummarySection(str, Enum):
+    BASIC_DATA = "basic_data"
+    MAIN_NEEDS = "main_needs"
+    KNOWN_FACTS = "known_facts"
+    EDUCATION = "education"
+    INFORMATION_STATUS = "information_status"
+    HANDOFF = "handoff"
+    END_REASON = "end_reason"
+
+
 @dataclass(frozen=True)
 class SourceRef:
     kind: str  # dialogue / initial_metadata / reference
@@ -79,6 +94,28 @@ class FactUpdate:
 
 
 @dataclass(frozen=True)
+class InquiryRecord:
+    turn_id: str
+    text: str
+
+
+@dataclass(frozen=True)
+class FactRecord:
+    fact_id: str
+    field_key: str
+    event_id: str | None
+    status: FactStatus
+    value: Any
+    source_refs: tuple[SourceRef, ...]
+    revision: int
+    inquiries: tuple[InquiryRecord, ...] = ()
+    history: tuple[Mapping[str, Any], ...] = ()
+    time_text: str | None = None
+    time_precision: str | None = None
+    reason: str | None = None
+
+
+@dataclass(frozen=True)
 class QuestionUnit:
     text: str
     target: str
@@ -91,6 +128,25 @@ class SummaryClaim:
     section: str
     text: str
     source_refs: tuple[SourceRef, ...] = ()
+
+
+@dataclass(frozen=True)
+class SummarySnapshot:
+    summary_id: str
+    session_revision: int
+    claims: tuple[SummaryClaim, ...]
+    end_reason: str
+    created_at: str
+
+
+@dataclass(frozen=True)
+class ReviewRevision:
+    review_id: str
+    session_id: str
+    session_revision: int
+    based_on_summary: str | None
+    text: str
+    created_at: str
 
 
 @dataclass(frozen=True)

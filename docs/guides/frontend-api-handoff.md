@@ -1,6 +1,6 @@
 # 前端交接：訪談 API v1
 
-前綴 `/api/v1`。C01 固定以下契約；C05 完成路由後由整合者更新實作狀態。範例詳見 `contracts/interview/v1/examples.json`，完整欄位詳見 `schema.json`；勿僅依本頁猜測型別。
+前綴 `/api/v1`。C01 固定以下契約；C05 完成路由後由整合者更新實作狀態。每條路由的 request／status／response fixture 詳見 `contracts/interview/v1/http-examples.json`（含 processing、failed、interrupted），各資料型別範例見 `examples.json`，完整欄位詳見 `schema.json`；勿僅依本頁猜測型別。
 
 | 方法／路徑 | 用途 | 回應 |
 |---|---|---|
@@ -23,3 +23,5 @@ session.status：active、processing、stop_requested、finished；operation.sta
 mock 開發讀 examples.json；real 使用 `python -m clinical_warrant.interfaces.http --mode mock` 的離線伺服器，之後以 `--mode live` 切換真實模型，前端 wire format 相同。模型憑證只放後端。OpenAPI 在 `/openapi.json`（C05 起）。本輪不建立或修改 web。
 
 API 狀態紀錄：C01 僅契約與 mock 範例，尚無 HTTP 路由；C05／C12 交付時更新。
+
+公開回應只包含表列 session／handoff／review。`agent_output` 是內部 port，raw_output、pre_control_output、usage_records 不得回傳個案畫面。schema catalog 的 `$defs` 以明確 `$ref` 選取；根預設驗證公開 HTTP 物件。列表是 session 陣列，不另包 items；health 為 `{status:"ok",contract_version:"interview.v1",mode:"mock"}`。
