@@ -25,13 +25,17 @@ def test_hash_mismatch_is_rejected(tmp_path):
 
 def test_target_and_public_event_must_both_match_and_repeat_does_not_reveal_again():
     data = load_dataset(FIXTURE)["cases"][0]
-    participant = ScriptedParticipant(data["profile"], data["script"])
-    good_event = {"public_label": "借用相機"}
-    assert participant.reply("日期是哪一天？", "date", good_event).text == "我忘了日期。"
-    assert participant.reply("日期是哪一天？", "date", {"public_label": "第二件借用"}).ledger[-1]["outcome"] == "mapping_mismatch"
-    assert participant.reply("物品是什麼？", "item", good_event).text == "我想借相機。"
-    assert participant.reply("物品是什麼？", "item", good_event).ledger[-1]["outcome"] == "repeat_declined"
-    assert participant.reply("你幾歲？", "age", good_event).ledger[-1]["outcome"] == "mapping_unresolved"
+    participant = ScriptedParticipant(data["profile"], data["script"], "centralized")
+    visible = (type("M", (), {"text": data["script"]["versions"]["centralized"]["opening"], "turn_id": "opening"})(),)
+    good_event = {"public_label": "First item"}
+    assert participant.reply("which date?", "date_correction", good_event, assistant_text="which date?", visible_messages=visible).text.startswith("我不太確定")
+    assert participant.reply("correct the date", "date_correction", good_event, assistant_text="Please correct the date.", visible_messages=visible).text == "Correction: I first said Friday, but meant Thursday."
+    assert participant.reply("correct the date", "date_correction", {"public_label": "Second item"}, assistant_text="Please correct the date.", visible_messages=visible).text.startswith("我不太確定")
+    assert participant.ledger_snapshot()[-1]["outcome"] == "mapping_mismatch"
+    assert participant.reply("which item?", "item", good_event, assistant_text="which item?", visible_messages=visible).text == "I want to borrow a camera."
+    assert participant.reply("which item?", "item", good_event, assistant_text="which item?", visible_messages=visible).text.startswith("這個部分")
+    assert participant.reply("how old are you?", "age", good_event, assistant_text="how old are you?", visible_messages=visible).text.startswith("我不太確定")
+    assert participant.ledger_snapshot()[-1]["outcome"] == "mapping_unresolved"
 
 
 def test_versions_are_checked_for_equal_accessible_information(tmp_path):
@@ -39,7 +43,7 @@ def test_versions_are_checked_for_equal_accessible_information(tmp_path):
         (tmp_path / p.name).write_bytes(p.read_bytes())
     script_path = tmp_path / "script.json"
     script = json.loads(script_path.read_text(encoding="utf-8-sig"))
-    script["versions"]["分散"]["responses"][0]["reply"] = "不同答案"
+    script["versions"]["distributed"]["responses"][0]["reply"] = "different answer"
     script_path.write_text(json.dumps(script, ensure_ascii=False), encoding="utf-8")
     manifest = json.loads((tmp_path / "manifest.json").read_text(encoding="utf-8-sig"))
     import hashlib
