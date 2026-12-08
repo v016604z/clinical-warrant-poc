@@ -42,11 +42,16 @@ class InterviewState:
     def record_inquiries(self, field_key: str, event_id: str | None, turn_id: str, questions: tuple[str, ...] | list[str]) -> "InterviewState":
         from dataclasses import replace
         facts = list(self.facts)
+        additions = tuple(Inquiry(turn_id, text) for text in questions if text.strip())
         for index, fact in enumerate(facts):
             if fact.field_key == field_key and fact.event_id == event_id:
-                additions = tuple(Inquiry(turn_id, text) for text in questions if text.strip())
                 facts[index] = replace(fact, inquiries=(*fact.inquiries, *additions))
                 break
+        else:
+            if additions:
+                import uuid
+                facts.append(Fact(field_key, event_id,
+                    FactRevision(FactStatus.NOT_OBTAINED, None, ()), (), str(uuid.uuid4()), 1, additions))
         return InterviewState(self.session_id, tuple(facts))
 
     def apply(self, updates: tuple[FactUpdate, ...] | list[FactUpdate]) -> "InterviewState":
@@ -67,6 +72,8 @@ class InterviewState:
                 facts.append(Fact(update.field_key, update.event_id, candidate, (), str(uuid.uuid4()), 1, ()))
                 continue
             old = facts[index]
+            if update.status is FactStatus.NOT_OBTAINED and not update.correction:
+                continue
             if old.current.status is FactStatus.UNRESOLVED and not update.correction:
                 facts[index] = Fact(old.field_key, old.event_id, old.current, old.history, old.fact_id,
                                     old.revision, old.inquiries)

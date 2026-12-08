@@ -39,3 +39,13 @@ def test_inquiry_requires_explicit_asked_question_and_unresolved_needs_correctio
     assert still_unresolved.facts[0].current.status is FactStatus.UNRESOLVED
     corrected = still_unresolved.apply([FactUpdate("time", "event", FactStatus.KNOWN, "fall", source_refs=(source,), correction=True)])
     assert corrected.facts[0].current.value == "fall"
+
+
+def test_not_obtained_does_not_erase_known_and_questions_create_not_obtained_fact():
+    source = SourceRef("dialogue", "turn-1", "May")
+    state = InterviewState("s").apply([FactUpdate("date", "event", FactStatus.KNOWN, "May", source_refs=(source,))])
+    state = state.apply([FactUpdate("date", "event", FactStatus.NOT_OBTAINED)])
+    assert state.facts[0].current.value == "May"
+    asked = InterviewState("s").record_inquiries("purpose", "event", "assistant-1", ["What was the purpose?"])
+    assert asked.facts[0].current.status is FactStatus.NOT_OBTAINED
+    assert asked.facts[0].inquiries[0].turn_id == "assistant-1"
