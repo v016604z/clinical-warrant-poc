@@ -405,6 +405,12 @@
             "string",
             "null"
           ]
+        },
+        "checks": {
+          "type": "array",
+          "items": {
+            "type": "object"
+          }
         }
       },
       "required": [
@@ -418,7 +424,8 @@
         "fact_updates",
         "summary_claims",
         "raw_output",
-        "pre_control_output"
+        "pre_control_output",
+        "checks"
       ],
       "additionalProperties": false,
       "description": "INTERNAL ONLY. Contains diagnostics and usage; never serialize as a public HTTP response."
