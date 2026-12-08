@@ -95,7 +95,7 @@ class MockInterviewAgent:
         dialogue_refs = tuple(SourceRef("dialogue", message.turn_id, message.text) for message in visible)
         metadata_refs = tuple(
             SourceRef("initial_metadata", key, str(context.initial_metadata[key]),
-                      str(context.initial_metadata["version"]) if context.initial_metadata.get("version") is not None else None)
+                      str(context.initial_metadata.get("version", "initial.v1")))
             for key in ("anonymous_id", "self_gender") if context.initial_metadata.get(key) is not None
         )
         source_text = "；".join(message.text for message in visible) or "尚無對話內容"

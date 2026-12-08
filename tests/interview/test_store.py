@@ -1,6 +1,7 @@
 import pytest
 import hashlib
 import sqlite3
+from concurrent.futures import ThreadPoolExecutor
 
 from clinical_warrant.modules.interview.infrastructure.sqlite_repository import InterviewRepository, RevisionConflict
 
@@ -56,4 +57,48 @@ def test_restart_marks_processing_operation_interrupted_in_session(tmp_path):
 def test_store_creates_parent_directory(tmp_path):
     repo = InterviewRepository(str(tmp_path / "nested" / "new" / "demo.sqlite3"))
     assert (tmp_path / "nested" / "new" / "demo.sqlite3").exists()
+    repo.close()
+
+
+def test_reserved_model_attempt_survives_restart_and_counts_toward_budget(tmp_path):
+    path = tmp_path / "interview.sqlite3"
+    repo = InterviewRepository(str(path))
+    repo.save_session({"session_id": "s", "revision": 0, "messages": [], "status": "active",
+                       "engine_calls": 0})
+    repo.reserve_attempt("s", "respond", 1, "test-model")
+    repo.close()
+
+    recovered = InterviewRepository(str(path))
+    assert recovered.usage_count("s") == 1
+    assert recovered.list_usage("s")[0]["status"] == "interrupted"
+    session = recovered.get_session("s")
+    assert session["engine_calls"] == 1
+    recovered.close()
+
+
+def test_concurrent_review_commit_has_one_winner_and_no_orphan_processing_operation(tmp_path):
+    repo = InterviewRepository(str(tmp_path / "review-race.sqlite3"))
+    session = {"session_id": "s", "revision": 0, "messages": [], "status": "active", "reviews": []}
+    repo.save_session(session)
+
+    def commit(request_id):
+        review = {"review_id": request_id, "session_id": "s", "text": request_id}
+        updated = {**session, "revision": 1, "reviews": [review],
+                   "operation": {"client_request_id": request_id, "status": "succeeded"}}
+        repo.save_review_revision(updated, 0, review, request_id, request_id)
+        return request_id
+
+    def attempt(request_id):
+        try:
+            return commit(request_id)
+        except RevisionConflict:
+            return None
+
+    with ThreadPoolExecutor(max_workers=2) as pool:
+        results = list(pool.map(attempt, ("r1", "r2")))
+    winner = next(value for value in results if value is not None)
+    loser = "r2" if winner == "r1" else "r1"
+    assert repo.get_operation(winner)["status"] == "succeeded"
+    assert repo.get_operation(loser) is None
+    assert repo.get_session("s")["reviews"][0]["review_id"] == winner
     repo.close()

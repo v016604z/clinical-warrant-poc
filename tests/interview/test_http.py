@@ -42,6 +42,23 @@ def test_http_create_message_finish_review_and_export(tmp_path):
     repo.close()
 
 
+def test_review_is_rejected_while_session_is_processing(tmp_path):
+    repo = InterviewRepository(str(tmp_path / "processing-review.sqlite3"))
+    client = TestClient(create_app(repository=repo), raise_server_exceptions=False)
+    created = client.post("/api/v1/sessions", json={"client_request_id": "create", "expected_revision": 0,
+        "anonymous_id": "anon", "self_gender": "unspecified"}).json()
+    session = repo.get_session(created["session_id"])
+    session["status"] = "processing"
+    repo.save_session(session, expected_revision=0)
+    response = client.post(f"/api/v1/sessions/{created['session_id']}/reviews", json={
+        "client_request_id": "review", "expected_revision": 0, "session_revision": 0,
+        "based_on_summary": None, "text": "review"})
+    assert response.status_code == 409
+    assert response.json()["error"]["code"] == "operation_in_progress"
+    assert repo.get_operation("review") is None
+    repo.close()
+
+
 def test_api_budget_exhaustion_finalizes_once_without_committing_candidate_facts(tmp_path):
     class Agent:
         def respond(self, _context):

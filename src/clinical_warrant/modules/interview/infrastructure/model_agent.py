@@ -1,7 +1,6 @@
 """Model-backed interview agents. The Responses adapter is injected by bootstrap."""
 from __future__ import annotations
 
-import hashlib
 import json
 import uuid
 from dataclasses import replace
@@ -19,6 +18,7 @@ from clinical_warrant.modules.interview.application.agents import (
     prompt_digest,
 )
 from clinical_warrant.modules.interview.domain.policy import RuleEvaluation, evaluate_rule
+from clinical_warrant.modules.interview.domain.event_refs import event_id_for_ref
 from clinical_warrant.modules.interview.domain.state import InterviewState
 from clinical_warrant.shared.domain.interview_contracts import (
     AgentTurnOutput,
@@ -381,10 +381,7 @@ class ModelInterviewAgent:
 
     @staticmethod
     def _event_id(event_ref: Any) -> str | None:
-        if not isinstance(event_ref, Mapping):
-            return None
-        encoded = json.dumps(dict(event_ref), sort_keys=True, ensure_ascii=False, separators=(",", ":"))
-        return "event-" + hashlib.sha256(encoded.encode("utf-8")).hexdigest()[:16]
+        return event_id_for_ref(event_ref)
 
     def _source_ref(self, value: Any, context: VisibleContext) -> SourceRef:
         if not isinstance(value, Mapping):
@@ -404,10 +401,12 @@ class ModelInterviewAgent:
             actual = self._text(context.initial_metadata[ref.source_id])
             if ref.quote not in actual:
                 raise ValueError("initial_metadata quote must be present in its cited field")
-            version = context.initial_metadata.get("version")
-            if version is not None and ref.version != str(version):
+            version = context.initial_metadata.get("version", "initial.v1")
+            if not ref.version or ref.version != str(version):
                 raise ValueError("initial_metadata version mismatch")
         else:
+            if not ref.version:
+                raise ValueError("reference source version is required")
             if not self._reference_quote_exists(ref, context):
                 raise ValueError("reference source id/version/quote is not in the visible knowledge bundle")
         return ref
@@ -515,8 +514,21 @@ class ModelInterviewAgent:
 
     @staticmethod
     def _claim_text_supported(text: str, ref: SourceRef, source: Mapping[str, Any]) -> bool:
-        template = source.get("template")
-        return text in ref.quote or isinstance(template, str) and bool(template) and text in template
+        # A quote identifies a source location; it is not permission to rewrite
+        # or truncate that source. Accept only a complete public statement or
+        # the exact approved template so negations and conditions cannot be
+        # removed by selecting a convenient substring.
+        statements = [source.get(key) for key in ("template", "text", "content", "statement", "excerpt")]
+        if not any(isinstance(statement, str) and statement.strip() == text.strip()
+                   for statement in statements):
+            return False
+        limitations = source.get("limitations", [])
+        if limitations is None:
+            limitations = []
+        if not isinstance(limitations, list) or any(not isinstance(item, str) or not item.strip()
+                                                     for item in limitations):
+            return False
+        return all(item in text for item in limitations)
 
     def _supported_handoff(self, item: Mapping[str, Any], context: VisibleContext) -> bool:
         refs = item.get("source_refs", [])
