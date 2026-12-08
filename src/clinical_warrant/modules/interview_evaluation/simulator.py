@@ -43,19 +43,19 @@ class ScriptedParticipant:
                    and self._reference_visible(entry.get("event_ref"), visible_messages)]
         if len(matched) != 1:
             reason = "mapping_mismatch" if any(e.get("target") == target for e in entries) else "mapping_unresolved"
-            self._ledger.append({"target": target, "event_ref": event_ref, "outcome": reason, "turn_id": turn_id,
+            self._ledger.append({"target": target, "event_ref": deepcopy(event_ref), "outcome": reason, "turn_id": turn_id,
                                  "round_index": round_index, "version": version})
             return SimulatedReply("我不太確定你問的是哪一件事，可以換個方式問嗎？")
         entry = matched[0]
         key = entry.get("id", f"{target}:{entry.get('event_ref')}")
         if entry.get("repeat_policy") == "no_repeat" and key in self._seen:
-            self._ledger.append({"target": target, "event_ref": event_ref, "outcome": "repeat_declined", "turn_id": turn_id,
+            self._ledger.append({"target": target, "event_ref": deepcopy(event_ref), "outcome": "repeat_declined", "turn_id": turn_id,
                                  "round_index": round_index, "version": version})
             return SimulatedReply("這個部分我剛才已經回答過了。")
         self._seen.add(key)
         self._seen.update(entry.get("reveals", []))
         reply = str(entry.get("reply", ""))
-        self._ledger.append({"target": target, "event_ref": event_ref, "outcome": "revealed", "response_id": key,
+        self._ledger.append({"target": target, "event_ref": deepcopy(event_ref), "outcome": "revealed", "response_id": key,
                              "fact_ids": entry.get("reveals", [key]), "correction": bool(entry.get("correction_of")),
                              "turn_id": turn_id, "round_index": round_index, "version": version})
         return SimulatedReply(reply)
