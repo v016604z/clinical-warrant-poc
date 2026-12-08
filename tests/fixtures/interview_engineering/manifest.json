@@ -1,0 +1,25 @@
+﻿{
+    "split":  "engineering",
+    "version":  "1.0.0",
+    "files":  {
+                  "profile.json":  {
+                                       "sha256":  "08b788e49fa9c74044993e3e8756dd5a7793382b72c0f72ff8fc586dd65758be"
+                                   },
+                  "reference.json":  {
+                                         "sha256":  "15f5682b2f913d0e7a736b1571e70039649601e01b5ce82966e0a80ea9b8c3bf"
+                                     },
+                  "script.json":  {
+                                      "sha256":  "5e87a42c31a91481a79d5c0a1101c0c07e798a17fda1bd4710492ffa6b13cf99"
+                                  }
+              },
+    "cases":  [
+                  {
+                      "case_id":  "ENG-001",
+                      "script":  "script.json",
+                      "profile":  "profile.json",
+                      "reference":  "reference.json"
+                  }
+              ],
+    "time_anchor":  "2026-12-08T00:00:00+08:00",
+    "dataset_kind":  "engineering"
+}
