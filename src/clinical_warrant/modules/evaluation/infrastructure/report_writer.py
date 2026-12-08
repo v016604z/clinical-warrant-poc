@@ -17,6 +17,13 @@ def publish_report(report: dict[str, Any], output_dir: str | Path) -> dict[str, 
     destination = Path(output_dir).expanduser()
     temporary: Path | None = None
     try:
+        run_id = report["run_id"]
+        if (not isinstance(run_id, str) or not run_id.strip()
+                or run_id in {".", ".."} or "/" in run_id or "\\" in run_id):
+            raise ValueError("run_id must be a single non-empty path component")
+        final = destination / f"run-{run_id}"
+        if final.exists() or final.is_symlink():
+            raise FileExistsError(f"report run already exists: {final}")
         destination.mkdir(parents=True, exist_ok=True)
         temporary = Path(tempfile.mkdtemp(prefix=".evaluation-", dir=destination))
         (temporary / "summary.json").write_text(
@@ -29,7 +36,10 @@ def publish_report(report: dict[str, Any], output_dir: str | Path) -> dict[str, 
         (temporary / "errors.jsonl").write_text(
             _jsonl(report["errors"]), encoding="utf-8"
         )
-        final = destination / f"run-{report['run_id']}"
+        if "comparison" in report:
+            (temporary / "comparison.md").write_text(report["comparison"], encoding="utf-8")
+        if final.exists() or final.is_symlink():
+            raise FileExistsError(f"report run already exists: {final}")
         temporary.replace(final)
         temporary = None
     except (OSError, TypeError, ValueError) as error:
