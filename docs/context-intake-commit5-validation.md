@@ -30,7 +30,7 @@ pytest 支援以位置參數指定測試模組或 node ID；`-q` 縮減輸出，
 
 最近一次指定離線回歸的結果為 **152 passed、4 skipped、exit code 0**。四個 skip 分別是 `test_openai_api_structured_output_smoke`、`test_real_openai_extractor_smoke`、`test_real_openai_orchestrator_sqlite_smoke` 與 `test_real_openai_extractor_accepts_generic_event_schema`。只有明確設定對應 opt-in 旗標才會發送 API 請求。此數字僅對應上列測試檔，不是全套 pytest 的結果。
 
-最後一次較完整的 Warrant/分類/Context Intake 回歸為 **216 passed、5 skipped、exit code 0**。全套 `python -m pytest -q --tb=short` 結果為 **565 passed、6 skipped、8 failed、16 errors、exit code 1**。失敗及錯誤屬於此階段以外的既有 CDC/KB 資料路徑問題（舊路徑 `src/clinical_warrant/data/tw_cdc_hiv_qa` 不存在），以及 `src/clinical_warrant/data/__init__.py` 的 BOM 導致 architecture 測試 SyntaxError；Commit 5 沒有修改這些路徑或檔案。請勿把全套失敗歸因於 synthetic runner，也勿把全套結果描述為通過。
+最後一次較完整的 Warrant/分類/Context Intake 回歸為 **216 passed、5 skipped、exit code 0**。當時全套 `python -m pytest -q --tb=short` 結果為 **565 passed、6 skipped、8 failed、16 errors、exit code 1**。失敗及錯誤屬於此階段以外的既有 CDC/KB 資料路徑問題（舊路徑 `src/clinical_warrant/data/tw_cdc_hiv_qa` 不存在），以及 `src/clinical_warrant/data/__init__.py` 的 BOM 導致 architecture 測試 SyntaxError；Commit 5 沒有修改這些路徑或檔案。這是較早階段的不同測試集合；後續全套結果見[window-period PoC 驗收記錄](results/window-period-poc/validation.md)，請勿混用測試數字、把全套失敗歸因於 synthetic runner，或將任一結果描述為另一集合的通過。
 
 ## 真實 API opt-in 與預算
 
@@ -51,3 +51,7 @@ pytest 支援以位置參數指定測試模組或 node ID；`-q` 縮減輸出，
 - **臨床效能**：本階段沒有臨床研究、臨床專家逐筆裁定或安全性評估。Coverage 是資料欄位的完成程度，不是醫療證據充分性，也不能證明建議安全或正確。
 
 任何 fixture、Fake 或分類指標均不得宣稱系統已完成醫療驗證。
+
+## 2026-11-23 歷史環境檢查
+
+當日記錄的 `py -3` 驗收命令因找不到 Python 而以 exit 112 受阻；`wsl.exe --list --quiet` 回報 `Wsl/EnumerateDistros/Service/E_ACCESSDENIED`，因此沒有執行 pytest、`intake demo` 或 `intake evaluate`。這是當時的環境紀錄，不代表目前環境狀態。當日 PowerShell 靜態檢查確認 12 種常見 SQLite／sidecar 檔名被 `.gitignore` 忽略，列出的資料庫副檔名與 sidecar 檔案未出現在 `git ls-files`；該檢查不涵蓋提交歷史或所有自訂副檔名。

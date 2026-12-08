@@ -36,3 +36,5 @@ finally {
 此命令只執行一個最多包含路由及抽取兩次請求的測試。另一個測試名稱為 `test_real_openai_extractor_accepts_generic_event_schema`。此 smoke 是工程整合檢查，不是品質或臨床評估。另一個旗標 `RUN_CONTEXT_INTAKE_OPENAI_SMOKE=1` 會執行 `test_real_openai_extractor_smoke`，其內容涉及 HIV 暴露；未取得健康情境外傳明確同意前不可啟用。Repo 不會強制美元上限，應在 provider 設定預算並於執行後檢查用量。
 
 本專案目前未獲授權將健康情境送往外部 API；文件列出 opt-in 方法不表示已執行或已取得同意。
+
+Context Intake 逐輪建立 API 請求，只送出當輪訊息及該用例所需的 Category、已知欄位或精簡 Session 摘要；Responses API 請求設定 `store=false`，多輪狀態由本機 service／SQLite 管理，不使用 OpenAI 儲存的回應狀態延續對話。此為本專案請求設定，不代表對提供者其他資料處理或保留政策的保證。

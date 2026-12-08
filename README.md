@@ -93,9 +93,9 @@ Commit 5 的 synthetic SQLite 端到端 runner、可重現命令、報告欄位�
 
 `demo` 將逐輪輸出與指標印到 stdout，不寫檔；`evaluate` 在輸出目錄建立不可覆寫的 `run-*` 子目錄，內含 `summary.json`、`predictions.jsonl`、`errors.jsonl`。評估指標是 fixture 標註下的抽取 exact match、嚴格型別狀態欄位正確率、重複待答次數、更正前後值與各 Case / Category Coverage，只用於離線流程契約檢查。執行環境若尚未安裝本專案，請先依上方開發步驟建立 `.venv` 並安裝套件。
 
-較早一次離線 fixture 驗收記錄的環境沒有可用 Python runtime，當時未能執行模擬評估；詳情見[驗收紀錄](docs/context-intake-correction-validation.md)。該紀錄只描述當次離線驗收環境，不代表即時對話 CLI 的驗證狀態。
+較早一次離線 fixture 驗收曾受當時 Python／WSL 環境限制；日期、受阻命令與 SQLite 檔案忽略檢查見[Commit 5 驗收文件的歷史環境記錄](docs/context-intake-commit5-validation.md#2026-11-23-歷史環境檢查)。該記錄不代表目前 Python 環境或即時對話 CLI 的驗證狀態。
 
-舊 Registry 版本且仍有 Active Category 的 Session 不可直接以新版 Registry 恢復；保留資料需配對舊 Registry，或另行審查 migration。Commit C 的本輪命令、環境與未執行項目記錄見[驗收紀錄](docs/context-intake-correction-validation.md)。
+舊 Registry 版本且仍有 Active Category 的 Session 不可直接以新版 Registry 恢復；保留資料需配對舊 Registry，或另行審查 migration。相關相容性限制見[功能規格](docs/context-intake-spec.md)及[架構文件](docs/architecture.md)。
 
 CDC 愛滋公開問答的蒐集範圍、執行方式、原始快照與資料使用限制見[資料蒐集說明](docs/data-collection.md)。
 
