@@ -51,3 +51,9 @@ def test_restart_marks_processing_operation_interrupted_in_session(tmp_path):
     assert recovered.get_operation("req")["status"] == "interrupted"
     assert recovered.get_session("s")["operation"]["status"] == "interrupted"
     recovered.close()
+
+
+def test_store_creates_parent_directory(tmp_path):
+    repo = InterviewRepository(str(tmp_path / "nested" / "new" / "demo.sqlite3"))
+    assert (tmp_path / "nested" / "new" / "demo.sqlite3").exists()
+    repo.close()
