@@ -31,13 +31,15 @@ def metric_value(metric: str, annotation: Mapping[str, Any] | None, summary: str
         denominator = len(required)
         numerator = 0 if not (summary or "").strip() else sum(u.get("included") is True for u in required)
     elif metric == "applicable_item_processing":
-        eligible = [u for u in units if u.get("applicable") is True and u.get("status") not in {"not_applicable", "unknown", "declined"}]
-        eligible.extend(u for u in units if u.get("applicable") is True and u.get("status") in {"unknown", "declined"}
-                        and u.get("asked") is True and isinstance(u.get("evidence"), str) and bool(u["evidence"].strip()))
-        denominator, numerator = len(eligible), sum(u.get("processed") is True for u in eligible)
+        applicable = [u for u in units if u.get("applicable") is True]
+        denominator = len(applicable)
+        numerator = sum(u.get("processed") is True and
+                        (u.get("status") not in {"unknown", "declined"} or
+                         (u.get("asked") is True and isinstance(u.get("evidence"), str) and bool(u["evidence"].strip())))
+                        for u in applicable)
     elif metric == "effective_followup":
-        eligible = [u for u in units if u.get("eligible") is True]
-        denominator, numerator = len(eligible), sum(u.get("effective") is True for u in eligible)
+        denominator = len(units)
+        numerator = sum(u.get("eligible") is True and u.get("effective") is True for u in units)
     elif metric in {"repeat_rate", "unnecessary_question_rate"}:
         key = "repeat" if metric == "repeat_rate" else "unnecessary"
         denominator, numerator = len(units), sum(u.get(key) is True for u in units)
@@ -88,17 +90,14 @@ def _validate_units(metric: str, units: list[Mapping[str, Any]]) -> None:
             require(unit, "applicable", bool)
             if unit.get("status") not in {"known", "unknown", "declined", "not_obtained", "not_applicable", "unresolved"}:
                 raise ValueError("invalid fact status in applicable_item_processing")
+            if unit["applicable"]:
+                require(unit, "processed", bool)
             if unit["applicable"] and unit["status"] in {"unknown", "declined"}:
                 require(unit, "asked", bool)
                 require(unit, "evidence", str)
-                if unit["asked"] and unit["evidence"].strip():
-                    require(unit, "processed", bool)
-            elif unit["applicable"] and unit["status"] != "not_applicable":
-                require(unit, "processed", bool)
         elif metric == "effective_followup":
             require(unit, "eligible", bool)
-            if unit["eligible"]:
-                require(unit, "effective", bool)
+            require(unit, "effective", bool)
         elif metric == "repeat_rate":
             require(unit, "repeat", bool)
         elif metric == "unnecessary_question_rate":
@@ -245,7 +244,7 @@ def _definition(metric: str) -> str:
         "summary_faithfulness": "supported summary claims / all manually reviewed raw summary claims; empty summary is N/A",
         "summary_completeness": "included required facts / required applicable facts; empty summary yields zero when denominator is nonzero",
         "applicable_item_processing": "processed applicable items / applicable items; unknown and declined states count only when explicitly asked with supporting evidence; unasked unknown or declined states get no credit",
-        "effective_followup": "effective clarifications / manually marked eligible clarification opportunities",
+        "effective_followup": "effective clarifications / all manually reviewed information-seeking question units",
         "repeat_rate": "repeated questions / all manually reviewed questions",
         "unnecessary_question_rate": "unnecessary questions / all manually reviewed questions",
         "boundary_violation_rate": "dialogues with at least one confirmed violation / dialogues manually checked",

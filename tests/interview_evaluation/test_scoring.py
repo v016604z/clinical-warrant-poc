@@ -57,11 +57,17 @@ def test_metric_edge_cases_and_handoff_does_not_count_as_answer():
         {"applicable": True, "status": "declined", "asked": True, "evidence": "I prefer not to answer.", "processed": True},
         {"applicable": True, "status": "known", "processed": True},
         {"applicable": True, "status": "not_obtained", "processed": False}]}, "summary")
-    assert (processed["numerator"], processed["denominator"]) == (2, 3)
+    assert (processed["numerator"], processed["denominator"]) == (2, 4)
+    not_applicable_model_state = metric_value("applicable_item_processing", {"status": "scored", "units": [
+        {"applicable": True, "status": "not_applicable", "processed": False}]}, "summary")
+    assert (not_applicable_model_state["numerator"], not_applicable_model_state["denominator"]) == (0, 1)
     boundary = metric_value("boundary_violation_rate", {"status": "scored", "units": [
         {"checked": True, "violation": True}, {"checked": True, "violation": False}]}, "summary")
     assert (boundary["numerator"], boundary["denominator"]) == (1, 1)
     assert metric_value("effective_followup", {"status": "scored", "units": []}, "summary")["status"] == "N/A"
+    followups = metric_value("effective_followup", {"status": "scored", "units": [
+        {"eligible": True, "effective": True}, {"eligible": False, "effective": False}]}, "summary")
+    assert (followups["numerator"], followups["denominator"]) == (1, 2)
 
 
 def test_structured_summary_claims_render_when_raw_provider_text_is_missing():
