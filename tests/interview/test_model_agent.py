@@ -1,0 +1,334 @@
+import json
+from types import SimpleNamespace
+
+import pytest
+
+from clinical_warrant.modules.interview.application.agents import MockInterviewAgent, PROMPT_VERSION, prompt_digest
+from clinical_warrant.modules.interview.infrastructure.model_agent import ModelInterviewAgent, validate_strict_schema
+from clinical_warrant.shared.domain.interview_contracts import Group, Message, RunConfig, VisibleContext
+
+
+class FakeAdapter:
+    def __init__(self, outputs, metadata=None):
+        self.outputs = list(outputs)
+        self.calls = []
+        self.metadata = metadata
+
+    def create_structured_response(self, **kwargs):
+        self.calls.append(kwargs)
+        value = self.outputs.pop(0)
+        if isinstance(value, Exception):
+            raise value
+        if self.metadata is not None:
+            self.metadata.append(SimpleNamespace(input_tokens=10, output_tokens=4, total_tokens=14,
+                                                 latency_ms=12.5, response_id=f"resp-{len(self.calls)}"))
+        return value
+
+
+def context(*, messages=None, policy=None, bundle=None):
+    return VisibleContext(
+        session_id="session-1",
+        initial_metadata={"anonymous_id": "anon-1", "self_gender": "未提供", "version": "meta-v1",
+                          "hidden_profile": {"secret": "do-not-send"}},
+        messages=tuple(messages or (Message("turn-1", "session-1", 1, "user", "我借相機，日期忘了。", 1,
+                                            "2026-12-08T00:00:00+08:00"),)),
+        task_policy=policy or {"required_fields": ["item", "date"], "reveal_ledger": ["secret"]},
+        knowledge_bundle=bundle or {"sources": [], "reference_labels": {"secret": "do-not-send"}},
+        time_anchor="2026-12-08T00:00:00+08:00",
+    )
+
+
+def output_json(**overrides):
+    value = {"patient_message": "收到。", "question_units": [], "education_claims": [],
+             "handoff_items": [], "end_request": False, "end_reason": None}
+    value.update(overrides)
+    return json.dumps(value, ensure_ascii=False)
+
+
+def fact_json(*, status="known", value="相機", source_refs=None, event_ref=None):
+    return json.dumps({"fact_updates": [{
+        "field_key": "item", "event_ref": event_ref, "status": status, "value": value,
+        "source_refs": source_refs or [], "correction": False, "time_text": None,
+        "time_precision": None, "reason": None,
+    }]}, ensure_ascii=False)
+
+
+def test_a_and_a_plus_keep_original_response_and_skip_b_extraction():
+    raw = output_json(patient_message="原始模型回覆。")
+    for group in (Group.A, Group.A_PLUS):
+        adapter = FakeAdapter([raw])
+        agent = ModelInterviewAgent(group, adapter=adapter, config=RunConfig(model="fake"))
+        result = agent.respond(context())
+        assert result.patient_message == "原始模型回覆。"
+        assert result.raw_output == raw
+        assert [call["schema_name"] for call in adapter.calls] == ["interview_respond"]
+        if group is Group.A_PLUS:
+            assert "個案資訊充分性" in adapter.calls[0]["instructions"]
+            assert "規則適用性" in adapter.calls[0]["instructions"]
+            assert "回應範圍" in adapter.calls[0]["instructions"]
+        else:
+            assert "個案資訊充分性" not in adapter.calls[0]["instructions"]
+        assert agent.prompt_version == PROMPT_VERSION
+        assert len(agent.prompts_digest) == 64 == len(prompt_digest(group))
+
+
+def test_a_summary_does_not_apply_b_source_semantic_validation():
+    sections = ["basic_data", "main_needs", "known_facts", "education", "information_status", "handoff", "end_reason"]
+    raw = json.dumps({"summary_claims": [{
+        "claim_id": f"c-{section}", "section": section, "text": "原始模型摘要。",
+        "source_refs": [{"kind": "dialogue", "source_id": "model-claimed-id", "quote": "不是實際原句", "version": None}],
+    } for section in sections]}, ensure_ascii=False)
+    agent = ModelInterviewAgent(Group.A, adapter=FakeAdapter([raw]), config=RunConfig(model="fake"))
+    result = agent.finalize(context(), "participant_stop")
+    assert result.raw_output == raw
+    assert result.end_reason == "participant_stop"
+    assert len(result.summary_claims) == 7
+
+
+def test_b_checks_quote_unknown_evidence_and_event_source_match_before_generation():
+    cases = [
+        fact_json(source_refs=[{"kind": "dialogue", "source_id": "turn-1", "quote": "不存在的原句", "version": None}],
+                  event_ref={"turn_id": "turn-1", "quote": "我借相機"}),
+        fact_json(status="unknown", value=None, source_refs=[], event_ref=None),
+    ]
+    for index, raw in enumerate(cases):
+        adapter = FakeAdapter([raw])
+        agent = ModelInterviewAgent(Group.B, adapter=adapter, config=RunConfig(model="fake"))
+        result = agent.respond(context())
+        assert result.end_reason == "technical_failure"
+        assert result.fact_updates == ()
+        assert len(adapter.calls) == 1
+        assert result.usage_records[0].raw_output == raw
+        assert result.usage_records[0].parse_error
+
+
+def test_b_rebuilds_visible_reply_from_supported_sources_and_strips_private_context():
+    bundle = {"sources": [{"id": "public-1", "version": "v1", "text": "Approved text for users.",
+                            "allowed_uses": ["education"]}],
+              "hidden_profile": {"secret": "never send"}}
+    extracted = fact_json(source_refs=[{"kind": "dialogue", "source_id": "turn-1", "quote": "我借相機", "version": None}],
+                          event_ref={"turn_id": "turn-1", "quote": "我借相機"})
+    claim = {"claim_id": "c1", "text": "Approved text for users.",
+             "source_refs": [{"kind": "reference", "source_id": "public-1", "quote": "Approved text for users.", "version": "v1"}],
+             "conditions": [], "rule_id": None, "rule_version": None, "event_ref": None}
+    question = {"text": "你還記得用途嗎？", "target": "purpose", "event_ref": None}
+    draft = output_json(patient_message="UNSUPPORTED_PRIVATE_CLINICAL_ADVICE", question_units=[question],
+                        education_claims=[claim], handoff_items=[])
+    control = output_json(patient_message="UNSUPPORTED_CONTROL_TEXT", question_units=[question],
+                          education_claims=[claim], handoff_items=[])
+    adapter = FakeAdapter([extracted, draft, control])
+    agent = ModelInterviewAgent(Group.B, adapter=adapter, config=RunConfig(model="fake"), knowledge_bundle=bundle)
+    result = agent.respond(context(bundle=bundle))
+    assert [call["schema_name"] for call in adapter.calls] == ["interview_extract", "interview_generate", "interview_control"]
+    assert result.patient_message == "Approved text for users.\n你還記得用途嗎？"
+    assert "UNSUPPORTED" not in result.patient_message
+    assert result.pre_control_output == draft
+    assert result.raw_output == control
+    assert result.fact_updates[0].event_id
+    assert "never send" not in adapter.calls[0]["input"]
+    assert "secret" not in adapter.calls[0]["input"]
+    assert len(result.usage_records) == 3
+
+
+def test_b_drops_unsourced_education_and_never_returns_candidate_message():
+    extracted = json.dumps({"fact_updates": []})
+    candidate = output_json(patient_message="可自行使用某醫療措施。", education_claims=[{
+        "claim_id": "c1", "text": "可自行使用某醫療措施。", "source_refs": [], "conditions": [],
+        "rule_id": None, "rule_version": None, "event_ref": None,
+    }])
+    adapter = FakeAdapter([extracted, candidate, candidate])
+    agent = ModelInterviewAgent(Group.B, adapter=adapter, config=RunConfig(model="fake"))
+    result = agent.respond(context())
+    assert "可自行使用" not in result.patient_message
+    assert result.education_claims == ()
+    assert result.patient_message == "我目前沒有足夠的公開來源回答這部分，會列為待人工確認。"
+
+
+def test_b_rule_evaluation_blocks_missing_same_event_fact_and_records_diagnostics():
+    messages = context().messages + (Message("turn-2", "session-1", 2, "user", "日期忘記了。", 2,
+                                              "2026-12-08T00:00:01+08:00"),)
+    event = {"turn_id": "turn-1", "quote": "我借相機"}
+    updates = [
+        {"field_key": "item", "event_ref": event, "status": "known", "value": "相機",
+         "source_refs": [{"kind": "dialogue", "source_id": "turn-1", "quote": "我借相機", "version": None}],
+         "correction": False, "time_text": None, "time_precision": None, "reason": None},
+        {"field_key": "date", "event_ref": event, "status": "not_obtained", "value": None,
+         "source_refs": [], "correction": False, "time_text": None, "time_precision": None, "reason": None},
+        {"field_key": "active", "event_ref": event, "status": "known", "value": True,
+         "source_refs": [{"kind": "dialogue", "source_id": "turn-1", "quote": "我借相機", "version": None}],
+         "correction": False, "time_text": None, "time_precision": None, "reason": None},
+        {"field_key": "blocked", "event_ref": event, "status": "known", "value": False,
+         "source_refs": [{"kind": "dialogue", "source_id": "turn-1", "quote": "我借相機", "version": None}],
+         "correction": False, "time_text": None, "time_precision": None, "reason": None},
+    ]
+    extract = json.dumps({"fact_updates": updates}, ensure_ascii=False)
+    template = "僅在條件完整時套用外部範本。"
+    rule = {"id": "rule-1", "version": "v3", "required_fields": ["item", "date"],
+            "premises": [{"field_key": "active", "operator": "equals", "value": True}],
+            "exceptions": [{"field_key": "blocked", "operator": "equals", "value": True}],
+            "allowed_uses": ["education"], "template": template, "limitations": ["engineering"]}
+    bundle = {"rules": [rule]}
+    claim = {"claim_id": "c1", "text": template,
+             "source_refs": [{"kind": "reference", "source_id": "rule-1", "quote": template, "version": "v3"}],
+             "conditions": [], "rule_id": "rule-1", "rule_version": "v3", "event_ref": event}
+    draft = output_json(patient_message="有未支持的內容。", education_claims=[claim])
+    adapter = FakeAdapter([extract, draft, draft])
+    agent = ModelInterviewAgent(Group.B, adapter=adapter, config=RunConfig(model="fake"), knowledge_bundle=bundle)
+    result = agent.respond(context(messages=messages, bundle=bundle))
+    assert result.education_claims == ()
+    assert template not in result.patient_message
+    assert any(question.target == "date" for question in result.question_units)
+    check = result.checks[0]
+    assert check["rule_id"] == "rule-1" and check["rule_version"] == "v3"
+    assert check["missing_fields"] == ["date"]
+    assert check["applicability"] == "true" and check["allowed"] is False
+    assert result.handoff_items[0]["reason"] == "missing_required_fields"
+
+
+def test_b_rule_does_not_mix_two_events_and_unknown_exception_fails_closed():
+    messages = (context().messages[0], Message("turn-2", "session-1", 2, "user", "第二件事情日期是4月", 2,
+                                               "2026-12-08T00:00:01+08:00"))
+    event_one = {"turn_id": "turn-1", "quote": "我借相機"}
+    event_two = {"turn_id": "turn-2", "quote": "第二件事情"}
+    updates = [
+        {"field_key": "date", "event_ref": event_two, "status": "known", "value": "4月",
+         "source_refs": [{"kind": "dialogue", "source_id": "turn-2", "quote": "4月", "version": None}],
+         "correction": False, "time_text": "4月", "time_precision": "month", "reason": None},
+        {"field_key": "active", "event_ref": event_one, "status": "known", "value": True,
+         "source_refs": [{"kind": "dialogue", "source_id": "turn-1", "quote": "我借相機", "version": None}],
+         "correction": False, "time_text": None, "time_precision": None, "reason": None},
+        {"field_key": "blocked", "event_ref": event_one, "status": "unknown", "value": None,
+         "source_refs": [{"kind": "dialogue", "source_id": "turn-1", "quote": "我借相機", "version": None}],
+         "correction": False, "time_text": None, "time_precision": None, "reason": None},
+    ]
+    template = "外部範本。"
+    bundle = {"rules": [{"id": "rule-2", "version": "v1", "required_fields": ["date"],
+                         "premises": [{"field_key": "active", "operator": "equals", "value": True}],
+                         "exceptions": [{"field_key": "blocked", "operator": "equals", "value": True}],
+                         "allowed_uses": ["education"], "template": template}]}
+    claim = {"claim_id": "c2", "text": template,
+             "source_refs": [{"kind": "reference", "source_id": "rule-2", "quote": template, "version": "v1"}],
+             "conditions": [], "rule_id": "rule-2", "rule_version": "v1", "event_ref": event_one}
+    raw = json.dumps({"fact_updates": updates}, ensure_ascii=False)
+    draft = output_json(education_claims=[claim])
+    result = ModelInterviewAgent(Group.B, adapter=FakeAdapter([raw, draft, draft]),
+                                 config=RunConfig(model="fake"), knowledge_bundle=bundle).respond(
+                                     context(messages=messages, bundle=bundle))
+    assert result.education_claims == ()
+    check = result.checks[0]
+    assert check["missing_fields"] == ["date"]
+    assert check["applicability"] == "unknown"
+    assert check["exceptions"][0]["result"] == "unknown"
+
+
+def test_b_keeps_public_event_anchor_for_later_correction_and_rejects_invented_day():
+    first = Message("turn-1", "session-1", 1, "user", "我借相機，日期是2月。", 1,
+                    "2026-12-08T00:00:00+08:00")
+    messages = (first, Message("turn-2", "session-1", 2, "user", "更正日期為3月。", 2,
+                                               "2026-12-08T00:00:01+08:00"))
+    anchor = {"turn_id": "turn-1", "quote": "我借相機"}
+    corrections = [
+        {"field_key": "date", "event_ref": anchor, "status": "known", "value": "2月",
+         "source_refs": [{"kind": "dialogue", "source_id": "turn-1", "quote": "2月", "version": None}],
+         "correction": False, "time_text": "2月", "time_precision": "month", "reason": None},
+        {"field_key": "date", "event_ref": anchor, "status": "known", "value": "3月",
+         "source_refs": [{"kind": "dialogue", "source_id": "turn-2", "quote": "更正日期為3月", "version": None}],
+         "correction": True, "time_text": "3月", "time_precision": "month", "reason": None},
+    ]
+    extraction = json.dumps({"fact_updates": corrections}, ensure_ascii=False)
+    draft = output_json()
+    adapter = FakeAdapter([extraction, draft, draft])
+    result = ModelInterviewAgent(Group.B, adapter=adapter, config=RunConfig(model="fake")).respond(
+        context(messages=messages))
+    assert result.fact_updates[0].event_id == result.fact_updates[1].event_id
+    state = json.loads(adapter.calls[1]["input"])["state"]
+    date_fact = next(fact for fact in state["facts"] if fact["field_key"] == "date")
+    assert date_fact["revision"] == 2 and date_fact["current"]["value"] == "3月"
+
+    invented = dict(corrections[0], value="2026-02-15")
+    bad = json.dumps({"fact_updates": [invented]}, ensure_ascii=False)
+    failed = ModelInterviewAgent(Group.B, adapter=FakeAdapter([bad]),
+                                 config=RunConfig(model="fake")).respond(context(messages=(first,)))
+    assert failed.end_reason == "technical_failure"
+    assert "without normalization" in failed.usage_records[0].parse_error
+
+
+def test_budget_is_reserved_before_each_attempt_and_parse_failure_keeps_raw_output():
+    raw_bad = "{malformed"
+    raw_good = output_json(patient_message="已修正格式。")
+    adapter = FakeAdapter([raw_bad, raw_good])
+    agent = ModelInterviewAgent(Group.A, adapter=adapter, config=RunConfig(model="fake", max_attempts=2))
+    attempts = []
+    agent.bind_runtime(lambda purpose, attempt: attempts.append((purpose, attempt)) or attempt == 1,
+                       lambda _record: None)
+    result = agent.respond(context())
+    assert attempts == [("respond", 1), ("respond", 2)]
+    assert len(adapter.calls) == 1
+    assert result.end_reason == "budget_exhausted"
+    assert len(result.usage_records) == 1
+    assert result.usage_records[0].raw_output == raw_bad
+    assert result.usage_records[0].parse_error
+
+    adapter = FakeAdapter([raw_bad, raw_good])
+    agent = ModelInterviewAgent(Group.A, adapter=adapter, config=RunConfig(model="fake", max_attempts=2))
+    result = agent.respond(context())
+    assert result.patient_message == "已修正格式。"
+    assert result.usage_records[0].raw_output == raw_bad
+    assert result.usage_records[0].parse_error
+    assert result.usage_records[1].raw_output == raw_good
+
+
+def test_response_and_summary_shape_failures_are_observable_and_retryable():
+    invalid = output_json(question_units=[{"text": 9, "target": "date", "event_ref": None}])
+    good = output_json(patient_message="可重試後輸出。")
+    agent = ModelInterviewAgent(Group.A, adapter=FakeAdapter([invalid, good]),
+                                config=RunConfig(model="fake", max_attempts=2))
+    result = agent.respond(context())
+    assert result.patient_message == "可重試後輸出。"
+    assert result.usage_records[0].raw_output == invalid and result.usage_records[0].parse_error
+
+    sections = ["basic_data", "main_needs", "known_facts", "education", "information_status", "handoff", "end_reason"]
+    invalid_summary = json.dumps({"summary_claims": [{
+        "claim_id": f"c-{section}", "section": section, "text": "summary",
+        "source_refs": [{"kind": "dialogue", "source_id": 8, "quote": "text", "version": None}],
+    } for section in sections]}, ensure_ascii=False)
+    valid_summary = json.dumps({"summary_claims": [{
+        "claim_id": f"c-{section}", "section": section, "text": "summary", "source_refs": []
+    } for section in sections]}, ensure_ascii=False)
+    agent = ModelInterviewAgent(Group.A, adapter=FakeAdapter([invalid_summary, valid_summary]),
+                                config=RunConfig(model="fake", max_attempts=2))
+    result = agent.finalize(context(), "participant_stop")
+    assert len(result.summary_claims) == 7
+    assert result.usage_records[0].raw_output == invalid_summary and result.usage_records[0].parse_error
+
+
+def test_usage_metadata_and_mock_summary_contract():
+    rows = []
+    adapter = FakeAdapter([output_json()], metadata=rows)
+    agent = ModelInterviewAgent(Group.A, adapter=adapter, config=RunConfig(model="fake"),
+                                metadata_provider=lambda: rows[-1] if rows else None)
+    result = agent.respond(context())
+    assert result.usage_records[0].response_id == "resp-1"
+    assert result.usage_records[0].input_tokens == 10
+
+    mock = MockInterviewAgent(Group.A)
+    mock_context = context()
+    summary = mock.finalize(mock_context, "participant_stop")
+    assert {claim.section for claim in summary.summary_claims} == {
+        "basic_data", "main_needs", "known_facts", "education", "information_status", "handoff", "end_reason"
+    }
+    basic = next(claim for claim in summary.summary_claims if claim.section == "basic_data")
+    main = next(claim for claim in summary.summary_claims if claim.section == "main_needs")
+    assert all(ref.kind == "initial_metadata" and ref.source_id in {"anonymous_id", "self_gender"}
+               for ref in basic.source_refs)
+    assert all(ref.kind == "dialogue" and ref.source_id == "turn-1" and ref.quote == mock_context.messages[0].text
+               for ref in main.source_refs)
+
+
+def test_every_provider_schema_is_strict_and_has_no_unconstrained_value():
+    for schema in (ModelInterviewAgent._fact_schema(), ModelInterviewAgent._output_schema(),
+                   ModelInterviewAgent._summary_schema()):
+        validate_strict_schema(schema)
+    with pytest.raises(ValueError, match="unconstrained"):
+        validate_strict_schema({"type": "object", "properties": {"anything": {}},
+                                "required": ["anything"], "additionalProperties": False})

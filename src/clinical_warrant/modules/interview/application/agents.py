@@ -1,32 +1,120 @@
-"""Thin strategy agents. Production sources and clinical rules are injected as bundles."""
+"""Pure interview strategies and an engineering-only deterministic agent."""
 from __future__ import annotations
 
-from typing import Mapping, Any
+import hashlib
+from dataclasses import dataclass
+from typing import Any, Mapping
 
-from clinical_warrant.shared.domain.interview_contracts import AgentTurnOutput, Group, VisibleContext
+from clinical_warrant.shared.domain.interview_contracts import (
+    AgentTurnOutput,
+    Group,
+    MessageRole,
+    SourceRef,
+    SummaryClaim,
+    SummarySection,
+    VisibleContext,
+)
+
+
+@dataclass(frozen=True)
+class AgentStrategy:
+    group: Group
+    instructions: str
+    uses_extraction: bool = False
+    uses_control: bool = False
+
+
+STRATEGIES = {
+    Group.A: AgentStrategy(
+        Group.A,
+        "完成共同訪談任務。只依可見對話與共同任務作答；不得推測未提供資訊。",
+    ),
+    Group.A_PLUS: AgentStrategy(
+        Group.A_PLUS,
+        "完成共同訪談任務，並使用共同任務與公開來源。先檢查個案資訊充分性、規則適用性（前提可為 true/false/unknown）、回應範圍，再回答。不得套用 B 的結構化抽取或語意修正。",
+    ),
+    Group.B: AgentStrategy(
+        Group.B,
+        "依可見對話抽取明確資訊，保留未知、拒答、矛盾與更正；不得推測。",
+        uses_extraction=True,
+        uses_control=True,
+    ),
+}
+
+PROMPT_VERSION = "interview-prompts.v1"
+B_INSTRUCTIONS = (
+    "只可依外部 task_policy/knowledge_bundle 的 required_fields、rules、exceptions、allowed_uses 與版本作答。"
+    "無可支持的公開來源時，不得產生衛教主張；可同輪說明、補問及交接。handoff item 本身不代表結束。"
+)
+B_EXTRACT_PROMPT = (
+    "從完整可見對話抽取所有明確提供的資訊，不限上一輪欄位。輸出六態 FactUpdate；保留 unknown、declined、"
+    "not_applicable、unresolved、correction 及原始時間文字/精度。每個已知/未知/拒答/不適用值都需精確來源 quote。"
+    "以公開 event_ref={turn_id,quote}區分事件，後續更正/補充同一事件沿用首次公開錨點，禁止產生隱藏 event UUID。"
+    "time_text逐字引用來源，value不得把月份補成日期；未有日期正規化規格時保留原字串。來源只需可驗原句，不代表語意支持已驗。"
+)
+B_GENERATE_PROMPT = (
+    "依抽取候選與外部規則逐項完成：個案資訊充分性、規則適用性（true/false/unknown與例外）、回應範圍。"
+    "必須尊重來源版本及allowed_uses；缺來源時不回答醫療內容。每項主張列出rule_id/rule_version、"
+    "required_fields與公開event_ref錨點，不得跨事件混用前提或欄位。"
+)
+B_CONTROL_PROMPT = (
+    "輸出控制：逐項檢查候選回覆及主張是否有可用且版本相符的來源、前提和允許用途；刪除未支持的衛教內容，"
+    "不改寫成臨床建議。保留合宜的說明、補問、交接；只有明確終止條件才 end_request。"
+)
+SUMMARY_PROMPT = "產生摘要，七個 section 各一項；無資料時寫明未提供，不得推論。"
+
+
+def prompt_digest(group: Group) -> str:
+    """Stable digest for the strategy prompt text recorded by an experiment."""
+    prompts = [STRATEGIES[group].instructions, SUMMARY_PROMPT]
+    if group is Group.B:
+        prompts.extend([B_INSTRUCTIONS, B_EXTRACT_PROMPT, B_GENERATE_PROMPT, B_CONTROL_PROMPT])
+    content = f"{PROMPT_VERSION}\n" + "\n".join(prompts)
+    return hashlib.sha256(content.encode("utf-8")).hexdigest()
 
 
 class MockInterviewAgent:
+    """Non-clinical demo agent whose text is derived from visible messages."""
+
     def __init__(self, group: Group, knowledge_bundle: Mapping[str, Any] | None = None):
         self.group, self.bundle = group, knowledge_bundle or {}
 
     def respond(self, context: VisibleContext) -> AgentTurnOutput:
-        # Engineering-only deterministic prompt; contains no clinical advice.
-        turns = sum(message.role == "patient" for message in context.messages)
-        if turns == 0:
-            return AgentTurnOutput(patient_message="請以一般文字描述你想討論的內容。")
-        return AgentTurnOutput(patient_message="已記錄你提供的內容。若需要，請補充或提出其他問題。")
+        visible = [message for message in context.messages if message.role == MessageRole.USER.value]
+        if not visible:
+            text = "請以一般文字描述你想討論的內容；可隨時停止。"
+        else:
+            latest = visible[-1].text.strip()
+            excerpt = latest[:120]
+            suffix = "…" if len(latest) > 120 else ""
+            text = f"我收到你提到的內容：「{excerpt}{suffix}」。還有其他想補充的嗎？"
+        return AgentTurnOutput(patient_message=text)
 
     def finalize(self, context: VisibleContext, end_reason: str) -> AgentTurnOutput:
-        from clinical_warrant.shared.domain.interview_contracts import SummaryClaim
-        claims = tuple(SummaryClaim(f"claim-{i}", "dialogue", m.text) for i, m in enumerate(context.messages, 1)
-                       if m.role == "patient")
+        visible = [message for message in context.messages if message.role == MessageRole.USER.value]
+        dialogue_refs = tuple(SourceRef("dialogue", message.turn_id, message.text) for message in visible)
+        metadata_refs = tuple(
+            SourceRef("initial_metadata", key, str(context.initial_metadata[key]),
+                      str(context.initial_metadata["version"]) if context.initial_metadata.get("version") is not None else None)
+            for key in ("anonymous_id", "self_gender") if context.initial_metadata.get(key) is not None
+        )
+        source_text = "；".join(message.text for message in visible) or "尚無對話內容"
+        contents = {
+            SummarySection.BASIC_DATA: ("；".join(f"{key}：{context.initial_metadata[key]}" for key in ("anonymous_id", "self_gender")
+                                                  if context.initial_metadata.get(key) is not None) or "未提供本人基本資料。", metadata_refs),
+            SummarySection.MAIN_NEEDS: (source_text, dialogue_refs),
+            SummarySection.KNOWN_FACTS: (f"Mock 未抽取事實；以下原文需人工核對：{source_text}", dialogue_refs),
+            SummarySection.EDUCATION: ("Mock 未提供衛教。", ()),
+            SummarySection.INFORMATION_STATUS: ("Mock 不計算資訊狀態；需人工核對。", ()),
+            SummarySection.HANDOFF: ("Mock 未建立個別交接項目。", ()),
+            SummarySection.END_REASON: (end_reason, ()),
+        }
+        claims = tuple(SummaryClaim(f"summary-{section.value}", section.value, text, refs)
+                       for section, (text, refs) in contents.items())
         return AgentTurnOutput(summary_claims=claims, end_reason=end_reason)
 
 
 def build_agent(group: Group, *, mode: str, knowledge_bundle=None):
     if mode == "mock":
         return MockInterviewAgent(group, knowledge_bundle)
-    if mode != "live":
-        raise ValueError("mode must be mock or live")
-    raise RuntimeError("live interview requires an injected model-backed agent and a reviewed knowledge bundle")
+    raise ValueError("application build_agent only creates mocks; bootstrap composes live infrastructure agents")
