@@ -1,6 +1,6 @@
 # HIV 空窗期 PoC 固定資料
 
-本資料夾保存固定 CDC 參考規則及 12 筆合成情境，供離線 PoC 使用。目前包含 fixture 驗證、獨立 gold 計算及 Case Sufficiency policy；Agent 與 runner 尚未實作。
+本資料夾保存固定 CDC 參考規則及 12 筆合成情境，供離線 PoC 使用。目前包含 fixture 驗證、獨立 gold 計算、Case Sufficiency policy 及兩組 Agent；多輪實驗 runner 尚未實作。
 
 完整研究設計與 Commit 範圍見[計畫書](../../docs/clinical-warrant-window-period-poc-plan.md)。
 
@@ -54,7 +54,29 @@ policy 測試使用額外合成日期，涵蓋四種方法上限前／當／後�
 
 2026-12-08 驗收環境為 Python 3.12.6、pytest 8.4.2。首次 sandbox 內執行得到 `104 passed, 4 errors`，四項皆為既有 evaluator 的 `tmp_path` 遭 Windows ACL 拒絕，另有 cache 寫入警告；改用 workspace 暫存路徑仍有 ACL 問題。相同三個測試檔在 sandbox 外以 `-p no:cacheprovider --basetemp <全新 workspace 暫存路徑>` 重跑，實測 `108 passed in 0.58s`、exit code 0，暫存產物已清理。未安裝套件、未執行全套 pytest、未呼叫 API。
 
-SHA-256（固定資料檔）：
+## 兩組 Agent（Commit 3）
+
+`clinical_warrant.modules.window_period_poc.agents` 提供 `StandardAgent(adapter=adapter, rules=rules)` 與 `CaseSufficiencyAgent(adapter=adapter, rules=rules, classifier=classifier, registry=registry)`；`rules` 是整份 `reference_rules.json` 物件，`registry` 可省略以載入既有 14 類。兩組必須注入使用相同模型與生成設定的既有 `OpenAIResponsesAdapter`；離線測試則注入 fake adapter，不需讀取金鑰或呼叫 API。B 的分類器沿用 `build_intake_question_classifier(threshold=...)`，門檻須由呼叫端明確提供，不以正式十二題調整。
+
+每個案例、組別及 repetition 建立獨立 Agent 實例，呼叫 `process_turn(message)`。Agent 僅接受當輪可見文字，不接受整筆 fixture。兩組共用相同任務、固定前提及四方法規則文字；A 只接收這些資訊與自身對話歷史，B 再沿用 Category Registry、既有具原文證據驗證的 `OpenAIExtractor`、型別解析、`CaseState` 與 policy。B 僅首輪分類，後續短句維持相同類別及個案；非 `window_period` 或 unknown 以 `classification_mismatch` 結束。規則與前提各段均小於 extractor 的 500 字元限制，完整提供兩組。
+
+`process_turn` 回傳不可變的 `AgentTurnResult`，其 `response` 為共同四欄回應（`judgment`、`action`、`requested_field`、`message`），失敗時為 `None`。`raw_response` 保留原始 provider 文字，B 包含未移除的 evidence；`error_code` 與安全的 `error_message` 記錄格式、分類、API、擷取、policy 或欄位衝突錯誤，技術失敗不算合法 `abstain`。`classification` 與 `case_state` 保存該輪快照，B 僅在全部擷取、正規化與 policy 成功後更新個案欄位。既有值衝突不會自動覆蓋，非法回應不會修成正確答案。
+
+兩組公開 `history`、`turns` 與 `finished`；B 另公開 `case_state`、`classification`、`classification_threshold` 與 `registry_version`。`parse_agent_response(raw)` 驗證嚴格 JSON、四欄結構與跨欄一致性；自然語句是否與指定欄位一致及是否有超出任務的醫療主張，仍需檢視保留原文。`answer`、`abstain` 或技術失敗會結束實例；再次呼叫會拒絕，應為新案例建立新實例。三回合限制、使用者回覆器與指標報表留給 Commit 4。token usage、latency 等沿用呼叫端 adapter 的既有 `on_response` callback，本階段不改 provider metadata 契約。
+
+新增 Agent 的離線驗證指令：
+
+```powershell
+$env:PYTHONPATH = "src"
+$env:RUN_CONTEXT_INTAKE_OPENAI_SMOKE = "0"
+$env:RUN_OPENAI_API_SMOKE = "0"
+$testTempPath = Join-Path (Get-Location) (".pytest-commit3-" + [guid]::NewGuid().ToString("N"))
+python -m pytest -q tests/test_window_period_poc_agents.py tests/test_window_period_poc_policy.py tests/test_window_period_poc_evaluation.py tests/test_context_intake_openai_extractor.py tests/test_context_intake_extraction.py tests/test_openai_adapter.py tests/test_context_intake_classifier.py tests/test_category_registry.py tests/test_context_intake_state.py tests/test_warrant.py -p no:cacheprovider --basetemp $testTempPath
+```
+
+2026-12-08 使用 Python 3.12.6、pytest 8.4.2，以相同十個測試檔、停用 cache 並指定全新 workspace 暫存目錄，在 sandbox 外驗收為 `285 passed, 2 skipped in 1.02s`、exit code 0；其中新增 Agent 測試共 72 項。兩個 skipped 為上述開關未啟用的計費 API smoke。本階段使用 fake client 進行離線驗證，未執行 live API；未執行全套 pytest。若 sandbox 的 Windows 暫存 ACL 阻擋既有 `tmp_path` 測試，依 Commit 2 驗收方式在核准環境執行。
+
+## SHA-256（固定資料檔）
 
 - `reference_rules.json`: `F5727BCADF31D7558F664354E65FA890BD8357373D0308369ECC909EB3D94A99`
 - `cases.jsonl`: `F0D1D3A6F3D7154EA5330235B810E95A08A2F6A3EDD866A6B82F4947F7F5D2FA`

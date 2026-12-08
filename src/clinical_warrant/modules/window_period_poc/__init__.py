@@ -1,1 +1,1 @@
-"""Offline fixtures and evaluation for the HIV window-period PoC."""
+"""Fixtures, sufficiency policy and isolated agents for the HIV window-period PoC."""
