@@ -26,3 +26,16 @@ def test_unknown_requires_evidence():
         assert "evidence" in str(error)
     else:
         raise AssertionError("unknown without evidence must fail")
+
+
+def test_inquiry_requires_explicit_asked_question_and_unresolved_needs_correction():
+    source = SourceRef("dialogue", "answer-turn", "It was in spring")
+    state = InterviewState("s").apply([FactUpdate("time", "event", FactStatus.KNOWN, "spring", source_refs=(source,))])
+    assert state.facts[0].inquiries == ()
+    state = state.record_inquiries("time", "event", "question-turn", ["When did it happen?"])
+    assert state.facts[0].inquiries[0].text == "When did it happen?"
+    conflict = state.apply([FactUpdate("time", "event", FactStatus.KNOWN, "summer", source_refs=(source,))])
+    still_unresolved = conflict.apply([FactUpdate("time", "event", FactStatus.KNOWN, "fall", source_refs=(source,))])
+    assert still_unresolved.facts[0].current.status is FactStatus.UNRESOLVED
+    corrected = still_unresolved.apply([FactUpdate("time", "event", FactStatus.KNOWN, "fall", source_refs=(source,), correction=True)])
+    assert corrected.facts[0].current.value == "fall"
