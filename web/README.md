@@ -22,10 +22,23 @@ Vite 預設於 `http://localhost:5173` 啟動。可直接執行的檢查：
 npm run typecheck
 npm run build
 npm run preview
+```
+
+## 瀏覽器端對端驗收
+
+在第一個終端機啟動測試伺服器：
+
+```sh
+npm run dev -- --host 127.0.0.1 --port 4173 --strictPort
+```
+
+再於第二個終端機執行：
+
+```sh
 npm run test:e2e
 ```
 
-Playwright config 使用 `http://127.0.0.1:4173` 與本機 Chrome 執行端對端測試，測試伺服器會自動啟動。截圖輸出到 `docs/screenshots/`；`test-results/` 與 Playwright report 是暫存產物。
+Playwright 使用本機 `C:\Program Files\Google\Chrome\Application\chrome.exe`，不會下載瀏覽器。測試涵蓋 C07 訪談操作及 C08 審閱流程；桌機與手機截圖會輸出到 `docs/screenshots/`。
 
 ## 路由
 
