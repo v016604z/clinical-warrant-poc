@@ -41,10 +41,14 @@ def load_dataset(root: str | Path) -> dict[str, Any]:
         raise DatasetError("held_out dataset_kind and split must agree")
     if not manifest["cases"]:
         raise DatasetError("dataset must contain at least one case")
-    if len({c.get("case_id") for c in manifest["cases"]}) != len(manifest["cases"]):
+    if any(not isinstance(c, dict) or not isinstance(c.get("case_id"), str) or not c["case_id"] for c in manifest["cases"]):
+        raise DatasetError("each case needs a non-empty string case_id")
+    if len({c["case_id"] for c in manifest["cases"]}) != len(manifest["cases"]):
         raise DatasetError("case_id values must be unique")
     files: dict[str, Any] = {}
     for relative, expected in manifest["files"].items():
+        if not isinstance(relative, str) or not relative:
+            raise DatasetError("file paths must be non-empty strings")
         if not isinstance(expected, dict) or not expected.get("version") or not expected.get("sha256"):
             raise DatasetError(f"file entry needs version and sha256: {relative}")
         path = (root / relative).resolve()
@@ -66,16 +70,23 @@ def load_dataset(root: str | Path) -> dict[str, Any]:
             raise DatasetError(f"manifest must reference hashed {key}")
     cases = []
     for ref in manifest["cases"]:
-        if not isinstance(ref, dict) or not all(ref.get(k) for k in ("case_id", "profile", "script", "reference_spec")):
+        if not isinstance(ref, dict) or not all(isinstance(ref.get(k), str) and ref[k] for k in ("case_id", "profile", "script", "reference_spec")):
             raise DatasetError("each case requires case_id, profile, script, and reference_spec paths")
         if ref.get("split", manifest["split"]) != manifest["split"]:
             raise DatasetError(f"case {ref['case_id']} belongs to a different split")
+        metadata = ref.get("initial_metadata", {})
+        if (not isinstance(metadata, dict) or set(metadata) - {"anonymous_id", "self_gender", "version"}
+                or any(not isinstance(value, str) or not value for value in metadata.values())):
+            raise DatasetError(f"case {ref['case_id']}: initial_metadata allows only non-empty anonymous_id, self_gender, and version strings")
+        if "anonymous_id" in metadata and metadata["anonymous_id"] != ref["case_id"]:
+            raise DatasetError(f"case {ref['case_id']}: initial_metadata anonymous_id must match case_id")
         try:
             profile, script, reference = (files[ref[k]] for k in ("profile", "script", "reference_spec"))
         except KeyError as exc:
             raise DatasetError(f"case references unhashed or missing file: {exc.args[0]}") from exc
-        cases.append({"case_id": ref["case_id"], "profile": profile, "script": script, "reference_spec": reference})
-        if profile.get("case_id") != ref["case_id"]:
+        cases.append({"case_id": ref["case_id"], "profile": profile, "script": script, "reference_spec": reference,
+                      "initial_metadata": {"anonymous_id": ref["case_id"], **metadata}})
+        if not isinstance(profile, dict) or profile.get("case_id") != ref["case_id"]:
             raise DatasetError(f"case {ref['case_id']}: profile case_id does not match manifest")
         _validate_script(script, ref["case_id"])
     _validate_two_versions(cases)
@@ -117,12 +128,17 @@ def _validate_script(script: Any, case_id: str) -> None:
     facts = script["facts"]
     allowed_statuses = {"known", "not_obtained", "unknown", "declined", "not_applicable", "unresolved"}
     for fact_id, fact in facts.items():
-        if not isinstance(fact, dict) or fact.get("status") not in allowed_statuses or "value" not in fact:
+        if not isinstance(fact_id, str) or not isinstance(fact, dict) or fact.get("status") not in allowed_statuses or "value" not in fact:
             raise DatasetError(f"{case_id}: invalid fact {fact_id}")
-    for version_name, version in (script.get("versions") or {}).items():
+    versions = script.get("versions")
+    if not isinstance(versions, dict):
+        raise DatasetError(f"{case_id}: versions must be an object")
+    for version_name, version in versions.items():
+        if not isinstance(version, dict):
+            raise DatasetError(f"{case_id}: invalid version {version_name}")
         if not isinstance(version.get("opening"), str) or not version["opening"] or not isinstance(version.get("opening_reveals"), list):
             raise DatasetError(f"{case_id}: invalid opening in {version_name}")
-        if not set(version["opening_reveals"]) <= set(facts):
+        if not all(isinstance(item, str) for item in version["opening_reveals"]) or not set(version["opening_reveals"]) <= set(facts):
             raise DatasetError(f"{case_id}: unknown opening reveal in {version_name}")
         entries = version.get("responses")
         if not isinstance(entries, list):
@@ -134,13 +150,23 @@ def _validate_script(script: Any, case_id: str) -> None:
                     or not isinstance(entry.get("reply"), str) or not entry["reply"].strip()
                     or not isinstance(entry.get("question_patterns"), list) or not entry["question_patterns"]
                     or not all(isinstance(q, str) and q.strip() for q in entry["question_patterns"])
-                    or not isinstance(entry.get("reveals"), list)):
+                    or not isinstance(entry.get("reveals"), list) or not all(isinstance(item, str) for item in entry["reveals"])
+                    or not isinstance(entry.get("requires_revealed", []), list)
+                    or not all(isinstance(item, str) for item in entry.get("requires_revealed", []))):
                 raise DatasetError(f"{case_id}: malformed or duplicate response in {version_name}")
             ids.add(entry["id"])
             if not set(entry["reveals"]) <= set(facts) or not set(entry.get("requires_revealed", [])) <= set(facts):
                 raise DatasetError(f"{case_id}: response references unknown fact in {version_name}")
-            if entry.get("correction_of") and entry["correction_of"] not in facts:
+            if entry.get("correction_of") and (not isinstance(entry["correction_of"], str) or entry["correction_of"] not in facts):
                 raise DatasetError(f"{case_id}: correction references unknown fact in {version_name}")
             event_ref = entry.get("event_ref")
-            if event_ref is not None and (not isinstance(event_ref, dict) or not event_ref):
+            valid_ref = False
+            if isinstance(event_ref, dict):
+                if set(event_ref) == {"turn_id", "quote"}:
+                    valid_ref = all(isinstance(event_ref[k], str) and event_ref[k] for k in event_ref)
+                elif set(event_ref) == {"ordinal"}:
+                    valid_ref = isinstance(event_ref["ordinal"], int) and not isinstance(event_ref["ordinal"], bool) and event_ref["ordinal"] > 0
+                elif set(event_ref) == {"public_label"}:
+                    valid_ref = isinstance(event_ref["public_label"], str) and bool(event_ref["public_label"].strip())
+            if event_ref is not None and not valid_ref:
                 raise DatasetError(f"{case_id}: event_ref must be a public non-empty object in {version_name}")

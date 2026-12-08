@@ -32,7 +32,12 @@
       "case_id": "ENG-001",
       "profile": "profile.json",
       "script": "script.json",
-      "reference_spec": "reference.json"
+      "reference_spec": "reference.json",
+      "initial_metadata": {
+        "anonymous_id": "ENG-001",
+        "self_gender": "unspecified",
+        "version": "engineering-metadata-v1"
+      }
     }
   ]
 }
