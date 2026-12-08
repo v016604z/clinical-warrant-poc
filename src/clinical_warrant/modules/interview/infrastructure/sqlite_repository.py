@@ -4,13 +4,26 @@ from __future__ import annotations
 import json
 import sqlite3
 from pathlib import Path
+from threading import RLock
+from functools import wraps
 from typing import Any
+
+
+def _serialized(method):
+    @wraps(method)
+    def wrapped(self, *args, **kwargs):
+        with self._lock:
+            return method(self, *args, **kwargs)
+    return wrapped
 
 
 class InterviewRepository:
     def __init__(self, path: str = "runtime-data/interview-demo.sqlite3"):
         if Path(path).name.lower() == "context-intake.sqlite3":
             raise RuntimeError("legacy context-intake database is never an interview database")
+        if path != ":memory:":
+            Path(path).parent.mkdir(parents=True, exist_ok=True)
+        self._lock = RLock()
         self.connection = sqlite3.connect(path, check_same_thread=False)
         self.connection.row_factory = sqlite3.Row
         self.connection.execute("PRAGMA foreign_keys=ON")
@@ -48,6 +61,7 @@ class InterviewRepository:
                 self.connection.execute("UPDATE sessions SET payload=? WHERE id=?", (json.dumps(payload, ensure_ascii=False), row[0]))
         self.connection.commit()
 
+    @_serialized
     def save_session(self, session: dict[str, Any], expected_revision: int | None = None) -> None:
         sid, revision = session["session_id"], session["revision"]
         payload = json.dumps(session, ensure_ascii=False)
@@ -63,6 +77,7 @@ class InterviewRepository:
                 self.connection.execute("INSERT OR IGNORE INTO messages VALUES(?,?,?)", (message["turn_id"], sid, json.dumps(message, ensure_ascii=False)))
             self.connection.execute("INSERT INTO snapshots(session_id,revision,payload) VALUES(?,?,?)", (sid, revision, payload))
 
+    @_serialized
     def create_session(self, session: dict[str, Any], request_id: str, digest: str) -> None:
         sid = session["session_id"]
         payload = json.dumps(session, ensure_ascii=False)
@@ -75,24 +90,55 @@ class InterviewRepository:
             self.connection.execute("INSERT INTO operations(request_id,session_id,digest,status,payload) VALUES(?,?,?,?,?)",
                                     (request_id, sid, digest, "succeeded", payload))
 
+    @_serialized
+    def begin_operation_with_session(self, session: dict[str, Any], request_id: str, digest: str,
+                                     expected_revision: int, *, retry: bool = False) -> None:
+        sid, revision = session["session_id"], session["revision"]
+        payload = json.dumps(session, ensure_ascii=False)
+        with self.connection:
+            row = self.connection.execute("SELECT revision FROM sessions WHERE id=?", (sid,)).fetchone()
+            if row is None or row["revision"] != expected_revision:
+                raise RevisionConflict(row["revision"] if row else -1)
+            old = self.connection.execute("SELECT digest,status FROM operations WHERE request_id=?", (request_id,)).fetchone()
+            if old:
+                if old["digest"] != digest:
+                    raise RequestConflict("client_request_id was reused with different content")
+                if not retry or old["status"] not in {"failed", "interrupted"}:
+                    raise OperationInProgress(old["status"])
+                self.connection.execute("UPDATE operations SET status='processing',payload=NULL WHERE request_id=?", (request_id,))
+            else:
+                self.connection.execute("INSERT INTO operations(request_id,session_id,digest,status,payload) VALUES(?,?,?,?,NULL)",
+                                        (request_id, sid, digest, "processing"))
+            self.connection.execute("UPDATE sessions SET payload=? WHERE id=?", (payload, sid))
+            for message in session.get("messages", []):
+                self.connection.execute("INSERT OR IGNORE INTO messages(id,session_id,payload) VALUES(?,?,?)",
+                                        (message["turn_id"], sid, json.dumps(message, ensure_ascii=False)))
+            self.connection.execute("INSERT INTO snapshots(session_id,revision,payload) VALUES(?,?,?)", (sid, revision, payload))
+
+    @_serialized
     def get_session(self, session_id: str) -> dict[str, Any] | None:
         row = self.connection.execute("SELECT payload FROM sessions WHERE id=?", (session_id,)).fetchone()
         return json.loads(row[0]) if row else None
 
+    @_serialized
     def list_sessions(self) -> list[dict[str, Any]]:
         return [json.loads(row[0]) for row in self.connection.execute("SELECT payload FROM sessions ORDER BY rowid DESC")]
 
+    @_serialized
     def get_operation(self, request_id: str):
         row = self.connection.execute("SELECT digest,status,payload FROM operations WHERE request_id=?", (request_id,)).fetchone()
         return dict(row) if row else None
 
+    @_serialized
     def save_operation(self, request_id: str, session_id: str, digest: str, status: str, payload: dict[str, Any] | None = None):
         with self.connection:
             self.connection.execute("INSERT INTO operations(request_id,session_id,digest,status,payload) VALUES(?,?,?,?,?) "
                                      "ON CONFLICT(request_id) DO UPDATE SET status=excluded.status,payload=excluded.payload",
                                      (request_id, session_id, digest, status, json.dumps(payload, ensure_ascii=False) if payload else None))
 
-    def save_review_revision(self, session: dict[str, Any], expected_revision: int, review: dict[str, Any]) -> None:
+    @_serialized
+    def save_review_revision(self, session: dict[str, Any], expected_revision: int, review: dict[str, Any],
+                             request_id: str, digest: str) -> None:
         with self.connection:
             row = self.connection.execute("SELECT revision FROM sessions WHERE id=?", (session["session_id"],)).fetchone()
             if row is None or row["revision"] != expected_revision:
@@ -103,15 +149,22 @@ class InterviewRepository:
                                     (session["revision"], json.dumps(session, ensure_ascii=False), session["session_id"]))
             self.connection.execute("INSERT INTO snapshots(session_id,revision,payload) VALUES(?,?,?)",
                                     (session["session_id"], session["revision"], json.dumps(session, ensure_ascii=False)))
+            changed = self.connection.execute("UPDATE operations SET status='succeeded',payload=? WHERE request_id=? AND session_id=? AND digest=?",
+                (json.dumps(review, ensure_ascii=False), request_id, session["session_id"], digest)).rowcount
+            if changed != 1:
+                raise RequestConflict("review operation was not initialized")
 
+    @_serialized
     def save_usage(self, session_id: str, records: list[dict[str, Any]]) -> None:
         with self.connection:
             self.connection.executemany("INSERT INTO usage(session_id,payload) VALUES(?,?)",
                                         [(session_id, json.dumps(record, ensure_ascii=False)) for record in records])
 
+    @_serialized
     def usage_count(self, session_id: str) -> int:
         return self.connection.execute("SELECT COUNT(*) FROM usage WHERE session_id=?", (session_id,)).fetchone()[0]
 
+    @_serialized
     def update_engine_calls(self, session_id: str, calls: int) -> None:
         with self.connection:
             row = self.connection.execute("SELECT payload FROM sessions WHERE id=?", (session_id,)).fetchone()
@@ -120,12 +173,14 @@ class InterviewRepository:
                 self.connection.execute("UPDATE sessions SET payload=? WHERE id=?",
                                         (json.dumps(payload, ensure_ascii=False), session_id))
 
+    @_serialized
     def add_artifact(self, table: str, artifact_id: str, session_id: str, payload: dict[str, Any]) -> None:
         if table not in {"summaries", "reviews"}:
             raise ValueError("unsupported artifact table")
         with self.connection:
             self.connection.execute(f"INSERT INTO {table}(id,session_id,payload) VALUES(?,?,?)", (artifact_id, session_id, json.dumps(payload, ensure_ascii=False)))
 
+    @_serialized
     def close(self) -> None:
         self.connection.close()
 
@@ -134,3 +189,11 @@ class RevisionConflict(Exception):
     def __init__(self, revision: int):
         self.revision = revision
         super().__init__(f"revision conflict; current revision is {revision}")
+
+
+class RequestConflict(Exception):
+    pass
+
+
+class OperationInProgress(Exception):
+    pass
