@@ -1,1 +1,1 @@
-﻿"""Packaged Context Intake resources."""
+"""Packaged Context Intake resources."""

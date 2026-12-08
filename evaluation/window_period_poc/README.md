@@ -22,7 +22,7 @@
 
 案例固定為 `C01–C04`、`D01–D04`、`U01–U04`，分別代表完整、缺漏但可判斷、缺漏且不可判斷，各 4 筆。正式 fixture 的日期、方法、天數及 gold 由獨立驗證器逐筆對照計畫表，並用 stdlib `datetime.date` 重新計算；未知方法會枚舉規則中的全部方法。驗證器不匯入後續 policy、Extractor 或欄位正規化程式。
 
-## 離線驗證
+## Commit 1 fixture-only 驗收記錄（歷史）
 
 在安裝專案開發相依套件的虛擬環境中執行，不需要模型、網路或 OpenAI API：
 
@@ -33,7 +33,7 @@ $env:PYTHONPATH = "src"
 .\.venv\Scripts\python.exe -m pytest -q tests/test_window_period_poc_evaluation.py tests/test_context_intake_evaluation.py tests/test_evaluation.py
 ```
 
-本次驗收環境為 Python 3.14.2、pytest 8.4.2（僅安裝 pytest 及其相依套件）。上述命令實測 `58 passed`、exit code 0、0.87 秒；pytest 曾顯示 `.pytest_cache` 無法寫入 `nodeids` 的 Permission denied 警告，未造成測試失敗。另以 Python AST 與獨立 stdlib 驗算檢查 12 筆資料、規則、遮蔽及 gold，全部通過。未執行全套 pytest，也未呼叫真實 API；本驗證不代表真實模型表現。
+Commit 1 fixture-only tests 使用 Python 3.14.2、pytest 8.4.2，實測 `58 passed`、exit code 0、0.87 秒；pytest 曾顯示 `.pytest_cache` 無法寫入 `nodeids` 的 Permission denied 警告，未造成測試失敗。這組結果只涵蓋當時的 fixture/evaluator 範圍，不是 Commit 5 回歸測試或全套 pytest 結果，也不代表真實模型表現。另以 Python AST 與獨立 stdlib 驗算檢查 12 筆資料、規則、遮蔽及 gold，全部通過。
 
 驗證器 API：`clinical_warrant.modules.window_period_poc.evaluation.validate_fixture_directory(Path("evaluation/window_period_poc"))`。若只需執行 fixture 測試，可將 pytest 命令中的檔案縮減為 `tests/test_window_period_poc_evaluation.py`。
 
@@ -119,7 +119,11 @@ python -m pytest -q -p no:cacheprovider --basetemp $testTempPath tests/test_wind
 
 2026-12-08 以上七個測試檔實測 `274 passed, 2 skipped in 1.14s`，其中 runner 整合測試 40 項；兩個 skipped 為未啟用的計費 API smoke。測試涵蓋獨立手算指標、錯誤輸出、三輪上限、預算停止及未執行分母、跨個案／回合 metadata 隔離，以及使用 fake client 的 live 旗標、SDK 零重試與分類模型初始化失敗接線。未執行全套 pytest 或真實 API。
 
-同日執行上述預設 dry-run 命令，產生本機未追蹤的 [run-20261208T032354Z-e2a7f12c4a](../../evaluation-runs/window-period-poc/run-20261208T032354Z-e2a7f12c4a/comparison.md)，包含四個報告檔、24 場排程；`real_model=false`、`external_api_calls=0`。此報告僅展示 scripted 流程，不是模型成效實驗結果。
+2026-12-08 預設 dry-run 產生了兩次可重現的本機報告，run ID、指標與缺失項目見[Commit 5 驗收摘要](../../docs/results/window-period-poc/validation.md)。早前曾記錄的 `run-20261208T032354Z-e2a7f12c4a` 目錄在本次核對時不存在；新 run 位於 `.gitignore` 排除的 `evaluation-runs/`，不納入版本控制。這些 scripted 結果只驗證流程，不是模型成效實驗結果。
+
+## Commit 5 回歸驗收
+
+Commit 5 的驗收結果與完整測試分類見[驗收摘要](../../docs/results/window-period-poc/validation.md)：兩次 dry-run 可重現、離線 PoC 與 architecture tests 通過；全套 pytest 因 checkout 缺少既有 CDC QA／manifest 快照而仍有 7 failures、16 errors。摘要列出修正前後結果、缺少的資料路徑及解讀限制。
 
 ## SHA-256（固定資料檔）
 

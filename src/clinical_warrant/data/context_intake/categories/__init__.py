@@ -1,1 +1,1 @@
-﻿"""Versioned Context Intake category definitions."""
+"""Versioned Context Intake category definitions."""
