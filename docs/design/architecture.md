@@ -1,6 +1,6 @@
 # 軟體架構
 
-本專案採用單一部署單位的 Modular Monolith：依業務能力劃分模組，並在需要時於模組內區分 domain、application 與 infrastructure。目標是讓政策與用例不依賴 CLI、模型套件或檔案系統；目前仍是 Python 套件與命令列 PoC，不引入服務、資料庫或額外 runtime dependency。
+本專案採用單一部署單位的 Modular Monolith：依業務能力劃分模組，並在需要時於模組內區分 domain、application 與 infrastructure。政策與用例不依賴 CLI、HTTP 或模型 SDK。離線 core 仍維持標準庫；訪談 PoC 以可選 `interview` extra 增加 FastAPI／Uvicorn 薄介面，儲存使用獨立 SQLite。
 
 ## 套件結構
 
@@ -39,6 +39,14 @@ flowchart LR
 - `bootstrap/composition.py` 是組裝點；`interfaces/cli.py` 解析命令並呼叫組裝後的應用程式。其他模組不應反向依賴 CLI 或 bootstrap。
 
 各模組只建立實際需要的層，不為了目錄對稱新增空 package。跨模組互動透過公開 API 與共享 domain types；不要直接使用其他模組的 infrastructure 實作。
+
+## 訪談 PoC 邊界
+
+`modules/interview` 保存六態、多事件、更正與資料化三態規則，組裝點是 `bootstrap/interview.py`。API 與實驗 CLI 由此取得相同的策略與 `Lifecycle`，每個 session 使用獨立計數與對話。共同生命週期只處理輪次、attempt 預算與 finalize；B 的抽取、狀態及輸出控制不進入 A／A+。
+
+`shared/domain/interview_contracts.py` 定義 port 與資料格式，對外 JSON Schema 位於 `contracts/interview/v1`。`interfaces/http` 負責路由、驗證與序列化；公開 session DTO 不含模型草稿、用量或實驗標籤。原始訊息、AI 摘要與人工修訂分開保存；新庫預設 `runtime-data/interview-demo.sqlite3`，不對舊 Context Intake 資料庫遷移。
+
+`modules/interview_evaluation` 讀版本化個案包，以有限腳本提供實際可見回覆；hidden profile、reference labels 與 reveal ledger 只供模擬與獨立評分。runner 保存全部排程、模型原始輸出及失敗。評分不依賴 B 的 policy 或完成旗標，人工標註另存；UI 人工修訂不作為 AI 原始成效。啟動與驗收見[訪談指南](../guides/interview-poc.md)。
 
 ## Python imports 與外部介面
 

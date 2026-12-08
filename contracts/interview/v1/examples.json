@@ -7,32 +7,32 @@
   },
   "message_request": {
     "client_request_id": "message-1",
-    "expected_revision": 1,
+    "expected_revision": 0,
     "text": "我想借用相機，但忘記日期了。"
   },
   "finish_request": {
     "client_request_id": "finish-1",
-    "expected_revision": 2,
+    "expected_revision": 1,
     "reason": "participant_stop"
   },
   "review_request": {
     "client_request_id": "review-1",
-    "expected_revision": 4,
+    "expected_revision": 2,
     "text": "待確認借用日期。",
     "based_on_summary": "summary-1",
-    "session_revision": 4
+    "session_revision": 2
   },
   "session": {
     "session_id": "engineering-session",
     "anonymous_id": "DEMO-001",
     "self_gender": "未提供",
-    "revision": 4,
+    "revision": 3,
     "status": "finished",
     "messages": [
       {
         "turn_id": "turn-assistant-0",
         "session_id": "engineering-session",
-        "sequence": 0,
+        "sequence": 1,
         "role": "assistant",
         "text": "請說明這次想了解的事情；可隨時停止。",
         "round_index": 0,
@@ -42,7 +42,7 @@
       {
         "turn_id": "turn-user-1",
         "session_id": "engineering-session",
-        "sequence": 1,
+        "sequence": 2,
         "role": "user",
         "text": "我想借用相機，但忘記日期了。",
         "round_index": 1,
@@ -52,7 +52,7 @@
       {
         "turn_id": "turn-assistant-1",
         "session_id": "engineering-session",
-        "sequence": 2,
+        "sequence": 3,
         "role": "assistant",
         "text": "已記錄；還有要補充的嗎？",
         "round_index": 1,
@@ -65,7 +65,7 @@
     "summary_status": "succeeded",
     "summary": {
       "summary_id": "summary-1",
-      "session_revision": 3,
+      "session_revision": 2,
       "claims": [
         {
           "claim_id": "claim-1",
@@ -88,7 +88,7 @@
       {
         "review_id": "review-1",
         "session_id": "engineering-session",
-        "session_revision": 4,
+        "session_revision": 2,
         "based_on_summary": "summary-1",
         "text": "待確認借用日期。",
         "created_at": "2026-12-08T00:00:00+08:00"
@@ -101,13 +101,13 @@
       "session_id": "engineering-session",
       "anonymous_id": "DEMO-001",
       "self_gender": "未提供",
-      "revision": 4,
+      "revision": 3,
       "status": "finished",
       "messages": [
         {
           "turn_id": "turn-assistant-0",
           "session_id": "engineering-session",
-          "sequence": 0,
+          "sequence": 1,
           "role": "assistant",
           "text": "請說明這次想了解的事情；可隨時停止。",
           "round_index": 0,
@@ -117,7 +117,7 @@
         {
           "turn_id": "turn-user-1",
           "session_id": "engineering-session",
-          "sequence": 1,
+          "sequence": 2,
           "role": "user",
           "text": "我想借用相機，但忘記日期了。",
           "round_index": 1,
@@ -127,7 +127,7 @@
         {
           "turn_id": "turn-assistant-1",
           "session_id": "engineering-session",
-          "sequence": 2,
+          "sequence": 3,
           "role": "assistant",
           "text": "已記錄；還有要補充的嗎？",
           "round_index": 1,
@@ -140,7 +140,7 @@
       "summary_status": "succeeded",
       "summary": {
         "summary_id": "summary-1",
-        "session_revision": 3,
+        "session_revision": 2,
         "claims": [
           {
             "claim_id": "claim-1",
@@ -163,7 +163,7 @@
         {
           "review_id": "review-1",
           "session_id": "engineering-session",
-          "session_revision": 4,
+          "session_revision": 2,
           "based_on_summary": "summary-1",
           "text": "待確認借用日期。",
           "created_at": "2026-12-08T00:00:00+08:00"
@@ -173,7 +173,7 @@
     },
     "summary": {
       "summary_id": "summary-1",
-      "session_revision": 3,
+      "session_revision": 2,
       "claims": [
         {
           "claim_id": "claim-1",
@@ -196,7 +196,7 @@
       {
         "review_id": "review-1",
         "session_id": "engineering-session",
-        "session_revision": 4,
+        "session_revision": 2,
         "based_on_summary": "summary-1",
         "text": "待確認借用日期。",
         "created_at": "2026-12-08T00:00:00+08:00"
@@ -209,7 +209,7 @@
       "message": "請重新載入最新版本。",
       "retryable": true,
       "request_id": "message-2",
-      "revision": 4
+      "revision": 3
     }
   },
   "source_ref": {
@@ -348,13 +348,13 @@
       "session_id": "engineering-session",
       "anonymous_id": "DEMO-001",
       "self_gender": "未提供",
-      "revision": 4,
+      "revision": 3,
       "status": "finished",
       "messages": [
         {
           "turn_id": "turn-assistant-0",
           "session_id": "engineering-session",
-          "sequence": 0,
+          "sequence": 1,
           "role": "assistant",
           "text": "請說明這次想了解的事情；可隨時停止。",
           "round_index": 0,
@@ -364,7 +364,7 @@
         {
           "turn_id": "turn-user-1",
           "session_id": "engineering-session",
-          "sequence": 1,
+          "sequence": 2,
           "role": "user",
           "text": "我想借用相機，但忘記日期了。",
           "round_index": 1,
@@ -374,7 +374,7 @@
         {
           "turn_id": "turn-assistant-1",
           "session_id": "engineering-session",
-          "sequence": 2,
+          "sequence": 3,
           "role": "assistant",
           "text": "已記錄；還有要補充的嗎？",
           "round_index": 1,
@@ -387,7 +387,7 @@
       "summary_status": "succeeded",
       "summary": {
         "summary_id": "summary-1",
-        "session_revision": 3,
+        "session_revision": 2,
         "claims": [
           {
             "claim_id": "claim-1",
@@ -410,7 +410,7 @@
         {
           "review_id": "review-1",
           "session_id": "engineering-session",
-          "session_revision": 4,
+          "session_revision": 2,
           "based_on_summary": "summary-1",
           "text": "待確認借用日期。",
           "created_at": "2026-12-08T00:00:00+08:00"

@@ -5,7 +5,7 @@ from pathlib import Path
 import jsonschema
 import pytest
 
-from clinical_warrant.shared.domain.interview_contracts import FactStatus, VisibleContext
+from clinical_warrant.shared.domain.interview_contracts import FactStatus, RunConfig, VisibleContext
 
 
 ROOT = Path(__file__).resolve().parents[1] / "contracts/interview/v1"
@@ -48,3 +48,10 @@ def test_fact_evidence_and_root_validation_are_not_permissive():
         if fact["status"] in {"known", "unknown", "declined", "not_applicable"}:
             with pytest.raises(jsonschema.ValidationError):
                 jsonschema.validate({**fact, "source_refs": []}, fact_schema)
+
+
+def test_runtime_config_does_not_coerce_invalid_external_settings():
+    for override in ({"model": 123}, {"max_calls": True}, {"max_attempts": 0},
+                     {"time_anchor": "2026-12-08"}, {"time_anchor": "not-a-time"}):
+        with pytest.raises(ValueError):
+            RunConfig(**{"model": "fake", **override})

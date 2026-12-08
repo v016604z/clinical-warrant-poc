@@ -27,6 +27,7 @@ class OpenAIResponseMetadata:
     latency_ms: float
     error_type: str | None = None
     response_model: str | None = None
+    response_id: str | None = None
 
 
 class OpenAIResponsesAdapter:
@@ -141,6 +142,7 @@ class OpenAIResponsesAdapter:
             total_tokens=self._usage_value(usage, "total_tokens"),
             latency_ms=(perf_counter() - started) * 1000,
             response_model=getattr(response, "model", None) if isinstance(getattr(response, "model", None), str) else None,
+            response_id=getattr(response, "id", None) if isinstance(getattr(response, "id", None), str) else None,
         )
         self._report(metadata)
         output_text = getattr(response, "output_text", None)

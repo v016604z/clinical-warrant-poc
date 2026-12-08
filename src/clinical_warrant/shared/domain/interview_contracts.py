@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 from dataclasses import asdict, dataclass, field
+from datetime import datetime
 from enum import Enum
 from typing import Any, Mapping, Protocol
 
@@ -210,8 +211,14 @@ class RunConfig:
     max_attempts: int = 1
 
     def __post_init__(self) -> None:
-        if not self.model or not self.time_anchor:
+        if not isinstance(self.model, str) or not self.model.strip() or not isinstance(self.time_anchor, str) or not self.time_anchor.strip():
             raise ValueError("model and time_anchor are required")
+        try:
+            anchor = datetime.fromisoformat(self.time_anchor.replace("Z", "+00:00"))
+        except ValueError as error:
+            raise ValueError("time_anchor must be an ISO datetime with timezone") from error
+        if anchor.tzinfo is None:
+            raise ValueError("time_anchor must include a timezone")
         for name in ("max_rounds", "max_calls", "max_output_tokens", "max_attempts"):
             value = getattr(self, name)
             if isinstance(value, bool) or not isinstance(value, int) or value < 1:

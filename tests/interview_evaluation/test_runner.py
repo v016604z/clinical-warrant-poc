@@ -120,3 +120,26 @@ def test_technical_failure_is_not_marked_as_success_even_when_finalize_recovers_
     assert task["status"] == "failed"
     assert task["summary_status"] == "succeeded"
 
+
+@pytest.mark.parametrize("recovered", [True, False])
+def test_summary_status_uses_final_attempt_without_discarding_failed_history(tmp_path, recovered):
+    class RetriedSummary:
+        calls_used, rounds_used, max_calls, max_rounds = 0, 0, 4, 1
+
+        def step(self, context):
+            self.calls_used += 1
+            self.rounds_used += 1
+            return AgentTurnOutput(patient_message="Done.", end_request=True, end_reason="completed")
+
+        def finalize(self, context, end_reason):
+            self.calls_used += 2
+            return AgentTurnOutput(raw_output="Recovered summary" if recovered else "invalid JSON",
+                end_reason=end_reason if recovered else "technical_failure", usage_records=(
+                    UsageRecord("failed-1", "finalize", 1, "fake", error="TimeoutError"),
+                    UsageRecord("last-2", "finalize", 2, "fake", parse_error=None if recovered else "invalid JSON")))
+
+    run = run_experiment(FIXTURE, tmp_path / "retried.json", config=CONFIG,
+                         lifecycle_factory=lambda *args, **kwargs: RetriedSummary(), dry_run=False)
+    assert run["schedule"][0]["summary_status"] == ("succeeded" if recovered else "failed")
+    assert run["schedule"][0]["usage_records"][0]["error"] == "TimeoutError"
+

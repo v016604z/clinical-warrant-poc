@@ -39,7 +39,8 @@ def _actual_cost(usage: UsageRecord, config: Mapping[str, Any]) -> float | None:
 
 
 def run_experiment(dataset_path: str | Path, output_path: str | Path, *, config: Mapping[str, Any],
-                   lifecycle_factory: LifecycleFactory | None = None, dry_run: bool = True) -> dict[str, Any]:
+                   lifecycle_factory: LifecycleFactory | None = None, dry_run: bool = True,
+                   version_metadata: Mapping[str, Any] | None = None) -> dict[str, Any]:
     unknown = set(config) - CONFIG_FIELDS
     if unknown:
         raise ValueError(f"unsupported run config fields: {', '.join(sorted(unknown))}")
@@ -78,7 +79,8 @@ def run_experiment(dataset_path: str | Path, output_path: str | Path, *, config:
                                      "messages": [], "outputs": [], "usage_records": [], "summary_status": "not_started", "error": None})
     run = {"run_id": str(uuid.uuid4()), "dataset_kind": dataset["manifest"]["dataset_kind"], "status": "running", "dry_run": dry_run,
            "versions": {"manifest": dataset["manifest"]["version"], "manifest_sha256": dataset["manifest_sha256"],
-                        "files": dataset["file_hashes"], "split": dataset["manifest"]["split"]},
+                        "files": dataset["file_hashes"], "split": dataset["manifest"]["split"],
+                        **dict(version_metadata or {})},
            "config": {key: value for key, value in config.items() if key in CONFIG_FIELDS}, "schedule": schedule,
            "known_cost_subtotal": 0.0, "cost_complete": True, "budget_charge": 0.0, "total_cost_budget": total_budget,
            "total_calls_budget": total_calls_budget, "calls_reserved": 0}
@@ -216,8 +218,10 @@ def _run_session(task: dict[str, Any], case: dict[str, Any], dataset: dict[str, 
             output = lifecycle.finalize(context, end_reason)
             task["final_output"] = to_dict(output)
             _append_usage(task, output.usage_records)
-            has_errors = any(record.error or record.parse_error for record in output.usage_records)
-            task["summary_status"] = "succeeded" if summary_text(task["final_output"]).strip() and not has_errors else "failed"
+            last_attempt_failed = bool(output.usage_records and
+                                       (output.usage_records[-1].error or output.usage_records[-1].parse_error))
+            failed = output.end_reason in {"technical_failure", "budget_exhausted"} or last_attempt_failed
+            task["summary_status"] = "succeeded" if summary_text(task["final_output"]).strip() and not failed else "failed"
             checkpoint()
             if guard_blocked:
                 task["summary_status"] = "failed_budget"

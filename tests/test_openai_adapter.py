@@ -33,6 +33,7 @@ class FakeResponses:
         return type("Response", (), {
             "output_text": self.output_text,
             "model": "test-model",
+            "id": "response-offline-1",
             "usage": usage,
         })()
 
@@ -95,6 +96,7 @@ def test_adapter_sends_strict_json_schema_and_returns_output_text(monkeypatch):
     }
     assert metadata[0].model == "test-model"
     assert metadata[0].response_model == "test-model"
+    assert metadata[0].response_id == "response-offline-1"
     assert metadata[0].input_tokens == 7
     assert metadata[0].output_tokens == 3
     assert metadata[0].total_tokens == 10

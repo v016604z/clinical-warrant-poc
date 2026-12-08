@@ -5,7 +5,8 @@ from pathlib import Path
 
 
 PACKAGE = Path(__file__).parents[1] / "src" / "clinical_warrant"
-BUSINESS_MODULES = {"classification", "context_intake", "decision", "evaluation", "knowledge_base"}
+BUSINESS_MODULES = {"classification", "context_intake", "decision", "evaluation", "knowledge_base",
+                    "interview", "interview_evaluation"}
 
 
 def _imports_from_source(source: str, current_module: str):
@@ -70,6 +71,15 @@ def test_shared_domain_does_not_depend_on_application_or_infrastructure() -> Non
             if _is_own_domain_import(path, imported):
                 continue
             assert not imported.startswith(forbidden), f"{path.name} imports {imported}"
+
+
+def test_interview_domain_does_not_depend_on_http_or_model_sdk() -> None:
+    roots = [PACKAGE / "shared" / "domain", PACKAGE / "modules" / "interview" / "domain"]
+    forbidden = {"fastapi", "starlette", "httpx", "openai", "uvicorn"}
+    for root in roots:
+        for path in root.rglob("*.py"):
+            for imported, _names in _imports(path):
+                assert imported.split(".", 1)[0] not in forbidden, f"{path} imports {imported}"
 
 
 def test_domain_import_exception_only_covers_the_same_module_domain() -> None:

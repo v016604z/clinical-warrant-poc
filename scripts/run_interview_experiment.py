@@ -2,10 +2,29 @@
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 from pathlib import Path
+import subprocess
 
 from clinical_warrant.modules.interview_evaluation import DatasetError, load_dataset, run_experiment
+
+
+def runtime_versions() -> dict:
+    from clinical_warrant.modules.interview.application.agents import PROMPT_VERSION, prompt_digest
+    from clinical_warrant.shared.domain.interview_contracts import CONTRACT_VERSION, Group
+    root = Path(__file__).resolve().parents[1]
+    digest = hashlib.sha256()
+    for path in sorted([*(root / "src").rglob("*.py"), *(root / "scripts").glob("*interview*.py")]):
+        digest.update(path.relative_to(root).as_posix().encode("utf-8") + b"\0" + path.read_bytes() + b"\0")
+    try:
+        sha = subprocess.check_output(["git", "-C", str(root), "rev-parse", "HEAD"], stderr=subprocess.DEVNULL).decode().strip()
+        dirty = bool(subprocess.check_output(["git", "-C", str(root), "status", "--porcelain"], stderr=subprocess.DEVNULL).strip())
+    except (OSError, subprocess.CalledProcessError):
+        sha, dirty = None, None
+    return {"program": {"git_sha": sha, "git_dirty": dirty, "source_sha256": digest.hexdigest()},
+            "contract_version": CONTRACT_VERSION,
+            "prompts": {"version": PROMPT_VERSION, "sha256_by_group": {g.value: prompt_digest(g) for g in Group}}}
 
 
 def main() -> int:
@@ -36,7 +55,8 @@ def main() -> int:
         config["mode"] = "live" if args.live else "mock"
         from clinical_warrant.bootstrap.interview import build_interview_lifecycle
         factory = build_interview_lifecycle
-        run = run_experiment(args.dataset, args.output, config=config, lifecycle_factory=factory, dry_run=not args.live)
+        run = run_experiment(args.dataset, args.output, config=config, lifecycle_factory=factory,
+                             dry_run=not args.live, version_metadata=runtime_versions())
         print(json.dumps({"run_id": run["run_id"], "status": run["status"], "output": str(Path(args.output).resolve()),
                           "scheduled": len(run["schedule"]), "calls_reserved": run["calls_reserved"]}, ensure_ascii=False))
         return 0 if run["status"] == "completed" else 1
