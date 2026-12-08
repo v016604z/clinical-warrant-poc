@@ -61,7 +61,7 @@ python -m venv .venv
 
 單筆決策 CLI 的 JSON 格式、三態優先順序與限制見[決策 CLI 文件](docs/decision-cli.md)。
 
-Context Intake 的 14 類分類、個案欄位收集、Coverage 公式與分階段驗收見[功能規格](docs/context-intake-spec.md)、[實作計畫](docs/context-intake-implementation-plan.md)及[架構文件](docs/architecture.md)。Context Intake 分類評估是獨立的研究流程；分類指標不代表欄位抽取正確性或臨床效能，多輪評估結果亦須依實際執行狀態標示。
+Context Intake 的 14 類分類、個案欄位收集、Coverage 公式與現行架構見[功能規格](docs/context-intake-spec.md)及[架構文件](docs/architecture.md)。Context Intake 分類評估是獨立的研究流程；分類指標不代表欄位抽取正確性或臨床效能，多輪評估結果亦須依實際執行狀態標示。
 
 ### Context Intake 即時對話與離線示範
 
@@ -99,7 +99,7 @@ Commit 5 的 synthetic SQLite 端到端 runner、可重現命令、報告欄位�
 
 CDC 愛滋公開問答的蒐集範圍、執行方式、原始快照與資料使用限制見[資料蒐集說明](docs/data-collection.md)。
 
-可複用 RAG Knowledge Base 的階段與驗收範圍見[實作計畫](docs/clinical_warrant_rag_kb_pipeline_plan.md)；來源、文件與區塊契約及版本策略見[資料契約 v1](docs/rag-kb-schema.md)。離線命令、權利設定、review evidence 與失敗診斷見[KB 使用與驗收](docs/rag-kb-usage.md)。Commit 6 的 CDC／跨來源驗收曾記錄 384 passed、1 skipped；此歷史結果不代表目前全套測試狀態，最新 Context Intake 驗收見[Commit 5 驗收文件](docs/context-intake-commit5-validation.md)。
+可複用 RAG Knowledge Base 的資料處理契約、版本策略與驗收範圍見[資料契約 v1](docs/rag-kb-schema.md)；離線命令、權利設定、review evidence 與失敗診斷見[KB 使用與驗收](docs/rag-kb-usage.md)。Commit 6 的 CDC／跨來源驗收曾記錄 384 passed、1 skipped；此歷史結果不代表目前全套測試狀態，最新 Context Intake 驗收見[Commit 5 驗收文件](docs/context-intake-commit5-validation.md)。
 
 ### KB command line
 
@@ -140,6 +140,8 @@ An optional `--mapping FILE` contains a JSON object of logical fields to source 
 ```
 
 每次執行會在輸出目錄新增獨立的 `run-*` 子目錄，包含 `summary.json`、`predictions.jsonl` 與 `errors.jsonl`。預期與實際結果不一致會記錄在報告中，不會使評估程序失敗；`errors.jsonl` 空白表示此批次各項預期欄位皆相符。所有案例都使用虛構文字與軟體流程用的玩具條件，不代表臨床驗證或準確率保證。資料格式、指標分母及比較方式見[情境評估文件](docs/evaluation.md)。
+
+HIV 空窗期的 12 筆合成情境、兩組 Agent、多輪 dry-run 指令及限制見[PoC 文件](evaluation/window_period_poc/README.md)；Commit 5 的測試與 dry-run 結果見[驗收摘要](docs/results/window-period-poc/validation.md)。dry-run 使用 fake/scripted adapter，不呼叫 OpenAI，也不代表模型表現。
 
 固定模型 revision、CPU 與預設 threshold `0.5` 的一次真實模型 baseline 為 20/20 分類正確率 19/20（0.95）、unknown rate 2/20（0.10），決策、缺漏欄位與 reason codes 均為 20/20；未使用評估資料調整 threshold。唯一分類錯誤是 `missing-null-marker`，但該例決策及其餘欄位比對正確。詳見[baseline 摘要](docs/results/baseline/summary.json)及[報告說明](docs/results/baseline/README.md)。
 

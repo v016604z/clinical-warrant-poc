@@ -1,6 +1,6 @@
 # RAG Knowledge Base 使用與驗收
 
-此文件說明本機離線 build、merge、validate 的最小操作。資料契約與完整驗收情境見[資料契約 v1](rag-kb-schema.md)及[實作計畫](clinical_warrant_rag_kb_pipeline_plan.md)。
+此文件說明本機離線 build、merge、validate 的最小操作及驗收結果。來源、文件與區塊資料契約見[資料契約 v1](rag-kb-schema.md)。
 
 ## 建置 CDC 快照
 

@@ -1,6 +1,6 @@
 # RAG Knowledge Base 資料契約 v1
 
-本文件是[實作計畫](clinical_warrant_rag_kb_pipeline_plan.md) Commit 1 定義的規範。`schema_version` 固定為字串 `"1.0"`；Commit 2–5 已提供契約、Adapter、清洗、切分去重、run／manifest 驗證與 `kb build/merge/validate` CLI。Commit 6 CDC 與跨來源端到端驗收已完成；全套 pytest 為 384 passed、1 skipped（真實模型 smoke test 為 opt-in），詳見[驗收紀錄與使用指南](rag-kb-usage.md)。
+本文件定義 RAG Knowledge Base 的資料契約。`schema_version` 固定為字串 `"1.0"`；契約、Adapter、清洗、切分去重、run／manifest 驗證與 `kb build/merge/validate` CLI 已完成。Commit 6 CDC 與跨來源端到端驗收曾記錄全套 pytest 384 passed、1 skipped（真實模型 smoke test 為 opt-in）；詳見[驗收紀錄與使用指南](rag-kb-usage.md)。
 
 ## 1. 用途、來源與權限
 
