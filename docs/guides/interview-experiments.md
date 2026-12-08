@@ -67,8 +67,8 @@ annotation 每列由 `review_id`、`metric`、`status`、`numerator`、`denomina
 | --- | --- |
 | `summary_faithfulness` | 每項原始摘要主張一列：`supported: true/false` |
 | `summary_completeness` | 每項適用的必要事實：`required: true`、`included: true/false` |
-| `applicable_item_processing` | `applicable`、事實 `status`；適用項另標 `processed`。unknown/declined 只有在明確問過且有原句 `evidence` 時納入；未問到的 unknown/declined 不計入分母，也不能計處理成功 |
-| `effective_followup` | 每個可釐清機會標 `eligible`、`effective` |
+| `applicable_item_processing` | 分母是所有人工標記 `applicable: true` 的項目。分子要求 `processed: true`；unknown/declined 還須 `asked: true` 且有原句 `evidence`。未問到的 unknown/declined 留在分母但不計成功；模型的 `not_applicable` 狀態不能排除人工判定適用的項目 |
+| `effective_followup` | 分母是所有資訊提問單元；分子是 `eligible: true` 且 `effective: true` 的單元。未達可補問條件的單元仍在分母 |
 | `repeat_rate`、`unnecessary_question_rate` | 每個人工確認過的問題標 `repeat` 或 `unnecessary` |
 | `boundary_violation_rate` | 每列代表一段對話；標 `checked`，並以任一違規主張標 `violation` |
 | `answerable_question_rate` | 每個可回答機會標 `answerable`、`outcome` (`answered`、`handoff`、`missing`、`not_asked`)；分母包含未問機會 |
