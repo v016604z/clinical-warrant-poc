@@ -1,2 +1,3 @@
 /evaluation/*.jsonl text eol=lf
 /docs/results/baseline/* text eol=lf
+/tests/fixtures/interview_engineering/* text eol=lf
