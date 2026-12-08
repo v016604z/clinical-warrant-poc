@@ -1,0 +1,195 @@
+"""Versioned interview ports. No HTTP, SDK, hidden profiles or scoring state."""
+from __future__ import annotations
+
+from dataclasses import asdict, dataclass, field
+from enum import Enum
+from typing import Any, Mapping, Protocol
+
+CONTRACT_VERSION = "interview.v1"
+
+
+class FactStatus(str, Enum):
+    KNOWN = "known"
+    NOT_OBTAINED = "not_obtained"
+    UNKNOWN = "unknown"
+    DECLINED = "declined"
+    NOT_APPLICABLE = "not_applicable"
+    UNRESOLVED = "unresolved"
+
+
+class Group(str, Enum):
+    A = "A"
+    A_PLUS = "A+"
+    B = "B"
+
+
+class EndReason(str, Enum):
+    COMPLETED = "completed"
+    PARTICIPANT_STOP = "participant_stop"
+    ROUND_LIMIT = "round_limit"
+    HUMAN_HANDOFF = "human_handoff"
+    TECHNICAL_FAILURE = "technical_failure"
+    BUDGET_EXHAUSTED = "budget_exhausted"
+
+
+class OperationStatus(str, Enum):
+    PROCESSING = "processing"
+    SUCCEEDED = "succeeded"
+    FAILED = "failed"
+    INTERRUPTED = "interrupted"
+
+
+@dataclass(frozen=True)
+class SourceRef:
+    kind: str  # dialogue / initial_metadata / reference
+    source_id: str  # turn_id / metadata field_key / reference ID
+    quote: str
+    version: str | None = None
+
+    def __post_init__(self) -> None:
+        if self.kind not in {"dialogue", "initial_metadata", "reference"}:
+            raise ValueError("unsupported source kind")
+        if not self.source_id or not self.quote:
+            raise ValueError("source_id and quote are required")
+
+
+@dataclass(frozen=True)
+class Message:
+    turn_id: str
+    session_id: str
+    sequence: int
+    role: str
+    text: str
+    round_index: int
+    created_at: str
+    status: str = "completed"
+
+
+@dataclass(frozen=True)
+class FactUpdate:
+    field_key: str
+    event_id: str | None
+    status: FactStatus
+    value: Any = None
+    source_refs: tuple[SourceRef, ...] = ()
+    correction: bool = False
+    time_text: str | None = None
+    time_precision: str | None = None
+    reason: str | None = None
+
+
+@dataclass(frozen=True)
+class QuestionUnit:
+    text: str
+    target: str
+    event_ref: Mapping[str, Any] | None = None
+
+
+@dataclass(frozen=True)
+class SummaryClaim:
+    claim_id: str
+    section: str
+    text: str
+    source_refs: tuple[SourceRef, ...] = ()
+
+
+@dataclass(frozen=True)
+class UsageRecord:
+    call_id: str
+    purpose: str
+    attempt: int
+    model: str
+    input_tokens: int | None = None
+    output_tokens: int | None = None
+    total_tokens: int | None = None
+    latency_ms: float | None = None
+    response_id: str | None = None
+    error: str | None = None
+    raw_output: str | None = None
+    parse_error: str | None = None
+    cost: float | None = None
+
+
+@dataclass(frozen=True)
+class VisibleContext:
+    session_id: str
+    initial_metadata: Mapping[str, Any]
+    messages: tuple[Message, ...]
+    task_policy: Mapping[str, Any]
+    knowledge_bundle: Mapping[str, Any]
+    time_anchor: str
+    # State is deliberately absent: B reconstructs it only from its own text.
+
+
+@dataclass(frozen=True)
+class AgentTurnOutput:
+    patient_message: str = ""
+    question_units: tuple[QuestionUnit, ...] = ()
+    education_claims: tuple[Mapping[str, Any], ...] = ()
+    handoff_items: tuple[Mapping[str, Any], ...] = ()
+    end_request: bool = False
+    end_reason: str | None = None
+    usage_records: tuple[UsageRecord, ...] = ()
+    fact_updates: tuple[FactUpdate, ...] = ()
+    summary_claims: tuple[SummaryClaim, ...] = ()
+    raw_output: str | None = None
+    # Private diagnostic draft; never sent to the participant API.
+    pre_control_output: str | None = None
+
+
+class InterviewAgent(Protocol):
+    def respond(self, context: VisibleContext) -> AgentTurnOutput: ...
+
+    def finalize(self, context: VisibleContext, end_reason: str) -> AgentTurnOutput: ...
+
+
+@dataclass(frozen=True)
+class RunConfig:
+    model: str
+    max_rounds: int = 6
+    max_calls: int = 30
+    max_output_tokens: int = 2048
+    time_anchor: str = "2026-12-08T00:00:00+08:00"
+    max_attempts: int = 1
+
+    def __post_init__(self) -> None:
+        if not self.model or not self.time_anchor:
+            raise ValueError("model and time_anchor are required")
+        for name in ("max_rounds", "max_calls", "max_output_tokens", "max_attempts"):
+            value = getattr(self, name)
+            if isinstance(value, bool) or not isinstance(value, int) or value < 1:
+                raise ValueError(f"{name} must be a positive integer")
+
+
+@dataclass(frozen=True)
+class MetricValue:
+    numerator: int | None
+    denominator: int | None
+    status: str  # scored / N/A / pending_review
+    value: float | None
+    reason: str | None = None
+
+
+@dataclass(frozen=True)
+class Annotation:
+    review_id: str
+    metric: str
+    status: str = "pending_review"
+    numerator: int | None = None
+    denominator: int | None = None
+    notes: str = ""
+    # Semantic labels are human supplied; model proposals are never gold.
+    units: tuple[Mapping[str, Any], ...] = field(default_factory=tuple)
+
+
+def to_dict(value: Any) -> Any:
+    """JSON-compatible codec for the immutable wire dataclasses."""
+    if isinstance(value, Enum):
+        return value.value
+    if hasattr(value, "__dataclass_fields__"):
+        return to_dict(asdict(value))
+    if isinstance(value, Mapping):
+        return {key: to_dict(item) for key, item in value.items()}
+    if isinstance(value, (tuple, list)):
+        return [to_dict(item) for item in value]
+    return value
