@@ -3,14 +3,28 @@ from __future__ import annotations
 
 import json
 import sqlite3
+from pathlib import Path
 from typing import Any
 
 
 class InterviewRepository:
     def __init__(self, path: str = "runtime-data/interview-demo.sqlite3"):
+        if Path(path).name.lower() == "context-intake.sqlite3":
+            raise RuntimeError("legacy context-intake database is never an interview database")
         self.connection = sqlite3.connect(path, check_same_thread=False)
         self.connection.row_factory = sqlite3.Row
         self.connection.execute("PRAGMA foreign_keys=ON")
+        version = self.connection.execute("PRAGMA user_version").fetchone()[0]
+        application_id = self.connection.execute("PRAGMA application_id").fetchone()[0]
+        tables = {row[0] for row in self.connection.execute("SELECT name FROM sqlite_master WHERE type='table'")}
+        marker = 0x49575631
+        required_tables = {"sessions", "operations", "messages", "snapshots", "summaries", "reviews", "usage"}
+        if tables and (version != 1 or application_id != marker or not required_tables.issubset(tables)):
+            self.connection.close()
+            raise RuntimeError("database is not a marked interview store; refusing to modify it")
+        if not tables and (version != 0 or application_id != 0):
+            self.connection.close()
+            raise RuntimeError("unsupported or legacy database; interview store will not migrate it")
         self.connection.executescript("""
         CREATE TABLE IF NOT EXISTS sessions(id TEXT PRIMARY KEY, revision INTEGER NOT NULL, payload TEXT NOT NULL);
         CREATE TABLE IF NOT EXISTS operations(request_id TEXT PRIMARY KEY, session_id TEXT NOT NULL, digest TEXT NOT NULL, status TEXT NOT NULL, payload TEXT, FOREIGN KEY(session_id) REFERENCES sessions(id));
@@ -21,7 +35,17 @@ class InterviewRepository:
         CREATE TABLE IF NOT EXISTS usage(id INTEGER PRIMARY KEY, session_id TEXT NOT NULL, payload TEXT NOT NULL);
         """)
         self.connection.commit()
+        self.connection.execute("PRAGMA user_version=1")
+        self.connection.execute(f"PRAGMA application_id={marker}")
         self.connection.execute("UPDATE operations SET status='interrupted' WHERE status='processing'")
+        for row in self.connection.execute("SELECT session_id, request_id FROM operations WHERE status='interrupted'"):
+            session = self.connection.execute("SELECT payload FROM sessions WHERE id=?", (row[0],)).fetchone()
+            if session:
+                payload = json.loads(session[0])
+                payload["operation"] = {"client_request_id": row[1], "status": "interrupted", "attempts": 0}
+                if payload.get("status") == "processing":
+                    payload["status"] = "active"
+                self.connection.execute("UPDATE sessions SET payload=? WHERE id=?", (json.dumps(payload, ensure_ascii=False), row[0]))
         self.connection.commit()
 
     def save_session(self, session: dict[str, Any], expected_revision: int | None = None) -> None:
@@ -39,12 +63,62 @@ class InterviewRepository:
                 self.connection.execute("INSERT OR IGNORE INTO messages VALUES(?,?,?)", (message["turn_id"], sid, json.dumps(message, ensure_ascii=False)))
             self.connection.execute("INSERT INTO snapshots(session_id,revision,payload) VALUES(?,?,?)", (sid, revision, payload))
 
+    def create_session(self, session: dict[str, Any], request_id: str, digest: str) -> None:
+        sid = session["session_id"]
+        payload = json.dumps(session, ensure_ascii=False)
+        with self.connection:
+            self.connection.execute("INSERT INTO sessions(id,revision,payload) VALUES(?,?,?)", (sid, 0, payload))
+            for message in session.get("messages", []):
+                self.connection.execute("INSERT INTO messages(id,session_id,payload) VALUES(?,?,?)",
+                                        (message["turn_id"], sid, json.dumps(message, ensure_ascii=False)))
+            self.connection.execute("INSERT INTO snapshots(session_id,revision,payload) VALUES(?,?,?)", (sid, 0, payload))
+            self.connection.execute("INSERT INTO operations(request_id,session_id,digest,status,payload) VALUES(?,?,?,?,?)",
+                                    (request_id, sid, digest, "succeeded", payload))
+
     def get_session(self, session_id: str) -> dict[str, Any] | None:
         row = self.connection.execute("SELECT payload FROM sessions WHERE id=?", (session_id,)).fetchone()
         return json.loads(row[0]) if row else None
 
     def list_sessions(self) -> list[dict[str, Any]]:
         return [json.loads(row[0]) for row in self.connection.execute("SELECT payload FROM sessions ORDER BY rowid DESC")]
+
+    def get_operation(self, request_id: str):
+        row = self.connection.execute("SELECT digest,status,payload FROM operations WHERE request_id=?", (request_id,)).fetchone()
+        return dict(row) if row else None
+
+    def save_operation(self, request_id: str, session_id: str, digest: str, status: str, payload: dict[str, Any] | None = None):
+        with self.connection:
+            self.connection.execute("INSERT INTO operations(request_id,session_id,digest,status,payload) VALUES(?,?,?,?,?) "
+                                     "ON CONFLICT(request_id) DO UPDATE SET status=excluded.status,payload=excluded.payload",
+                                     (request_id, session_id, digest, status, json.dumps(payload, ensure_ascii=False) if payload else None))
+
+    def save_review_revision(self, session: dict[str, Any], expected_revision: int, review: dict[str, Any]) -> None:
+        with self.connection:
+            row = self.connection.execute("SELECT revision FROM sessions WHERE id=?", (session["session_id"],)).fetchone()
+            if row is None or row["revision"] != expected_revision:
+                raise RevisionConflict(row["revision"] if row else -1)
+            self.connection.execute("INSERT INTO reviews(id,session_id,payload) VALUES(?,?,?)",
+                                    (review["review_id"], session["session_id"], json.dumps(review, ensure_ascii=False)))
+            self.connection.execute("UPDATE sessions SET revision=?,payload=? WHERE id=?",
+                                    (session["revision"], json.dumps(session, ensure_ascii=False), session["session_id"]))
+            self.connection.execute("INSERT INTO snapshots(session_id,revision,payload) VALUES(?,?,?)",
+                                    (session["session_id"], session["revision"], json.dumps(session, ensure_ascii=False)))
+
+    def save_usage(self, session_id: str, records: list[dict[str, Any]]) -> None:
+        with self.connection:
+            self.connection.executemany("INSERT INTO usage(session_id,payload) VALUES(?,?)",
+                                        [(session_id, json.dumps(record, ensure_ascii=False)) for record in records])
+
+    def usage_count(self, session_id: str) -> int:
+        return self.connection.execute("SELECT COUNT(*) FROM usage WHERE session_id=?", (session_id,)).fetchone()[0]
+
+    def update_engine_calls(self, session_id: str, calls: int) -> None:
+        with self.connection:
+            row = self.connection.execute("SELECT payload FROM sessions WHERE id=?", (session_id,)).fetchone()
+            if row:
+                payload = json.loads(row[0]); payload["engine_calls"] = calls
+                self.connection.execute("UPDATE sessions SET payload=? WHERE id=?",
+                                        (json.dumps(payload, ensure_ascii=False), session_id))
 
     def add_artifact(self, table: str, artifact_id: str, session_id: str, payload: dict[str, Any]) -> None:
         if table not in {"summaries", "reviews"}:
