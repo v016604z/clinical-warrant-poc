@@ -1,6 +1,6 @@
 # HIV 空窗期 PoC 固定資料
 
-本資料夾保存固定 CDC 參考規則及 12 筆合成情境，供後續離線 PoC 使用。本階段只驗證 fixture 與獨立 gold 計算，不包含 Agent、runner 或臨床判定功能。
+本資料夾保存固定 CDC 參考規則及 12 筆合成情境，供離線 PoC 使用。目前包含 fixture 驗證、獨立 gold 計算及 Case Sufficiency policy；Agent 與 runner 尚未實作。
 
 完整研究設計與 Commit 範圍見[計畫書](../../docs/clinical-warrant-window-period-poc-plan.md)。
 
@@ -35,7 +35,24 @@ $env:PYTHONPATH = "src"
 
 本次驗收環境為 Python 3.14.2、pytest 8.4.2（僅安裝 pytest 及其相依套件）。上述命令實測 `58 passed`、exit code 0、0.87 秒；pytest 曾顯示 `.pytest_cache` 無法寫入 `nodeids` 的 Permission denied 警告，未造成測試失敗。另以 Python AST 與獨立 stdlib 驗算檢查 12 筆資料、規則、遮蔽及 gold，全部通過。未執行全套 pytest，也未呼叫真實 API；本驗證不代表真實模型表現。
 
-驗證器 API：`clinical_warrant.modules.window_period_poc.evaluation.validate_fixture_directory(Path("evaluation/window_period_poc"))`。若只需執行本階段測試，可將 pytest 命令中的檔案縮減為 `tests/test_window_period_poc_evaluation.py`。
+驗證器 API：`clinical_warrant.modules.window_period_poc.evaluation.validate_fixture_directory(Path("evaluation/window_period_poc"))`。若只需執行 fixture 測試，可將 pytest 命令中的檔案縮減為 `tests/test_window_period_poc_evaluation.py`。
+
+## Case Sufficiency policy（Commit 2）
+
+`clinical_warrant.modules.window_period_poc.policy.assess(known_fields, upper_bounds)` 是純函式，回傳 `(judgment, requested_field)`。`known_fields` 使用既有 Category 欄位名稱，缺少的 key 或 `None` 表示未知；日期必須為 `YYYY-MM-DD`，方法接受四個正規值或規則檔中的完整中文名稱，不推定模糊「快篩」。`upper_bounds` 傳入四種正規方法及其正整數上限，實驗固定使用 `reference_rules.json` 的 33／45／90／90 天。
+
+policy 先驗證已知日期及方法。可判斷時回傳 `met` 或 `not_met` 與 `None`；不可判斷時回傳 `undetermined` 與一個必要欄位，日期皆缺時先問 `exposure_datetime`，再問 `test_date`。方法未知但天數小於 33 或至少 90 天時可直接判定，不要求補滿 JSON 或檢驗結果。非法日期、顛倒日期、不支援的方法與非法上限拋出 `PolicyError`，不視為正常 `not_met`。此 policy 只適用上述固定前提與空窗期上限任務。
+
+Commit 2 離線驗證（不需模型或 API）：
+
+```powershell
+$env:PYTHONPATH = "src"
+python -m pytest -q tests/test_window_period_poc_policy.py tests/test_window_period_poc_evaluation.py tests/test_warrant.py
+```
+
+policy 測試使用額外合成日期，涵蓋四種方法上限前／當／後一天、未知方法、缺漏及非法輸入；獨立 gold 驗證器不匯入 policy 或方法正規化函式。正式 12 筆資料及規則檔保持固定。
+
+2026-12-08 驗收環境為 Python 3.12.6、pytest 8.4.2。首次 sandbox 內執行得到 `104 passed, 4 errors`，四項皆為既有 evaluator 的 `tmp_path` 遭 Windows ACL 拒絕，另有 cache 寫入警告；改用 workspace 暫存路徑仍有 ACL 問題。相同三個測試檔在 sandbox 外以 `-p no:cacheprovider --basetemp <全新 workspace 暫存路徑>` 重跑，實測 `108 passed in 0.58s`、exit code 0，暫存產物已清理。未安裝套件、未執行全套 pytest、未呼叫 API。
 
 SHA-256（固定資料檔）：
 
