@@ -12,7 +12,7 @@ class SimulatedReply:
 
 
 class ScriptedParticipant:
-    def __init__(self, profile: Mapping[str, Any], script: Mapping[str, Any], version: str | None = None):
+    def __init__(self, profile: Mapping[str, Any], script: Mapping[str, Any], version: str | None = None, opening_turn_id: str = ""):
         self._profile = profile
         self._script = script
         versions = script.get("versions")
@@ -28,7 +28,8 @@ class ScriptedParticipant:
         initial = versions[version].get("opening_reveals", []) if versions else []
         for fact_id in initial:
             self._seen.add(fact_id)
-            self._ledger.append({"outcome": "revealed_in_opening", "fact_id": fact_id, "round_index": 0, "version": self._version})
+            self._ledger.append({"outcome": "revealed_in_opening", "fact_id": fact_id, "turn_id": opening_turn_id,
+                                 "round_index": 0, "version": self._version})
 
     def ledger_snapshot(self) -> tuple[dict[str, Any], ...]:
         return tuple(deepcopy(self._ledger))
@@ -38,6 +39,7 @@ class ScriptedParticipant:
         entries = self._responses
         event_ref = dict(event_ref or {})
         matched = [entry for entry in entries if self._matches(entry, question_text, target, event_ref, assistant_text or "")
+                   and set(entry.get("requires_revealed", [])) <= self._seen
                    and self._reference_visible(entry.get("event_ref"), visible_messages)]
         if len(matched) != 1:
             reason = "mapping_mismatch" if any(e.get("target") == target for e in entries) else "mapping_unresolved"
@@ -69,7 +71,7 @@ class ScriptedParticipant:
     def _matches(self, entry: Mapping[str, Any], text: str, target: str, event_ref: Mapping[str, Any], assistant_text: str) -> bool:
         return (entry.get("target") == target
                 and self._event_matches(entry.get("event_ref"), event_ref)
-                and text and text in assistant_text
+                and text and text.casefold() in assistant_text.casefold()
                 and any(phrase.casefold() in text.casefold() for phrase in entry.get("question_patterns", [])))
 
     @staticmethod
