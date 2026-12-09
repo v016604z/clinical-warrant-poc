@@ -1,14 +1,12 @@
-﻿# HIV 訪談工作台前端
+# HIV 訪談工作台前端
 
-React、TypeScript 與 Vite 前端。C01 共用契約尚未落地，`src/api/contracts.ts` 是前端暫定的 wire 對應；mock 僅供介面流程演示，不代表正式 API、研究資料或醫療規則。`realApi` 只按預期路徑發出 HTTP 請求，目前沒有可連線的 interview server。
+React、TypeScript 與 Vite 前端。介面 mock 與正式 Interview v1 HTTP API 使用相同 `InterviewApi` facade；mock 是瀏覽器 localStorage 流程示例，正式後端的 `--mode mock` 則是真實 HTTP 服務，並以 SQLite 保存 session，兩者用途不同。本工作區不含正式個案、臨床來源或研究答案。
 
-## 需求
+## 環境與安裝
 
-- Node.js 20.19 或更新版本
-- npm
-- C07 瀏覽器驗收使用已安裝的 Google Chrome；Playwright 不下載瀏覽器
-
-## 安裝、啟動與驗收
+- Node.js 20.19 或更新版本與 npm。
+- 瀏覽器驗收需使用已安裝的 Google Chrome；Playwright 不下載瀏覽器。
+- 後端環境與資料庫啟動方式見 [訪談 PoC 開發與交付](../docs/guides/interview-poc.md)。
 
 ```sh
 cd web
@@ -16,64 +14,56 @@ npm install
 npm run dev
 ```
 
-Vite 預設於 `http://localhost:5173` 啟動。可直接執行的檢查：
+Vite 預設網址為 `http://localhost:5173`。開發伺服器會將同源 `/api` 請求代理到 `http://127.0.0.1:8000`。若後端在其他位置，啟動前設定 `VITE_API_PROXY_TARGET`，例如 `http://127.0.0.1:8001`。
+
+## API 模式
+
+預設使用前端 mock。可用 `VITE_API_MODE=real` 選擇 HTTP API；網址參數 `?mode=mock` 或 `?mode=real` 可覆寫此設定。未設定或不是 `real` 時使用前端 mock。前端 mock 情境及重設方式見 `src/api/mock.ts` 的 `mockApi.setMode()` 與 `mockApi.reset()`；瀏覽器狀態 key 為 `clinical-warrant.mock.v1`。
+
+real transport 預設使用同源 `/api/v1`，由 Vite proxy 轉送，可避免開發環境跨來源 CORS。只有要直接連線其他 API origin 時才設定 `VITE_API_BASE_URL`：它是服務 origin，不要附加 `/api/v1`。後端目前只允許 `http://localhost:5173` 與 `http://127.0.0.1:5173` 的 CORS 來源；其他瀏覽器來源可能無法讀取 API 回應。模型憑證不得放在前端環境變數。
+
+後端獨立安裝及 SQLite 預設位置為 repo 根目錄下的 `runtime-data/interview-demo.sqlite3`。在 repo 根目錄啟動真實 HTTP mock server：
+
+```powershell
+python -m venv .venv-interview
+.\.venv-interview\Scripts\python.exe -m pip install -e ".[dev,interview,openai]"
+.\.venv-interview\Scripts\python.exe -m clinical_warrant.interfaces.http --mode mock
+```
+
+可用 `--db`、`--host`、`--port` 指定資料庫與監聽位置。live mode 需後端明確提供 config，並只在研究端設定模型憑證；細節見上述後端指南。
+
+## 驗證命令
 
 ```sh
 npm run typecheck
 npm run build
-npm run preview
-```
-
-## 瀏覽器端對端驗收
-
-在第一個終端機啟動測試伺服器：
-
-```sh
-npm run dev -- --host 127.0.0.1 --port 4173 --strictPort
-```
-
-再於第二個終端機執行：
-
-```sh
 npm run test:e2e
+npm run test:e2e:real
 ```
 
-Playwright 使用本機 `C:\Program Files\Google\Chrome\Application\chrome.exe`，不會下載瀏覽器。測試涵蓋 C07 訪談操作及 C08 審閱流程；桌機與手機截圖會輸出到 `docs/screenshots/`。
+- `test:e2e` 使用前端 mock transport，包含訪談與交接 UI 瀏覽器流程，以及 API adapter fixture spec；預設設定排除 real HTTP spec。
+- `test:e2e:real` 使用 `playwright.real.config.ts`，會啟動隔離的後端 HTTP mock 與臨時 SQLite 資料庫，再經 Vite 同源 proxy 驗收。預設 Python 執行檔為 `%TEMP%\clinical-warrant-c12-venv\Scripts\python.exe`；可用 `C12_PYTHON` 指定。測試 API 預設 port 8001；先以 proxy target 啟動 Vite，再另開終端執行 real spec：
 
-## 路由
+  ```powershell
+  $env:VITE_API_PROXY_TARGET = 'http://127.0.0.1:8001'
+  npm run dev -- --host 127.0.0.1 --port 5173 --strictPort
+  ```
 
-- `/case`：個案入口與自己的訪談列表。
-- `/case/new`：以匿名識別碼與選填本人性別建立訪談。
-- `/interview/:sessionId`：訊息歷程、送出、失敗／中斷重試與結束訪談。
+  ```powershell
+  npm run test:e2e:real
+  ```
+
+  `C12_API_BASE_URL`、`PW_BASE_URL` 可覆寫測試設定。
+- Typecheck、build 與瀏覽器驗收是不同檢查；請分別記錄實際執行結果，不以單一測試通過宣稱整份 repo 驗收完成。
+
+## 前端路由
+
+- `/case`：個案入口與訪談列表。
+- `/case/new`：以匿名識別碼與本人性別建立訪談。
+- `/interview/:sessionId`：對話、重送、刷新恢復與結束。
 - `/staff`：個管師訪談列表。
-- `/staff/sessions/:sessionId`：交接審閱入口。
+- `/staff/sessions/:sessionId`：摘要來源檢視與人工審閱。
 
-## API 模式與 mock 情境
+## 已知契約缺口
 
-預設離線使用 mock transport；瀏覽器 localStorage key 為 `clinical-warrant.mock.v1`。頂端資料來源可切換 mock／API；開發時也可用網址參數 `?mode=mock` 或 `?mode=real` 覆寫環境設定。清除上述 localStorage key 會重設 mock 資料。
-
-個案列表／個管師列表可選 mock 情境：`normal` 一般資料、`empty` 空清單、`failed` 服務失敗、`interrupted` 訊息中斷、`summary_failed` 摘要失敗、`conflict` revision 衝突。操作流程中的背景處理會保存「已送達／處理中」，可在完成前結束訪談；刷新會從 mock store 恢復對話，遺留的 processing 操作會標為 interrupted 並可用同 request ID 重試。
-
-real 模式採用以下設定：
-
-```dotenv
-VITE_API_MODE=real
-VITE_API_BASE_URL=http://localhost:8000
-```
-
-`VITE_API_BASE_URL` 是服務 origin，不要自行附加 `/api/v1`；client 會加上此 prefix。`VITE_API_MODE` 未設定或不等於 `real` 時預設 mock。沒有任何模型憑證需要放進前端環境變數。
-
-## 暫定 API 對齊清單
-
-API client 預期 `GET/POST /api/v1/sessions`、`GET /sessions/{id}`、`POST /sessions/{id}/messages|finish|reviews`、`GET /sessions/{id}/handoff|export`。後端尚未實作／連線驗證；以下 wire 欄位仍須依 C01/C05 確認：
-
-- `SessionRecord`：`session_id`、`anonymous_id`、`status`、`revision`、`updated_at`、初始 metadata 的 value/version、`finish_reason`、摘要與待辦狀態、最新 operation。
-- 訊息：每則唯一 `turn_id`、`session_id`、`round_index`、角色、原文、時間、`delivery_status` 與 `operation_status`。
-- 寫入 request：`client_request_id`、`expected_revision`、業務 payload。mock 對相同 ID 與相同業務 payload 去重回放（revision 不納入 fingerprint）；相同 ID 的不同 payload 衝突。正式後端對 revision 是否納入重試 payload、processing 回應與 attempt 儲存方式需明確約定。
-- operation：`processing|succeeded|failed|interrupted`、attempt、retryable、`stop_requested`，以及處理中 finish 的受理回應；刷新後遺留的處理狀態需可恢復。
-- `SummarySnapshot`：版本、session revision、finish reason、events、claims；claim 含明確 kind/event_id/status/source_refs。來源定位需以同一 `turn_id` 的原文精確 substring 為準，找不到來源應明示；有兩側 event_id 時不一致不得配對，未提供事件指涉需註明。
-- `ReviewInput/Revision`：`based_on_summary`、`session_revision`、人工修訂內容、follow-up items、note；修改需另存 revision，不覆蓋 AI 原稿。無 AI summary 時使用 `based_on_summary: null` 並綁當時 session revision。
-- 匯出走 `/sessions/{id}/export`，需清楚區分 AI 摘要與人工修訂；mock JSON 不代表正式匯出格式。
-- education source 需含標題、版本、passage 與可用 HTTP(S) URL；initial metadata source 需保留欄位原值及版本。
-
-六種 `FactStatus` 嚴格區分；`null` 只表示沒有提供值，不推論為 `unknown`。`ClaimKind` 含 `limitation`，顯示衛教範圍與限制；不能把 `other` 推論為限制。
+前端 adapter 保留正式摘要 `section/text` 及 source_ref 原文；摘要 claim 沒有 status、event 或 next_steps 時，不由文字推導。session facts 的六態獨立保留，wire 未提供 facts 時與明確空陣列區分。Review API 只有單一 `text`，前端以標示的純文字保存並原文顯示，不能回拆成欄位。更多待後端對齊項目列於 [API 交接](../docs/guides/frontend-api-handoff.md)：operation kind、來源 catalog 與 metadata 快照、reference 顯示資訊、summary/review 獨立版本及明確待辦資訊。`self_gender` 目前是非空字串，契約未定義 enum。

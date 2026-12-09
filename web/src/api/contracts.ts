@@ -2,10 +2,12 @@
 export type ClaimKind = 'need' | 'fact' | 'education' | 'missing_information' | 'contradiction' | 'follow_up' | 'limitation' | 'other';
 export type SourceRef =
   | { kind: 'dialogue'; turn_id: string; quote: string; event_id?: string }
-  | { kind: 'initial_metadata'; field_key: string; version: number; value: string | null }
-  | { kind: 'education'; reference_id: string; title: string; version: string; url: string; passage: string };
+  | { kind: 'initial_metadata'; field_key: string; version: string | null; quote: string; value?: string | null }
+  | { kind: 'education'; reference_id: string; title: string; version: string; url: string; passage: string }
+  | { kind: 'reference'; reference_id: string; version: string | null; quote: string };
+export type FormalSourceRef = Exclude<SourceRef, { kind: 'education' }>;
 export type OperationStatus = 'processing' | 'succeeded' | 'failed' | 'interrupted';
-export interface OperationRecord { client_request_id: string; expected_revision: number; status: OperationStatus; attempt: number; retryable: boolean; stop_requested?: boolean; stop_request_id?: string; }
+export interface OperationRecord { client_request_id: string; expected_revision?: number; status: OperationStatus; attempt: number; retryable?: boolean; stop_requested?: boolean; stop_request_id?: string; error?: string | null; kind?: 'message' | 'finish'; retry_payload?: { text: string } | { end_reason: string }; }
 export interface Message {
   turn_id: string; session_id: string; round_index: number; role: 'patient' | 'assistant'; text: string; created_at: string;
   delivery_status: 'received' | 'delivered' | 'failed'; operation_status: OperationStatus; client_request_id?: string;
@@ -15,26 +17,31 @@ export interface Claim {
 }
 export interface EventMetadata { event_id: string; label: string; time_text: string | null; time_precision: 'month' | 'day' | 'relative' | 'unknown'; }
 export interface SummarySnapshot {
-  summary_id: string; version: number; session_revision: number; finish_reason: string; created_at: string;
+  summary_id: string; version?: number; session_revision: number; finish_reason: string; created_at: string;
   events: EventMetadata[]; claims: Claim[]; next_steps: string[];
+  /** Contract-native summary claims. They have no inferred status or event grouping. */
+  formal_claims?: Array<{ claim_id: string; section: string; text: string; source_refs: FormalSourceRef[] }>;
 }
 export interface ReviewRevision {
-  review_id: string; revision: number; based_on_summary: string | null; session_revision: number;
+  review_id: string; revision?: number; based_on_summary: string | null; session_revision: number;
   revised_summary: string | null; follow_up_items: string[]; note: string; created_at: string;
+  /** Full unparsed text returned by the formal API. */
+  text?: string;
 }
-export type SessionStatus = 'active' | 'processing' | 'finished' | 'summary_failed';
+export type SessionStatus = 'active' | 'processing' | 'stop_requested' | 'finished' | 'summary_failed';
 export interface SessionRecord {
   session_id: string; anonymous_id: string; updated_at: string; status: SessionStatus; revision: number;
-  initial_metadata: Record<string, { value: string | null; version: number }>;
-  summary: SummarySnapshot | null; finish_reason: string | null; handoff_count: number; latest_operation?: OperationRecord;
+  initial_metadata: Record<string, { value: string | null; version: number | string | null }>;
+  summary: SummarySnapshot | null; finish_reason: string | null; handoff_count?: number; latest_operation?: OperationRecord;
+  facts?: Array<{ fact_id: string; field_key: string; event_id: string | null; status: FactStatus; value: unknown; source_refs: FormalSourceRef[]; revision: number; reason: string | null; time_text: string | null; time_precision: string | null }>;
 }
 export interface SessionDetail extends SessionRecord { messages: Message[]; reviews: ReviewRevision[]; }
 export interface CreateSessionInput { anonymous_id: string; participant_gender?: string | null; client_request_id: string; }
-export interface MessageInput { text: string; client_request_id: string; expected_revision: number; }
-export interface FinishInput { end_reason: string; client_request_id: string; expected_revision: number; }
+export interface MessageInput { text: string; client_request_id: string; expected_revision: number; retry?: boolean; }
+export interface FinishInput { end_reason: string; client_request_id: string; expected_revision: number; retry?: boolean; }
 export interface ReviewInput {
   note: string; revised_summary: string | null; follow_up_items: string[]; based_on_summary: string | null;
-  expected_revision: number; client_request_id: string;
+  expected_revision: number; session_revision?: number; client_request_id: string;
 }
 export interface ApiErrorShape {
   code: 'validation_error' | 'revision_conflict' | 'request_conflict' | 'not_found' | 'model_error' | 'summary_failed' | string;

@@ -4,6 +4,7 @@ const chromePath = 'C:/Program Files/Google/Chrome/Application/chrome.exe';
 
 export default defineConfig({
   testDir: './tests/e2e',
+  testIgnore: 'real-http.spec.ts',
   fullyParallel: false,
   retries: 0,
   reporter: 'list',
