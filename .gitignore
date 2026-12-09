@@ -171,6 +171,9 @@ activemq-data/
 .env
 .envrc
 .venv
+.venv-interview/
+.tools/
+.worktrees/
 env/
 venv/
 ENV/
@@ -241,5 +244,5 @@ __marimo__/
 .streamlit/secrets.toml
 
 # Local cMedQA2 source files
-/data/cMedQA2-master/answer.csv
-/data/cMedQA2-master/train_candidates.txt
+/data/archive/datasets/cMedQA2-master/answer.csv
+/data/archive/datasets/cMedQA2-master/train_candidates.txt

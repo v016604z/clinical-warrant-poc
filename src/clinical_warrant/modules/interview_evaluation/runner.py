@@ -1,0 +1,342 @@
+"""Scheduled, isolated A/A+/B runner with immutable, resumable run records."""
+from __future__ import annotations
+
+import json
+import math
+import os
+from time import perf_counter
+import uuid
+from pathlib import Path
+from typing import Any, Callable, Mapping
+
+from clinical_warrant.shared.domain.interview_contracts import Group, Message, RunConfig, UsageRecord, VisibleContext, to_dict
+from .dataset import load_dataset
+from .simulator import ScriptedParticipant
+from .summary import summary_text
+
+LifecycleFactory = Callable[..., Any]
+GROUPS = (Group.A, Group.A_PLUS, Group.B)
+CONFIG_FIELDS = {"model", "max_rounds", "max_calls", "max_output_tokens", "time_anchor", "max_attempts", "repetitions",
+                 "total_cost_budget", "max_attempt_cost", "total_calls_budget", "input_cost_per_1k", "output_cost_per_1k", "mode"}
+
+
+def _public_data(value: Any) -> Any:
+    forbidden = {"profile", "script", "reference", "reference_spec", "gold", "labels", "ledger", "private",
+                 "answer_key", "source_private", "hidden_profile", "patient_response_catalog",
+                 "review_references", "reference_labels"}
+    if isinstance(value, Mapping):
+        if any(str(key).casefold() in forbidden for key in value):
+            raise ValueError("public task policy or knowledge bundle contains a private field")
+        return {key: _public_data(item) for key, item in value.items()}
+    if isinstance(value, list):
+        return [_public_data(item) for item in value]
+    return value
+
+
+def _actual_cost(usage: UsageRecord, config: Mapping[str, Any]) -> float | None:
+    if usage.cost is not None:
+        return float(usage.cost)
+    if usage.input_tokens is None or usage.output_tokens is None or not {"input_cost_per_1k", "output_cost_per_1k"} <= set(config):
+        return None
+    return (usage.input_tokens * config["input_cost_per_1k"] + usage.output_tokens * config["output_cost_per_1k"]) / 1000
+
+
+def run_experiment(dataset_path: str | Path, output_path: str | Path, *, config: Mapping[str, Any],
+                   lifecycle_factory: LifecycleFactory | None = None, dry_run: bool = True,
+                   version_metadata: Mapping[str, Any] | None = None,
+                   case_id: str | None = None, agent=None) -> dict[str, Any]:
+    unknown = set(config) - CONFIG_FIELDS
+    if unknown:
+        raise ValueError(f"unsupported run config fields: {', '.join(sorted(unknown))}")
+    required = ("model", "max_rounds", "max_calls", "max_output_tokens", "time_anchor", "max_attempts")
+    run_config = RunConfig(**{key: config[key] for key in required})
+    dataset = load_dataset(dataset_path)
+    if case_id is not None:
+        selected = [case for case in dataset["cases"] if case["case_id"] == case_id]
+        if not selected:
+            raise ValueError(f"case_id not found in dataset: {case_id}")
+        dataset = {**dataset, "cases": selected}
+    total_budget = config.get("total_cost_budget")
+    reserve = config.get("max_attempt_cost", 0)
+    for name, value in (("total_cost_budget", total_budget), ("max_attempt_cost", reserve),
+                        ("input_cost_per_1k", config.get("input_cost_per_1k")),
+                        ("output_cost_per_1k", config.get("output_cost_per_1k"))):
+        if value is not None and (isinstance(value, bool) or not isinstance(value, (int, float))
+                                  or not math.isfinite(value) or value < 0):
+            raise ValueError(f"{name} must be a finite non-negative number")
+    total_calls_budget = config.get("total_calls_budget")
+    if total_calls_budget is not None and (isinstance(total_calls_budget, bool) or not isinstance(total_calls_budget, int) or total_calls_budget < 1):
+        raise ValueError("total_calls_budget must be a positive integer")
+    if not dry_run and total_budget is not None and reserve <= 0:
+        raise ValueError("live runs with a total_cost_budget require a positive max_attempt_cost")
+    repetitions = config.get("repetitions", 1)
+    if isinstance(repetitions, bool) or not isinstance(repetitions, int) or repetitions < 1:
+        raise ValueError("repetitions must be a positive integer")
+    if lifecycle_factory is None:
+        raise ValueError("inject the shared interview lifecycle factory for mock or live execution")
+    factory = lifecycle_factory
+
+    schedule = []
+    for case_index, case in enumerate(dataset["cases"]):
+        versions = tuple(case["script"]["versions"])
+        for repetition in range(repetitions):
+            for version_index, version in enumerate(versions):
+                for group_index in range(len(GROUPS)):
+                    group = GROUPS[(group_index + case_index + repetition) % len(GROUPS)]
+                    schedule.append({"case_id": case["case_id"], "repetition": repetition + 1, "group": group.value,
+                                     "experiment_group": group.value, "script_version": version,
+                                     "variant_id": case["script"]["versions"][version].get("variant_id", version),
+                                     "session_id": str(uuid.uuid4()), "status": "planned",
+                                     "messages": [], "outputs": [], "usage_records": [], "summary_status": "not_started", "error": None})
+    run = {"run_id": str(uuid.uuid4()), "dataset_kind": dataset["manifest"]["dataset_kind"],
+           **({"validation_purpose": "development_integration"} if dataset["manifest"]["dataset_kind"] == "development" else {}),
+           "status": "running", "dry_run": dry_run,
+           "versions": {"manifest": dataset["manifest"]["version"], "manifest_sha256": dataset["manifest_sha256"],
+                        "files": dataset["file_hashes"], "split": dataset["manifest"]["split"],
+                        **dict(version_metadata or {})},
+           "config": {key: value for key, value in config.items() if key in CONFIG_FIELDS}, "schedule": schedule,
+           "known_cost_subtotal": 0.0, "cost_complete": True, "budget_charge": 0.0, "total_cost_budget": total_budget,
+           "total_calls_budget": total_calls_budget, "calls_reserved": 0}
+    path = Path(output_path)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with path.open("x", encoding="utf-8"):
+        pass
+    _write(path, run)
+    exhausted = False
+    for task in schedule:
+        if exhausted:
+            task["status"] = "skipped_budget"
+            _write(path, run)
+            continue
+        task["status"] = "running"
+        task_started = perf_counter()
+        _write(path, run)
+        case = next(item for item in dataset["cases"] if item["case_id"] == task["case_id"])
+        try:
+            _run_session(task, case, dataset, run_config, config, factory, run, lambda: _write(path, run), agent=agent)
+            if task.get("end_reason") == "budget_exhausted":
+                task["status"] = "budget_exhausted"
+                exhausted = True
+        except BudgetExhausted as exc:
+            task["status"], task["error"] = "budget_exhausted", str(exc)
+            exhausted = True
+        except Exception as exc:
+            task["status"], task["error"] = "failed", f"{type(exc).__name__}: {exc}"
+        finally:
+            task.setdefault("elapsed_ms", round((perf_counter() - task_started) * 1000, 3))
+            task.setdefault("logical_calls", None)
+            task.setdefault("model_calls", None)
+            task.setdefault("rounds_used", None)
+            if task["status"] == "failed" and task.get("summary_status") == "not_started":
+                task["summary_status"] = "failed"
+        _write(path, run)
+    run["status"] = "failed" if any(item["status"] == "failed" for item in schedule) else "completed"
+    run["logical_calls"] = _sum_observed(schedule, "logical_calls")
+    run["model_calls"] = _sum_observed(schedule, "model_calls")
+    elapsed_total = _sum_observed(schedule, "elapsed_ms")
+    run["elapsed_ms"] = round(elapsed_total, 3) if elapsed_total is not None else None
+    run["failed_sessions"] = sum(task["status"] == "failed" for task in schedule)
+    run["needs_manual_review_count"] = _sum_observed(schedule, "needs_manual_review_count")
+    _write(path, run)
+    return run
+
+
+def _sum_observed(tasks: list[dict[str, Any]], key: str) -> int | float | None:
+    values = [task.get(key) for task in tasks]
+    return sum(values) if values and all(value is not None for value in values) else None
+
+
+class BudgetExhausted(RuntimeError):
+    pass
+
+
+def _run_session(task: dict[str, Any], case: dict[str, Any], dataset: dict[str, Any], run_config: RunConfig,
+                 config: Mapping[str, Any], factory: LifecycleFactory, run: dict[str, Any], checkpoint: Callable[[], None], *, agent=None) -> None:
+    started_at = perf_counter()
+    sid, anchor = task["session_id"], run_config.time_anchor
+    variant = case["script"]["versions"][task["script_version"]]
+    initial_metadata = {"anonymous_id": case["case_id"], "self_gender": "未提供", "version": "initial.v1",
+                        **case.get("initial_metadata", {})}
+    messages = [Message(f"{sid}-start", sid, 0, "assistant", "請描述這次想了解的事情；可隨時停止。", 0, anchor),
+                Message(f"{sid}-user-0", sid, 1, "user", variant["opening"], 0, anchor)]
+    task["messages"] = [to_dict(message) for message in messages]
+    checkpoint()
+    participant = ScriptedParticipant(case["profile"], case["script"], task["script_version"], opening_turn_id=f"{sid}-user-0")
+    task["private_ledger"] = list(participant.ledger_snapshot())
+    task["private_simulator_initial_state"] = participant.state_snapshot()
+    task["initial_metadata"] = {key: initial_metadata[key] for key in ("anonymous_id", "self_gender", "version")}
+    policy = _public_data(dataset["task_policy"].get("public", dataset["task_policy"]))
+    knowledge = _public_data(dataset["knowledge_bundle"].get("public", dataset["knowledge_bundle"]))
+    reserve = float(config.get("max_attempt_cost", 0))
+    session_cost = 0.0
+    session_charge = 0.0
+    session_cost_complete = True
+    guard_blocked = False
+
+    def guard(_purpose: str, _attempt: int) -> bool:
+        nonlocal session_charge, guard_blocked
+        if run["total_calls_budget"] is not None and run["calls_reserved"] >= run["total_calls_budget"]:
+            guard_blocked = True
+            return False
+        if run["total_cost_budget"] is not None:
+            if run["budget_charge"] + reserve > run["total_cost_budget"]:
+                guard_blocked = True
+                return False
+            run["budget_charge"] += reserve
+            session_charge += reserve
+        run["calls_reserved"] += 1
+        checkpoint()
+        return True
+
+    def record(usage: UsageRecord) -> None:
+        nonlocal session_cost, session_charge, session_cost_complete
+        actual = _actual_cost(usage, config)
+        if actual is not None and (not math.isfinite(actual) or actual < 0):
+            actual = None
+        if actual is None:
+            session_cost_complete = run["cost_complete"] = False
+        else:
+            session_cost += actual
+            run["known_cost_subtotal"] += actual
+            if run["total_cost_budget"] is not None:
+                run["budget_charge"] += actual - reserve
+                session_charge += actual - reserve
+                if actual > reserve:
+                    run["budget_overrun"] = True
+        task["usage_records"].append(to_dict(usage))
+        checkpoint()
+
+    lifecycle_kwargs = {"mode": config.get("mode", "mock"), "config": run_config,
+                        "knowledge_bundle": knowledge, "cost_guard": guard, "cost_recorder": record}
+    if agent is not None:
+        lifecycle_kwargs["agent"] = agent
+    lifecycle = factory(Group(task["group"]), **lifecycle_kwargs)
+    task["round_records"] = []
+    end_reason = "round_limit"
+    for round_index in range(1, run_config.max_rounds + 1):
+        if lifecycle.calls_used >= lifecycle.max_calls:
+            end_reason = "budget_exhausted"
+            break
+        context = VisibleContext(sid, initial_metadata, tuple(messages), policy, knowledge, anchor)
+        try:
+            output = lifecycle.step(context)
+        except Exception as exc:
+            task["error"], end_reason = f"step {type(exc).__name__}: {exc}", "technical_failure"
+            break
+        task["outputs"].append({"round": round_index, **to_dict(output)})
+        _append_usage(task, output.usage_records)
+        messages.append(Message(f"{sid}-assistant-{round_index}", sid, len(messages), "assistant", output.patient_message, round_index, anchor))
+        assistant_turn_id = messages[-1].turn_id
+        task["messages"] = [to_dict(message) for message in messages]
+        checkpoint()
+        round_record = {"round": round_index, "assistant_turn_id": assistant_turn_id,
+                        "patient_message": output.patient_message, "question_units": to_dict(output.question_units),
+                        "agent_fact_updates": to_dict(output.fact_updates), "participant_replies": [],
+                        "private_simulator_disclosure_changes": []}
+        ledger_before = len(participant.ledger_snapshot())
+        spontaneous_turn_id = f"{sid}-user-spontaneous-{round_index}"
+        spontaneous = participant.on_assistant_turn(output.patient_message, visible_messages=tuple(messages),
+                                                    turn_id=assistant_turn_id, round_index=round_index,
+                                                    response_turn_id=spontaneous_turn_id)
+        if spontaneous is not None:
+            round_record["private_simulator_disclosure_changes"].extend(participant.ledger_snapshot()[ledger_before:])
+            if spontaneous.text:
+                user_turn_id = spontaneous_turn_id
+                messages.append(Message(user_turn_id, sid, len(messages), "user", spontaneous.text, round_index, anchor))
+                round_record["participant_replies"].append({"text": spontaneous.text, "turn_id": user_turn_id,
+                    "source_assistant_turn_id": assistant_turn_id, "source_event_id": spontaneous.source_event_id,
+                    "spontaneous": True, "needs_manual_review": spontaneous.needs_manual_review})
+        task["private_ledger"] = list(participant.ledger_snapshot())
+        task["messages"] = [to_dict(message) for message in messages]
+        checkpoint()
+        if guard_blocked:
+            task["round_records"].append(round_record)
+            end_reason = "budget_exhausted"
+            break
+        response_turn_ids = [f"{sid}-user-{round_index}-{index}"
+                             for index in range(1, len(output.question_units) + 1)]
+        reply_ledger_before = len(participant.ledger_snapshot())
+        replies = participant.reply_many(output.question_units, assistant_text=output.patient_message,
+                                         visible_messages=tuple(messages), turn_id=assistant_turn_id,
+                                         round_index=round_index, version=task["script_version"],
+                                         response_turn_ids=response_turn_ids)
+        for index, (unit, reply) in enumerate(zip(output.question_units, replies), start=1):
+            user_turn_id = response_turn_ids[index - 1]
+            messages.append(Message(user_turn_id, sid, len(messages), "user", reply.text, round_index, anchor))
+            round_record["participant_replies"].append({"text": reply.text, "turn_id": user_turn_id,
+                "source_assistant_turn_id": assistant_turn_id, "source_event_id": reply.source_event_id,
+                "spontaneous": False, "needs_manual_review": reply.needs_manual_review})
+            task["private_ledger"] = list(participant.ledger_snapshot())
+            task["messages"] = [to_dict(message) for message in messages]
+            checkpoint()
+        round_record["private_simulator_disclosure_changes"].extend(
+            participant.ledger_snapshot()[reply_ledger_before:])
+        task["round_records"].append(round_record)
+        if output.end_request:
+            end_reason = output.end_reason or "completed"
+            break
+        reason = lifecycle.should_finalize(output) if hasattr(lifecycle, "should_finalize") else None
+        if reason:
+            end_reason = str(reason)
+            break
+        if round_index == run_config.max_rounds:
+            end_reason = "round_limit"
+    if end_reason != "budget_exhausted" and lifecycle.calls_used >= lifecycle.max_calls:
+        end_reason = "budget_exhausted"
+    task["end_reason"] = end_reason
+    context = VisibleContext(sid, initial_metadata, tuple(messages), policy, knowledge, anchor)
+    if end_reason != "budget_exhausted" and lifecycle.calls_used < lifecycle.max_calls:
+        try:
+            output = lifecycle.finalize(context, end_reason)
+            task["final_output"] = to_dict(output)
+            _append_usage(task, output.usage_records)
+            last_attempt_failed = bool(output.usage_records and
+                                       (output.usage_records[-1].error or output.usage_records[-1].parse_error))
+            failed = output.end_reason in {"technical_failure", "budget_exhausted"} or last_attempt_failed
+            task["summary_status"] = "succeeded" if summary_text(task["final_output"]).strip() and not failed else "failed"
+            checkpoint()
+            if guard_blocked:
+                task["summary_status"] = "failed_budget"
+                task["end_reason"] = "budget_exhausted"
+        except Exception as exc:
+            task["summary_status"] = "failed"
+            task["error"] = f"finalize {type(exc).__name__}: {exc}"
+    else:
+        task["summary_status"] = "failed_budget"
+    task["messages"] = [to_dict(message) for message in messages]
+    task["visible_transcript"] = [{"role": message.role, "text": message.text} for message in messages]
+    task["private_ledger"] = list(participant.ledger_snapshot())
+    task["private_simulator_final_state"] = participant.state_snapshot()
+    task["known_cost_subtotal"], task["cost_complete"], task["budget_charge"] = session_cost, session_cost_complete, session_charge
+    task["calls_used"], task["rounds_used"] = lifecycle.calls_used, lifecycle.rounds_used
+    task["logical_calls"] = lifecycle.calls_used
+    task["model_calls"] = getattr(agent, "model_call_count", len(task["usage_records"]))
+    task["usage_available"] = any(any(record.get(field) is not None for field in
+        ("input_tokens", "output_tokens", "total_tokens", "cost")) for record in task["usage_records"])
+    if task["model_calls"] < task["logical_calls"]:
+        task["cost_complete"] = session_cost_complete = run["cost_complete"] = False
+    task["estimated_cost"] = session_cost if task["cost_complete"] and task["usage_available"] else None
+    task["elapsed_ms"] = round((perf_counter() - started_at) * 1000, 3)
+    task["needs_manual_review_count"] = sum(bool(item.get("needs_manual_review")) for item in task["private_ledger"])
+    task["status"] = ("budget_exhausted" if task["end_reason"] == "budget_exhausted" else
+                       "failed" if task.get("error") or task["end_reason"] == "technical_failure" or task["summary_status"] == "failed" else "completed")
+    checkpoint()
+
+
+def _append_usage(task: dict[str, Any], records: tuple[UsageRecord, ...]) -> None:
+    seen = {record.get("call_id") for record in task["usage_records"]}
+    for record in records:
+        item = to_dict(record)
+        if item.get("call_id") not in seen:
+            task["usage_records"].append(item)
+            seen.add(item.get("call_id"))
+
+
+def _write(path: Path, run: dict[str, Any]) -> None:
+    temporary = path.with_name(path.name + ".tmp")
+    with temporary.open("w", encoding="utf-8") as temp:
+        json.dump(run, temp, ensure_ascii=False, indent=2, default=str)
+        temp.write("\n")
+        temp.flush()
+        os.fsync(temp.fileno())
+    os.replace(temporary, path)

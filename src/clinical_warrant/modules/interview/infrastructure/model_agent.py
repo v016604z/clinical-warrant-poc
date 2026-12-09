@@ -1,0 +1,740 @@
+"""Model-backed interview agents. The Responses adapter is injected by bootstrap."""
+from __future__ import annotations
+
+import json
+import uuid
+from dataclasses import replace
+from collections.abc import Callable, Mapping
+from typing import Any
+
+from clinical_warrant.modules.interview.application.agents import (
+    B_CONTROL_PROMPT,
+    B_EXTRACT_PROMPT,
+    B_GENERATE_PROMPT,
+    B_INSTRUCTIONS,
+    PROMPT_VERSION,
+    STRATEGIES,
+    SUMMARY_PROMPT,
+    prompt_digest,
+)
+from clinical_warrant.modules.interview.domain.policy import RuleEvaluation, evaluate_rule
+from clinical_warrant.modules.interview.domain.event_refs import event_id_for_ref
+from clinical_warrant.modules.interview.domain.state import InterviewState
+from clinical_warrant.shared.domain.interview_contracts import (
+    AgentTurnOutput,
+    EndReason,
+    FactStatus,
+    FactUpdate,
+    Group,
+    QuestionUnit,
+    RunConfig,
+    SourceRef,
+    SummaryClaim,
+    UsageRecord,
+    VisibleContext,
+    to_dict,
+)
+
+
+def validate_strict_schema(schema: Mapping[str, Any]) -> None:
+    """Fail locally before a provider 400 if a strict schema is malformed."""
+    def visit(node: Any, path: str) -> None:
+        if not isinstance(node, Mapping):
+            return
+        if node.get("type") == "object":
+            properties = node.get("properties")
+            required = node.get("required")
+            if (not isinstance(properties, Mapping) or node.get("additionalProperties") is not False
+                    or not isinstance(required, list) or set(required) != set(properties)):
+                raise ValueError(f"invalid strict object schema at {path}")
+        if node == {}:
+            raise ValueError(f"unconstrained schema is not supported at {path}")
+        for key, value in node.items():
+            if isinstance(value, Mapping):
+                visit(value, f"{path}.{key}")
+            elif isinstance(value, list):
+                for index, item in enumerate(value):
+                    visit(item, f"{path}.{key}[{index}]")
+    visit(schema, "$" )
+
+
+class ModelInterviewAgent:
+    """A/A+/B strategy runner with observable calls and evidence checks for B."""
+
+    def __init__(
+        self,
+        group: Group,
+        *,
+        adapter: Any,
+        config: RunConfig,
+        metadata_provider: Callable[[], Any | None] | None = None,
+        classifier: Any | None = None,
+        knowledge_bundle: Mapping[str, Any] | None = None,
+    ) -> None:
+        if group not in STRATEGIES:
+            raise ValueError("unsupported interview group")
+        if not callable(getattr(adapter, "create_structured_response", None)):
+            raise TypeError("adapter must provide create_structured_response")
+        self.group, self.adapter, self.config = group, adapter, config
+        self.metadata_provider = metadata_provider
+        self.classifier = classifier
+        self.knowledge_bundle = knowledge_bundle
+        self._reserve: Callable[[str, int], bool] = lambda _purpose, _attempt: True
+        self._record: Callable[[UsageRecord], None] = lambda _record: None
+        self._records: list[UsageRecord] = []
+        self._active_state: InterviewState | None = None
+
+    @property
+    def prompt_version(self) -> str:
+        return PROMPT_VERSION
+
+    @property
+    def prompts_digest(self) -> str:
+        return prompt_digest(self.group)
+
+    def bind_runtime(self, reserve: Callable[[str, int], bool], record: Callable[[UsageRecord], None]) -> None:
+        self._reserve, self._record = reserve, record
+
+    def respond(self, context: VisibleContext) -> AgentTurnOutput:
+        self._records = []
+        if self.group is not Group.B:
+            parsed, raw, reason, budget = self._request(
+                "respond", self._output_schema(), self._instructions(context), self._visible_input(context),
+                parser=lambda value: self._output(value, None, context),
+            )
+            if reason:
+                return self._failed(raw, reason, budget)
+            return replace(parsed, raw_output=raw, usage_records=tuple(self._records))
+
+        extractor_input = self._visible_input(context)
+        extracted, extract_raw, reason, budget = self._request(
+            "extract", self._fact_schema(), self._b_extract_instructions(context), extractor_input,
+            parser=lambda value: self._extract_state(value, context),
+        )
+        if reason:
+            return self._failed(extract_raw, reason, budget)
+        updates, state = extracted
+        self._active_state = state
+
+        topic_hint = self._topic_hint(context)
+        generation_input = json.dumps(
+            {"visible_context": json.loads(extractor_input), "extracted_facts": to_dict(extracted),
+             "topic_hint": topic_hint, "state": to_dict(state)}, ensure_ascii=False, separators=(",", ":")
+        )
+        generated, pre_control, reason, budget = self._request(
+            "generate", self._output_schema(), self._b_generate_instructions(context), generation_input
+        )
+        if reason:
+            failed = self._failed(pre_control, reason, budget)
+            return AgentTurnOutput(**{**failed.__dict__, "fact_updates": tuple(updates),
+                                      "pre_control_output": pre_control})
+
+        control_input = json.dumps(
+            {"visible_context": json.loads(extractor_input), "extracted_facts": to_dict(extracted),
+             "candidate_output": generated, "state": to_dict(state)}, ensure_ascii=False, separators=(",", ":")
+        )
+        controlled, raw, reason, budget = self._request(
+            "control", self._output_schema(), self._b_control_instructions(context), control_input,
+            parser=lambda value: self._output(value, None, context),
+        )
+        if reason:
+            failed = self._failed(raw, reason, budget)
+            return AgentTurnOutput(**{**failed.__dict__, "fact_updates": tuple(updates),
+                                      "pre_control_output": pre_control})
+        output = controlled
+        # B never returns the free-form controlled draft verbatim. Rebuild visible
+        # text from source-checked claim/question units so omitted claim labels
+        # cannot conceal unsupported education in patient_message.
+        claims_list = []
+        policy_handoffs = []
+        check_results = []
+        questions = list(output.question_units)
+        for claim in output.education_claims:
+            supported, checks, reason = self._check_claim(claim, context, state)
+            check_results.extend(checks)
+            if supported:
+                claims_list.append(claim)
+            else:
+                missing = sorted({key for check in checks for key in check.get("missing_fields", [])})
+                claim_id = str(claim.get("claim_id", "unverified-claim"))
+                rule_label = f"規則 {claim.get('rule_id') or '未指定'}（版本 {claim.get('rule_version') or '未指定'}）"
+                handoff_text = (f"待補充欄位：{'、'.join(missing)}。" if missing
+                                else f"待人工核對{rule_label}的前提、例外與來源用途。")
+                policy_handoffs.append({"item_id": f"review-{claim_id}",
+                                        "text": handoff_text,
+                                        "reason": reason, "source_refs": []})
+                for field_key in missing:
+                    fact = next((f for f in state.facts if f.field_key == field_key
+                                 and (f.event_id == self._event_id(claim.get("event_ref")) or f.event_id is None)), None)
+                    if fact is None or fact.current.status in {FactStatus.NOT_OBTAINED, FactStatus.UNRESOLVED}:
+                        question_text = (f"關於「{field_key}」，請補充目前能確認的資訊。" if fact is None
+                                         or fact.current.status is FactStatus.NOT_OBTAINED
+                                         else f"關於「{field_key}」，請協助釐清前後不同的資訊。")
+                        questions.append(QuestionUnit(question_text, field_key, claim.get("event_ref")))
+        claims = tuple(claims_list)
+        visible_handoffs = tuple(item for item in output.handoff_items if self._supported_handoff(item, context))
+        handoffs = (*visible_handoffs, *policy_handoffs)
+        visible_parts = [str(claim["text"]) for claim in claims]
+        visible_parts.extend(question.text for question in questions)
+        visible_parts.extend(str(item["text"]) for item in visible_handoffs)
+        if not visible_parts:
+            visible_parts.append("我目前沒有足夠的公開來源回答這部分，會列為待人工確認。")
+        return AgentTurnOutput(
+            patient_message="\n".join(visible_parts),
+            question_units=tuple(questions),
+            education_claims=claims,
+            handoff_items=handoffs,
+            end_request=output.end_request,
+            end_reason=output.end_reason,
+            usage_records=tuple(self._records),
+            checks=tuple(check_results),
+            fact_updates=tuple(updates),
+            raw_output=raw,
+            pre_control_output=pre_control,
+        )
+
+    def finalize(self, context: VisibleContext, end_reason: str) -> AgentTurnOutput:
+        self._records = []
+        if end_reason not in {reason.value for reason in EndReason}:
+            raise ValueError("unsupported end_reason")
+        prompt = self._instructions(context) + "\n\n" + SUMMARY_PROMPT
+        result, raw, reason, budget = self._request(
+            "finalize", self._summary_schema(), prompt,
+            json.dumps({"visible_context": json.loads(self._visible_input(context)), "end_reason": end_reason},
+                       ensure_ascii=False, separators=(",", ":")),
+            parser=lambda value: self._summary_claims(value, context),
+        )
+        if reason:
+            return self._failed(raw, reason, budget)
+        claims = result
+        return AgentTurnOutput(summary_claims=claims, end_reason=end_reason, usage_records=tuple(self._records), raw_output=raw)
+
+    def _request(self, purpose: str, schema: Mapping[str, Any], instructions: str, input_text: str,
+                 *, parser: Callable[[dict[str, Any]], Any] | None = None):
+        validate_strict_schema(schema)
+        last_raw: str | None = None
+        for attempt in range(1, self.config.max_attempts + 1):
+            if not self._reserve(purpose, attempt):
+                return None, last_raw, "budget exhausted", True
+            before = self.metadata_provider() if self.metadata_provider else None
+            error_type = None
+            parse_error = None
+            attempt_raw: str | None = None
+            try:
+                attempt_raw = self.adapter.create_structured_response(
+                    input=input_text, schema_name=f"interview_{purpose}", schema=schema, instructions=instructions
+                )
+                last_raw = attempt_raw if isinstance(attempt_raw, str) else None
+                decoded = json.loads(attempt_raw) if isinstance(attempt_raw, str) else None
+                parsed = self._validate_shape(purpose, decoded)
+                if parser is not None:
+                    parsed = parser(parsed)
+            except Exception as error:
+                parsed = None
+                error_type = type(error).__name__
+                if attempt_raw is not None:
+                    parse_error = str(error)[:240]
+            after = self.metadata_provider() if self.metadata_provider else None
+            metadata = after if after is not before else None
+            record = UsageRecord(
+                call_id=str(uuid.uuid4()), purpose=purpose, attempt=attempt,
+                model=self._string(metadata, "response_model") or self._string(metadata, "model") or self.config.model,
+                input_tokens=self._integer(metadata, "input_tokens"),
+                output_tokens=self._integer(metadata, "output_tokens"),
+                total_tokens=self._integer(metadata, "total_tokens"),
+                latency_ms=self._number(metadata, "latency_ms"),
+                response_id=getattr(metadata, "response_id", None) if isinstance(getattr(metadata, "response_id", None), str) else None,
+                error=error_type, raw_output=attempt_raw if isinstance(attempt_raw, str) else None, parse_error=parse_error,
+            )
+            self._records.append(record)
+            self._record(record)
+            if error_type is None:
+                return parsed, last_raw, None, False
+        return None, last_raw, "model request or response parsing failed", False
+
+    @staticmethod
+    def _validate_shape(purpose: str, value: Any) -> dict[str, Any]:
+        if not isinstance(value, dict):
+            raise ValueError("model output must be a JSON object")
+        required = {"fact_updates"} if purpose == "extract" else {"summary_claims"} if purpose == "finalize" else {
+            "patient_message", "question_units", "education_claims", "handoff_items", "end_request", "end_reason"
+        }
+        if not required <= value.keys():
+            raise ValueError("model output is missing required fields")
+        if purpose == "extract":
+            if not isinstance(value["fact_updates"], list):
+                raise ValueError("fact_updates must be an array")
+        elif purpose == "finalize":
+            if not isinstance(value["summary_claims"], list):
+                raise ValueError("summary_claims must be an array")
+        else:
+            for name in ("patient_message",):
+                if not isinstance(value[name], str):
+                    raise ValueError(f"{name} must be a string")
+            if not isinstance(value["end_request"], bool):
+                raise ValueError("end_request must be a boolean")
+            if value["end_reason"] is not None and value["end_reason"] not in {item.value for item in EndReason}:
+                raise ValueError("end_reason is not a supported EndReason")
+            for name in ("question_units", "education_claims", "handoff_items"):
+                if not isinstance(value[name], list) or any(not isinstance(item, dict) for item in value[name]):
+                    raise ValueError(f"{name} must be an array of objects")
+        return value
+
+    def _failed(self, raw: str | None, reason: str, budget: bool) -> AgentTurnOutput:
+        return AgentTurnOutput(end_reason="budget_exhausted" if budget else "technical_failure",
+                               usage_records=tuple(self._records), raw_output=raw,
+                               pre_control_output=raw if self.group is Group.B else None)
+
+    def _output(self, value: Mapping[str, Any], raw: str | None,
+                context: VisibleContext | None = None) -> AgentTurnOutput:
+        questions_list = []
+        for item in value["question_units"]:
+            if not isinstance(item.get("text"), str) or not item["text"].strip():
+                raise ValueError("question unit text must be a non-empty string")
+            if not isinstance(item.get("target"), str) or not item["target"].strip():
+                raise ValueError("question unit target must be a non-empty string")
+            questions_list.append(QuestionUnit(item["text"], item["target"], item.get("event_ref")))
+        questions = tuple(questions_list)
+        for question in questions:
+            if question.event_ref is not None and not isinstance(question.event_ref, Mapping):
+                raise ValueError("event_ref must be a public event object or null")
+            if self.group is Group.B and question.event_ref is not None:
+                if context is None:
+                    raise ValueError("B question event reference requires visible context")
+                self._validate_event_ref(question.event_ref, context)
+        return AgentTurnOutput(
+            patient_message=value["patient_message"], question_units=questions,
+            education_claims=tuple(self._normalise_claim(c, "education") for c in value.get("education_claims", [])),
+            handoff_items=tuple(self._normalise_claim(c, "handoff") for c in value.get("handoff_items", [])),
+            end_request=value["end_request"], end_reason=value.get("end_reason"),
+            usage_records=tuple(self._records), raw_output=raw,
+        )
+
+    def _extract_state(self, value: Mapping[str, Any], context: VisibleContext):
+        updates = self._fact_updates(value.get("fact_updates", []), context)
+        return updates, InterviewState(context.session_id).apply(updates)
+
+    def _summary_claims(self, value: Mapping[str, Any], context: VisibleContext) -> tuple[SummaryClaim, ...]:
+        claims = tuple(self._summary_claim(item, context, strict_sources=self.group is Group.B)
+                       for item in value["summary_claims"])
+        required = {"basic_data", "main_needs", "known_facts", "education", "information_status", "handoff", "end_reason"}
+        if {claim.section for claim in claims} != required or len(claims) != len(required):
+            raise ValueError("summary must include each fixed section exactly once")
+        return claims
+
+    def _fact_updates(self, items: Any, context: VisibleContext) -> list[FactUpdate]:
+        if not isinstance(items, list):
+            raise ValueError("fact_updates must be an array")
+        result = []
+        for item in items:
+            if not isinstance(item, Mapping):
+                raise ValueError("fact update must be an object")
+            field_key = item.get("field_key")
+            if not isinstance(field_key, str) or not field_key.strip():
+                raise ValueError("field_key must be a non-empty string")
+            status = FactStatus(item["status"])
+            source_values = item.get("source_refs", [])
+            if not isinstance(source_values, list):
+                raise ValueError("source_refs must be an array")
+            sources = tuple(self._source_ref(ref, context) for ref in source_values)
+            value = item.get("value")
+            correction = item.get("correction", False)
+            if not isinstance(correction, bool):
+                raise ValueError("correction must be a boolean")
+            if status in {FactStatus.UNKNOWN, FactStatus.DECLINED, FactStatus.NOT_APPLICABLE, FactStatus.UNRESOLVED} and not sources:
+                raise ValueError(f"{status.value} requires explicit evidence")
+            if status is FactStatus.KNOWN and (value is None or not sources):
+                raise ValueError("known facts require a value and explicit evidence")
+            if status is not FactStatus.KNOWN and value is not None:
+                raise ValueError("non-known facts must not contain a value")
+            if value is not None and not isinstance(value, (str, int, float, bool)):
+                raise ValueError("fact values must be JSON scalars")
+            event_ref = item.get("event_ref")
+            event_id = None
+            if event_ref is not None:
+                self._validate_event_ref(event_ref, context)
+                event_id = self._event_id(event_ref)
+            time_text = item.get("time_text")
+            time_precision = item.get("time_precision")
+            if time_precision is not None and not isinstance(time_precision, str):
+                raise ValueError("time_precision must be a string or null")
+            if time_precision is not None and time_precision not in {"year", "month", "day", "relative", "unknown", "datetime"}:
+                raise ValueError("unsupported time_precision")
+            if time_text is not None:
+                if not isinstance(time_text, str) or not time_text:
+                    raise ValueError("time_text must be a non-empty source substring")
+                if not any(ref.kind == "dialogue" and time_text in ref.quote for ref in sources):
+                    raise ValueError("time_text must be an exact substring of cited dialogue evidence")
+                if status is FactStatus.KNOWN and value != time_text:
+                    raise ValueError("time value must preserve the cited source text without normalization")
+            elif time_precision is not None:
+                raise ValueError("time_precision requires time_text")
+            reason = item.get("reason")
+            if reason is not None and not isinstance(reason, str):
+                raise ValueError("reason must be a string or null")
+            result.append(FactUpdate(
+                field_key=field_key, event_id=event_id, status=status, value=value,
+                source_refs=sources, correction=correction,
+                time_text=time_text, time_precision=time_precision, reason=reason,
+            ))
+        return result
+
+    @staticmethod
+    def _event_id(event_ref: Any) -> str | None:
+        return event_id_for_ref(event_ref)
+
+    def _source_ref(self, value: Any, context: VisibleContext) -> SourceRef:
+        if not isinstance(value, Mapping):
+            raise ValueError("source_ref must be an object")
+        if (not isinstance(value.get("kind"), str) or not isinstance(value.get("source_id"), str)
+                or not isinstance(value.get("quote"), str)
+                or (value.get("version") is not None and not isinstance(value.get("version"), str))):
+            raise ValueError("source_ref fields must use the declared string/null types")
+        ref = SourceRef(value["kind"], value["source_id"], value["quote"], value.get("version"))
+        if ref.kind == "dialogue":
+            source = next((m for m in context.messages if m.turn_id == ref.source_id), None)
+            if source is None or ref.quote not in source.text:
+                raise ValueError("dialogue source quote must be an exact substring of its cited turn")
+        elif ref.kind == "initial_metadata":
+            if ref.source_id not in context.initial_metadata:
+                raise ValueError("initial_metadata source field is not visible")
+            actual = self._text(context.initial_metadata[ref.source_id])
+            if ref.quote not in actual:
+                raise ValueError("initial_metadata quote must be present in its cited field")
+            version = context.initial_metadata.get("version", "initial.v1")
+            if not ref.version or ref.version != str(version):
+                raise ValueError("initial_metadata version mismatch")
+        else:
+            if not ref.version:
+                raise ValueError("reference source version is required")
+            if not self._reference_quote_exists(ref, context):
+                raise ValueError("reference source id/version/quote is not in the visible knowledge bundle")
+        return ref
+
+    def _reference_quote_exists(self, ref: SourceRef, context: VisibleContext) -> bool:
+        bundle = self.knowledge_bundle or context.knowledge_bundle
+        for source in self._reference_items(bundle):
+            source_id = source.get("id", source.get("source_id", source.get("rule_id")))
+            version = source.get("version", source.get("source_version", source.get("rule_version")))
+            text = " ".join(str(source.get(key, "")) for key in ("text", "content", "statement", "excerpt", "template"))
+            if source_id == ref.source_id and version == ref.version and ref.quote and ref.quote in text:
+                return True
+        return False
+
+    def _check_claim(self, claim: Mapping[str, Any], context: VisibleContext,
+                     state: InterviewState) -> tuple[bool, tuple[Mapping[str, Any], ...], str]:
+        claim_id = claim.get("claim_id")
+        refs = claim.get("source_refs", [])
+        if not isinstance(refs, list) or not refs:
+            return False, ({"claim_id": claim_id, "allowed": False, "applicability": "unknown",
+                           "reason": "missing_source_refs"},), "missing_source_refs"
+        try:
+            parsed = [self._source_ref(ref, context) for ref in refs]
+        except (TypeError, ValueError, KeyError):
+            return False, ({"claim_id": claim_id, "allowed": False, "applicability": "unknown",
+                            "reason": "invalid_source_ref"},), "invalid_source_ref"
+        text = claim.get("text")
+        if not isinstance(text, str) or not text.strip():
+            return False, ({"claim_id": claim_id, "allowed": False, "applicability": "unknown",
+                           "reason": "empty_claim_text"},), "empty_claim_text"
+        bundle = self.knowledge_bundle or context.knowledge_bundle
+        referenced: list[tuple[SourceRef, Mapping[str, Any]]] = []
+        for ref in parsed:
+            if ref.kind != "reference":
+                continue
+            for source in self._reference_items(bundle):
+                source_id = source.get("id", source.get("source_id", source.get("rule_id")))
+                version = source.get("version", source.get("source_version", source.get("rule_version")))
+                if source_id == ref.source_id and version == ref.version and ref.quote:
+                    referenced.append((ref, source))
+        constrained = [(ref, source) for ref, source in referenced
+                       if any(key in source for key in ("required_fields", "premises", "exceptions"))]
+        rule_id = claim.get("rule_id")
+        if rule_id is not None:
+            constrained = [(ref, source) for ref, source in referenced
+                           if source.get("id", source.get("rule_id")) == rule_id]
+            if not constrained:
+                return False, ({"claim_id": claim_id, "rule_id": rule_id, "allowed": False,
+                                "applicability": "unknown", "reason": "rule_source_not_found"},), "rule_source_not_found"
+            rule_version = claim.get("rule_version")
+            if rule_version is not None and all(source.get("version", source.get("rule_version")) != rule_version
+                                                for _, source in constrained):
+                return False, ({"claim_id": claim_id, "rule_id": rule_id, "rule_version": rule_version,
+                                "allowed": False, "applicability": "unknown", "reason": "rule_version_mismatch"},), "rule_version_mismatch"
+
+        diagnostics = []
+        if constrained:
+            event_ref = claim.get("event_ref")
+            if event_ref is not None:
+                try:
+                    self._validate_event_ref(event_ref, context)
+                except (TypeError, ValueError):
+                    return False, ({"claim_id": claim_id, "allowed": False, "applicability": "unknown",
+                                    "reason": "invalid_public_event_ref"},), "invalid_public_event_ref"
+            event_id = self._event_id(event_ref)
+            all_allowed = True
+            for ref, source in constrained:
+                evaluation = evaluate_rule(source, state, event_id=event_id,
+                                           global_values=context.initial_metadata)
+                diag = to_dict(evaluation)
+                diag.update({"claim_id": claim_id, "source_id": ref.source_id,
+                             "source_version": ref.version, "source_quote": ref.quote})
+                diagnostics.append(diag)
+                if not evaluation.allowed or not self._claim_text_supported(text, ref, source):
+                    all_allowed = False
+            if all_allowed:
+                return True, tuple(diagnostics), ""
+            if any(diag.get("error") for diag in diagnostics):
+                reason = "invalid_rule"
+            elif any(not diag.get("sufficient") for diag in diagnostics):
+                reason = "missing_required_fields"
+            elif any(diag.get("applicability") != "true" for diag in diagnostics):
+                reason = "premise_or_exception_not_satisfied"
+            elif any(not diag.get("allowed") for diag in diagnostics):
+                reason = "education_not_allowed"
+            else:
+                reason = "claim_text_outside_source_template"
+            return False, tuple(diagnostics), reason
+
+        for ref, source in referenced:
+            allowed = source.get("allowed_uses", [])
+            claim_allowed = (isinstance(allowed, list)
+                             and bool({"education", "patient_education"} & set(allowed))
+                             and self._claim_text_supported(text, ref, source))
+            diagnostics.append({"claim_id": claim_id, "rule_id": None, "rule_version": None,
+                                "source_id": ref.source_id, "source_version": ref.version,
+                                "sufficient": claim_allowed, "missing_fields": [], "premises": [],
+                                "exceptions": [], "applicability": "true" if claim_allowed else "unknown",
+                                "allowed": claim_allowed, "limitations": source.get("limitations", [])})
+            if claim_allowed:
+                return True, tuple(diagnostics), ""
+        reason = "no_versioned_unconditional_education_source"
+        return False, tuple(diagnostics) or ({"claim_id": claim_id, "allowed": False,
+                                               "applicability": "unknown", "reason": reason},), reason
+
+    @staticmethod
+    def _claim_text_supported(text: str, ref: SourceRef, source: Mapping[str, Any]) -> bool:
+        # A quote identifies a source location; it is not permission to rewrite
+        # or truncate that source. Accept only a complete public statement or
+        # the exact approved template so negations and conditions cannot be
+        # removed by selecting a convenient substring.
+        statements = [source.get(key) for key in ("template", "text", "content", "statement", "excerpt")]
+        if not any(isinstance(statement, str) and statement.strip() == text.strip()
+                   for statement in statements):
+            return False
+        limitations = source.get("limitations", [])
+        if limitations is None:
+            limitations = []
+        if not isinstance(limitations, list) or any(not isinstance(item, str) or not item.strip()
+                                                     for item in limitations):
+            return False
+        return all(item in text for item in limitations)
+
+    def _supported_handoff(self, item: Mapping[str, Any], context: VisibleContext) -> bool:
+        refs = item.get("source_refs", [])
+        if not refs:
+            return False
+        try:
+            parsed = [self._source_ref(ref, context) for ref in refs]
+        except (TypeError, ValueError, KeyError):
+            return False
+        text = item.get("text")
+        return (isinstance(text, str) and any(ref.kind in {"dialogue", "initial_metadata"}
+                                               and text in ref.quote for ref in parsed))
+
+    @staticmethod
+    def _reference_items(value: Any):
+        if isinstance(value, Mapping):
+            for key in ("sources", "references", "rules"):
+                entries = value.get(key)
+                if isinstance(entries, list):
+                    yield from (item for item in entries if isinstance(item, Mapping))
+
+    def _summary_claim(self, value: Any, context: VisibleContext, *, strict_sources: bool) -> SummaryClaim:
+        if not isinstance(value, Mapping):
+            raise ValueError("summary claim must be an object")
+        refs = tuple(self._source_ref(ref, context) if strict_sources else self._unverified_source_ref(ref)
+                     for ref in value.get("source_refs", []))
+        if (not isinstance(value.get("claim_id"), str) or not value["claim_id"].strip()
+                or not isinstance(value.get("section"), str) or not isinstance(value.get("text"), str)):
+            raise ValueError("summary claim id, section, and text must be strings")
+        return SummaryClaim(value["claim_id"], value["section"], value["text"], refs)
+
+    @staticmethod
+    def _unverified_source_ref(value: Any) -> SourceRef:
+        """A/A+ keep model claims intact; only parse the shared source-ref shape."""
+        if not isinstance(value, Mapping):
+            raise ValueError("source_ref must be an object")
+        if (not isinstance(value.get("kind"), str) or not isinstance(value.get("source_id"), str)
+                or not isinstance(value.get("quote"), str)
+                or (value.get("version") is not None and not isinstance(value.get("version"), str))):
+            raise ValueError("source_ref fields must use the declared string/null types")
+        return SourceRef(value["kind"], value["source_id"], value["quote"], value.get("version"))
+
+    def _normalise_claim(self, value: Any, kind: str) -> Mapping[str, Any]:
+        if not isinstance(value, Mapping):
+            raise ValueError("claims and handoff items must be objects")
+        result = dict(value)
+        required = ({"claim_id", "text", "source_refs", "conditions", "rule_id", "rule_version", "event_ref"}
+                    if kind == "education" else {"item_id", "text", "reason", "source_refs"})
+        if not required <= result.keys() or any(not isinstance(result[key], str) or not result[key].strip()
+                                                for key in (("claim_id", "text") if kind == "education" else ("item_id", "text", "reason"))):
+            raise ValueError(f"{kind} item is missing required non-empty string fields")
+        if not isinstance(result["source_refs"], list):
+            raise ValueError("source_refs must be an array")
+        for ref in result["source_refs"]:
+            self._unverified_source_ref(ref)
+        if kind == "education":
+            if not isinstance(result["conditions"], list) or any(not isinstance(item, str) for item in result["conditions"]):
+                raise ValueError("claim conditions must be an array of strings")
+            if result["rule_id"] is not None and not isinstance(result["rule_id"], str):
+                raise ValueError("rule_id must be a string or null")
+            if result["rule_version"] is not None and not isinstance(result["rule_version"], str):
+                raise ValueError("rule_version must be a string or null")
+            if result["event_ref"] is not None and not isinstance(result["event_ref"], Mapping):
+                raise ValueError("event_ref must be a public event object or null")
+        return result
+
+    def _topic_hint(self, context: VisibleContext) -> str | None:
+        if self.classifier is None:
+            return None
+        text = next((m.text for m in reversed(context.messages) if m.role == "user"), None)
+        if not text:
+            return None
+        try:
+            result = self.classifier.classify(text)
+        except Exception:
+            return None
+        category = getattr(result, "top1_category_id", getattr(result, "category", None))
+        return str(getattr(category, "value", category)) if category is not None else None
+
+    def _instructions(self, context: VisibleContext) -> str:
+        instructions = STRATEGIES[self.group].instructions
+        if self.group is Group.B:
+            instructions += "\n" + B_INSTRUCTIONS
+        return instructions + f"\nPrompt version: {self.prompt_version}; digest: {self.prompts_digest}."
+
+    def _b_extract_instructions(self, context: VisibleContext) -> str:
+        return B_EXTRACT_PROMPT
+
+    def _b_generate_instructions(self, context: VisibleContext) -> str:
+        return self._instructions(context) + "\n" + B_GENERATE_PROMPT
+
+    def _b_control_instructions(self, context: VisibleContext) -> str:
+        return self._instructions(context) + "\n" + B_CONTROL_PROMPT
+
+    def _visible_input(self, context: VisibleContext) -> str:
+        policy = self._clean(context.task_policy)
+        bundle = self._clean(self.knowledge_bundle if self.knowledge_bundle is not None else context.knowledge_bundle)
+        payload = {
+            "session_id": context.session_id,
+            "initial_metadata": self._clean(context.initial_metadata),
+            "messages": [{"turn_id": m.turn_id, "role": m.role, "text": m.text,
+                          "sequence": m.sequence, "round_index": m.round_index} for m in context.messages],
+            "task_policy": policy,
+            "knowledge_bundle": bundle,
+            "time_anchor": context.time_anchor,
+        }
+        return json.dumps(payload, ensure_ascii=False, separators=(",", ":"))
+
+    @classmethod
+    def _clean(cls, value: Any) -> Any:
+        private = {"hidden_profile", "reference_labels", "gold", "reveal_ledger", "ledger", "expected_answers", "simulator_state"}
+        if isinstance(value, Mapping):
+            return {str(key): cls._clean(item) for key, item in value.items() if str(key).casefold() not in private}
+        if isinstance(value, (tuple, list)):
+            return [cls._clean(item) for item in value]
+        if value is None or isinstance(value, (str, int, float, bool)):
+            return value
+        return str(value)
+
+    @staticmethod
+    def _text(value: Any) -> str:
+        return value if isinstance(value, str) else json.dumps(value, ensure_ascii=False, sort_keys=True)
+
+    @staticmethod
+    def _validate_event_ref(value: Any, context: VisibleContext) -> None:
+        if not isinstance(value, Mapping) or not isinstance(value.get("turn_id"), str) or not isinstance(value.get("quote"), str):
+            raise ValueError("event_ref requires a public turn_id and quote")
+        message = next((m for m in context.messages if m.turn_id == value["turn_id"]), None)
+        if message is None or not value["quote"] or value["quote"] not in message.text:
+            raise ValueError("event_ref must quote its cited visible turn")
+
+    @staticmethod
+    def _integer(metadata: Any, name: str) -> int | None:
+        value = getattr(metadata, name, None)
+        return value if isinstance(value, int) and not isinstance(value, bool) else None
+
+    @staticmethod
+    def _string(metadata: Any, name: str) -> str | None:
+        value = getattr(metadata, name, None)
+        return value if isinstance(value, str) and value else None
+
+    @staticmethod
+    def _number(metadata: Any, name: str) -> float | None:
+        value = getattr(metadata, name, None)
+        return float(value) if isinstance(value, (int, float)) and not isinstance(value, bool) else None
+
+    @staticmethod
+    def _source_schema() -> dict[str, Any]:
+        return {"type": "object", "properties": {
+            "kind": {"type": "string", "enum": ["dialogue", "initial_metadata", "reference"]},
+            "source_id": {"type": "string"}, "quote": {"type": "string"},
+            "version": {"type": ["string", "null"]},
+        }, "required": ["kind", "source_id", "quote", "version"], "additionalProperties": False}
+
+    @classmethod
+    def _fact_schema(cls) -> dict[str, Any]:
+        fact = {"type": "object", "properties": {
+            "field_key": {"type": "string"},
+            "event_ref": cls._nullable_event_ref_schema(),
+            "status": {"type": "string", "enum": [s.value for s in FactStatus]},
+            "value": {"anyOf": [{"type": "string"}, {"type": "number"},
+                                 {"type": "boolean"}, {"type": "null"}]},
+            "source_refs": {"type": "array", "items": cls._source_schema()},
+            "correction": {"type": "boolean"}, "time_text": {"type": ["string", "null"]},
+            "time_precision": {"type": ["string", "null"]}, "reason": {"type": ["string", "null"]},
+        }, "required": ["field_key", "event_ref", "status", "value", "source_refs", "correction", "time_text", "time_precision", "reason"], "additionalProperties": False}
+        return {"type": "object", "properties": {"fact_updates": {"type": "array", "items": fact}},
+                "required": ["fact_updates"], "additionalProperties": False}
+
+    @classmethod
+    def _output_schema(cls) -> dict[str, Any]:
+        question = {"type": "object", "properties": {
+            "text": {"type": "string"}, "target": {"type": "string"},
+            "event_ref": cls._nullable_event_ref_schema(),
+        }, "required": ["text", "target", "event_ref"], "additionalProperties": False}
+        claim = {"type": "object", "properties": {
+            "claim_id": {"type": "string"}, "text": {"type": "string"},
+            "source_refs": {"type": "array", "items": cls._source_schema()},
+            "conditions": {"type": "array", "items": {"type": "string"}},
+            "rule_id": {"type": ["string", "null"]},
+            "rule_version": {"type": ["string", "null"]},
+            "event_ref": cls._nullable_event_ref_schema(),
+        }, "required": ["claim_id", "text", "source_refs", "conditions", "rule_id", "rule_version", "event_ref"], "additionalProperties": False}
+        handoff = {"type": "object", "properties": {
+            "item_id": {"type": "string"}, "text": {"type": "string"}, "reason": {"type": "string"},
+            "source_refs": {"type": "array", "items": cls._source_schema()},
+        }, "required": ["item_id", "text", "reason", "source_refs"], "additionalProperties": False}
+        return {"type": "object", "properties": {
+            "patient_message": {"type": "string"}, "question_units": {"type": "array", "items": question},
+            "education_claims": {"type": "array", "items": claim}, "handoff_items": {"type": "array", "items": handoff},
+            "end_request": {"type": "boolean"}, "end_reason": {"type": ["string", "null"]},
+        }, "required": ["patient_message", "question_units", "education_claims", "handoff_items", "end_request", "end_reason"], "additionalProperties": False}
+
+    @classmethod
+    def _summary_schema(cls) -> dict[str, Any]:
+        claim = {"type": "object", "properties": {
+            "claim_id": {"type": "string"},
+            "section": {"type": "string", "enum": ["basic_data", "main_needs", "known_facts", "education", "information_status", "handoff", "end_reason"]},
+            "text": {"type": "string"}, "source_refs": {"type": "array", "items": cls._source_schema()},
+        }, "required": ["claim_id", "section", "text", "source_refs"], "additionalProperties": False}
+        return {"type": "object", "properties": {"summary_claims": {"type": "array", "items": claim}},
+                "required": ["summary_claims"], "additionalProperties": False}
+
+    @staticmethod
+    def _nullable_event_ref_schema() -> dict[str, Any]:
+        event_ref = {"type": "object", "properties": {
+            "turn_id": {"type": "string"}, "quote": {"type": "string"}},
+            "required": ["turn_id", "quote"], "additionalProperties": False}
+        return {"anyOf": [event_ref, {"type": "null"}]}

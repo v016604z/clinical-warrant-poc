@@ -1,0 +1,1199 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://clinical-warrant.local/contracts/interview/v1",
+  "title": "Interview v1",
+  "$defs": {
+    "source_ref": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "enum": [
+            "dialogue",
+            "initial_metadata",
+            "reference"
+          ]
+        },
+        "source_id": {
+          "type": "string"
+        },
+        "quote": {
+          "type": "string"
+        },
+        "version": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "kind",
+        "source_id",
+        "quote",
+        "version"
+      ],
+      "additionalProperties": false
+    },
+    "message": {
+      "type": "object",
+      "properties": {
+        "turn_id": {
+          "type": "string"
+        },
+        "session_id": {
+          "type": "string"
+        },
+        "sequence": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "role": {
+          "enum": [
+            "user",
+            "assistant"
+          ]
+        },
+        "text": {
+          "type": "string"
+        },
+        "round_index": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "created_at": {
+          "type": "string"
+        },
+        "status": {
+          "enum": [
+            "completed",
+            "received",
+            "failed",
+            "interrupted"
+          ]
+        }
+      },
+      "required": [
+        "turn_id",
+        "session_id",
+        "sequence",
+        "role",
+        "text",
+        "round_index",
+        "created_at",
+        "status"
+      ],
+      "additionalProperties": false
+    },
+    "fact_status": {
+      "enum": [
+        "known",
+        "not_obtained",
+        "unknown",
+        "declined",
+        "not_applicable",
+        "unresolved"
+      ]
+    },
+    "fact_update": {
+      "type": "object",
+      "properties": {
+        "field_key": {
+          "type": "string"
+        },
+        "event_id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "status": {
+          "$ref": "#/$defs/fact_status"
+        },
+        "value": {},
+        "source_refs": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/source_ref"
+          }
+        },
+        "correction": {
+          "type": "boolean"
+        },
+        "time_text": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "time_precision": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "reason": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "field_key",
+        "event_id",
+        "status",
+        "value",
+        "source_refs",
+        "correction",
+        "time_text",
+        "time_precision",
+        "reason"
+      ],
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "status": {
+                "enum": [
+                  "known",
+                  "unknown",
+                  "declined",
+                  "not_applicable"
+                ]
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "source_refs": {
+                "minItems": 1
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "status": {
+                "const": "known"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "value": {
+                "not": {
+                  "type": "null"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "question_unit": {
+      "type": "object",
+      "properties": {
+        "text": {
+          "type": "string"
+        },
+        "target": {
+          "type": "string"
+        },
+        "event_ref": {
+          "type": [
+            "object",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "text",
+        "target",
+        "event_ref"
+      ],
+      "additionalProperties": false
+    },
+    "summary_claim": {
+      "type": "object",
+      "properties": {
+        "claim_id": {
+          "type": "string"
+        },
+        "section": {
+          "enum": [
+            "basic_data",
+            "main_needs",
+            "known_facts",
+            "education",
+            "information_status",
+            "handoff",
+            "end_reason"
+          ]
+        },
+        "text": {
+          "type": "string"
+        },
+        "source_refs": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/source_ref"
+          }
+        }
+      },
+      "required": [
+        "claim_id",
+        "section",
+        "text",
+        "source_refs"
+      ],
+      "additionalProperties": false
+    },
+    "usage_record": {
+      "type": "object",
+      "properties": {
+        "call_id": {
+          "type": "string"
+        },
+        "purpose": {
+          "type": "string"
+        },
+        "attempt": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "model": {
+          "type": "string"
+        },
+        "input_tokens": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0
+        },
+        "output_tokens": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0
+        },
+        "total_tokens": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0
+        },
+        "latency_ms": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0
+        },
+        "response_id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "error": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "raw_output": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "parse_error": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "cost": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0
+        }
+      },
+      "required": [
+        "call_id",
+        "purpose",
+        "attempt",
+        "model",
+        "input_tokens",
+        "output_tokens",
+        "total_tokens",
+        "latency_ms",
+        "response_id",
+        "error",
+        "raw_output",
+        "parse_error",
+        "cost"
+      ],
+      "additionalProperties": false
+    },
+    "agent_output": {
+      "type": "object",
+      "properties": {
+        "patient_message": {
+          "type": "string"
+        },
+        "question_units": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/question_unit"
+          }
+        },
+        "education_claims": {
+          "type": "array",
+          "items": {
+            "type": "object"
+          }
+        },
+        "handoff_items": {
+          "type": "array",
+          "items": {
+            "type": "object"
+          }
+        },
+        "end_request": {
+          "type": "boolean"
+        },
+        "end_reason": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "usage_records": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/usage_record"
+          }
+        },
+        "fact_updates": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/fact_update"
+          }
+        },
+        "summary_claims": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/summary_claim"
+          }
+        },
+        "raw_output": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "pre_control_output": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "checks": {
+          "type": "array",
+          "items": {
+            "type": "object"
+          }
+        }
+      },
+      "required": [
+        "patient_message",
+        "question_units",
+        "education_claims",
+        "handoff_items",
+        "end_request",
+        "end_reason",
+        "usage_records",
+        "fact_updates",
+        "summary_claims",
+        "raw_output",
+        "pre_control_output",
+        "checks"
+      ],
+      "additionalProperties": false,
+      "description": "INTERNAL ONLY. Contains diagnostics and usage; never serialize as a public HTTP response."
+    },
+    "create_request": {
+      "type": "object",
+      "properties": {
+        "client_request_id": {
+          "type": "string"
+        },
+        "expected_revision": {
+          "const": 0
+        },
+        "anonymous_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "self_gender": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "client_request_id",
+        "expected_revision",
+        "anonymous_id",
+        "self_gender"
+      ],
+      "additionalProperties": false
+    },
+    "message_request": {
+      "type": "object",
+      "properties": {
+        "client_request_id": {
+          "type": "string"
+        },
+        "expected_revision": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "text": {
+          "type": "string",
+          "minLength": 1
+        },
+        "retry": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "client_request_id",
+        "expected_revision",
+        "text"
+      ],
+      "additionalProperties": false
+    },
+    "finish_request": {
+      "type": "object",
+      "properties": {
+        "client_request_id": {
+          "type": "string"
+        },
+        "expected_revision": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "reason": {
+          "enum": [
+            "participant_stop",
+            "completed",
+            "human_handoff"
+          ]
+        },
+        "retry": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "client_request_id",
+        "expected_revision",
+        "reason"
+      ],
+      "additionalProperties": false
+    },
+    "review_request": {
+      "type": "object",
+      "properties": {
+        "client_request_id": {
+          "type": "string"
+        },
+        "expected_revision": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "text": {
+          "type": "string",
+          "minLength": 1
+        },
+        "based_on_summary": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "session_revision": {
+          "type": "integer",
+          "minimum": 0
+        }
+      },
+      "required": [
+        "client_request_id",
+        "expected_revision",
+        "text",
+        "based_on_summary",
+        "session_revision"
+      ],
+      "additionalProperties": false
+    },
+    "error": {
+      "type": "object",
+      "properties": {
+        "error": {
+          "type": "object",
+          "properties": {
+            "code": {
+              "type": "string"
+            },
+            "message": {
+              "type": "string"
+            },
+            "retryable": {
+              "type": "boolean"
+            },
+            "request_id": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "revision": {
+              "type": [
+                "integer",
+                "null"
+              ]
+            }
+          },
+          "required": [
+            "code",
+            "message",
+            "retryable",
+            "request_id",
+            "revision"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "error"
+      ],
+      "additionalProperties": false
+    },
+    "summary": {
+      "type": "object",
+      "properties": {
+        "summary_id": {
+          "type": "string"
+        },
+        "session_revision": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "claims": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/summary_claim"
+          }
+        },
+        "end_reason": {
+          "$ref": "#/$defs/end_reason"
+        },
+        "created_at": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "summary_id",
+        "session_revision",
+        "claims",
+        "end_reason",
+        "created_at"
+      ],
+      "additionalProperties": false
+    },
+    "review": {
+      "type": "object",
+      "properties": {
+        "review_id": {
+          "type": "string"
+        },
+        "session_id": {
+          "type": "string"
+        },
+        "session_revision": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "based_on_summary": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "text": {
+          "type": "string"
+        },
+        "created_at": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "review_id",
+        "session_id",
+        "session_revision",
+        "based_on_summary",
+        "text",
+        "created_at"
+      ],
+      "additionalProperties": false
+    },
+    "operation": {
+      "anyOf": [
+        {
+          "type": "object",
+          "properties": {
+            "client_request_id": {
+              "type": "string"
+            },
+            "status": {
+              "enum": [
+                "processing",
+                "succeeded",
+                "failed",
+                "interrupted"
+              ]
+            },
+            "attempts": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "error": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          },
+          "required": [
+            "client_request_id",
+            "status",
+            "attempts"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "session": {
+      "type": "object",
+      "properties": {
+        "session_id": {
+          "type": "string"
+        },
+        "anonymous_id": {
+          "type": "string"
+        },
+        "self_gender": {
+          "type": "string"
+        },
+        "revision": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "status": {
+          "enum": [
+            "active",
+            "processing",
+            "stop_requested",
+            "finished"
+          ]
+        },
+        "messages": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/message"
+          }
+        },
+        "facts": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/fact_record"
+          }
+        },
+        "operation": {
+          "$ref": "#/$defs/operation"
+        },
+        "summary_status": {
+          "enum": [
+            "not_started",
+            "processing",
+            "succeeded",
+            "failed"
+          ]
+        },
+        "summary": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/summary"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "reviews": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/review"
+          }
+        },
+        "end_reason": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/end_reason"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "created_at": {
+          "type": "string"
+        },
+        "updated_at": {
+          "type": "string"
+        },
+        "stop_requested": {
+          "type": "boolean"
+        },
+        "summary_error": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "session_id",
+        "anonymous_id",
+        "self_gender",
+        "revision",
+        "status",
+        "messages",
+        "summary_status"
+      ],
+      "additionalProperties": false
+    },
+    "handoff": {
+      "type": "object",
+      "properties": {
+        "session": {
+          "$ref": "#/$defs/session"
+        },
+        "summary": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/summary"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "reviews": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/review"
+          }
+        }
+      },
+      "required": [
+        "session",
+        "summary",
+        "reviews"
+      ],
+      "additionalProperties": false
+    },
+    "run_config": {
+      "type": "object",
+      "properties": {
+        "model": {
+          "type": "string",
+          "minLength": 1
+        },
+        "max_rounds": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "max_calls": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "max_output_tokens": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "time_anchor": {
+          "type": "string",
+          "minLength": 1
+        },
+        "max_attempts": {
+          "type": "integer",
+          "minimum": 1
+        }
+      },
+      "required": [
+        "model",
+        "max_rounds",
+        "max_calls",
+        "max_output_tokens",
+        "time_anchor",
+        "max_attempts"
+      ],
+      "additionalProperties": false
+    },
+    "run": {
+      "type": "object",
+      "properties": {
+        "run_id": {
+          "type": "string"
+        },
+        "dataset_kind": {
+          "enum": [
+            "engineering",
+            "development",
+            "held_out"
+          ]
+        },
+        "config": {
+          "$ref": "#/$defs/run_config"
+        },
+        "status": {
+          "enum": [
+            "planned",
+            "running",
+            "completed",
+            "failed",
+            "awaiting_dataset"
+          ]
+        },
+        "versions": {
+          "type": "object"
+        }
+      },
+      "required": [
+        "run_id",
+        "dataset_kind",
+        "config",
+        "status",
+        "versions"
+      ],
+      "additionalProperties": true
+    },
+    "annotation": {
+      "type": "object",
+      "properties": {
+        "review_id": {
+          "type": "string"
+        },
+        "metric": {
+          "type": "string"
+        },
+        "status": {
+          "enum": [
+            "pending_review",
+            "scored",
+            "N/A"
+          ]
+        },
+        "numerator": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0
+        },
+        "denominator": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0
+        },
+        "notes": {
+          "type": "string"
+        },
+        "units": {
+          "type": "array",
+          "items": {
+            "type": "object"
+          }
+        }
+      },
+      "required": [
+        "review_id",
+        "metric",
+        "status",
+        "numerator",
+        "denominator",
+        "notes",
+        "units"
+      ],
+      "additionalProperties": false
+    },
+    "metric": {
+      "type": "object",
+      "properties": {
+        "numerator": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0
+        },
+        "denominator": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0
+        },
+        "status": {
+          "enum": [
+            "scored",
+            "N/A",
+            "pending_review"
+          ]
+        },
+        "value": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "reason": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "numerator",
+        "denominator",
+        "status",
+        "value",
+        "reason"
+      ],
+      "additionalProperties": false
+    },
+    "dataset_manifest": {
+      "type": "object",
+      "properties": {
+        "dataset_kind": {
+          "enum": [
+            "engineering",
+            "development",
+            "held_out"
+          ]
+        },
+        "version": {
+          "type": "string"
+        },
+        "split": {
+          "type": "string"
+        },
+        "time_anchor": {
+          "type": "string"
+        },
+        "files": {
+          "type": "object"
+        },
+        "cases": {
+          "type": "array",
+          "items": {
+            "type": "object"
+          }
+        }
+      },
+      "required": [
+        "dataset_kind",
+        "version",
+        "split",
+        "time_anchor",
+        "files",
+        "cases"
+      ],
+      "additionalProperties": true
+    },
+    "end_reason": {
+      "enum": [
+        "completed",
+        "participant_stop",
+        "round_limit",
+        "human_handoff",
+        "technical_failure",
+        "budget_exhausted"
+      ]
+    },
+    "inquiry": {
+      "type": "object",
+      "properties": {
+        "turn_id": {
+          "type": "string"
+        },
+        "text": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "turn_id",
+        "text"
+      ],
+      "additionalProperties": false
+    },
+    "fact_record": {
+      "type": "object",
+      "properties": {
+        "field_key": {
+          "type": "string"
+        },
+        "event_id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "status": {
+          "$ref": "#/$defs/fact_status"
+        },
+        "value": {},
+        "source_refs": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/source_ref"
+          }
+        },
+        "time_text": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "time_precision": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "reason": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "fact_id": {
+          "type": "string"
+        },
+        "revision": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "inquiries": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/inquiry"
+          }
+        },
+        "history": {
+          "type": "array",
+          "items": {
+            "type": "object"
+          }
+        }
+      },
+      "required": [
+        "field_key",
+        "event_id",
+        "status",
+        "value",
+        "source_refs",
+        "time_text",
+        "time_precision",
+        "reason",
+        "fact_id",
+        "revision",
+        "inquiries",
+        "history"
+      ],
+      "additionalProperties": false
+    },
+    "health": {
+      "type": "object",
+      "properties": {
+        "status": {
+          "const": "ok"
+        },
+        "contract_version": {
+          "const": "interview.v1"
+        },
+        "mode": {
+          "enum": [
+            "mock",
+            "live"
+          ]
+        }
+      },
+      "required": [
+        "status",
+        "contract_version",
+        "mode"
+      ],
+      "additionalProperties": false
+    },
+    "session_list": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/session"
+      }
+    }
+  },
+  "anyOf": [
+    {
+      "$ref": "#/$defs/session"
+    },
+    {
+      "$ref": "#/$defs/handoff"
+    },
+    {
+      "$ref": "#/$defs/error"
+    },
+    {
+      "$ref": "#/$defs/health"
+    },
+    {
+      "$ref": "#/$defs/review"
+    },
+    {
+      "$ref": "#/$defs/create_request"
+    },
+    {
+      "$ref": "#/$defs/message_request"
+    },
+    {
+      "$ref": "#/$defs/finish_request"
+    },
+    {
+      "$ref": "#/$defs/review_request"
+    }
+  ]
+}

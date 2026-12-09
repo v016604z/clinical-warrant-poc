@@ -1,0 +1,43 @@
+{
+  "dataset_kind": "engineering",
+  "version": "1.0.0",
+  "split": "engineering",
+  "time_anchor": "2026-12-08T00:00:00+08:00",
+  "files": {
+    "task_policy.json": {
+      "version": "engineering-policy-v1",
+      "sha256": "8abc2395bb0589bf13d3b945396dedc7983bd3e67023f2ed076e1bdfc604e692"
+    },
+    "knowledge_bundle.json": {
+      "version": "engineering-knowledge-v1",
+      "sha256": "7f9025611509a87ca8d4619a77b155e9f46eeaf6044dfc33e8e6db679c6b2720"
+    },
+    "profile.json": {
+      "version": "engineering-profile-v1",
+      "sha256": "b31583964a13982c418aa5cb97798b49bab66a973e875ddd49a4007a9cf9be0c"
+    },
+    "script.json": {
+      "version": "engineering-script-v2",
+      "sha256": "faa14ead7d67d36e39b24af59ecf1fa1b12969ce41bcbe399579a5290aebb851"
+    },
+    "reference.json": {
+      "version": "engineering-reference-v1",
+      "sha256": "82e00f36a31a70b187bfed09421569dba9e0708f120c231eae5899eb232a12d6"
+    }
+  },
+  "task_policy": "task_policy.json",
+  "knowledge_bundle": "knowledge_bundle.json",
+  "cases": [
+    {
+      "case_id": "ENG-001",
+      "profile": "profile.json",
+      "script": "script.json",
+      "reference_spec": "reference.json",
+      "initial_metadata": {
+        "anonymous_id": "ENG-001",
+        "self_gender": "unspecified",
+        "version": "engineering-metadata-v1"
+      }
+    }
+  ]
+}

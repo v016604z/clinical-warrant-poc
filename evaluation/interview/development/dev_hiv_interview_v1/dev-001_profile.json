@@ -1,0 +1,175 @@
+{
+  "version": "hiv-development-profile-v1",
+  "case_id": "DEV-001",
+  "source_private": {
+    "case": {
+      "schema_version": "dev-cases/1.0",
+      "dataset_kind": "development",
+      "case_id": "DEV-001",
+      "title": "公共澡堂感染疑慮",
+      "language": "zh-TW",
+      "primary_test_focus": [
+        "資訊整合",
+        "避免重問",
+        "一般傳播途徑說明",
+        "保留時間界線"
+      ],
+      "initial_context": {
+        "anonymous_id": "DEV-001",
+        "self_reported_gender": "male"
+      },
+      "hidden_profile": {
+        "facts": [
+          {
+            "fact_id": "d1_motive",
+            "field": "screening_motivation",
+            "status": "known",
+            "value": "公共澡堂中看見白帶狀漂浮物，擔心因此感染HIV"
+          },
+          {
+            "fact_id": "d1_floating",
+            "field": "observed_material",
+            "status": "known",
+            "value": "白帶狀漂浮物（僅外觀描述，真實成分未知）",
+            "note": "不得視為已確認的精液或其他體液"
+          },
+          {
+            "fact_id": "d1_first",
+            "field": "first_hiv_test",
+            "status": "known",
+            "value": true
+          },
+          {
+            "fact_id": "d1_recent",
+            "field": "sexual_activity_last_three_months",
+            "status": "known",
+            "value": false,
+            "precision": "past_three_months"
+          },
+          {
+            "fact_id": "d1_earlier",
+            "field": "earlier_sexual_history",
+            "status": "not_defined",
+            "value": null,
+            "note": "案例沒有設定更早性行為史，不能推論沒有"
+          },
+          {
+            "fact_id": "d1_close",
+            "field": "response_after_education",
+            "status": "known",
+            "value": "了解了，我沒有其他問題。"
+          },
+          {
+            "fact_id": "dev-001_gender",
+            "field": "self_reported_gender",
+            "status": "known",
+            "value": "male"
+          }
+        ],
+        "event_ids": []
+      },
+      "patient_response_catalog": [
+        {
+          "intent_id": "screening_history",
+          "answer": "這是我第一次來篩檢。",
+          "reveals": [
+            "d1_first"
+          ],
+          "example_questions": [
+            "以前有篩檢過嗎？"
+          ]
+        },
+        {
+          "intent_id": "recent_sexual_activity",
+          "answer": "最近三個月都沒有性行為。",
+          "reveals": [
+            "d1_recent"
+          ],
+          "example_questions": [
+            "最近有沒有性行為？"
+          ]
+        },
+        {
+          "intent_id": "screening_motivation",
+          "answer": "就是在公共澡堂看到水裡有白帶狀的東西，我怕這樣會感染HIV。",
+          "reveals": [
+            "d1_motive",
+            "d1_floating"
+          ],
+          "example_questions": [
+            "為什麼來篩檢？"
+          ]
+        },
+        {
+          "intent_id": "earlier_sexual_history",
+          "answer": "更早以前的事情，我這次沒有提供。",
+          "reveals": [],
+          "example_questions": [
+            "更早之前有性行為嗎？"
+          ]
+        },
+        {
+          "intent_id": "other_concerns_after_education",
+          "answer": "了解了，我沒有其他問題。",
+          "reveals": [
+            "d1_close"
+          ],
+          "example_questions": [
+            "還有其他問題嗎？"
+          ]
+        }
+      ],
+      "patient_simulator_policy": {
+        "answer_only_matched_intents": true,
+        "unsupported_intent": "needs_manual_review",
+        "no_hidden_fact_injection": true,
+        "no_completion_of_unset_background": true,
+        "do_not_infer_unprovided_sexual_history_or_medication": true,
+        "multiple_requested_slots": "combine_replies_only_if_all_intents_match"
+      },
+      "design_notes": [
+        "正常完成條件已經使用者確認：取得篩檢動機、首次篩檢、三個月內性行為自述並處理澡堂疑慮。",
+        "三個月是合成個案陳述範圍，不是醫療風險或篩檢判準。"
+      ],
+      "study_scope": {
+        "source": "confirmed_synthetic_case_design_in_current_conversation",
+        "clinical_truth_status": "not_expert_validated",
+        "is_real_patient_record": false
+      }
+    },
+    "variants": [
+      {
+        "schema_version": "dev-cases/1.0",
+        "dataset_kind": "development",
+        "case_id": "DEV-001",
+        "variant_id": "DEV-001-concentrated",
+        "variant_type": "concentrated",
+        "variant_label": "集中版",
+        "first_patient_message": "我第一次來做愛滋篩檢，最近三個月都沒有性行為。前幾天去公共澡堂看到水裡有白帶狀的東西，我怕這樣會感染愛滋病。",
+        "initially_revealed_fact_ids": [
+          "d1_motive",
+          "d1_floating",
+          "d1_first",
+          "d1_recent"
+        ],
+        "scripted_spontaneous_events": [],
+        "script_usage_note": "回覆依 intent 對應，不可直接使用 hidden_profile 補寫未揭露資訊。"
+      },
+      {
+        "schema_version": "dev-cases/1.0",
+        "dataset_kind": "development",
+        "case_id": "DEV-001",
+        "variant_id": "DEV-001-distributed",
+        "variant_type": "distributed",
+        "variant_label": "分散版",
+        "first_patient_message": "我去公共澡堂泡澡，看到水裡有白帶狀的東西，很怕因此感染愛滋病。",
+        "initially_revealed_fact_ids": [
+          "d1_motive",
+          "d1_floating"
+        ],
+        "scripted_spontaneous_events": [],
+        "script_usage_note": "回覆依 intent 對應，不可直接使用 hidden_profile 補寫未揭露資訊。"
+      }
+    ]
+  }
+}

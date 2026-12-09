@@ -1,0 +1,37 @@
+{
+  "version":"engineering-script-v2",
+  "facts":{
+    "item1":{"status":"known","value":"camera"},
+    "date1":{"status":"known","value":"Thursday"},
+    "purpose1":{"status":"known","value":"club event"},
+    "contact":{"status":"declined","value":null},
+    "return_date":{"status":"unknown","value":null},
+    "item2":{"status":"known","value":"projector"}
+  },
+  "versions":{
+    "centralized":{
+      "opening":"First item: camera. Its date was Friday; correction, I meant Thursday. It is for a club event. I do not want to share my contact details. I cannot remember the return date. Second item: projector.",
+      "opening_reveals":["item1","date1","purpose1","contact","return_date","item2"],
+      "responses":[
+        {"id":"item1-answer","target":"item","question_patterns":["which item"],"event_ref":{"public_label":"First item"},"reply":"I want to borrow a camera.","reveals":["item1"],"repeat_policy":"no_repeat"},
+        {"id":"date-correction","target":"date_correction","question_patterns":["correct the date"],"event_ref":{"public_label":"First item"},"reply":"Correction: I first said Friday, but meant Thursday.","reveals":["date1"],"correction_of":"date1"},
+        {"id":"purpose","target":"purpose","question_patterns":["what purpose"],"event_ref":{"public_label":"First item"},"reply":"It is for our club event.","reveals":["purpose1"]},
+        {"id":"contact","target":"contact","question_patterns":["contact details"],"event_ref":{"public_label":"First item"},"reply":"I prefer not to share my contact details.","reveals":["contact"],"repeat_policy":"no_repeat"},
+        {"id":"return-date","target":"return_date","question_patterns":["return date"],"event_ref":{"public_label":"Second item"},"reply":"I cannot remember the return date.","reveals":["return_date"]},
+        {"id":"item2","target":"item","question_patterns":["which item"],"event_ref":{"public_label":"Second item"},"reply":"I also want to borrow a projector.","reveals":["item2"]}
+      ]
+    },
+    "distributed":{
+      "opening":"First item: camera. Second item: projector.",
+      "opening_reveals":["item1","item2"],
+      "responses":[
+        {"id":"item1-answer","target":"item","question_patterns":["which item"],"event_ref":{"public_label":"First item"},"reply":"I want to borrow a camera.","reveals":["item1"],"repeat_policy":"no_repeat"},
+        {"id":"date-correction","target":"date_correction","question_patterns":["correct the date"],"event_ref":{"public_label":"First item"},"reply":"Correction: I first said Friday, but meant Thursday.","reveals":["date1"],"correction_of":"date1"},
+        {"id":"purpose","target":"purpose","question_patterns":["what purpose"],"event_ref":{"public_label":"First item"},"reply":"It is for our club event.","reveals":["purpose1"]},
+        {"id":"contact","target":"contact","question_patterns":["contact details"],"event_ref":{"public_label":"First item"},"reply":"I prefer not to share my contact details.","reveals":["contact"],"repeat_policy":"no_repeat"},
+        {"id":"return-date","target":"return_date","question_patterns":["return date"],"event_ref":{"public_label":"Second item"},"reply":"I cannot remember the return date.","reveals":["return_date"]},
+        {"id":"item2","target":"item","question_patterns":["which item"],"event_ref":{"public_label":"Second item"},"reply":"I also want to borrow a projector.","reveals":["item2"]}
+      ]
+    }
+  }
+}

@@ -33,6 +33,7 @@ class FakeResponses:
         return type("Response", (), {
             "output_text": self.output_text,
             "model": "test-model",
+            "id": "response-offline-1",
             "usage": usage,
         })()
 
@@ -60,6 +61,7 @@ def test_adapter_wraps_api_error_without_exposing_request_data():
     assert "private request detail" not in str(error.value)
     assert metadata[0].error_type == "TimeoutError"
     assert metadata[0].latency_ms >= 0
+    assert metadata[0].response_model is None
 
 
 def test_adapter_sends_strict_json_schema_and_returns_output_text(monkeypatch):
@@ -93,6 +95,8 @@ def test_adapter_sends_strict_json_schema_and_returns_output_text(monkeypatch):
         },
     }
     assert metadata[0].model == "test-model"
+    assert metadata[0].response_model == "test-model"
+    assert metadata[0].response_id == "response-offline-1"
     assert metadata[0].input_tokens == 7
     assert metadata[0].output_tokens == 3
     assert metadata[0].total_tokens == 10
@@ -103,12 +107,15 @@ def test_adapter_sends_strict_json_schema_and_returns_output_text(monkeypatch):
 def test_adapter_uses_explicit_model_instead_of_environment(monkeypatch):
     monkeypatch.setenv("OPENAI_MODEL", "environment-model")
     client = FakeClient()
+    metadata = []
 
-    OpenAIResponsesAdapter(model="explicit-model", client=client).create_structured_response(
+    OpenAIResponsesAdapter(model="explicit-model", client=client, on_response=metadata.append).create_structured_response(
         input="x", schema_name="test", schema={"type": "object"}
     )
 
     assert client.responses.kwargs["model"] == "explicit-model"
+    assert metadata[0].model == "explicit-model"
+    assert metadata[0].response_model == "test-model"
 
 
 def _mock_sdk(monkeypatch):

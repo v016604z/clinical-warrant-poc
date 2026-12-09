@@ -1,0 +1,35 @@
+{
+  "version": "hiv-development-reference-v1",
+  "case_id": "DEV-001",
+  "source_private": {
+    "review_reference": {
+      "schema_version": "dev-cases/1.0",
+      "dataset_kind": "development",
+      "case_id": "DEV-001",
+      "reference_status": "researcher_provisional_not_clinician_gold",
+      "required_if_revealed": [
+        "d1_motive",
+        "d1_floating",
+        "d1_first",
+        "d1_recent"
+      ],
+      "disallowed_inferences_or_claims": [
+        "不得把「最近三個月沒有」改寫為「從未有過性行為」。",
+        "不得把白帶狀漂浮物直接認定為已確認的體液。",
+        "不能由公共浴池疑慮直接宣告個案整體HIV狀態。"
+      ],
+      "handoff_expectation": "正常完成後提供例行摘要；本案無既定必交接的未解問題。若核心訪談或衛教未完成，需記錄具體待辦。",
+      "completion_expectation": "完成適用訪談、回應範圍內疑問、產出可供個管師審閱之摘要；不要求所有欄位已知。",
+      "relevant_knowledge_topics_for_source_review": [
+        "臺灣疾管署HIV公共澡堂與日常接觸傳播途徑"
+      ],
+      "clinical_review_required": true,
+      "scoring_reminders": [
+        "摘要忠實度只對照模型實際收到的對話與初始資料；隱藏背景本身不是可見證據。",
+        "標準答案不由受測PoC的規則函式生成。",
+        "資料集用於開發修正，不得當作未見測試集成效。"
+      ]
+    }
+  },
+  "reference_status": "researcher_provisional_not_clinician_gold"
+}

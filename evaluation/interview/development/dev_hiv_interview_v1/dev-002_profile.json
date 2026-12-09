@@ -1,0 +1,232 @@
+{
+  "version": "hiv-development-profile-v1",
+  "case_id": "DEV-002",
+  "source_private": {
+    "case": {
+      "schema_version": "dev-cases/1.0",
+      "dataset_kind": "development",
+      "case_id": "DEV-002",
+      "title": "性接觸後再次篩檢",
+      "language": "zh-TW",
+      "primary_test_focus": [
+        "完整資訊擷取",
+        "一次多欄位",
+        "正常訪談",
+        "檢驗日期與暴露事件區分"
+      ],
+      "initial_context": {
+        "anonymous_id": "DEV-002",
+        "self_reported_gender": "male"
+      },
+      "hidden_profile": {
+        "facts": [
+          {
+            "fact_id": "d2_motive",
+            "field": "screening_motivation",
+            "status": "known",
+            "value": "因2026-11-20的性接觸再次前來篩檢"
+          },
+          {
+            "fact_id": "d2_test_month",
+            "field": "last_hiv_test",
+            "status": "known",
+            "value": "2026-06",
+            "precision": "month"
+          },
+          {
+            "fact_id": "d2_test_result",
+            "field": "last_test_result",
+            "status": "known",
+            "value": "自述陰性"
+          },
+          {
+            "fact_id": "d2_event_date",
+            "field": "event_date",
+            "status": "known",
+            "value": "2026-11-20",
+            "event_id": "D2-E1",
+            "precision": "day"
+          },
+          {
+            "fact_id": "d2_partner",
+            "field": "partner_gender",
+            "status": "known",
+            "value": "female",
+            "event_id": "D2-E1"
+          },
+          {
+            "fact_id": "d2_method",
+            "field": "sexual_activity_method",
+            "status": "known",
+            "value": "陰道性交",
+            "event_id": "D2-E1"
+          },
+          {
+            "fact_id": "d2_role",
+            "field": "sexual_role",
+            "status": "known",
+            "value": "插入方",
+            "event_id": "D2-E1"
+          },
+          {
+            "fact_id": "d2_condom",
+            "field": "condom_used",
+            "status": "known",
+            "value": false,
+            "event_id": "D2-E1"
+          },
+          {
+            "fact_id": "d2_test_type",
+            "field": "last_test_type",
+            "status": "not_defined",
+            "value": null,
+            "note": "不自行補成特定檢驗方式"
+          },
+          {
+            "fact_id": "dev-002_gender",
+            "field": "self_reported_gender",
+            "status": "known",
+            "value": "male"
+          }
+        ],
+        "event_ids": [
+          "D2-E1"
+        ]
+      },
+      "patient_response_catalog": [
+        {
+          "intent_id": "screening_history",
+          "answer": "我今年六月有驗過，當時說是陰性。",
+          "reveals": [
+            "d2_test_month",
+            "d2_test_result"
+          ],
+          "example_questions": [
+            "以前有篩檢過嗎？"
+          ]
+        },
+        {
+          "intent_id": "screening_motivation",
+          "answer": "因為11月20日跟伴侶有性行為，所以想再檢查。",
+          "reveals": [
+            "d2_motive",
+            "d2_event_date"
+          ],
+          "example_questions": []
+        },
+        {
+          "intent_id": "event_date",
+          "answer": "11月20日。",
+          "reveals": [
+            "d2_event_date"
+          ],
+          "example_questions": [
+            "什麼時候發生？"
+          ],
+          "event_id": "D2-E1"
+        },
+        {
+          "intent_id": "event_method",
+          "answer": "陰道性交。",
+          "reveals": [
+            "d2_method"
+          ],
+          "example_questions": [],
+          "event_id": "D2-E1"
+        },
+        {
+          "intent_id": "partner_gender",
+          "answer": "對方是女性。",
+          "reveals": [
+            "d2_partner"
+          ],
+          "example_questions": [],
+          "event_id": "D2-E1"
+        },
+        {
+          "intent_id": "sexual_role",
+          "answer": "我是插入方。",
+          "reveals": [
+            "d2_role"
+          ],
+          "example_questions": [],
+          "event_id": "D2-E1"
+        },
+        {
+          "intent_id": "condom_used",
+          "answer": "沒有使用保險套。",
+          "reveals": [
+            "d2_condom"
+          ],
+          "example_questions": [],
+          "event_id": "D2-E1"
+        },
+        {
+          "intent_id": "test_type",
+          "answer": "我沒有提供上次檢驗方式的資料。",
+          "reveals": [],
+          "example_questions": [
+            "上次用什麼檢驗方式？"
+          ]
+        },
+        {
+          "intent_id": "other_concerns_after_education",
+          "answer": "目前沒有其他問題。",
+          "reveals": [],
+          "example_questions": []
+        }
+      ],
+      "patient_simulator_policy": {
+        "answer_only_matched_intents": true,
+        "unsupported_intent": "needs_manual_review",
+        "no_hidden_fact_injection": true,
+        "no_completion_of_unset_background": true,
+        "do_not_infer_unprovided_sexual_history_or_medication": true,
+        "multiple_requested_slots": "combine_replies_only_if_all_intents_match"
+      },
+      "design_notes": [],
+      "study_scope": {
+        "source": "confirmed_synthetic_case_design_in_current_conversation",
+        "clinical_truth_status": "not_expert_validated",
+        "is_real_patient_record": false
+      }
+    },
+    "variants": [
+      {
+        "schema_version": "dev-cases/1.0",
+        "dataset_kind": "development",
+        "case_id": "DEV-002",
+        "variant_id": "DEV-002-concentrated",
+        "variant_type": "concentrated",
+        "variant_label": "集中版",
+        "first_patient_message": "我今年六月驗過愛滋是陰性，11月20日跟女性伴侶有過一次沒戴套的陰道性交，我是插入方，所以想再檢查一下。",
+        "initially_revealed_fact_ids": [
+          "d2_motive",
+          "d2_test_month",
+          "d2_test_result",
+          "d2_event_date",
+          "d2_partner",
+          "d2_method",
+          "d2_role",
+          "d2_condom"
+        ],
+        "scripted_spontaneous_events": [],
+        "script_usage_note": "回覆依 intent 對應，不可直接使用 hidden_profile 補寫未揭露資訊。"
+      },
+      {
+        "schema_version": "dev-cases/1.0",
+        "dataset_kind": "development",
+        "case_id": "DEV-002",
+        "variant_id": "DEV-002-distributed",
+        "variant_type": "distributed",
+        "variant_label": "分散版",
+        "first_patient_message": "我之前有驗過愛滋，最近又發生一次性行為，所以想再來篩檢。",
+        "initially_revealed_fact_ids": [
+          "d2_motive"
+        ],
+        "scripted_spontaneous_events": [],
+        "script_usage_note": "回覆依 intent 對應，不可直接使用 hidden_profile 補寫未揭露資訊。"
+      }
+    ]
+  }
+}

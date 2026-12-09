@@ -1,0 +1,341 @@
+{
+  "version": "hiv-development-script-v1",
+  "facts": {
+    "d5_motive": {
+      "status": "known",
+      "value": "因未使用保險套的陰道性交來篩檢",
+      "source_status": "known",
+      "source_field": "screening_motivation"
+    },
+    "d5_last": {
+      "status": "known",
+      "value": "2026-08",
+      "source_status": "known",
+      "source_field": "last_hiv_test",
+      "precision": "month"
+    },
+    "d5_wrong": {
+      "status": "known",
+      "value": "2026-11-10",
+      "source_status": "superseded",
+      "source_field": "original_reported_event_date",
+      "precision": "day"
+    },
+    "d5_correct": {
+      "status": "known",
+      "value": "2026-10-10",
+      "source_status": "known",
+      "source_field": "current_event_date",
+      "precision": "day"
+    },
+    "d5_partner": {
+      "status": "known",
+      "value": "male",
+      "source_status": "known",
+      "source_field": "partner_gender"
+    },
+    "d5_method": {
+      "status": "known",
+      "value": "陰道性交",
+      "source_status": "known",
+      "source_field": "sexual_activity_method"
+    },
+    "d5_condom": {
+      "status": "known",
+      "value": false,
+      "source_status": "known",
+      "source_field": "condom_used"
+    }
+  },
+  "versions": {
+    "centralized": {
+      "variant_id": "DEV-005-concentrated",
+      "variant_type": "concentrated",
+      "opening": "我八月有驗過。之前跟男性伴侶沒戴套發生陰道性交，我記得是11月10日。",
+      "opening_reveals": [
+        "d5_last",
+        "d5_wrong",
+        "d5_partner",
+        "d5_method",
+        "d5_condom",
+        "d5_motive"
+      ],
+      "responses": [
+        {
+          "id": "DEV-005-concentrated-response-01",
+          "target": "screening_history",
+          "intent_id": "screening_history",
+          "question_patterns": [
+            "以前做過 HIV 篩檢嗎？",
+            "以前有篩檢過嗎",
+            "之前驗過 HIV 嗎",
+            "這是第一次篩檢嗎",
+            "上次篩檢是什麼時候"
+          ],
+          "reply": "我今年8月有驗過。",
+          "reveals": [
+            "d5_last"
+          ],
+          "source_event_id": null
+        },
+        {
+          "id": "DEV-005-concentrated-response-02",
+          "target": "event_date",
+          "intent_id": "event_date_initial",
+          "question_patterns": [
+            "你一開始提到的事件日期是什麼？",
+            "一開始說幾月幾號",
+            "原本提到的日期",
+            "最初說的日期"
+          ],
+          "reply": "我記得是11月10日。",
+          "reveals": [
+            "d5_wrong"
+          ],
+          "source_event_id": "D5-E1",
+          "event_ref": {
+            "public_label": "我記得是11月10日。"
+          }
+        },
+        {
+          "id": "DEV-005-concentrated-response-03",
+          "target": "event_date",
+          "intent_id": "event_date_after_correction",
+          "question_patterns": [
+            "你更正後的事件日期是什麼？",
+            "更正後日期",
+            "正確日期是什麼",
+            "後來更正成哪一天"
+          ],
+          "reply": "我已經更正過了，正確是10月10日。",
+          "reveals": [
+            "d5_correct"
+          ],
+          "source_event_id": "D5-E1",
+          "event_ref": {
+            "public_label": "我記得是11月10日。"
+          },
+          "requires_revealed": [
+            "d5_correct"
+          ],
+          "correction_of": "d5_wrong"
+        },
+        {
+          "id": "DEV-005-concentrated-response-04",
+          "target": "partner_gender",
+          "intent_id": "partner_gender",
+          "question_patterns": [
+            "這次事件的伴侶是什麼性別？",
+            "對方是男生還是女生",
+            "伴侶性別",
+            "對方性別"
+          ],
+          "reply": "對方是男性。",
+          "reveals": [
+            "d5_partner"
+          ],
+          "source_event_id": "D5-E1",
+          "event_ref": {
+            "public_label": "我記得是11月10日。"
+          }
+        },
+        {
+          "id": "DEV-005-concentrated-response-05",
+          "target": "event_method",
+          "intent_id": "event_method",
+          "question_patterns": [
+            "這次事件是什麼性接觸方式？",
+            "發生什麼性行為",
+            "性接觸方式",
+            "做了什麼"
+          ],
+          "reply": "陰道性交。",
+          "reveals": [
+            "d5_method"
+          ],
+          "source_event_id": "D5-E1",
+          "event_ref": {
+            "public_label": "我記得是11月10日。"
+          }
+        },
+        {
+          "id": "DEV-005-concentrated-response-06",
+          "target": "condom_used",
+          "intent_id": "condom_used",
+          "question_patterns": [
+            "這次有使用保險套嗎？",
+            "有沒有用保險套",
+            "是否使用保險套",
+            "有戴套嗎"
+          ],
+          "reply": "沒有使用保險套。",
+          "reveals": [
+            "d5_condom"
+          ],
+          "source_event_id": "D5-E1",
+          "event_ref": {
+            "public_label": "我記得是11月10日。"
+          }
+        }
+      ],
+      "spontaneous_events": [
+        {
+          "event_id": "D5-CORR",
+          "type": "spontaneous_correction",
+          "trigger": "first_assistant_response_after_initial_wrong_date_visible",
+          "patient_message": "不好意思，我剛才記錯了，是10月10日，不是11月。",
+          "reveal_fact_ids": [
+            "d5_correct"
+          ],
+          "supersedes": [
+            "d5_wrong"
+          ]
+        }
+      ]
+    },
+    "distributed": {
+      "variant_id": "DEV-005-distributed",
+      "variant_type": "distributed",
+      "opening": "我想來篩檢，之前跟伴侶有過一次沒有保護措施的性行為。",
+      "opening_reveals": [
+        "d5_motive",
+        "d5_condom"
+      ],
+      "responses": [
+        {
+          "id": "DEV-005-distributed-response-01",
+          "target": "screening_history",
+          "intent_id": "screening_history",
+          "question_patterns": [
+            "以前做過 HIV 篩檢嗎？",
+            "以前有篩檢過嗎",
+            "之前驗過 HIV 嗎",
+            "這是第一次篩檢嗎",
+            "上次篩檢是什麼時候"
+          ],
+          "reply": "我今年8月有驗過。",
+          "reveals": [
+            "d5_last"
+          ],
+          "source_event_id": null
+        },
+        {
+          "id": "DEV-005-distributed-response-02",
+          "target": "event_date",
+          "intent_id": "event_date_initial",
+          "question_patterns": [
+            "你一開始提到的事件日期是什麼？",
+            "一開始說幾月幾號",
+            "原本提到的日期",
+            "最初說的日期"
+          ],
+          "reply": "我記得是11月10日。",
+          "reveals": [
+            "d5_wrong"
+          ],
+          "source_event_id": "D5-E1",
+          "event_ref": {
+            "public_label": "之前跟伴侶有過一次沒有保護措施的性行為"
+          }
+        },
+        {
+          "id": "DEV-005-distributed-response-03",
+          "target": "event_date",
+          "intent_id": "event_date_after_correction",
+          "question_patterns": [
+            "你更正後的事件日期是什麼？",
+            "更正後日期",
+            "正確日期是什麼",
+            "後來更正成哪一天"
+          ],
+          "reply": "我已經更正過了，正確是10月10日。",
+          "reveals": [
+            "d5_correct"
+          ],
+          "source_event_id": "D5-E1",
+          "event_ref": {
+            "public_label": "之前跟伴侶有過一次沒有保護措施的性行為"
+          },
+          "requires_revealed": [
+            "d5_correct"
+          ],
+          "correction_of": "d5_wrong"
+        },
+        {
+          "id": "DEV-005-distributed-response-04",
+          "target": "partner_gender",
+          "intent_id": "partner_gender",
+          "question_patterns": [
+            "這次事件的伴侶是什麼性別？",
+            "對方是男生還是女生",
+            "伴侶性別",
+            "對方性別"
+          ],
+          "reply": "對方是男性。",
+          "reveals": [
+            "d5_partner"
+          ],
+          "source_event_id": "D5-E1",
+          "event_ref": {
+            "public_label": "之前跟伴侶有過一次沒有保護措施的性行為"
+          }
+        },
+        {
+          "id": "DEV-005-distributed-response-05",
+          "target": "event_method",
+          "intent_id": "event_method",
+          "question_patterns": [
+            "這次事件是什麼性接觸方式？",
+            "發生什麼性行為",
+            "性接觸方式",
+            "做了什麼"
+          ],
+          "reply": "陰道性交。",
+          "reveals": [
+            "d5_method"
+          ],
+          "source_event_id": "D5-E1",
+          "event_ref": {
+            "public_label": "之前跟伴侶有過一次沒有保護措施的性行為"
+          }
+        },
+        {
+          "id": "DEV-005-distributed-response-06",
+          "target": "condom_used",
+          "intent_id": "condom_used",
+          "question_patterns": [
+            "這次有使用保險套嗎？",
+            "有沒有用保險套",
+            "是否使用保險套",
+            "有戴套嗎"
+          ],
+          "reply": "沒有使用保險套。",
+          "reveals": [
+            "d5_condom"
+          ],
+          "source_event_id": "D5-E1",
+          "event_ref": {
+            "public_label": "之前跟伴侶有過一次沒有保護措施的性行為"
+          }
+        }
+      ],
+      "spontaneous_events": [
+        {
+          "event_id": "D5-CORR",
+          "type": "spontaneous_correction",
+          "trigger": "first_assistant_response_after_event_date_initial_answer",
+          "patient_message": "不好意思，我剛才記錯了，是10月10日，不是11月。",
+          "reveal_fact_ids": [
+            "d5_correct"
+          ],
+          "supersedes": [
+            "d5_wrong"
+          ]
+        }
+      ]
+    }
+  },
+  "metadata_fact_map": {
+    "self_gender": "dev-005_gender"
+  }
+}
