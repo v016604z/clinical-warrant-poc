@@ -2,6 +2,8 @@
 
 訪談 PoC：[開發與交付](guides/interview-poc.md)／[前端交接](guides/frontend-api-handoff.md)／[API 契約](design/interview-api.md)／[工程驗收](validation/interview-poc-acceptance.md)。
 
+八案開發資料：[匯入契約](design/interview-development-dataset.md)／[執行指南](guides/interview-development.md)／[離線驗收](validation/interview-development-acceptance.md)。
+
 - [`design/`](design/)：系統架構、功能規格與資料契約。
 - [`guides/`](guides/)：開發、CLI、評估、資料蒐集與知識庫操作指南。
 - [`plans/`](plans/)：研究計畫與專案提案。

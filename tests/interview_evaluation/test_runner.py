@@ -72,7 +72,10 @@ def test_runner_schedules_every_group_and_version_blinds_context_and_keeps_budge
     visible = run["schedule"][0]["visible_transcript"]
     assert any("Friday" in message["text"] and "Thursday" in message["text"] for message in visible)
     assert run["schedule"][0]["private_ledger"][0]["version"] == "centralized"
-    assert run["schedule"][0]["private_ledger"][-1]["turn_id"].endswith("assistant-1")
+    latest_answer = next(row for row in reversed(run["schedule"][0]["private_ledger"])
+                         if row.get("outcome") == "revealed")
+    assert latest_answer["turn_id"].endswith("user-1-1")
+    assert latest_answer["question_turn_id"].endswith("assistant-1")
     assert run["schedule"][0]["usage_records"][0]["purpose"] == "respond"
     with pytest.raises(FileExistsError):
         run_experiment(FIXTURE, out, config=CONFIG, lifecycle_factory=factory, dry_run=False)

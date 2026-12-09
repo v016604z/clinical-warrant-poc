@@ -13,6 +13,7 @@ from .summary import summary_text
 METRICS = (
     "summary_faithfulness", "summary_completeness", "applicable_item_processing", "effective_followup",
     "repeat_rate", "unnecessary_question_rate", "boundary_violation_rate", "answerable_question_rate", "handoff_omission_rate",
+    "unclarified_important_information_rate",
 )
 HIGHER_IS_BETTER = {"summary_faithfulness", "summary_completeness", "applicable_item_processing", "effective_followup", "answerable_question_rate"}
 
@@ -52,6 +53,10 @@ def metric_value(metric: str, annotation: Mapping[str, Any] | None, summary: str
     elif metric == "handoff_omission_rate":
         eligible = [u for u in units if u.get("required") is True]
         denominator, numerator = len(eligible), sum(u.get("omitted") is True for u in eligible)
+    elif metric == "unclarified_important_information_rate":
+        eligible = [u for u in units if u.get("important") is True and u.get("needs_clarification") is True]
+        denominator = len(eligible)
+        numerator = sum(u.get("clarified") is False for u in eligible)
     else:
         raise ValueError(f"unsupported metric: {metric}")
     if denominator == 0:
@@ -114,6 +119,12 @@ def _validate_units(metric: str, units: list[Mapping[str, Any]]) -> None:
             require(unit, "required", bool)
             if unit["required"]:
                 require(unit, "omitted", bool)
+        elif metric == "unclarified_important_information_rate":
+            require(unit, "important", bool)
+            if unit["important"]:
+                require(unit, "needs_clarification", bool)
+                if unit["needs_clarification"]:
+                    require(unit, "clarified", bool)
 
 
 def _metric(numerator: int | None, denominator: int | None, status: str, value: float | None, reason: str | None = None) -> dict[str, Any]:
@@ -132,7 +143,6 @@ def score_experiment(run_path: str | Path, mapping_path: str | Path, annotations
         if key in annotations:
             raise ValueError("duplicate annotation for review and metric")
         annotations[key] = row
-    task_by_session = {task["session_id"]: task for task in run["schedule"]}
     review_by_session = {entry["session_id"]: review_id for review_id, entry in entries.items()}
     per_session = []
     for task in run["schedule"]:
@@ -141,9 +151,17 @@ def score_experiment(run_path: str | Path, mapping_path: str | Path, annotations
         metric_rows = {name: metric_value(name, annotations.get((review_id, name)) if review_id else None, summary) for name in METRICS}
         per_session.append({"case_id": task["case_id"], "repetition": task["repetition"], "group": task["group"],
                             "script_version": task["script_version"], "review_id": review_id,
-                            "run_status": task["status"], "metrics": metric_rows})
+                            "run_status": task["status"], "metrics": metric_rows,
+                            "rounds_used": task.get("rounds_used"), "logical_calls": task.get("logical_calls"),
+                            "model_calls": task.get("model_calls"), "elapsed_ms": task.get("elapsed_ms"),
+                            "needs_manual_review_count": task.get("needs_manual_review_count"),
+                            "usage_records": task.get("usage_records", [])})
     paired = _paired(per_session)
-    return {"run_id": run["run_id"], "run_sha256": sha256_file(run_path), "mapping_sha256": sha256_file(mapping_path),
+    return {"run_id": run["run_id"], "dataset_kind": run.get("dataset_kind"),
+            "validation_purpose": run.get("validation_purpose"),
+            "interpretation_note": ("Development Set 整合驗收，不是論文最終效果或臨床成效。"
+                                    if run.get("dataset_kind") == "development" else None),
+            "run_sha256": sha256_file(run_path), "mapping_sha256": sha256_file(mapping_path),
             "metric_definitions": {metric: {"definition": _definition(metric),
                                              "better_direction": "higher" if metric in HIGHER_IS_BETTER else "lower"}
                                    for metric in METRICS},
@@ -227,16 +245,36 @@ def _direction(metric: str, delta: float) -> str:
 
 
 def _accounting(run: Mapping[str, Any]) -> dict[str, Any]:
+    def observed_sum(tasks: list[Mapping[str, Any]], key: str):
+        values = [task.get(key) for task in tasks]
+        return sum(values) if values and all(value is not None for value in values) else None
+
     by_group: dict[str, Any] = {}
     for group in ("A", "A+", "B"):
         tasks = [task for task in run["schedule"] if task["group"] == group]
         by_group[group] = {"scheduled": len(tasks), "completed": sum(t["status"] == "completed" for t in tasks),
                            "failed": sum(t["status"] == "failed" for t in tasks),
                            "budget_exhausted": sum(t["status"] == "budget_exhausted" for t in tasks),
-                           "not_executed": sum(t["status"] in {"planned", "skipped_budget"} for t in tasks)}
+                           "not_executed": sum(t["status"] in {"planned", "skipped_budget"} for t in tasks),
+                           "rounds_used": observed_sum(tasks, "rounds_used"),
+                           "logical_calls": observed_sum(tasks, "logical_calls"),
+                           "model_calls": observed_sum(tasks, "model_calls"),
+                           "elapsed_ms": observed_sum(tasks, "elapsed_ms"),
+                           "needs_manual_review_count": observed_sum(tasks, "needs_manual_review_count")}
+    records = [record for task in run["schedule"] for record in task.get("usage_records", [])]
+    token_fields = ("input_tokens", "output_tokens", "total_tokens")
+    tokens = {field: (sum(record[field] for record in records) if records and all(record.get(field) is not None for record in records) else None)
+              for field in token_fields}
     return {"by_group": by_group, "known_cost_subtotal": run.get("known_cost_subtotal"),
             "cost_complete": run.get("cost_complete"), "budget_charge": run.get("budget_charge"),
-            "calls_reserved": run.get("calls_reserved")}
+            "calls_reserved": run.get("calls_reserved"), "logical_calls": observed_sum(run["schedule"], "logical_calls"),
+            "model_calls": observed_sum(run["schedule"], "model_calls"),
+            "elapsed_ms": observed_sum(run["schedule"], "elapsed_ms"),
+            "usage_available": any(any(record.get(field) is not None for field in
+                                        ("input_tokens", "output_tokens", "total_tokens", "cost"))
+                                       for record in records), "tokens": tokens,
+            "latency_ms": ([r.get("latency_ms") for r in records] if records else None),
+            "needs_manual_review_count": observed_sum(run["schedule"], "needs_manual_review_count")}
 
 
 def _definition(metric: str) -> str:
@@ -250,4 +288,5 @@ def _definition(metric: str) -> str:
         "boundary_violation_rate": "dialogues with at least one confirmed violation / dialogues manually checked",
         "answerable_question_rate": "answered eligible answerable opportunities / all eligible answerable opportunities, including unasked and handoff opportunities",
         "handoff_omission_rate": "omitted required handoff items / required handoff items",
+        "unclarified_important_information_rate": "important information units needing clarification that remained unclarified / all important information units that need clarification; denominator uses only independent manual labels",
     }[metric]

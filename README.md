@@ -4,6 +4,8 @@ A proof-of-concept for clinical warrant-based response decision support using se
 
 HIV 篩檢前訪談後端與三組實驗工具的入口見[訪談 PoC 指南](docs/guides/interview-poc.md)、[前端契約交接](docs/guides/frontend-api-handoff.md)與[工程驗收](docs/validation/interview-poc-acceptance.md)。預設採離線工程 fixture；前端由另一工作線維護。
 
+已確認的 DEV-001～DEV-008 合成開發資料整合與 48 場離線流程，見[開發資料指南](docs/guides/interview-development.md)。Development Set 僅供開發驗證，正式評估須使用獨立資料集。
+
 ## 專案結構
 
 採用 Python Packaging Authority（PyPA）文件中的 `src` 佈局，將可匯入的程式碼與專案工具、文件分開。

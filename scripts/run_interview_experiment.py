@@ -33,10 +33,15 @@ def main() -> int:
     parser.add_argument("--config")
     parser.add_argument("--output")
     parser.add_argument("--validate-only", action="store_true")
+    parser.add_argument("--case-id", help="Run only this case from the immutable package (use a new output path).")
+    parser.add_argument("--development-smoke", action="store_true",
+                        help="Use the visible-context-only offline fake for a development integration run.")
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument("--dry-run", action="store_true", help="Use the shared mock lifecycle without live model calls (default).")
     mode.add_argument("--live", action="store_true", help="Use the shared backend factory; requires explicit config.")
     args = parser.parse_args()
+    if args.development_smoke and (not args.dry_run or args.live):
+        parser.error("--development-smoke requires --dry-run")
     try:
         dataset = load_dataset(args.dataset)
         if args.validate_only:
@@ -48,15 +53,25 @@ def main() -> int:
             parser.error("--output is required unless --validate-only is used")
         if args.live and not args.config:
             parser.error("--live requires --config")
+        if args.development_smoke and dataset["manifest"]["dataset_kind"] != "development":
+            parser.error("--development-smoke requires a dataset_kind=development package")
         config = json.loads(Path(args.config).read_text(encoding="utf-8-sig")) if args.config else {
-            "model": "offline-fake", "max_rounds": 6, "max_calls": 30, "max_output_tokens": 2048,
+            "model": "offline-fake", "max_rounds": 12 if args.development_smoke else 6, "max_calls": 40 if args.development_smoke else 30, "max_output_tokens": 2048,
             "time_anchor": dataset["manifest"]["time_anchor"], "max_attempts": 1,
         }
+        if args.development_smoke and args.config:
+            parser.error("--development-smoke uses its fixed offline config; omit --config")
         config["mode"] = "live" if args.live else "mock"
         from clinical_warrant.bootstrap.interview import build_interview_lifecycle
         factory = build_interview_lifecycle
+        agent = None
+        if args.development_smoke:
+            from clinical_warrant.modules.interview_evaluation.smoke_agent import VisibleContextFakeAgent
+            # The factory is called per scheduled group; this single strategy is deliberately shared.
+            agent = VisibleContextFakeAgent()
         run = run_experiment(args.dataset, args.output, config=config, lifecycle_factory=factory,
-                             dry_run=not args.live, version_metadata=runtime_versions())
+                             dry_run=not args.live, version_metadata=runtime_versions(),
+                             case_id=args.case_id, agent=agent)
         print(json.dumps({"run_id": run["run_id"], "status": run["status"], "output": str(Path(args.output).resolve()),
                           "scheduled": len(run["schedule"]), "calls_reserved": run["calls_reserved"]}, ensure_ascii=False))
         return 0 if run["status"] == "completed" else 1
