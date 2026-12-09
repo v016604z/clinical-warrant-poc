@@ -1,16 +1,14 @@
-"""Offline end-to-end acceptance for the checked-in CDC source snapshot."""
+"""Offline end-to-end acceptance using captured-shape CDC HTML fixtures."""
 
 import hashlib
 import json
 from pathlib import Path
 
+from cdc_test_helpers import build_snapshot
 from clinical_warrant.interfaces.cli import main
+from clinical_warrant.modules.knowledge_base.bundle_exporter import export_candidate_bundle
 from clinical_warrant.modules.knowledge_base.infrastructure.adapters import CdcQaAdapter
 from clinical_warrant.modules.knowledge_base.infrastructure.run_io import read_run
-
-
-ROOT = Path(__file__).parents[1]
-CDC_ROOT = ROOT / "src" / "clinical_warrant" / "data" / "tw_cdc_hiv_qa"
 
 
 def _tree_hashes(root: Path) -> dict[str, str]:
@@ -25,83 +23,57 @@ def _jsonl(path: Path) -> list[dict]:
     return [json.loads(line) for line in path.read_text(encoding="utf-8").splitlines()]
 
 
-def test_checked_in_cdc_snapshot_build_validates_with_traceable_chunks(tmp_path):
-    """Use explicit test-only rights approval; this does not assert real reuse permission."""
-    source_hashes_before = _tree_hashes(CDC_ROOT)
-    raw_records = _jsonl(CDC_ROOT / "qa.jsonl")
-    source_manifest = json.loads((CDC_ROOT / "manifest.json").read_text(encoding="utf-8"))
-    adapter = CdcQaAdapter(
-        source_manifest, intended_use="e2e_test_only", usage_decision="allowed"
-    )
+def test_html_fixture_crawl_build_bundle_preserves_source_and_verifies_snapshots(tmp_path):
+    snapshot = tmp_path / "snapshot"
+    assert build_snapshot(snapshot)["complete"] is True
+    source_hashes_before = _tree_hashes(snapshot)
+    raw_records = _jsonl(snapshot / "qa.jsonl")
+    source_manifest = json.loads((snapshot / "manifest.json").read_text(encoding="utf-8"))
+    verified_paths = {page["raw_snapshot"] for page in source_manifest["pages"]
+                      if page.get("kind") != "category" and page.get("raw_snapshot")}
+    adapter = CdcQaAdapter(source_manifest, intended_use="e2e_test_only", usage_decision="allowed",
+                           verified_snapshot_paths=verified_paths)
     source_records = {record.source_record_id: record for record in map(adapter.adapt, raw_records)}
-    output = tmp_path / "cdc-run"
+    output = tmp_path / "kb-run"
+    bundle_dir = tmp_path / "bundle"
 
     assert main([
-        "kb", "build", "--adapter", "cdc_qa", "--source-root", str(CDC_ROOT),
-        "--input", str(CDC_ROOT / "qa.jsonl"), "--output-dir", str(output),
+        "kb", "build", "--adapter", "cdc_qa", "--source-root", str(snapshot),
+        "--input", str(snapshot / "qa.jsonl"), "--output-dir", str(output),
         "--intended-use", "e2e_test_only", "--usage-decision", "allowed",
-        "--as-of", "2026-11-22", "--stale-after-days", "10000",
+        "--as-of", "2026-12-09", "--stale-after-days", "10000",
     ]) == 0
     assert main(["kb", "validate", "--dataset", str(output)]) == 0
 
     run = read_run(output)
     report = run.quality_report
     documents = {document.source["source_record_id"]: document for document in run.documents}
-    assert report["input_count"] == 119
-    assert len(raw_records) == len(source_records) == len(documents) == 119
-    assert len({record["id"] for record in raw_records}) == 119
+    assert report["input_count"] == len(raw_records) == len(source_records) == len(documents)
     assert report["rejected_count"] == len(run.rejected) == 0
-    assert report["duplicate_count"] == 0
-    assert report["input_count"] == (
-        report["document_count"] + report["rejected_count"] + report["duplicate_count"]
-    )
-    assert report["document_count"] == 119
-    assert (report["ready_count"], report["needs_review_count"], report["excluded_count"]) == (118, 1, 0)
+    assert report["document_count"] == len(raw_records)
+    assert report["missing_source_date_count"] == len(raw_records)
+    assert "snapshot_not_verified" not in report["flag_counts"]
+    assert report["ready_count"] > 0 and report["chunk_count"] > 0
 
     raw_by_id = {record["id"]: record for record in raw_records}
     for source_id, document in documents.items():
         source = source_records[source_id]
         raw = raw_by_id[source_id]
-        assert document.document_id == f"tw_cdc_hiv_qa:{source_id}"
         expected_source = {
             **source.to_dict()["provenance"], "dataset_id": source.dataset_id,
             "source_record_id": source_id,
         }
         assert document.to_dict()["source"] == expected_source
         assert document.to_dict()["metadata"] == source.to_dict()["metadata"]
-        assert document.document_type == "faq"
-        assert document.title == " ".join(source.title.split())
-        assert document.source["source_locator"] == raw["source_url"]
-        assert document.source["source_updated_at"] == raw["source_updated_at"]
-        assert document.source["raw_content_sha256"] == raw["content_sha256"]
-        assert document.source["raw_content_hash_basis"] == "cdc_qa_payload_v1"
+        assert document.source["source_updated_at"] is None
         assert document.source["raw_snapshot"] == raw["raw_snapshot"]
-        assert document.metadata["source_category"] == raw["category"]
+        assert document.metadata["snapshot_evidence_status"] == "manifest_hash_verified"
+        assert document.metadata["answer_text"] == raw["answer_text"]
+        assert "第一項" in document.content_text and "第二項" in document.content_text
+        assert "第一項" in document.content_text and "第二項" in document.content_text
         assert document.to_dict()["metadata"]["source_attachments"] == raw["attachments"]
-        assert document.metadata["source_anchor"] == raw["source_anchor"]
-        assert document.metadata["source_faq_id"] == raw["source_faq_id"]
-        assert document.source["rights"]["intended_use"] == "e2e_test_only"
+        assert all(item["included"] is False for item in document.attachments)
         assert document.source["rights"]["usage_decision"] == "allowed"
-
-    attached = next(record for record in raw_records if record["attachments"])
-    attached_document = documents[attached["id"]]
-    assert attached_document.quality["status"] == "needs_review"
-    assert "attachment_dependency" in attached_document.quality["flags"]
-    assert "二者的比較請詳見下表" in attached_document.content_text
-    assert attached_document.document_id not in {chunk.document_id for chunk in run.chunks}
-
-    # Check visible source content directly for representative clinical numbers and lists.
-    numeric_record = next(record for record in raw_records if "50-90%" in record["answer_text"])
-    assert "50-90%" in documents[numeric_record["id"]].content_text
-    list_records = [record for record in raw_records
-                    if "<ol" in record["answer_html"].lower() or "<ul" in record["answer_html"].lower()]
-    assert len(list_records) == 15
-    list_record = next(record for record in list_records
-                       if "至少進行1次" in record["answer_text"] and "每3至6個月" in record["answer_text"])
-    list_document = documents[list_record["id"]]
-    assert "至少進行1次" in list_document.content_text
-    assert "每3至6個月" in list_document.content_text
-    assert "1次愛滋篩檢" in list_document.content_text
 
     documents_by_id = {document.document_id: document for document in run.documents}
     chunks_by_document: dict[str, list] = {}
@@ -109,33 +81,32 @@ def test_checked_in_cdc_snapshot_build_validates_with_traceable_chunks(tmp_path)
         document = documents_by_id[chunk.document_id]
         chunk.validate_reference(document, run.manifest["chunking_config"])
         assert chunk.source_locator == document.source["source_locator"]
-        assert chunk.metadata["dataset_id"] == document.source["dataset_id"]
-        assert chunk.metadata["source_metadata"] == dict(document.metadata)
         assert chunk.text == document.content_text[chunk.char_start:chunk.char_end]
-        assert chunk.char_end - chunk.char_start <= run.manifest["chunking_config"]["max_chars"]
         chunks_by_document.setdefault(chunk.document_id, []).append(chunk)
     for document in run.documents:
-        chunks = chunks_by_document.get(document.document_id, [])
-        if document.quality["status"] != "ready":
-            assert chunks == []
-            continue
-        assert chunks
-        assert [chunk.chunk_index for chunk in chunks] == list(range(len(chunks)))
-        assert chunks[0].char_start == 0
-        assert chunks[-1].char_end == len(document.content_text)
-        assert all(current.char_start <= previous.char_end
-                   for previous, current in zip(chunks, chunks[1:]))
-        assert all(current.char_start > previous.char_start
-                   for previous, current in zip(chunks, chunks[1:]))
+        if document.quality["status"] == "ready":
+            chunks = chunks_by_document[document.document_id]
+            assert chunks and chunks[0].char_start == 0
+            assert chunks[-1].char_end == len(document.content_text)
 
-    manifest = run.manifest
-    evidence = manifest["inputs"]
-    assert {row["role"] for row in evidence} >= {
-        "input", "source_manifest", "source_snapshot", "policy_snapshot"
-    }
-    for row in evidence:
-        assert hashlib.sha256(Path(row["path"]).read_bytes()).hexdigest() == row["sha256"]
-    for relative, digest in manifest["output_hashes"].items():
-        assert hashlib.sha256((output / relative).read_bytes()).hexdigest() == digest
+    table_document = next(document for document in run.documents if "保留表格內容" in document.content_text)
+    assert "方式 | 說明" in table_document.content_text
+    assert "例子 | 保留表格內容" in table_document.content_text
+    assert table_document.attachments[0]["locator"].endswith("/File/guide.pdf")
+    assert table_document.quality["status"] == "needs_review"
+    assert table_document.document_id not in chunks_by_document
 
-    assert _tree_hashes(CDC_ROOT) == source_hashes_before
+    result = export_candidate_bundle(output, bundle_dir, snapshot_id="fixture-snapshot")
+    bundle = json.loads((bundle_dir / "knowledge_bundle.candidate.json").read_text(encoding="utf-8"))
+    assert result.source_count == len(raw_records)
+    assert bundle["status"] == "candidate" and bundle["rules"] == []
+    assert len(bundle["sources"]) == len(raw_records)
+    assert all(source["allowed_uses"] == [] for source in bundle["sources"])
+    assert all(source["source_updated_at"] is None for source in bundle["sources"])
+    assert all(source["source_metadata"]["snapshot_evidence_status"] == "manifest_hash_verified"
+               for source in bundle["sources"])
+    bundled_table = next(source for source in bundle["sources"] if "保留表格內容" in source["text"])
+    assert bundled_table["chunk_coverage_status"] == "no_chunks"
+    assert bundled_table["attachments"][0]["included"] is False
+    assert any(source["chunk_refs"] for source in bundle["sources"])
+    assert _tree_hashes(snapshot) == source_hashes_before

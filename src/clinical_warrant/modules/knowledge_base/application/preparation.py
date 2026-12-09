@@ -133,7 +133,8 @@ def prepare_document(source: SourceRecord, *, cleaner: TextCleaner, policy: Qual
     if any(term in reference_text for term in _TIME_TERMS) or re.search(r"(?<![A-Za-z])(?:PrEP|PEP)(?![A-Za-z])", reference_text, re.IGNORECASE):
         flags.add("time_sensitive")
         needs_review = needs_review or policy.require_time_sensitive_review
-    if source.provenance["raw_snapshot"] is not None:
+    if (source.provenance["raw_snapshot"] is not None
+            and source.metadata.get("snapshot_evidence_status") != "manifest_hash_verified"):
         flags.add("snapshot_not_verified")
     if status != "excluded" and needs_review:
         status = "needs_review"

@@ -18,6 +18,7 @@ from pathlib import Path
 import re
 import sys
 import time
+from types import SimpleNamespace
 from typing import Callable, Iterable
 from urllib.error import HTTPError, URLError
 from urllib.parse import urljoin, urlsplit, urlunsplit
@@ -484,14 +485,101 @@ def main(argv: Iterable[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="Collect the Taiwan CDC HIV knowledge and prevention pages.")
     parser.add_argument("--output-dir", type=Path, required=True, help="new snapshot directory (for example data/archive/datasets/tw_cdc_hiv_qa)")
     parser.add_argument("--resume", action="store_true", help="reuse hash-verified raw pages and fetch only missing pages; use a new output directory for a fresh snapshot")
+    parser.add_argument("--build-kb", action="store_true", help="build and validate a standard KB run, then export a candidate interview bundle")
+    parser.add_argument("--kb-output", type=Path, help="new output directory for the KB run (requires --build-kb)")
+    parser.add_argument("--bundle-output", type=Path, help="new output directory for candidate bundle/review files (requires --build-kb)")
+    parser.add_argument("--intended-use", default="local_reference", help="declared intended use stored in KB provenance")
+    parser.add_argument("--usage-decision", choices=("allowed", "unknown", "prohibited"), default="unknown",
+                        help="source reuse decision; defaults to unknown pending review")
+    parser.add_argument("--as-of", help="KB staleness reference date (defaults to current UTC date)")
+    parser.add_argument("--stale-after-days", type=int, default=1095)
     args = parser.parse_args(argv)
+    if args.build_kb and (args.kb_output is None or args.bundle_output is None):
+        parser.error("--build-kb requires --kb-output and --bundle-output")
+    if not args.build_kb and (args.kb_output is not None or args.bundle_output is not None):
+        parser.error("--kb-output and --bundle-output require --build-kb")
+    if args.stale_after_days < 0:
+        parser.error("--stale-after-days must be nonnegative")
+    if args.build_kb:
+        paths = {"snapshot": args.output_dir.resolve(), "kb": args.kb_output.resolve(),
+                 "bundle": args.bundle_output.resolve()}
+        for name in ("kb", "bundle"):
+            if paths[name].exists():
+                print(f"stage=preflight status=failed reason={name} output already exists: {paths[name]}", file=sys.stderr)
+                return 1
+        names = tuple(paths)
+        for index, left_name in enumerate(names):
+            for right_name in names[index + 1:]:
+                left, right = paths[left_name], paths[right_name]
+                if left == right or left.is_relative_to(right) or right.is_relative_to(left):
+                    print(f"stage=preflight status=failed reason={left_name} and {right_name} output paths must be distinct and non-nested", file=sys.stderr)
+                    return 1
     try:
         manifest = collect(args.output_dir, resume=args.resume)
     except (CrawlError, OSError, json.JSONDecodeError) as error:
-        print(f"crawl failed: {error}", file=sys.stderr)
+        print(f"stage=crawl status=failed reason={error}", file=sys.stderr)
         return 1
-    print(json.dumps({"output_dir": str(args.output_dir), "complete": manifest["complete"], "qa_count": manifest.get("qa_count", 0)}, ensure_ascii=False))
-    return 0 if manifest["complete"] else 1
+    if not manifest["complete"]:
+        print(json.dumps({"stage": "crawl", "status": "failed", "output_dir": str(args.output_dir),
+                          "qa_count": manifest.get("qa_count", 0), "errors": manifest.get("errors", [])}, ensure_ascii=False), file=sys.stderr)
+        return 1
+
+    result = {"stage": "crawl", "status": "complete", "output_dir": str(args.output_dir),
+              "complete": manifest["complete"], "qa_count": manifest.get("qa_count", 0)}
+    if args.build_kb:
+        try:
+            kb_result = _build_kb_and_bundle(args, manifest)
+        except Exception as error:
+            print(json.dumps(result | {"downstream_status": "failed", "reason": str(error)}, ensure_ascii=False), file=sys.stderr)
+            return 1
+        result.update(kb_result)
+    print(json.dumps(result, ensure_ascii=False))
+    return 0
+
+
+def _build_kb_and_bundle(args, crawl_manifest: dict) -> dict:
+    """Run the existing KB build/validation followed by the shared bundle exporter."""
+    if not crawl_manifest.get("complete"):
+        raise CrawlError("KB build refused: source snapshot manifest is incomplete")
+    try:
+        from clinical_warrant.bootstrap.composition import kb_build, kb_validate
+    except Exception as error:
+        raise CrawlError(f"stage=kb_setup: {error}") from error
+
+    snapshot_id = args.output_dir.name
+    as_of = args.as_of or datetime.now(timezone.utc).date().isoformat()
+    kb_args = SimpleNamespace(
+        adapter="cdc_qa", input=args.output_dir / "qa.jsonl", output_dir=args.kb_output,
+        source_root=args.output_dir, intended_use=args.intended_use,
+        usage_decision=args.usage_decision, as_of=as_of,
+        stale_after_days=args.stale_after_days, require_time_sensitive_review=False,
+        max_chars=1200, overlap_chars=100, strict=True, mapping=None,
+        dataset_id=None, attribution=None, rights_config=None,
+    )
+    try:
+        built = kb_build(kb_args)
+    except Exception as error:
+        raise CrawlError(f"stage=kb_build: {error}") from error
+    try:
+        validated = kb_validate(SimpleNamespace(dataset=args.kb_output))
+        if validated.get("valid") is not True:
+            raise CrawlError(f"KB validation returned valid={validated.get('valid')!r}")
+    except Exception as error:
+        raise CrawlError(f"stage=kb_validate: {error}") from error
+    try:
+        from clinical_warrant.modules.knowledge_base.bundle_exporter import export_candidate_bundle
+        exported = export_candidate_bundle(args.kb_output, args.bundle_output, snapshot_id=snapshot_id)
+    except Exception as error:
+        raise CrawlError(f"stage=bundle_export: {error}") from error
+    return {
+        "downstream_status": "complete", "kb_run_dir": built["run_dir"],
+        "kb_counts": built["counts"],
+        "bundle_source_count": getattr(exported, "source_count", None),
+        "bundle_rule_count": getattr(exported, "rule_count", None),
+        "kb_validation": validated,
+        "bundle_output_dir": str(args.bundle_output),
+        "bundle_status": getattr(exported, "status", "candidate"),
+    }
 
 
 if __name__ == "__main__":

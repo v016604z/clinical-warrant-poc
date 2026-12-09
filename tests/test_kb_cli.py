@@ -63,9 +63,11 @@ def test_input_reader_rejects_blank_duplicate_nonfinite_and_nonobject_rows(tmp_p
     assert row.source is None and row.error and row.code == "input_adaptation_error"
 
 
-def test_cdc_adapter_config_records_explicit_use_and_policy_evidence():
-    manifest = json.loads((Path(__file__).parents[1] /
-                           "src/clinical_warrant/data/tw_cdc_hiv_qa/manifest.json").read_text(encoding="utf-8"))
+def test_cdc_adapter_config_records_explicit_use_and_policy_evidence(tmp_path):
+    from cdc_test_helpers import build_snapshot
+    root = tmp_path / "snapshot"
+    assert build_snapshot(root)["complete"]
+    manifest = json.loads((root / "manifest.json").read_text(encoding="utf-8"))
     config = CdcQaAdapter(manifest, intended_use="local_test", usage_decision="unknown").to_config()
     assert config["type"] == "cdc_qa"
     assert config["settings"]["cleaning_profile"] == "cdc_faq_html_v1"
@@ -167,7 +169,9 @@ def test_generic_cli_build_validate_merge_and_strict_failure(tmp_path, capsys):
 
 
 def test_offline_cdc_cli_build_and_validate(tmp_path, capsys):
-    root = Path(__file__).parents[1] / "src" / "clinical_warrant" / "data" / "tw_cdc_hiv_qa"
+    from cdc_test_helpers import build_snapshot
+    root = tmp_path / "snapshot"
+    assert build_snapshot(root)["complete"]
     run = tmp_path / "cdc-run"
     assert main([
         "kb", "build", "--adapter", "cdc_qa", "--source-root", str(root),
@@ -176,17 +180,20 @@ def test_offline_cdc_cli_build_and_validate(tmp_path, capsys):
         "--as-of", "2026-11-22", "--stale-after-days", "1095",
     ]) == 0
     result = json.loads(capsys.readouterr().out)
-    assert result["counts"]["input_count"] == 119
+    assert result["counts"]["input_count"] > 0
     manifest = json.loads((run / "manifest.json").read_text(encoding="utf-8"))
     assert manifest["adapter"]["rights"]["usage_decision"] == "allowed"
     assert {item["role"] for item in manifest["inputs"]} >= {"input", "source_manifest", "source_snapshot"}
-    assert result["counts"]["ready_count"] > 0 and result["counts"]["chunk_count"] > 0
+    assert "snapshot_not_verified" not in result["counts"]["flag_counts"]
+    assert result["counts"]["needs_review_count"] > 0
     assert main(["kb", "validate", "--dataset", str(run)]) == 0
     capsys.readouterr()
 
 
 def test_cdc_snapshot_hash_mismatch_is_rejected_with_diagnostics(tmp_path, capsys):
-    original = Path(__file__).parents[1] / "src" / "clinical_warrant" / "data" / "tw_cdc_hiv_qa"
+    from cdc_test_helpers import build_snapshot
+    original = tmp_path / "original"
+    assert build_snapshot(original)["complete"]
     source_root = tmp_path / "cdc-source"
     shutil.copytree(original, source_root)
     manifest = json.loads((source_root / "manifest.json").read_text(encoding="utf-8"))

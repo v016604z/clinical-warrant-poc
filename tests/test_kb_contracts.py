@@ -25,7 +25,7 @@ from clinical_warrant.modules.knowledge_base import (
 
 @pytest.fixture(scope="module")
 def examples():
-    text = (Path(__file__).parents[1] / "docs" / "rag-kb-schema.md").read_text(encoding="utf-8")
+    text = (Path(__file__).parents[1] / "docs" / "design" / "rag-kb-schema.md").read_text(encoding="utf-8")
     return {
         name: json.loads(body)
         for name, body in re.findall(r"<!-- example: (\w+) -->\n```json\n(.*?)\n```", text, re.S)

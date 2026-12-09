@@ -1,0 +1,312 @@
+{
+  "schema_version": 1,
+  "source": "Taiwan CDC HIV knowledge and prevention pages",
+  "scope_root": "https://www.cdc.gov.tw/Category/List/qTp6DeK3rmOlqcVc7diAkA",
+  "scope_routes": [
+    {
+      "path": "/Category/List/qTp6DeK3rmOlqcVc7diAkA",
+      "label": "愛滋知識與預防篇",
+      "kind": "category",
+      "url": "https://www.cdc.gov.tw/Category/List/qTp6DeK3rmOlqcVc7diAkA"
+    },
+    {
+      "path": "/Category/List/1FuOwO6RRWN2gq9ULJ1Srw",
+      "label": "認識愛滋",
+      "kind": "category",
+      "url": "https://www.cdc.gov.tw/Category/List/1FuOwO6RRWN2gq9ULJ1Srw"
+    },
+    {
+      "path": "/Category/QAPage/SpEUrQI64Q_EV_DI8NsYTw",
+      "label": "認識愛滋／愛滋病毒與愛滋病",
+      "kind": "qa",
+      "url": "https://www.cdc.gov.tw/Category/QAPage/SpEUrQI64Q_EV_DI8NsYTw"
+    },
+    {
+      "path": "/Category/QAPage/YXJ9H8_nDgSuviJ6pA7_aA",
+      "label": "認識愛滋／傳染途徑",
+      "kind": "qa",
+      "url": "https://www.cdc.gov.tw/Category/QAPage/YXJ9H8_nDgSuviJ6pA7_aA"
+    },
+    {
+      "path": "/Category/QAPage/tN3OCfprezBUk9jVnWC8Yg",
+      "label": "認識愛滋／不會傳染的途徑",
+      "kind": "qa",
+      "url": "https://www.cdc.gov.tw/Category/QAPage/tN3OCfprezBUk9jVnWC8Yg"
+    },
+    {
+      "path": "/Category/QAPage/My0uZvjAFs11NWjujWXvBg",
+      "label": "認識愛滋／空窗期",
+      "kind": "qa",
+      "url": "https://www.cdc.gov.tw/Category/QAPage/My0uZvjAFs11NWjujWXvBg"
+    },
+    {
+      "path": "/Category/QAPage/fV5yD36S7dZuzHVcqFgQ-Q",
+      "label": "認識愛滋／可能感染的症狀",
+      "kind": "qa",
+      "url": "https://www.cdc.gov.tw/Category/QAPage/fV5yD36S7dZuzHVcqFgQ-Q"
+    },
+    {
+      "path": "/Category/MPage/Y4wiJu8wKZ_zDKN5efu9KQ",
+      "label": "愛滋篩檢服務",
+      "kind": "qa",
+      "url": "https://www.cdc.gov.tw/Category/MPage/Y4wiJu8wKZ_zDKN5efu9KQ"
+    },
+    {
+      "path": "/Category/QAPage/qcdRrymODh9YF69ewsA5Qw",
+      "label": "預防母子垂直感染",
+      "kind": "qa",
+      "url": "https://www.cdc.gov.tw/Category/QAPage/qcdRrymODh9YF69ewsA5Qw"
+    },
+    {
+      "path": "/Category/QAPage/NmDr6gAiK-xPxaejvJ-Lqw",
+      "label": "藥癮愛滋減害",
+      "kind": "qa",
+      "url": "https://www.cdc.gov.tw/Category/QAPage/NmDr6gAiK-xPxaejvJ-Lqw"
+    },
+    {
+      "path": "/Category/QAPage/PGwKHMNjHuzGO9hgvJKK4w",
+      "label": "PrEP／認識PrEP",
+      "kind": "qa",
+      "url": "https://www.cdc.gov.tw/Category/QAPage/PGwKHMNjHuzGO9hgvJKK4w"
+    },
+    {
+      "path": "/Category/QAPage/pzjkJa4dgVjdk6emQjM-3g",
+      "label": "PrEP／PrEP計畫服務",
+      "kind": "qa",
+      "url": "https://www.cdc.gov.tw/Category/QAPage/pzjkJa4dgVjdk6emQjM-3g"
+    },
+    {
+      "path": "/Category/QAPage/JQc1_rTZWlHX9-hw4U_4yg",
+      "label": "PEP／暴露後預防性投藥",
+      "kind": "qa",
+      "url": "https://www.cdc.gov.tw/Category/QAPage/JQc1_rTZWlHX9-hw4U_4yg"
+    }
+  ],
+  "robots": {
+    "url": "https://www.cdc.gov.tw/robots.txt",
+    "status": 200,
+    "sha256": "5bbb44bb2bdf25e0d8f67e0fc007ff4121b56d49461c4128bab5a815f2d6c937",
+    "etag": "\"a27cc61b263dc1:0\"",
+    "last_modified": "Tue, 02 Dec 2025 17:35:09 GMT"
+  },
+  "reuse_policy_urls": [
+    "https://www.cdc.gov.tw/Category/FPage/TxkBIR9agw_IBRRmvn9TcQ",
+    "https://www.cdc.gov.tw/Category/FPage/rvmij-b1qdDYyX_Olv67VQ"
+  ],
+  "attribution": "Source: Taiwan Centers for Disease Control (CDC Taiwan); see each source_url.",
+  "started_at_utc": "2026-12-09T03:59:24Z",
+  "completed_at_utc": "2026-12-09T03:59:24Z",
+  "complete": true,
+  "pages": [
+    {
+      "url": "https://www.cdc.gov.tw/Category/List/qTp6DeK3rmOlqcVc7diAkA",
+      "kind": "category",
+      "category": "愛滋知識與預防篇",
+      "status": 200,
+      "fetched_at_utc": "2026-12-09T03:59:24Z",
+      "qa_count": 0,
+      "resumed_from_cache": true,
+      "etag": null,
+      "last_modified": null,
+      "html_sha256": "7202c663fd58c0b2ba1c34ea3f4a31551ef64fb9e9205631d932ba41f63342fa",
+      "raw_snapshot": "raw/49c3c2ea4cef6ce9-7202c663fd58c0b2.html"
+    },
+    {
+      "url": "https://www.cdc.gov.tw/Category/List/1FuOwO6RRWN2gq9ULJ1Srw",
+      "kind": "category",
+      "category": "認識愛滋",
+      "status": 200,
+      "fetched_at_utc": "2026-12-09T03:59:24Z",
+      "qa_count": 0,
+      "resumed_from_cache": true,
+      "etag": null,
+      "last_modified": null,
+      "html_sha256": "a470d24d0fa2ed09c640351b496cfdf4f5c5d81675c7beb558ce7edf16b86d8f",
+      "raw_snapshot": "raw/9984372f51b64d69-a470d24d0fa2ed09.html"
+    },
+    {
+      "url": "https://www.cdc.gov.tw/Category/QAPage/SpEUrQI64Q_EV_DI8NsYTw",
+      "kind": "qa",
+      "category": "認識愛滋／愛滋病毒與愛滋病",
+      "status": 200,
+      "fetched_at_utc": "2026-12-09T03:59:24Z",
+      "qa_count": 7,
+      "resumed_from_cache": true,
+      "etag": null,
+      "last_modified": null,
+      "html_sha256": "9971e7e6ac06e06d3c868bb4782bf75f3a63ea267efc84a547d4e1fbb17e98c2",
+      "raw_snapshot": "raw/7eff5af8cf58e2cd-9971e7e6ac06e06d.html"
+    },
+    {
+      "url": "https://www.cdc.gov.tw/Category/QAPage/YXJ9H8_nDgSuviJ6pA7_aA",
+      "kind": "qa",
+      "category": "認識愛滋／傳染途徑",
+      "status": 200,
+      "fetched_at_utc": "2026-12-09T03:59:24Z",
+      "qa_count": 21,
+      "resumed_from_cache": true,
+      "etag": null,
+      "last_modified": null,
+      "html_sha256": "b3ca1af880de616147b6bed8c3778dc99ac23296ef5663eb04c3a3fa35f519c6",
+      "raw_snapshot": "raw/8bdc4a997c348360-b3ca1af880de6161.html"
+    },
+    {
+      "url": "https://www.cdc.gov.tw/Category/QAPage/tN3OCfprezBUk9jVnWC8Yg",
+      "kind": "qa",
+      "category": "認識愛滋／不會傳染的途徑",
+      "status": 200,
+      "fetched_at_utc": "2026-12-09T03:59:24Z",
+      "qa_count": 14,
+      "resumed_from_cache": true,
+      "etag": null,
+      "last_modified": null,
+      "html_sha256": "9dff381c74b4a3de99ada607128e04b9ee63835b4ffe0a620dfe33018fe8890d",
+      "raw_snapshot": "raw/b2723c08e2e8180a-9dff381c74b4a3de.html"
+    },
+    {
+      "url": "https://www.cdc.gov.tw/Category/QAPage/My0uZvjAFs11NWjujWXvBg",
+      "kind": "qa",
+      "category": "認識愛滋／空窗期",
+      "status": 200,
+      "fetched_at_utc": "2026-12-09T03:59:24Z",
+      "qa_count": 3,
+      "resumed_from_cache": true,
+      "etag": null,
+      "last_modified": null,
+      "html_sha256": "8945c1189b310420fb9538a0660de5495228689089188ed71be804f2d2f6233d",
+      "raw_snapshot": "raw/0c5cb96bc25609a4-8945c1189b310420.html"
+    },
+    {
+      "url": "https://www.cdc.gov.tw/Category/QAPage/fV5yD36S7dZuzHVcqFgQ-Q",
+      "kind": "qa",
+      "category": "認識愛滋／可能感染的症狀",
+      "status": 200,
+      "fetched_at_utc": "2026-12-09T03:59:24Z",
+      "qa_count": 2,
+      "resumed_from_cache": true,
+      "etag": null,
+      "last_modified": null,
+      "html_sha256": "11346b8fb6aa7045914beaab1459c580d25da84525b72dde70d6c30fb57615aa",
+      "raw_snapshot": "raw/fdef2eff83bd8264-11346b8fb6aa7045.html"
+    },
+    {
+      "url": "https://www.cdc.gov.tw/Category/MPage/Y4wiJu8wKZ_zDKN5efu9KQ",
+      "kind": "qa",
+      "category": "愛滋篩檢服務",
+      "status": 200,
+      "fetched_at_utc": "2026-12-09T03:59:24Z",
+      "qa_count": 9,
+      "resumed_from_cache": true,
+      "etag": null,
+      "last_modified": null,
+      "html_sha256": "0ea8671b229d657760c4dbf8921c7d12c9129e50e9ba977f194b3a3ad2cb4f6c",
+      "raw_snapshot": "raw/08983977d21cb240-0ea8671b229d6577.html"
+    },
+    {
+      "url": "https://www.cdc.gov.tw/Category/QAPage/qcdRrymODh9YF69ewsA5Qw",
+      "kind": "qa",
+      "category": "預防母子垂直感染",
+      "status": 200,
+      "fetched_at_utc": "2026-12-09T03:59:24Z",
+      "qa_count": 12,
+      "resumed_from_cache": true,
+      "etag": null,
+      "last_modified": null,
+      "html_sha256": "8ebcff09634129710432270afc45d5b2b819d9e4e0ef653aff6433c3c174af56",
+      "raw_snapshot": "raw/c7e55ab9fa3ac156-8ebcff0963412971.html"
+    },
+    {
+      "url": "https://www.cdc.gov.tw/Category/QAPage/NmDr6gAiK-xPxaejvJ-Lqw",
+      "kind": "qa",
+      "category": "藥癮愛滋減害",
+      "status": 200,
+      "fetched_at_utc": "2026-12-09T03:59:24Z",
+      "qa_count": 10,
+      "resumed_from_cache": true,
+      "etag": null,
+      "last_modified": null,
+      "html_sha256": "d8d42350cc94a8c7994b9d152a785e6f6b5070a585ed04dd637de2ded561191e",
+      "raw_snapshot": "raw/19c693fd131b6fb3-d8d42350cc94a8c7.html"
+    },
+    {
+      "url": "https://www.cdc.gov.tw/Category/QAPage/PGwKHMNjHuzGO9hgvJKK4w",
+      "kind": "qa",
+      "category": "PrEP／認識PrEP",
+      "status": 200,
+      "fetched_at_utc": "2026-12-09T03:59:24Z",
+      "qa_count": 20,
+      "resumed_from_cache": true,
+      "etag": null,
+      "last_modified": null,
+      "html_sha256": "069f03226e556febe723a741364f2e27123b72894c02b132b69592cd111ad24e",
+      "raw_snapshot": "raw/bd41b6dd124ea379-069f03226e556feb.html"
+    },
+    {
+      "url": "https://www.cdc.gov.tw/Category/QAPage/pzjkJa4dgVjdk6emQjM-3g",
+      "kind": "qa",
+      "category": "PrEP／PrEP計畫服務",
+      "status": 200,
+      "fetched_at_utc": "2026-12-09T03:59:24Z",
+      "qa_count": 9,
+      "resumed_from_cache": true,
+      "etag": null,
+      "last_modified": null,
+      "html_sha256": "591b63bf551f102efcb75372e80b12407975bfa74bee093d7805bf0ee1acaaf1",
+      "raw_snapshot": "raw/7a9292230e9a619e-591b63bf551f102e.html"
+    },
+    {
+      "url": "https://www.cdc.gov.tw/Category/QAPage/JQc1_rTZWlHX9-hw4U_4yg",
+      "kind": "qa",
+      "category": "PEP／暴露後預防性投藥",
+      "status": 200,
+      "fetched_at_utc": "2026-12-09T03:59:24Z",
+      "qa_count": 12,
+      "resumed_from_cache": true,
+      "etag": null,
+      "last_modified": null,
+      "html_sha256": "e7f741f50f6d1b13e65a193e79696d27b4469b33ef2d5836dd878b2f18cf7930",
+      "raw_snapshot": "raw/1ff3ea148c1bb2e6-e7f741f50f6d1b13.html"
+    }
+  ],
+  "page_hashes": {
+    "https://www.cdc.gov.tw/Category/List/qTp6DeK3rmOlqcVc7diAkA": "7202c663fd58c0b2ba1c34ea3f4a31551ef64fb9e9205631d932ba41f63342fa",
+    "https://www.cdc.gov.tw/Category/List/1FuOwO6RRWN2gq9ULJ1Srw": "a470d24d0fa2ed09c640351b496cfdf4f5c5d81675c7beb558ce7edf16b86d8f",
+    "https://www.cdc.gov.tw/Category/QAPage/SpEUrQI64Q_EV_DI8NsYTw": "9971e7e6ac06e06d3c868bb4782bf75f3a63ea267efc84a547d4e1fbb17e98c2",
+    "https://www.cdc.gov.tw/Category/QAPage/YXJ9H8_nDgSuviJ6pA7_aA": "b3ca1af880de616147b6bed8c3778dc99ac23296ef5663eb04c3a3fa35f519c6",
+    "https://www.cdc.gov.tw/Category/QAPage/tN3OCfprezBUk9jVnWC8Yg": "9dff381c74b4a3de99ada607128e04b9ee63835b4ffe0a620dfe33018fe8890d",
+    "https://www.cdc.gov.tw/Category/QAPage/My0uZvjAFs11NWjujWXvBg": "8945c1189b310420fb9538a0660de5495228689089188ed71be804f2d2f6233d",
+    "https://www.cdc.gov.tw/Category/QAPage/fV5yD36S7dZuzHVcqFgQ-Q": "11346b8fb6aa7045914beaab1459c580d25da84525b72dde70d6c30fb57615aa",
+    "https://www.cdc.gov.tw/Category/MPage/Y4wiJu8wKZ_zDKN5efu9KQ": "0ea8671b229d657760c4dbf8921c7d12c9129e50e9ba977f194b3a3ad2cb4f6c",
+    "https://www.cdc.gov.tw/Category/QAPage/qcdRrymODh9YF69ewsA5Qw": "8ebcff09634129710432270afc45d5b2b819d9e4e0ef653aff6433c3c174af56",
+    "https://www.cdc.gov.tw/Category/QAPage/NmDr6gAiK-xPxaejvJ-Lqw": "d8d42350cc94a8c7994b9d152a785e6f6b5070a585ed04dd637de2ded561191e",
+    "https://www.cdc.gov.tw/Category/QAPage/PGwKHMNjHuzGO9hgvJKK4w": "069f03226e556febe723a741364f2e27123b72894c02b132b69592cd111ad24e",
+    "https://www.cdc.gov.tw/Category/QAPage/pzjkJa4dgVjdk6emQjM-3g": "591b63bf551f102efcb75372e80b12407975bfa74bee093d7805bf0ee1acaaf1",
+    "https://www.cdc.gov.tw/Category/QAPage/JQc1_rTZWlHX9-hw4U_4yg": "e7f741f50f6d1b13e65a193e79696d27b4469b33ef2d5836dd878b2f18cf7930"
+  },
+  "policy_provenance": [
+    {
+      "url": "https://www.cdc.gov.tw/Category/FPage/TxkBIR9agw_IBRRmvn9TcQ",
+      "status": 200,
+      "fetched_at_utc": "2026-12-09T03:44:43Z",
+      "html_sha256": "8c8521aa3feeec52c4cbe2b964e1868e90f066a09fcd81307d1d827ff2652a84",
+      "raw_snapshot": "raw/policy-63c1864d91d6-8c8521aa3feeec52.html",
+      "etag": null,
+      "last_modified": null,
+      "resumed_from_cache": true
+    },
+    {
+      "url": "https://www.cdc.gov.tw/Category/FPage/rvmij-b1qdDYyX_Olv67VQ",
+      "status": 200,
+      "fetched_at_utc": "2026-12-09T03:44:45Z",
+      "html_sha256": "330c84a689395294e832dba2795212f7227ff8260e4c72932b60bd860282a4b5",
+      "raw_snapshot": "raw/policy-f56b1634b013-330c84a689395294.html",
+      "etag": null,
+      "last_modified": null,
+      "resumed_from_cache": true
+    }
+  ],
+  "duplicates_skipped": 0,
+  "errors": [],
+  "previous_snapshot_started_at_utc": "2026-12-09T03:58:49Z",
+  "qa_count": 119
+}

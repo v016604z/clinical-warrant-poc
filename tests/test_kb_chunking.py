@@ -16,7 +16,7 @@ from clinical_warrant.modules.knowledge_base.application.chunking import chunk_d
 
 @pytest.fixture
 def example_document():
-    schema = (Path(__file__).parents[1] / "docs" / "rag-kb-schema.md").read_text(encoding="utf-8")
+    schema = (Path(__file__).parents[1] / "docs" / "design" / "rag-kb-schema.md").read_text(encoding="utf-8")
     body = re.search(r"<!-- example: document -->\n```json\n(.*?)\n```", schema, re.S).group(1)
     return json.loads(body)
 

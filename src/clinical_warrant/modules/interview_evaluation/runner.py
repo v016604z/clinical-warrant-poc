@@ -9,6 +9,8 @@ import uuid
 from pathlib import Path
 from typing import Any, Callable, Mapping
 
+from clinical_warrant.modules.interview.domain.policy import evaluate_rule
+from clinical_warrant.modules.interview.domain.state import InterviewState
 from clinical_warrant.shared.domain.interview_contracts import Group, Message, RunConfig, UsageRecord, VisibleContext, to_dict
 from .dataset import load_dataset
 from .simulator import ScriptedParticipant
@@ -33,6 +35,62 @@ def _public_data(value: Any) -> Any:
     return value
 
 
+def _validate_live_knowledge_bundle(bundle: Mapping[str, Any]) -> None:
+    """Require an explicitly approved, versioned bundle for live runs.
+
+    Bundles predating review status remain compatible with existing research
+    packages. Once a bundle declares a status, however, only the current
+    approved contract may be used for a live run.
+    """
+    if "status" not in bundle:
+        # Preserve old no-status experiment bundles, but do not let a new
+        # candidate source escape the live gate by dropping only root status.
+        sources = bundle.get("sources", [])
+        if isinstance(sources, list) and any(
+                isinstance(source, Mapping)
+                and (source.get("status") in {"candidate", "awaiting_reviewed_sources", "rejected"}
+                     or source.get("allowed_uses") == [])
+                for source in sources):
+            raise ValueError("live runs cannot use candidate or unapproved sources")
+        return
+    if bundle.get("status") != "approved":
+        raise ValueError("live runs require an approved knowledge bundle; candidate or unknown status is not allowed")
+    version = bundle.get("version")
+    if not isinstance(version, str) or not version.strip():
+        raise ValueError("approved knowledge bundle must declare a non-empty version")
+    for key in ("sources", "rules"):
+        if not isinstance(bundle.get(key), list):
+            raise ValueError(f"approved knowledge bundle {key} must be an array")
+    if not bundle["sources"]:
+        raise ValueError("approved knowledge bundle must contain at least one approved source")
+    for source in bundle["sources"]:
+        if not isinstance(source, Mapping):
+            raise ValueError("approved knowledge bundle sources must contain objects")
+        if source.get("status") != "approved":
+            raise ValueError("approved knowledge bundle cannot contain a source without approved status")
+        if (source.get("scope_classification") != "general_education"
+                or source.get("scope_classification_verified") is not True):
+            raise ValueError("approved knowledge bundle sources must have verified general education scope")
+        if (not isinstance(source.get("id"), str) or not source["id"].strip()
+                or not isinstance(source.get("version"), str) or not source["version"].strip()):
+            raise ValueError("approved knowledge bundle sources need non-empty id and version")
+        text_fields = ("text", "content", "statement", "excerpt", "template")
+        if not any(isinstance(source.get(key), str) and source[key].strip() for key in text_fields):
+            raise ValueError("approved knowledge bundle sources need citeable source text")
+        uses = source.get("allowed_uses")
+        if not isinstance(uses, list) or not {"education", "patient_education"}.intersection(uses):
+            raise ValueError("approved knowledge bundle sources need an education allowed_uses entry")
+    for rule in bundle["rules"]:
+        if not isinstance(rule, Mapping):
+            raise ValueError("approved knowledge bundle rules must contain objects")
+        uses = rule.get("allowed_uses")
+        if not isinstance(uses, list) or not {"education", "patient_education"}.intersection(uses):
+            raise ValueError("approved knowledge bundle rules need an education allowed_uses entry")
+        result = evaluate_rule(rule, InterviewState("bundle-validation"), event_id=None)
+        if result.error:
+            raise ValueError(f"approved knowledge bundle contains an invalid rule: {result.error}")
+
+
 def _actual_cost(usage: UsageRecord, config: Mapping[str, Any]) -> float | None:
     if usage.cost is not None:
         return float(usage.cost)
@@ -51,6 +109,11 @@ def run_experiment(dataset_path: str | Path, output_path: str | Path, *, config:
     required = ("model", "max_rounds", "max_calls", "max_output_tokens", "time_anchor", "max_attempts")
     run_config = RunConfig(**{key: config[key] for key in required})
     dataset = load_dataset(dataset_path)
+    knowledge_bundle = dataset["knowledge_bundle"].get("public", dataset["knowledge_bundle"])
+    if not dry_run:
+        if not isinstance(knowledge_bundle, Mapping):
+            raise ValueError("live runs require a knowledge bundle object")
+        _validate_live_knowledge_bundle(knowledge_bundle)
     if case_id is not None:
         selected = [case for case in dataset["cases"] if case["case_id"] == case_id]
         if not selected:

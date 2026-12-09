@@ -40,6 +40,26 @@ python tools/crawl_cdc_hiv_qa.py --output-dir data/archive/datasets/tw_cdc_hiv_q
 
 每次蒐集輸出原始頁面快照、逐題 `qa.jsonl` 和 `manifest.json`。每筆 QA 包含穩定識別、題目、answer text/HTML、來源頁與分類、逐題 CDC 更新日期（可為 null）、UTC 蒐集時間、內容 hash、附件 metadata 與 raw 路徑；manifest 記錄逐頁 HTTP 狀態、hash、題數、重複/錯誤資訊、robots/授權聲明及是否完整。部分成功會留下可檢查的輸出，但不代表六個分支都已完整蒐集；請先檢查 manifest 的 complete 狀態。欄位名稱以程式輸出的 schema 為準。
 
+## 一次蒐集並產生候選 Bundle
+
+指定全新的 snapshot、KB run 與候選 Bundle 路徑。整合模式會依序執行 crawler、標準 `kb build`、`kb validate` 和 Interview candidate export；任一階段失敗都會以非零結束，候選目錄不得當成核准知識使用。日期請填本次操作的參考日；`usage-decision` 預設為 `unknown`，不會因為資料已取得就推定重用權利。
+
+```powershell
+python tools/crawl_cdc_hiv_qa.py `
+  --output-dir data/archive/datasets/tw_cdc_hiv_qa/snapshot-20261209 `
+  --build-kb `
+  --kb-output evaluation-runs/kb-cdc/snapshot-20261209 `
+  --bundle-output evaluation-runs/interview-knowledge/snapshot-20261209 `
+  --intended-use interview_public_education_review `
+  --usage-decision unknown `
+  --as-of 2026-12-09 `
+  --stale-after-days 1095
+```
+
+三個輸出路徑都必須是新路徑，不會覆寫歷史 Snapshot 或 Run。若網路不可用，crawler 會保留失敗頁面的 manifest 記錄；離線測試使用 repository HTML fixtures，不可將 fixture 結果描述為最新官方抓取。
+
+2026-12-09 真實蒐集取得 119 筆 FAQ，來源快照位於 `data/archive/datasets/tw_cdc_hiv_qa/snapshot-20261209/`。經快照 hash 驗證的 KB run 位於 `evaluation-runs/kb-cdc/snapshot-20261209-verified/`，candidate 位於 `evaluation-runs/interview-knowledge/snapshot-20261209-verified/`。該 run 有 119 documents、119 needs_review、0 ready、0 chunks、0 rejected；rights_unknown、stale、time_sensitive 與 attachment_dependency flags 尚未解決，因此沒有可供 live 使用的核准 Bundle。完整抓取與驗證命令及限制記於 [CDC pipeline run report](../reports/cdc-knowledge-pipeline-20261209.md)。後續重跑請換成全新的 snapshot/KB/bundle 路徑，並比較新舊 manifest。
+
 ## 使用與授權限制
 
 CDC 的[政府網站資料開放宣告](https://www.cdc.gov.tw/Category/FPage/TxkBIR9agw_IBRRmvn9TcQ)允許符合宣告範圍的資料重製、改作等利用，並要求註明來源；宣告也列出個人資料、第三方內容、特別標示資料等例外。[著作權聲明](https://www.cdc.gov.tw/Category/FPage/rvmij-b1qdDYyX_Olv67VQ)另說明著作權保護及合理使用範圍。這不等於 CDC 全站內容皆無條件開放，也不應標示為 CC BY 4.0。使用者仍須逐項尊重頁面標記、第三方權利與個資規範，並註明 CDC 為來源；不得使人誤認為 CDC 背書本專案。

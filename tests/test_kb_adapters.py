@@ -1,4 +1,4 @@
-"""Offline source mapping checks; raw snapshots are not verified in this stage."""
+"""Offline source mapping checks using small captured-shape HTML fixtures."""
 
 from copy import deepcopy
 import hashlib
@@ -15,7 +15,6 @@ from clinical_warrant.modules.knowledge_base.domain.contracts import KnowledgeBa
 
 
 ROOT = Path(__file__).parents[1]
-CDC_ROOT = ROOT / "src" / "clinical_warrant" / "data" / "tw_cdc_hiv_qa"
 FIXTURE = Path(__file__).parent / "fixtures" / "kb_generic.jsonl"
 
 
@@ -33,13 +32,22 @@ def generic_record():
 
 
 @pytest.fixture
-def manifest():
-    return json.loads((CDC_ROOT / "manifest.json").read_text(encoding="utf-8"))
+def snapshot(tmp_path):
+    from cdc_test_helpers import build_snapshot
+    root = tmp_path / "snapshot"
+    result = build_snapshot(root)
+    assert result["complete"]
+    return root
 
 
 @pytest.fixture
-def cdc_record():
-    return json.loads((CDC_ROOT / "qa.jsonl").read_text(encoding="utf-8").splitlines()[0])
+def manifest(snapshot):
+    return json.loads((snapshot / "manifest.json").read_text(encoding="utf-8"))
+
+
+@pytest.fixture
+def cdc_record(snapshot):
+    return json.loads((snapshot / "qa.jsonl").read_text(encoding="utf-8").splitlines()[0])
 
 
 def generic(rights, **settings):
@@ -154,13 +162,13 @@ def test_missing_input_file_is_a_validation_error(rights, tmp_path):
         list(generic(rights).read_jsonl(tmp_path / "absent.jsonl"))
 
 
-def test_all_119_cdc_records_map_without_mutating_sources_or_verifying_snapshots(manifest):
-    paths = [CDC_ROOT / "qa.jsonl", CDC_ROOT / "manifest.json"]
+def test_cdc_records_map_without_mutating_sources_or_claiming_unverified_snapshots(snapshot, manifest):
+    paths = [snapshot / "qa.jsonl", snapshot / "manifest.json"]
     before = {p: hashlib.sha256(p.read_bytes()).hexdigest() for p in paths}
     originals = [json.loads(line) for line in paths[0].read_text(encoding="utf-8").splitlines()]
     mapped = [record.to_dict() for record in cdc(manifest).read_jsonl(paths[0])]
-    assert len(mapped) == len(originals) == 119
-    assert len({row["source_record_id"] for row in mapped}) == 119
+    assert len(mapped) == len(originals) > 0
+    assert len({row["source_record_id"] for row in mapped}) == len(mapped)
     snapshots = {(p["url"], p["raw_snapshot"]): p["html_sha256"] for p in manifest["pages"]}
     for raw, row in zip(originals, mapped):
         assert row["source_record_id"] == raw["id"] and row["dataset_id"] == "tw_cdc_hiv_qa"
@@ -180,6 +188,7 @@ def test_all_119_cdc_records_map_without_mutating_sources_or_verifying_snapshots
             assert row["metadata"][key] == raw[key]
         assert row["metadata"]["source_category"] == raw["category"]
         assert row["metadata"]["source_attachments"] == raw["attachments"]
+        assert row["metadata"]["snapshot_evidence_status"] == "not_verified"
         assert row["metadata"]["policy_provenance"] == manifest["policy_provenance"]
         assert row["attachments"] == [{"locator": a["url"], "title": a["label"],
                                         "media_type": None, "included": False} for a in raw["attachments"]]
@@ -193,6 +202,19 @@ def test_cdc_extra_fields_and_attachment_metadata_are_not_lost(manifest, cdc_rec
     assert result["metadata"]["source_fields"] == {"extra": cdc_record["extra"]}
     assert result["metadata"]["source_attachments"] == cdc_record["attachments"]
     assert result["attachments"][0]["included"] is False
+
+
+def test_raw_row_cannot_claim_snapshot_verification(manifest, cdc_record):
+    cdc_record["snapshot_evidence_status"] = "manifest_hash_verified"
+    result = cdc(manifest).adapt(cdc_record).to_dict()
+    assert result["metadata"]["snapshot_evidence_status"] == "not_verified"
+
+
+def test_verified_snapshot_marker_requires_explicit_verified_manifest_path(manifest, cdc_record):
+    assert cdc(manifest).adapt(cdc_record).metadata["snapshot_evidence_status"] == "not_verified"
+    paths = {page["raw_snapshot"] for page in manifest["pages"] if page.get("raw_snapshot")}
+    verified = cdc(manifest, verified_snapshot_paths=paths).adapt(cdc_record)
+    assert verified.metadata["snapshot_evidence_status"] == "manifest_hash_verified"
 
 
 @pytest.mark.parametrize("change", ["payload", "hash", "snapshot", "attachment", "label"])
