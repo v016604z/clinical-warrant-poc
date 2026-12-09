@@ -51,6 +51,22 @@ def test_target_and_public_event_must_both_match_and_repeat_does_not_reveal_agai
     assert distributed.reply("which item?", "item", {"public_label": "Second item"}, assistant_text="Which item?", visible_messages=visible_distributed).text == "I also want to borrow a projector."
 
 
+def test_turn_quote_references_cannot_switch_events_or_use_empty_public_labels():
+    data = load_dataset(FIXTURE)["cases"][0]
+    participant = ScriptedParticipant(data["profile"], data["script"], "centralized")
+    version = data["script"]["versions"]["centralized"]
+    visible = (type("M", (), {"text": version["opening"], "turn_id": "opening"})(),)
+    entries = version["responses"]
+    expected_quote = {"turn_id": "opening", "quote": "First item: camera"}
+
+    assert participant._reference_matches(expected_quote, expected_quote, visible, entries)
+    assert not participant._reference_matches(
+        expected_quote, {"turn_id": "opening", "quote": "Second item: projector"}, visible, entries)
+    assert not participant._reference_matches(expected_quote, {"public_label": ""}, visible, entries)
+    assert participant._reference_matches(expected_quote, {"public_label": "First item"}, visible, entries)
+    assert not participant._reference_matches(expected_quote, {"public_label": "Second item"}, visible, entries)
+
+
 def test_versions_are_checked_for_equal_accessible_information(tmp_path):
     for p in FIXTURE.iterdir():
         (tmp_path / p.name).write_bytes(p.read_bytes())
