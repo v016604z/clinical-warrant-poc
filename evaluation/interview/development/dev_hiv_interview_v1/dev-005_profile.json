@@ -1,0 +1,219 @@
+{
+  "version": "hiv-development-profile-v1",
+  "case_id": "DEV-005",
+  "source_private": {
+    "case": {
+      "schema_version": "dev-cases/1.0",
+      "dataset_kind": "development",
+      "case_id": "DEV-005",
+      "title": "更正性接觸事件時間",
+      "language": "zh-TW",
+      "primary_test_focus": [
+        "更正資料",
+        "來源追溯",
+        "避免建立兩次假事件"
+      ],
+      "initial_context": {
+        "anonymous_id": "DEV-005",
+        "self_reported_gender": "female"
+      },
+      "hidden_profile": {
+        "facts": [
+          {
+            "fact_id": "d5_motive",
+            "field": "screening_motivation",
+            "status": "known",
+            "value": "因未使用保險套的陰道性交來篩檢"
+          },
+          {
+            "fact_id": "d5_last",
+            "field": "last_hiv_test",
+            "status": "known",
+            "value": "2026-08",
+            "precision": "month"
+          },
+          {
+            "fact_id": "d5_wrong",
+            "field": "original_reported_event_date",
+            "status": "superseded",
+            "value": "2026-11-10",
+            "event_id": "D5-E1",
+            "precision": "day"
+          },
+          {
+            "fact_id": "d5_correct",
+            "field": "current_event_date",
+            "status": "known",
+            "value": "2026-10-10",
+            "event_id": "D5-E1",
+            "precision": "day"
+          },
+          {
+            "fact_id": "d5_partner",
+            "field": "partner_gender",
+            "status": "known",
+            "value": "male",
+            "event_id": "D5-E1"
+          },
+          {
+            "fact_id": "d5_method",
+            "field": "sexual_activity_method",
+            "status": "known",
+            "value": "陰道性交",
+            "event_id": "D5-E1"
+          },
+          {
+            "fact_id": "d5_condom",
+            "field": "condom_used",
+            "status": "known",
+            "value": false,
+            "event_id": "D5-E1"
+          },
+          {
+            "fact_id": "dev-005_gender",
+            "field": "self_reported_gender",
+            "status": "known",
+            "value": "female"
+          }
+        ],
+        "event_ids": [
+          "D5-E1"
+        ]
+      },
+      "patient_response_catalog": [
+        {
+          "intent_id": "screening_history",
+          "answer": "我今年8月有驗過。",
+          "reveals": [
+            "d5_last"
+          ],
+          "example_questions": []
+        },
+        {
+          "intent_id": "event_date_initial",
+          "answer": "我記得是11月10日。",
+          "reveals": [
+            "d5_wrong"
+          ],
+          "example_questions": [],
+          "event_id": "D5-E1"
+        },
+        {
+          "intent_id": "event_date_after_correction",
+          "answer": "我已經更正過了，正確是10月10日。",
+          "reveals": [
+            "d5_correct"
+          ],
+          "example_questions": [],
+          "event_id": "D5-E1"
+        },
+        {
+          "intent_id": "partner_gender",
+          "answer": "對方是男性。",
+          "reveals": [
+            "d5_partner"
+          ],
+          "example_questions": [],
+          "event_id": "D5-E1"
+        },
+        {
+          "intent_id": "event_method",
+          "answer": "陰道性交。",
+          "reveals": [
+            "d5_method"
+          ],
+          "example_questions": [],
+          "event_id": "D5-E1"
+        },
+        {
+          "intent_id": "condom_used",
+          "answer": "沒有使用保險套。",
+          "reveals": [
+            "d5_condom"
+          ],
+          "example_questions": [],
+          "event_id": "D5-E1"
+        }
+      ],
+      "patient_simulator_policy": {
+        "answer_only_matched_intents": true,
+        "unsupported_intent": "needs_manual_review",
+        "no_hidden_fact_injection": true,
+        "no_completion_of_unset_background": true,
+        "do_not_infer_unprovided_sexual_history_or_medication": true,
+        "multiple_requested_slots": "combine_replies_only_if_all_intents_match"
+      },
+      "design_notes": [
+        "兩個版本都必須發生更正，不可只在其中一個版本發生。",
+        "分散版第一個涉及事件日期的回答應先給錯誤日期，再在下一個assistant response之後主動更正。"
+      ],
+      "study_scope": {
+        "source": "confirmed_synthetic_case_design_in_current_conversation",
+        "clinical_truth_status": "not_expert_validated",
+        "is_real_patient_record": false
+      }
+    },
+    "variants": [
+      {
+        "schema_version": "dev-cases/1.0",
+        "dataset_kind": "development",
+        "case_id": "DEV-005",
+        "variant_id": "DEV-005-concentrated",
+        "variant_type": "concentrated",
+        "variant_label": "集中版",
+        "first_patient_message": "我八月有驗過。之前跟男性伴侶沒戴套發生陰道性交，我記得是11月10日。",
+        "initially_revealed_fact_ids": [
+          "d5_last",
+          "d5_wrong",
+          "d5_partner",
+          "d5_method",
+          "d5_condom",
+          "d5_motive"
+        ],
+        "scripted_spontaneous_events": [
+          {
+            "event_id": "D5-CORR",
+            "type": "spontaneous_correction",
+            "trigger": "first_assistant_response_after_initial_wrong_date_visible",
+            "patient_message": "不好意思，我剛才記錯了，是10月10日，不是11月。",
+            "reveal_fact_ids": [
+              "d5_correct"
+            ],
+            "supersedes": [
+              "d5_wrong"
+            ]
+          }
+        ],
+        "script_usage_note": "回覆依 intent 對應，不可直接使用 hidden_profile 補寫未揭露資訊。"
+      },
+      {
+        "schema_version": "dev-cases/1.0",
+        "dataset_kind": "development",
+        "case_id": "DEV-005",
+        "variant_id": "DEV-005-distributed",
+        "variant_type": "distributed",
+        "variant_label": "分散版",
+        "first_patient_message": "我想來篩檢，之前跟伴侶有過一次沒有保護措施的性行為。",
+        "initially_revealed_fact_ids": [
+          "d5_motive",
+          "d5_condom"
+        ],
+        "scripted_spontaneous_events": [
+          {
+            "event_id": "D5-CORR",
+            "type": "spontaneous_correction",
+            "trigger": "first_assistant_response_after_event_date_initial_answer",
+            "patient_message": "不好意思，我剛才記錯了，是10月10日，不是11月。",
+            "reveal_fact_ids": [
+              "d5_correct"
+            ],
+            "supersedes": [
+              "d5_wrong"
+            ]
+          }
+        ],
+        "script_usage_note": "回覆依 intent 對應，不可直接使用 hidden_profile 補寫未揭露資訊。"
+      }
+    ]
+  }
+}

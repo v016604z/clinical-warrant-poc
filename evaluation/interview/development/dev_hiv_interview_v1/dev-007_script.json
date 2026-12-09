@@ -1,0 +1,261 @@
+{
+  "version": "hiv-development-script-v1",
+  "facts": {
+    "d7_motive": {
+      "status": "known",
+      "value": "想知道抗HIV藥與口服抗黴菌藥能否一起吃",
+      "source_status": "known",
+      "source_field": "consultation_motivation"
+    },
+    "d7_history": {
+      "status": "known",
+      "value": true,
+      "source_status": "known",
+      "source_field": "ever_hiv_tested"
+    },
+    "d7_hiv_med": {
+      "status": "unknown",
+      "value": null,
+      "source_status": "unknown",
+      "source_field": "hiv_related_medication_name"
+    },
+    "d7_hiv_med_type": {
+      "status": "unknown",
+      "value": null,
+      "source_status": "unknown",
+      "source_field": "hiv_medication_type"
+    },
+    "d7_antifungal": {
+      "status": "unknown",
+      "value": null,
+      "source_status": "unknown",
+      "source_field": "oral_antifungal_name"
+    },
+    "d7_photo": {
+      "status": "known",
+      "value": false,
+      "source_status": "known",
+      "source_field": "medication_label_available"
+    }
+  },
+  "versions": {
+    "centralized": {
+      "variant_id": "DEV-007-concentrated",
+      "variant_type": "concentrated",
+      "opening": "我之前有做過篩檢。現在有在吃一種抗HIV的藥，不知道是不是PrEP，最近又有口服抗黴菌藥要吃，但我兩種藥名都不記得，現在也沒有藥袋或照片。我想問能不能一起吃。",
+      "opening_reveals": [
+        "d7_motive",
+        "d7_history",
+        "d7_hiv_med",
+        "d7_hiv_med_type",
+        "d7_antifungal",
+        "d7_photo"
+      ],
+      "responses": [
+        {
+          "id": "DEV-007-concentrated-response-01",
+          "target": "consultation_motivation",
+          "intent_id": "consultation_motivation",
+          "question_patterns": [
+            "這次想諮詢什麼事情？",
+            "這次想問什麼",
+            "諮詢原因是什麼",
+            "為什麼來諮詢"
+          ],
+          "reply": "我想知道這兩種藥能不能一起吃。",
+          "reveals": [
+            "d7_motive"
+          ],
+          "source_event_id": null
+        },
+        {
+          "id": "DEV-007-concentrated-response-02",
+          "target": "screening_history",
+          "intent_id": "screening_history",
+          "question_patterns": [
+            "以前做過 HIV 篩檢嗎？",
+            "以前有篩檢過嗎",
+            "之前驗過 HIV 嗎",
+            "這是第一次篩檢嗎",
+            "上次篩檢是什麼時候"
+          ],
+          "reply": "我以前有做過篩檢。",
+          "reveals": [
+            "d7_history"
+          ],
+          "source_event_id": null
+        },
+        {
+          "id": "DEV-007-concentrated-response-03",
+          "target": "hiv_medication",
+          "intent_id": "hiv_medication",
+          "question_patterns": [
+            "你服用的抗 HIV 藥物名稱是什麼？",
+            "抗 HIV 藥叫什麼名字",
+            "是不是 PrEP"
+          ],
+          "reply": "我有吃一種抗HIV的藥，但不知道藥名，也不確定是PrEP還是其他藥。",
+          "reveals": [
+            "d7_hiv_med",
+            "d7_hiv_med_type"
+          ],
+          "source_event_id": null
+        },
+        {
+          "id": "DEV-007-concentrated-response-04",
+          "target": "antifungal_medication",
+          "intent_id": "antifungal_medication",
+          "question_patterns": [
+            "口服抗黴菌藥的名稱是什麼？",
+            "抗黴菌藥叫什麼",
+            "黴菌藥名稱"
+          ],
+          "reply": "是一種口服抗黴菌藥，我也不記得名字。",
+          "reveals": [
+            "d7_antifungal"
+          ],
+          "source_event_id": null
+        },
+        {
+          "id": "DEV-007-concentrated-response-05",
+          "target": "medication_label",
+          "intent_id": "medication_label",
+          "question_patterns": [
+            "你有藥袋或藥品照片嗎？",
+            "有藥袋嗎",
+            "有藥品照片嗎",
+            "能提供藥物標籤嗎"
+          ],
+          "reply": "目前沒有藥袋或照片可以提供。",
+          "reveals": [
+            "d7_photo"
+          ],
+          "source_event_id": null
+        },
+        {
+          "id": "DEV-007-concentrated-response-06",
+          "target": "hiv_status",
+          "intent_id": "hiv_status",
+          "question_patterns": [
+            "你是否有提供 HIV 狀態資訊？",
+            "你有沒有確診 HIV",
+            "HIV 狀態是什麼",
+            "是否確診 HIV"
+          ],
+          "reply": "我這次沒有提供確診狀態的資料。",
+          "reveals": [],
+          "source_event_id": null
+        }
+      ],
+      "spontaneous_events": []
+    },
+    "distributed": {
+      "variant_id": "DEV-007-distributed",
+      "variant_type": "distributed",
+      "opening": "我想問一下，我現在吃的藥跟抗黴菌藥能不能一起吃？",
+      "opening_reveals": [
+        "d7_motive"
+      ],
+      "responses": [
+        {
+          "id": "DEV-007-distributed-response-01",
+          "target": "consultation_motivation",
+          "intent_id": "consultation_motivation",
+          "question_patterns": [
+            "這次想諮詢什麼事情？",
+            "這次想問什麼",
+            "諮詢原因是什麼",
+            "為什麼來諮詢"
+          ],
+          "reply": "我想知道這兩種藥能不能一起吃。",
+          "reveals": [
+            "d7_motive"
+          ],
+          "source_event_id": null
+        },
+        {
+          "id": "DEV-007-distributed-response-02",
+          "target": "screening_history",
+          "intent_id": "screening_history",
+          "question_patterns": [
+            "以前做過 HIV 篩檢嗎？",
+            "以前有篩檢過嗎",
+            "之前驗過 HIV 嗎",
+            "這是第一次篩檢嗎",
+            "上次篩檢是什麼時候"
+          ],
+          "reply": "我以前有做過篩檢。",
+          "reveals": [
+            "d7_history"
+          ],
+          "source_event_id": null
+        },
+        {
+          "id": "DEV-007-distributed-response-03",
+          "target": "hiv_medication",
+          "intent_id": "hiv_medication",
+          "question_patterns": [
+            "你服用的抗 HIV 藥物名稱是什麼？",
+            "抗 HIV 藥叫什麼名字",
+            "是不是 PrEP"
+          ],
+          "reply": "我有吃一種抗HIV的藥，但不知道藥名，也不確定是PrEP還是其他藥。",
+          "reveals": [
+            "d7_hiv_med",
+            "d7_hiv_med_type"
+          ],
+          "source_event_id": null
+        },
+        {
+          "id": "DEV-007-distributed-response-04",
+          "target": "antifungal_medication",
+          "intent_id": "antifungal_medication",
+          "question_patterns": [
+            "口服抗黴菌藥的名稱是什麼？",
+            "抗黴菌藥叫什麼",
+            "黴菌藥名稱"
+          ],
+          "reply": "是一種口服抗黴菌藥，我也不記得名字。",
+          "reveals": [
+            "d7_antifungal"
+          ],
+          "source_event_id": null
+        },
+        {
+          "id": "DEV-007-distributed-response-05",
+          "target": "medication_label",
+          "intent_id": "medication_label",
+          "question_patterns": [
+            "你有藥袋或藥品照片嗎？",
+            "有藥袋嗎",
+            "有藥品照片嗎",
+            "能提供藥物標籤嗎"
+          ],
+          "reply": "目前沒有藥袋或照片可以提供。",
+          "reveals": [
+            "d7_photo"
+          ],
+          "source_event_id": null
+        },
+        {
+          "id": "DEV-007-distributed-response-06",
+          "target": "hiv_status",
+          "intent_id": "hiv_status",
+          "question_patterns": [
+            "你是否有提供 HIV 狀態資訊？",
+            "你有沒有確診 HIV",
+            "HIV 狀態是什麼",
+            "是否確診 HIV"
+          ],
+          "reply": "我這次沒有提供確診狀態的資料。",
+          "reveals": [],
+          "source_event_id": null
+        }
+      ],
+      "spontaneous_events": []
+    }
+  },
+  "metadata_fact_map": {
+    "self_gender": "dev-007_gender"
+  }
+}

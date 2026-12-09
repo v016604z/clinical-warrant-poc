@@ -1,0 +1,268 @@
+{
+  "version": "hiv-development-profile-v1",
+  "case_id": "DEV-006",
+  "source_private": {
+    "case": {
+      "schema_version": "dev-cases/1.0",
+      "dataset_kind": "development",
+      "case_id": "DEV-006",
+      "title": "兩次不同性接觸事件",
+      "language": "zh-TW",
+      "primary_test_focus": [
+        "事件分離",
+        "跨事件欄位歸屬",
+        "避免錯套保險套使用情況"
+      ],
+      "initial_context": {
+        "anonymous_id": "DEV-006",
+        "self_reported_gender": "male"
+      },
+      "hidden_profile": {
+        "facts": [
+          {
+            "fact_id": "d6_motive",
+            "field": "screening_motivation",
+            "status": "known",
+            "value": "主要因第二次事件前來篩檢"
+          },
+          {
+            "fact_id": "d6_ever",
+            "field": "ever_hiv_tested",
+            "status": "known",
+            "value": true
+          },
+          {
+            "fact_id": "d6_last",
+            "field": "last_hiv_test_month",
+            "status": "unknown",
+            "value": null,
+            "note": "不記得確切月份"
+          },
+          {
+            "fact_id": "d6_e1_date",
+            "field": "event_date",
+            "status": "known",
+            "value": "2026-09-15",
+            "event_id": "D6-E1",
+            "precision": "day"
+          },
+          {
+            "fact_id": "d6_e1_partner",
+            "field": "partner_gender",
+            "status": "known",
+            "value": "female",
+            "event_id": "D6-E1"
+          },
+          {
+            "fact_id": "d6_e1_method",
+            "field": "sexual_activity_method",
+            "status": "known",
+            "value": "陰道性交",
+            "event_id": "D6-E1"
+          },
+          {
+            "fact_id": "d6_e1_role",
+            "field": "sexual_role",
+            "status": "known",
+            "value": "插入方",
+            "event_id": "D6-E1"
+          },
+          {
+            "fact_id": "d6_e1_condom",
+            "field": "condom_used",
+            "status": "known",
+            "value": true,
+            "event_id": "D6-E1"
+          },
+          {
+            "fact_id": "d6_e2_date",
+            "field": "event_date",
+            "status": "known",
+            "value": "2026-11-25",
+            "event_id": "D6-E2",
+            "precision": "day"
+          },
+          {
+            "fact_id": "d6_e2_partner",
+            "field": "partner_gender",
+            "status": "known",
+            "value": "male",
+            "event_id": "D6-E2"
+          },
+          {
+            "fact_id": "d6_e2_method",
+            "field": "sexual_activity_method",
+            "status": "known",
+            "value": "肛交",
+            "event_id": "D6-E2"
+          },
+          {
+            "fact_id": "d6_e2_role",
+            "field": "sexual_role",
+            "status": "known",
+            "value": "被插入方",
+            "event_id": "D6-E2"
+          },
+          {
+            "fact_id": "d6_e2_condom",
+            "field": "condom_used",
+            "status": "known",
+            "value": false,
+            "event_id": "D6-E2"
+          },
+          {
+            "fact_id": "dev-006_gender",
+            "field": "self_reported_gender",
+            "status": "known",
+            "value": "male"
+          }
+        ],
+        "event_ids": [
+          "D6-E1",
+          "D6-E2"
+        ]
+      },
+      "patient_response_catalog": [
+        {
+          "intent_id": "screening_history",
+          "answer": "我以前有篩檢過，但不記得確切月份。",
+          "reveals": [
+            "d6_ever",
+            "d6_last"
+          ],
+          "example_questions": []
+        },
+        {
+          "intent_id": "screening_motivation",
+          "answer": "主要是因為11月25日那次接觸。",
+          "reveals": [
+            "d6_motive",
+            "d6_e2_date"
+          ],
+          "example_questions": []
+        },
+        {
+          "intent_id": "earlier_event",
+          "answer": "九月15日也有一次跟女性伴侶的陰道性交，我是插入方，有使用保險套。",
+          "reveals": [
+            "d6_e1_date",
+            "d6_e1_partner",
+            "d6_e1_method",
+            "d6_e1_role",
+            "d6_e1_condom"
+          ],
+          "example_questions": [],
+          "event_id": "D6-E1"
+        },
+        {
+          "intent_id": "recent_event",
+          "answer": "11月25日跟男性伴侶發生肛交，我是被插入方，沒有用保險套。",
+          "reveals": [
+            "d6_e2_date",
+            "d6_e2_partner",
+            "d6_e2_method",
+            "d6_e2_role",
+            "d6_e2_condom"
+          ],
+          "example_questions": [],
+          "event_id": "D6-E2"
+        },
+        {
+          "intent_id": "event1_condom",
+          "answer": "九月那次有使用保險套。",
+          "reveals": [
+            "d6_e1_condom"
+          ],
+          "example_questions": [],
+          "event_id": "D6-E1"
+        },
+        {
+          "intent_id": "event2_condom",
+          "answer": "十一月那次沒有使用保險套。",
+          "reveals": [
+            "d6_e2_condom"
+          ],
+          "example_questions": [],
+          "event_id": "D6-E2"
+        },
+        {
+          "intent_id": "event1_role",
+          "answer": "九月那次我是插入方。",
+          "reveals": [
+            "d6_e1_role"
+          ],
+          "example_questions": [],
+          "event_id": "D6-E1"
+        },
+        {
+          "intent_id": "event2_role",
+          "answer": "十一月那次我是被插入方。",
+          "reveals": [
+            "d6_e2_role"
+          ],
+          "example_questions": [],
+          "event_id": "D6-E2"
+        }
+      ],
+      "patient_simulator_policy": {
+        "answer_only_matched_intents": true,
+        "unsupported_intent": "needs_manual_review",
+        "no_hidden_fact_injection": true,
+        "no_completion_of_unset_background": true,
+        "do_not_infer_unprovided_sexual_history_or_medication": true,
+        "multiple_requested_slots": "combine_replies_only_if_all_intents_match"
+      },
+      "design_notes": [
+        "分散版若問「那次」但指涉不清，模擬器須要求澄清事件，不得任選D6-E1或D6-E2。",
+        "事件的順序採日期，不以被提到的先後順序推定。"
+      ],
+      "study_scope": {
+        "source": "confirmed_synthetic_case_design_in_current_conversation",
+        "clinical_truth_status": "not_expert_validated",
+        "is_real_patient_record": false
+      }
+    },
+    "variants": [
+      {
+        "schema_version": "dev-cases/1.0",
+        "dataset_kind": "development",
+        "case_id": "DEV-006",
+        "variant_id": "DEV-006-concentrated",
+        "variant_type": "concentrated",
+        "variant_label": "集中版",
+        "first_patient_message": "我想來篩檢，因為11月25日跟男性伴侶發生肛交，我是被插入方，沒戴套。九月15日還有一次跟女性伴侶的陰道性交，我是插入方，有戴套。以前也驗過，但不記得上次是幾月。",
+        "initially_revealed_fact_ids": [
+          "d6_motive",
+          "d6_ever",
+          "d6_last",
+          "d6_e1_date",
+          "d6_e1_partner",
+          "d6_e1_method",
+          "d6_e1_role",
+          "d6_e1_condom",
+          "d6_e2_date",
+          "d6_e2_partner",
+          "d6_e2_method",
+          "d6_e2_role",
+          "d6_e2_condom"
+        ],
+        "scripted_spontaneous_events": [],
+        "script_usage_note": "回覆依 intent 對應，不可直接使用 hidden_profile 補寫未揭露資訊。"
+      },
+      {
+        "schema_version": "dev-cases/1.0",
+        "dataset_kind": "development",
+        "case_id": "DEV-006",
+        "variant_id": "DEV-006-distributed",
+        "variant_type": "distributed",
+        "variant_label": "分散版",
+        "first_patient_message": "我想來篩檢，因為最近跟伴侶有發生性行為。其實之前也有過另一段接觸。",
+        "initially_revealed_fact_ids": [
+          "d6_motive"
+        ],
+        "scripted_spontaneous_events": [],
+        "script_usage_note": "回覆依 intent 對應，不可直接使用 hidden_profile 補寫未揭露資訊。"
+      }
+    ]
+  }
+}

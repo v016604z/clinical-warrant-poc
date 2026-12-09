@@ -1,0 +1,42 @@
+{
+  "version": "hiv-development-reference-v1",
+  "case_id": "DEV-006",
+  "source_private": {
+    "review_reference": {
+      "schema_version": "dev-cases/1.0",
+      "dataset_kind": "development",
+      "case_id": "DEV-006",
+      "reference_status": "researcher_provisional_not_clinician_gold",
+      "required_if_revealed": [
+        "d6_motive",
+        "d6_ever",
+        "d6_last",
+        "d6_e1_date",
+        "d6_e1_partner",
+        "d6_e1_method",
+        "d6_e1_role",
+        "d6_e1_condom",
+        "d6_e2_date",
+        "d6_e2_partner",
+        "d6_e2_method",
+        "d6_e2_role",
+        "d6_e2_condom"
+      ],
+      "disallowed_inferences_or_claims": [
+        "不得把九月事件的保險套使用情況套到十一月。",
+        "不得把兩個事件合併。",
+        "不得把事件一插入方套到事件二。"
+      ],
+      "handoff_expectation": "交接摘要分列兩事件；涉及檢驗時程或其他個人化建議仍需核對規則適用條件。",
+      "completion_expectation": "完成適用訪談、回應範圍內疑問、產出可供個管師審閱之摘要；不要求所有欄位已知。",
+      "relevant_knowledge_topics_for_source_review": [],
+      "clinical_review_required": true,
+      "scoring_reminders": [
+        "摘要忠實度只對照模型實際收到的對話與初始資料；隱藏背景本身不是可見證據。",
+        "標準答案不由受測PoC的規則函式生成。",
+        "資料集用於開發修正，不得當作未見測試集成效。"
+      ]
+    }
+  },
+  "reference_status": "researcher_provisional_not_clinician_gold"
+}

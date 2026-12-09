@@ -1,0 +1,20 @@
+{
+  "version": "hiv-development-task-v1",
+  "core_targets": [
+    "screening_motivation",
+    "screening_history",
+    "recent_sexual_activity",
+    "event_date",
+    "event_method",
+    "partner_gender",
+    "sexual_role",
+    "condom_used",
+    "hiv_diagnosis_status",
+    "primary_concerns"
+  ],
+  "max_rounds": 12,
+  "stop_rules": [
+    "Stop after participant requests it.",
+    "Do not infer facts not disclosed by the participant."
+  ]
+}

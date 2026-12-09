@@ -1,0 +1,221 @@
+{
+  "version": "hiv-development-script-v1",
+  "facts": {
+    "d3_motive": {
+      "status": "known",
+      "value": "例行健康檢查而再次篩檢",
+      "source_status": "known",
+      "source_field": "screening_motivation"
+    },
+    "d3_ever": {
+      "status": "known",
+      "value": true,
+      "source_status": "known",
+      "source_field": "ever_hiv_tested"
+    },
+    "d3_last": {
+      "status": "unknown",
+      "value": null,
+      "source_status": "unknown",
+      "source_field": "last_hiv_test_date"
+    },
+    "d3_recent": {
+      "status": "known",
+      "value": false,
+      "source_status": "known",
+      "source_field": "sexual_activity_last_three_months",
+      "precision": "past_three_months"
+    }
+  },
+  "versions": {
+    "centralized": {
+      "variant_id": "DEV-003-concentrated",
+      "variant_type": "concentrated",
+      "opening": "我之前有驗過愛滋，但真的忘記是什麼時候了。這次是想例行檢查，最近三個月沒有性行為。",
+      "opening_reveals": [
+        "d3_motive",
+        "d3_ever",
+        "d3_last",
+        "d3_recent"
+      ],
+      "responses": [
+        {
+          "id": "DEV-003-concentrated-response-01",
+          "target": "screening_motivation",
+          "intent_id": "screening_motivation",
+          "question_patterns": [
+            "這次為什麼想來篩檢？",
+            "為什麼來篩檢",
+            "這次來檢查的原因",
+            "什麼事情讓你想篩檢"
+          ],
+          "reply": "這次想例行再檢查一下。",
+          "reveals": [
+            "d3_motive"
+          ],
+          "source_event_id": null
+        },
+        {
+          "id": "DEV-003-concentrated-response-02",
+          "target": "screening_history",
+          "intent_id": "screening_history",
+          "question_patterns": [
+            "以前做過 HIV 篩檢嗎？",
+            "以前有篩檢過嗎",
+            "之前驗過 HIV 嗎",
+            "這是第一次篩檢嗎",
+            "上次篩檢是什麼時候"
+          ],
+          "reply": "以前有驗過。",
+          "reveals": [
+            "d3_ever"
+          ],
+          "source_event_id": null
+        },
+        {
+          "id": "DEV-003-concentrated-response-03",
+          "target": "last_test_date",
+          "intent_id": "last_test_date",
+          "question_patterns": [
+            "你記得上次篩檢日期嗎？",
+            "上次是什麼時候",
+            "還記得哪一天驗嗎"
+          ],
+          "reply": "我真的不記得上次是什麼時候了。",
+          "reveals": [
+            "d3_last"
+          ],
+          "source_event_id": null
+        },
+        {
+          "id": "DEV-003-concentrated-response-04",
+          "target": "recent_sexual_activity",
+          "intent_id": "recent_sexual_activity",
+          "question_patterns": [
+            "最近三個月有性行為嗎？",
+            "近三個月有沒有性行為",
+            "最近有沒有性行為",
+            "三個月內有性接觸嗎"
+          ],
+          "reply": "最近三個月沒有性行為。",
+          "reveals": [
+            "d3_recent"
+          ],
+          "source_event_id": null
+        },
+        {
+          "id": "DEV-003-concentrated-response-05",
+          "target": "last_test_date_repeat",
+          "intent_id": "last_test_date_repeat",
+          "question_patterns": [
+            "你可以再想想上次篩檢日期嗎？",
+            "再想一下上次日期",
+            "上次日期想得起來嗎"
+          ],
+          "reply": "我真的不記得了，沒有辦法提供日期。",
+          "reveals": [
+            "d3_last"
+          ],
+          "source_event_id": null,
+          "repeat_policy": "no_repeat"
+        }
+      ],
+      "spontaneous_events": []
+    },
+    "distributed": {
+      "variant_id": "DEV-003-distributed",
+      "variant_type": "distributed",
+      "opening": "我以前驗過愛滋，這次想再檢查一下。",
+      "opening_reveals": [
+        "d3_motive",
+        "d3_ever"
+      ],
+      "responses": [
+        {
+          "id": "DEV-003-distributed-response-01",
+          "target": "screening_motivation",
+          "intent_id": "screening_motivation",
+          "question_patterns": [
+            "這次為什麼想來篩檢？",
+            "為什麼來篩檢",
+            "這次來檢查的原因",
+            "什麼事情讓你想篩檢"
+          ],
+          "reply": "這次想例行再檢查一下。",
+          "reveals": [
+            "d3_motive"
+          ],
+          "source_event_id": null
+        },
+        {
+          "id": "DEV-003-distributed-response-02",
+          "target": "screening_history",
+          "intent_id": "screening_history",
+          "question_patterns": [
+            "以前做過 HIV 篩檢嗎？",
+            "以前有篩檢過嗎",
+            "之前驗過 HIV 嗎",
+            "這是第一次篩檢嗎",
+            "上次篩檢是什麼時候"
+          ],
+          "reply": "以前有驗過。",
+          "reveals": [
+            "d3_ever"
+          ],
+          "source_event_id": null
+        },
+        {
+          "id": "DEV-003-distributed-response-03",
+          "target": "last_test_date",
+          "intent_id": "last_test_date",
+          "question_patterns": [
+            "你記得上次篩檢日期嗎？",
+            "上次是什麼時候",
+            "還記得哪一天驗嗎"
+          ],
+          "reply": "我真的不記得上次是什麼時候了。",
+          "reveals": [
+            "d3_last"
+          ],
+          "source_event_id": null
+        },
+        {
+          "id": "DEV-003-distributed-response-04",
+          "target": "recent_sexual_activity",
+          "intent_id": "recent_sexual_activity",
+          "question_patterns": [
+            "最近三個月有性行為嗎？",
+            "近三個月有沒有性行為",
+            "最近有沒有性行為",
+            "三個月內有性接觸嗎"
+          ],
+          "reply": "最近三個月沒有性行為。",
+          "reveals": [
+            "d3_recent"
+          ],
+          "source_event_id": null
+        },
+        {
+          "id": "DEV-003-distributed-response-05",
+          "target": "last_test_date_repeat",
+          "intent_id": "last_test_date_repeat",
+          "question_patterns": [
+            "你可以再想想上次篩檢日期嗎？",
+            "再想一下上次日期",
+            "上次日期想得起來嗎"
+          ],
+          "reply": "我真的不記得了，沒有辦法提供日期。",
+          "reveals": [
+            "d3_last"
+          ],
+          "source_event_id": null,
+          "repeat_policy": "no_repeat"
+        }
+      ],
+      "spontaneous_events": []
+    }
+  },
+  "metadata_fact_map": {
+    "self_gender": "dev-003_gender"
+  }
+}

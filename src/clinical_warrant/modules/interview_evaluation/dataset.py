@@ -37,6 +37,10 @@ def load_dataset(root: str | Path) -> dict[str, Any]:
         raise DatasetError("invalid dataset manifest: " + "; ".join(e.message for e in errors))
     if manifest["dataset_kind"] not in {"engineering", "development", "held_out"}:
         raise DatasetError("unsupported dataset_kind")
+    origin_kind = manifest.get("origin_dataset_kind")
+    if origin_kind is not None and (origin_kind not in {"engineering", "development", "held_out"}
+                                    or origin_kind != manifest["dataset_kind"]):
+        raise DatasetError("origin_dataset_kind must match dataset_kind")
     if (manifest["dataset_kind"] == "held_out") != (manifest["split"] == "held_out"):
         raise DatasetError("held_out dataset_kind and split must agree")
     if not manifest["cases"]:
@@ -107,19 +111,36 @@ def _validate_two_versions(cases: list[dict[str, Any]]) -> None:
         for name, version in sorted(versions.items()):
             if not isinstance(version, dict) or not isinstance(version.get("responses"), list):
                 raise DatasetError(f"{case['case_id']}: malformed script version {name}")
-            normalized = [json.dumps({"target": r.get("target"), "triggers": sorted(r.get("question_patterns", r.get("triggers", []))),
-                                      "reply": r.get("reply"), "event_ref": r.get("event_ref"), "reveals": r.get("reveals"),
+            normalized = [json.dumps({"target": r.get("target"), "intent_id": r.get("intent_id"),
+                                      "source_event_id": r.get("source_event_id"),
+                                      "legacy_event_ref": r.get("event_ref") if "source_event_id" not in r else None,
+                                      "repeat_policy": r.get("repeat_policy"),
+                                      "triggers": sorted(r.get("question_patterns", r.get("triggers", []))),
+                                      "reply": r.get("reply"), "reveals": r.get("reveals"),
                                       "requires_revealed": r.get("requires_revealed"), "correction_of": r.get("correction_of")},
                                      sort_keys=True, ensure_ascii=False)
                           for r in version["responses"]]
             revealed = set(version.get("opening_reveals", []))
             for entry in version["responses"]:
                 revealed.update(entry.get("reveals", []))
+            for event in version.get("spontaneous_events", []):
+                revealed.update(event.get("reveal_fact_ids", []))
             if revealed != all_fact_ids:
                 raise DatasetError(f"{case['case_id']}: version {name} does not expose the same complete fact set")
             projections.append(sorted(normalized))
         if projections[0] != projections[1]:
             raise DatasetError(f"{case['case_id']}: two script versions do not preserve accessible information")
+        spontaneous_projections = []
+        for name, version in sorted(versions.items()):
+            events = version.get("spontaneous_events", [])
+            projection = {event["event_id"]: {key: event.get(key, []) for key in
+                                                ("type", "patient_message", "reveal_fact_ids", "supersedes")}
+                          for event in events}
+            spontaneous_projections.append(projection)
+        shared_event_ids = set(spontaneous_projections[0]) & set(spontaneous_projections[1])
+        if any(spontaneous_projections[0][event_id] != spontaneous_projections[1][event_id]
+               for event_id in shared_event_ids):
+            raise DatasetError(f"{case['case_id']}: spontaneous event content differs across script versions")
 
 
 def _validate_script(script: Any, case_id: str) -> None:
@@ -128,7 +149,9 @@ def _validate_script(script: Any, case_id: str) -> None:
     facts = script["facts"]
     allowed_statuses = {"known", "not_obtained", "unknown", "declined", "not_applicable", "unresolved"}
     for fact_id, fact in facts.items():
-        if not isinstance(fact_id, str) or not isinstance(fact, dict) or fact.get("status") not in allowed_statuses or "value" not in fact:
+        if (not isinstance(fact_id, str) or not isinstance(fact, dict) or fact.get("status") not in allowed_statuses
+                or "value" not in fact or fact.get("source_status", fact.get("status")) not in
+                (allowed_statuses | {"superseded", "not_defined"})):
             raise DatasetError(f"{case_id}: invalid fact {fact_id}")
     versions = script.get("versions")
     if not isinstance(versions, dict):
@@ -170,3 +193,24 @@ def _validate_script(script: Any, case_id: str) -> None:
                     valid_ref = isinstance(event_ref["public_label"], str) and bool(event_ref["public_label"].strip())
             if event_ref is not None and not valid_ref:
                 raise DatasetError(f"{case_id}: event_ref must be a public non-empty object in {version_name}")
+        spontaneous = version.get("spontaneous_events", [])
+        if not isinstance(spontaneous, list):
+            raise DatasetError(f"{case_id}: spontaneous_events must be a list in {version_name}")
+        spontaneous_ids: set[str] = set()
+        allowed_triggers = {"first_assistant_response_after_initial_utterance",
+                            "first_assistant_response_after_initial_wrong_date_visible",
+                            "first_assistant_response_after_event_date_initial_answer"}
+        for event in spontaneous:
+            if (not isinstance(event, dict) or not isinstance(event.get("event_id"), str) or not event["event_id"]
+                    or event["event_id"] in spontaneous_ids
+                    or event.get("type") not in {"spontaneous_correction", "spontaneous_context_reveal"}
+                    or event.get("trigger") not in allowed_triggers
+                    or not isinstance(event.get("patient_message"), str) or not event["patient_message"].strip()
+                    or not isinstance(event.get("reveal_fact_ids"), list)
+                    or not all(isinstance(item, str) and item in facts for item in event["reveal_fact_ids"])
+                    or not isinstance(event.get("supersedes", []), list)
+                    or not all(isinstance(item, str) and item in facts for item in event.get("supersedes", []))):
+                raise DatasetError(f"{case_id}: malformed or unsupported spontaneous event in {version_name}")
+            spontaneous_ids.add(event["event_id"])
+        if not set(version["opening_reveals"]) <= set(facts):
+            raise DatasetError(f"{case_id}: unknown opening reveal in {version_name}")

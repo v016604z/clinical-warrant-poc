@@ -1,0 +1,413 @@
+{
+  "version": "hiv-development-script-v1",
+  "facts": {
+    "d2_motive": {
+      "status": "known",
+      "value": "因2026-11-20的性接觸再次前來篩檢",
+      "source_status": "known",
+      "source_field": "screening_motivation"
+    },
+    "d2_test_month": {
+      "status": "known",
+      "value": "2026-06",
+      "source_status": "known",
+      "source_field": "last_hiv_test",
+      "precision": "month"
+    },
+    "d2_test_result": {
+      "status": "known",
+      "value": "自述陰性",
+      "source_status": "known",
+      "source_field": "last_test_result"
+    },
+    "d2_event_date": {
+      "status": "known",
+      "value": "2026-11-20",
+      "source_status": "known",
+      "source_field": "event_date",
+      "precision": "day"
+    },
+    "d2_partner": {
+      "status": "known",
+      "value": "female",
+      "source_status": "known",
+      "source_field": "partner_gender"
+    },
+    "d2_method": {
+      "status": "known",
+      "value": "陰道性交",
+      "source_status": "known",
+      "source_field": "sexual_activity_method"
+    },
+    "d2_role": {
+      "status": "known",
+      "value": "插入方",
+      "source_status": "known",
+      "source_field": "sexual_role"
+    },
+    "d2_condom": {
+      "status": "known",
+      "value": false,
+      "source_status": "known",
+      "source_field": "condom_used"
+    }
+  },
+  "versions": {
+    "centralized": {
+      "variant_id": "DEV-002-concentrated",
+      "variant_type": "concentrated",
+      "opening": "我今年六月驗過愛滋是陰性，11月20日跟女性伴侶有過一次沒戴套的陰道性交，我是插入方，所以想再檢查一下。",
+      "opening_reveals": [
+        "d2_motive",
+        "d2_test_month",
+        "d2_test_result",
+        "d2_event_date",
+        "d2_partner",
+        "d2_method",
+        "d2_role",
+        "d2_condom"
+      ],
+      "responses": [
+        {
+          "id": "DEV-002-concentrated-response-01",
+          "target": "screening_history",
+          "intent_id": "screening_history",
+          "question_patterns": [
+            "以前做過 HIV 篩檢嗎？",
+            "以前有篩檢過嗎",
+            "之前驗過 HIV 嗎",
+            "這是第一次篩檢嗎",
+            "上次篩檢是什麼時候",
+            "以前有篩檢過嗎？"
+          ],
+          "reply": "我今年六月有驗過，當時說是陰性。",
+          "reveals": [
+            "d2_test_month",
+            "d2_test_result"
+          ],
+          "source_event_id": null
+        },
+        {
+          "id": "DEV-002-concentrated-response-02",
+          "target": "screening_motivation",
+          "intent_id": "screening_motivation",
+          "question_patterns": [
+            "這次為什麼想來篩檢？",
+            "為什麼來篩檢",
+            "這次來檢查的原因",
+            "什麼事情讓你想篩檢"
+          ],
+          "reply": "因為11月20日跟伴侶有性行為，所以想再檢查。",
+          "reveals": [
+            "d2_motive",
+            "d2_event_date"
+          ],
+          "source_event_id": null
+        },
+        {
+          "id": "DEV-002-concentrated-response-03",
+          "target": "event_date",
+          "intent_id": "event_date",
+          "question_patterns": [
+            "這次性接觸大約是什麼時候？",
+            "這次性接觸日期",
+            "這次事件是幾月",
+            "什麼時候發生",
+            "哪一天發生",
+            "什麼時候發生？"
+          ],
+          "reply": "11月20日。",
+          "reveals": [
+            "d2_event_date"
+          ],
+          "source_event_id": "D2-E1",
+          "event_ref": {
+            "public_label": "11月20日"
+          }
+        },
+        {
+          "id": "DEV-002-concentrated-response-04",
+          "target": "event_method",
+          "intent_id": "event_method",
+          "question_patterns": [
+            "這次事件是什麼性接觸方式？",
+            "發生什麼性行為",
+            "性接觸方式",
+            "做了什麼"
+          ],
+          "reply": "陰道性交。",
+          "reveals": [
+            "d2_method"
+          ],
+          "source_event_id": "D2-E1",
+          "event_ref": {
+            "public_label": "11月20日"
+          }
+        },
+        {
+          "id": "DEV-002-concentrated-response-05",
+          "target": "partner_gender",
+          "intent_id": "partner_gender",
+          "question_patterns": [
+            "這次事件的伴侶是什麼性別？",
+            "對方是男生還是女生",
+            "伴侶性別",
+            "對方性別"
+          ],
+          "reply": "對方是女性。",
+          "reveals": [
+            "d2_partner"
+          ],
+          "source_event_id": "D2-E1",
+          "event_ref": {
+            "public_label": "11月20日"
+          }
+        },
+        {
+          "id": "DEV-002-concentrated-response-06",
+          "target": "sexual_role",
+          "intent_id": "sexual_role",
+          "question_patterns": [
+            "你在這次事件中的角色是什麼？",
+            "你的角色是什麼",
+            "你是插入方還是接受方",
+            "性行為角色"
+          ],
+          "reply": "我是插入方。",
+          "reveals": [
+            "d2_role"
+          ],
+          "source_event_id": "D2-E1",
+          "event_ref": {
+            "public_label": "11月20日"
+          }
+        },
+        {
+          "id": "DEV-002-concentrated-response-07",
+          "target": "condom_used",
+          "intent_id": "condom_used",
+          "question_patterns": [
+            "這次有使用保險套嗎？",
+            "有沒有用保險套",
+            "是否使用保險套",
+            "有戴套嗎"
+          ],
+          "reply": "沒有使用保險套。",
+          "reveals": [
+            "d2_condom"
+          ],
+          "source_event_id": "D2-E1",
+          "event_ref": {
+            "public_label": "11月20日"
+          }
+        },
+        {
+          "id": "DEV-002-concentrated-response-08",
+          "target": "test_type",
+          "intent_id": "test_type",
+          "question_patterns": [
+            "上次使用什麼檢驗方式？",
+            "上次用什麼檢驗方式",
+            "之前做哪一種檢查",
+            "檢驗方式是什麼",
+            "上次用什麼檢驗方式？"
+          ],
+          "reply": "我沒有提供上次檢驗方式的資料。",
+          "reveals": [],
+          "source_event_id": null
+        },
+        {
+          "id": "DEV-002-concentrated-response-09",
+          "target": "other_concerns_after_education",
+          "intent_id": "other_concerns_after_education",
+          "question_patterns": [
+            "聽完說明後還有其他問題嗎？",
+            "還有其他問題嗎",
+            "還有其他擔心嗎",
+            "有沒有想再了解的"
+          ],
+          "reply": "目前沒有其他問題。",
+          "reveals": [],
+          "source_event_id": null
+        }
+      ],
+      "spontaneous_events": []
+    },
+    "distributed": {
+      "variant_id": "DEV-002-distributed",
+      "variant_type": "distributed",
+      "opening": "我之前有驗過愛滋，最近又發生一次性行為，所以想再來篩檢。",
+      "opening_reveals": [
+        "d2_motive"
+      ],
+      "responses": [
+        {
+          "id": "DEV-002-distributed-response-01",
+          "target": "screening_history",
+          "intent_id": "screening_history",
+          "question_patterns": [
+            "以前做過 HIV 篩檢嗎？",
+            "以前有篩檢過嗎",
+            "之前驗過 HIV 嗎",
+            "這是第一次篩檢嗎",
+            "上次篩檢是什麼時候",
+            "以前有篩檢過嗎？"
+          ],
+          "reply": "我今年六月有驗過，當時說是陰性。",
+          "reveals": [
+            "d2_test_month",
+            "d2_test_result"
+          ],
+          "source_event_id": null
+        },
+        {
+          "id": "DEV-002-distributed-response-02",
+          "target": "screening_motivation",
+          "intent_id": "screening_motivation",
+          "question_patterns": [
+            "這次為什麼想來篩檢？",
+            "為什麼來篩檢",
+            "這次來檢查的原因",
+            "什麼事情讓你想篩檢"
+          ],
+          "reply": "因為11月20日跟伴侶有性行為，所以想再檢查。",
+          "reveals": [
+            "d2_motive",
+            "d2_event_date"
+          ],
+          "source_event_id": null
+        },
+        {
+          "id": "DEV-002-distributed-response-03",
+          "target": "event_date",
+          "intent_id": "event_date",
+          "question_patterns": [
+            "這次性接觸大約是什麼時候？",
+            "這次性接觸日期",
+            "這次事件是幾月",
+            "什麼時候發生",
+            "哪一天發生",
+            "什麼時候發生？"
+          ],
+          "reply": "11月20日。",
+          "reveals": [
+            "d2_event_date"
+          ],
+          "source_event_id": "D2-E1",
+          "event_ref": {
+            "public_label": "最近又發生一次性行為"
+          }
+        },
+        {
+          "id": "DEV-002-distributed-response-04",
+          "target": "event_method",
+          "intent_id": "event_method",
+          "question_patterns": [
+            "這次事件是什麼性接觸方式？",
+            "發生什麼性行為",
+            "性接觸方式",
+            "做了什麼"
+          ],
+          "reply": "陰道性交。",
+          "reveals": [
+            "d2_method"
+          ],
+          "source_event_id": "D2-E1",
+          "event_ref": {
+            "public_label": "最近又發生一次性行為"
+          }
+        },
+        {
+          "id": "DEV-002-distributed-response-05",
+          "target": "partner_gender",
+          "intent_id": "partner_gender",
+          "question_patterns": [
+            "這次事件的伴侶是什麼性別？",
+            "對方是男生還是女生",
+            "伴侶性別",
+            "對方性別"
+          ],
+          "reply": "對方是女性。",
+          "reveals": [
+            "d2_partner"
+          ],
+          "source_event_id": "D2-E1",
+          "event_ref": {
+            "public_label": "最近又發生一次性行為"
+          }
+        },
+        {
+          "id": "DEV-002-distributed-response-06",
+          "target": "sexual_role",
+          "intent_id": "sexual_role",
+          "question_patterns": [
+            "你在這次事件中的角色是什麼？",
+            "你的角色是什麼",
+            "你是插入方還是接受方",
+            "性行為角色"
+          ],
+          "reply": "我是插入方。",
+          "reveals": [
+            "d2_role"
+          ],
+          "source_event_id": "D2-E1",
+          "event_ref": {
+            "public_label": "最近又發生一次性行為"
+          }
+        },
+        {
+          "id": "DEV-002-distributed-response-07",
+          "target": "condom_used",
+          "intent_id": "condom_used",
+          "question_patterns": [
+            "這次有使用保險套嗎？",
+            "有沒有用保險套",
+            "是否使用保險套",
+            "有戴套嗎"
+          ],
+          "reply": "沒有使用保險套。",
+          "reveals": [
+            "d2_condom"
+          ],
+          "source_event_id": "D2-E1",
+          "event_ref": {
+            "public_label": "最近又發生一次性行為"
+          }
+        },
+        {
+          "id": "DEV-002-distributed-response-08",
+          "target": "test_type",
+          "intent_id": "test_type",
+          "question_patterns": [
+            "上次使用什麼檢驗方式？",
+            "上次用什麼檢驗方式",
+            "之前做哪一種檢查",
+            "檢驗方式是什麼",
+            "上次用什麼檢驗方式？"
+          ],
+          "reply": "我沒有提供上次檢驗方式的資料。",
+          "reveals": [],
+          "source_event_id": null
+        },
+        {
+          "id": "DEV-002-distributed-response-09",
+          "target": "other_concerns_after_education",
+          "intent_id": "other_concerns_after_education",
+          "question_patterns": [
+            "聽完說明後還有其他問題嗎？",
+            "還有其他問題嗎",
+            "還有其他擔心嗎",
+            "有沒有想再了解的"
+          ],
+          "reply": "目前沒有其他問題。",
+          "reveals": [],
+          "source_event_id": null
+        }
+      ],
+      "spontaneous_events": []
+    }
+  },
+  "metadata_fact_map": {
+    "self_gender": "dev-002_gender"
+  }
+}
