@@ -165,6 +165,10 @@ class UsageRecord:
     raw_output: str | None = None
     parse_error: str | None = None
     cost: float | None = None
+    reasoning_tokens: int | None = None
+    output_text_length: int | None = None
+    output_text_prefix_category: str | None = None
+    output_type_counts: Mapping[str, int] | None = None
 
 
 @dataclass(frozen=True)

@@ -267,6 +267,89 @@ def test_adapter_does_not_classify_generic_non_json_output_as_refusal():
     assert metadata[0].error_type is None
 
 
+@pytest.mark.parametrize(("output_text", "category"), [
+    (' {"ok":true}', "json_object"), (" [1,2]", "json_array"),
+    ("```json\n{}\n```", "markdown_fence"), ("ordinary text", "other"), ("   ", "empty"),
+])
+def test_adapter_reports_only_safe_output_shape_and_usage_diagnostics(output_text, category):
+    sentinel = "CLINICAL_SENTINEL sk-test-key"
+    if category == "other":
+        output_text = sentinel
+    usage = SimpleNamespace(
+        input_tokens=17, output_tokens=9, total_tokens=26,
+        output_tokens_details=SimpleNamespace(reasoning_tokens=4),
+    )
+    response = SimpleNamespace(
+        output_text=output_text, model="test-model", id="response-shape", status="completed", usage=usage,
+        output=[SimpleNamespace(type="message", content=[
+            SimpleNamespace(type="output_text", text=output_text),
+            SimpleNamespace(type="future_vendor_secret_type", text=sentinel),
+        ])],
+    )
+    client = type("Client", (), {"responses": type(
+        "Responses", (), {"create": lambda self, **_kwargs: response})()})()
+    metadata = []
+    adapter = OpenAIResponsesAdapter(client=client, on_response=metadata.append)
+
+    result = adapter.create_structured_response(input="x", schema_name="test", schema={"type": "object"})
+
+    assert result == output_text
+    record = metadata[0]
+    assert record.output_text_length == len(output_text)
+    assert record.output_text_prefix_category == category
+    assert record.output_type_counts == {"message": 1, "output_text": 1, "unknown_bucket": 1}
+    assert record.reasoning_tokens == 4
+    assert sentinel not in repr(record)
+    assert "future_vendor_secret_type" not in repr(record)
+
+
+def test_adapter_output_diagnostics_handle_missing_text_unknown_shapes_and_invalid_counts():
+    response = SimpleNamespace(
+        output_text=None,
+        output=[SimpleNamespace(type=object(), content=[SimpleNamespace(type=None)])],
+        usage=SimpleNamespace(output_tokens_details=SimpleNamespace(reasoning_tokens=True)),
+    )
+    metadata = []
+    adapter = OpenAIResponsesAdapter(
+        client=type("Client", (), {"responses": type(
+            "Responses", (), {"create": lambda self, **_kwargs: response})()})(),
+        on_response=metadata.append,
+    )
+    with pytest.raises(OpenAIAdapterError, match="no text output"):
+        adapter.create_structured_response(input="x", schema_name="test", schema={"type": "object"})
+    record = metadata[0]
+    assert record.output_text_length is None
+    assert record.output_text_prefix_category is None
+    assert record.output_type_counts == {"unknown_bucket": 2}
+    assert record.reasoning_tokens is None
+
+
+def test_adapter_refusal_diagnostics_never_keep_refusal_or_key_like_text():
+    sentinel = "CLINICAL_SENTINEL sk-test-key"
+    response = SimpleNamespace(
+        output_text=sentinel,
+        output=[SimpleNamespace(type="message", content=[
+            SimpleNamespace(type="refusal", refusal=sentinel),
+        ])],
+        status="completed", usage=SimpleNamespace(
+            input_tokens=3, output_tokens=2, total_tokens=5,
+            output_tokens_details=SimpleNamespace(reasoning_tokens=1)),
+    )
+    metadata = []
+    adapter = OpenAIResponsesAdapter(
+        client=type("Client", (), {"responses": type(
+            "Responses", (), {"create": lambda self, **_kwargs: response})()})(),
+        on_response=metadata.append,
+    )
+    with pytest.raises(ProviderRefusalError) as caught:
+        adapter.create_structured_response(input="x", schema_name="test", schema={"type": "object"})
+    assert sentinel not in repr(caught.value) and sentinel not in repr(metadata[0])
+    assert metadata[0].output_text_prefix_category == "other"
+    assert metadata[0].output_text_length == len(sentinel)
+    assert metadata[0].output_type_counts == {"message": 1, "refusal": 1}
+    assert metadata[0].reasoning_tokens == 1
+
+
 def test_adapter_sends_strict_json_schema_and_returns_output_text(monkeypatch):
     monkeypatch.setenv("OPENAI_MODEL", "test-model")
     client = FakeClient('{"ok":true}')

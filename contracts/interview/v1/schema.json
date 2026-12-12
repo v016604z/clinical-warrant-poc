@@ -324,6 +324,58 @@
             "null"
           ],
           "minimum": 0
+        },
+        "reasoning_tokens": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0
+        },
+        "output_text_length": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0
+        },
+        "output_text_prefix_category": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "enum": [
+            "empty",
+            "json_object",
+            "json_array",
+            "markdown_fence",
+            "other",
+            null
+          ]
+        },
+        "output_type_counts": {
+          "type": [
+            "object",
+            "null"
+          ],
+          "properties": {
+            "message": { "type": "integer", "minimum": 0 },
+            "reasoning": { "type": "integer", "minimum": 0 },
+            "function_call": { "type": "integer", "minimum": 0 },
+            "function_call_output": { "type": "integer", "minimum": 0 },
+            "web_search_call": { "type": "integer", "minimum": 0 },
+            "file_search_call": { "type": "integer", "minimum": 0 },
+            "computer_call": { "type": "integer", "minimum": 0 },
+            "image_generation_call": { "type": "integer", "minimum": 0 },
+            "code_interpreter_call": { "type": "integer", "minimum": 0 },
+            "mcp_call": { "type": "integer", "minimum": 0 },
+            "refusal": { "type": "integer", "minimum": 0 },
+            "output_text": { "type": "integer", "minimum": 0 },
+            "input_text": { "type": "integer", "minimum": 0 },
+            "summary_text": { "type": "integer", "minimum": 0 },
+            "unknown_bucket": { "type": "integer", "minimum": 0 }
+          },
+          "additionalProperties": false
         }
       },
       "required": [

@@ -41,6 +41,10 @@ class OpenAIResponseMetadata:
     provider_request_id: str | None = None
     response_status: str | None = None
     incomplete_reason: str | None = None
+    output_text_length: int | None = None
+    output_text_prefix_category: str | None = None
+    output_type_counts: Mapping[str, int] | None = None
+    reasoning_tokens: int | None = None
 
 
 _SAFE_PROVIDER_CODES = {
@@ -50,6 +54,11 @@ _SAFE_PROVIDER_CODES = {
     "server_error", "service_unavailable",
 }
 _SAFE_INCOMPLETE_REASONS = {"content_filter", "max_output_tokens"}
+_OUTPUT_TYPE_BUCKETS = (
+    "message", "reasoning", "function_call", "function_call_output", "web_search_call",
+    "file_search_call", "computer_call", "image_generation_call", "code_interpreter_call",
+    "mcp_call", "refusal", "output_text", "input_text", "summary_text", "unknown_bucket",
+)
 
 
 class OpenAIResponsesAdapter:
@@ -178,7 +187,8 @@ class OpenAIResponsesAdapter:
                 f"OpenAI Responses API request failed ({diagnostic})."
             ) from error
 
-        usage = getattr(response, "usage", None)
+        usage = self._field(response, "usage")
+        output_text = self._field(response, "output_text")
         metadata = OpenAIResponseMetadata(
             model=self.model,
             input_tokens=self._usage_value(usage, "input_tokens"),
@@ -189,11 +199,14 @@ class OpenAIResponsesAdapter:
             response_id=getattr(response, "id", None) if isinstance(getattr(response, "id", None), str) else None,
             response_status=self._safe_response_status(getattr(response, "status", None)),
             incomplete_reason=self._safe_incomplete_reason(response),
+            output_text_length=len(output_text) if isinstance(output_text, str) else None,
+            output_text_prefix_category=self._output_text_prefix_category(output_text),
+            output_type_counts=self._output_type_counts(response),
+            reasoning_tokens=self._reasoning_tokens(usage),
         )
         if self._has_provider_refusal(response):
             self._report(replace(metadata, error_type=ProviderRefusalError.category))
             raise ProviderRefusalError("OpenAI Responses API returned a provider refusal.")
-        output_text = getattr(response, "output_text", None)
         if metadata.response_status == "incomplete":
             metadata = replace(metadata, error_type="IncompleteResponse")
             self._report(metadata)
@@ -215,6 +228,55 @@ class OpenAIResponsesAdapter:
     def _usage_value(usage: Any, name: str) -> int | None:
         value = getattr(usage, name, None)
         return value if isinstance(value, int) and not isinstance(value, bool) else None
+
+    @classmethod
+    def _reasoning_tokens(cls, usage: Any) -> int | None:
+        details = cls._field(usage, "output_tokens_details")
+        value = cls._field(details, "reasoning_tokens")
+        return value if isinstance(value, int) and not isinstance(value, bool) and value >= 0 else None
+
+    @staticmethod
+    def _output_text_prefix_category(output_text: Any) -> str | None:
+        if not isinstance(output_text, str):
+            return None
+        prefix = output_text.lstrip()
+        if not prefix:
+            return "empty"
+        if prefix.startswith("```"):
+            return "markdown_fence"
+        if prefix.startswith("{"):
+            return "json_object"
+        if prefix.startswith("["):
+            return "json_array"
+        return "other"
+
+    @classmethod
+    def _output_type_counts(cls, response: Any) -> dict[str, int]:
+        """Count only fixed, known output/content type buckets; never retain vendor labels."""
+        counts: dict[str, int] = {}
+
+        def add(value: Any) -> None:
+            bucket = value if isinstance(value, str) and value in _OUTPUT_TYPE_BUCKETS else "unknown_bucket"
+            counts[bucket] = counts.get(bucket, 0) + 1
+
+        output = cls._field(response, "output")
+        if isinstance(output, (list, tuple)):
+            for item in output:
+                add(cls._field(item, "type"))
+                content = cls._field(item, "content")
+                if isinstance(content, (list, tuple)):
+                    for part in content:
+                        add(cls._field(part, "type"))
+        else:
+            choices = cls._field(response, "choices")
+            if isinstance(choices, (list, tuple)):
+                for choice in choices:
+                    message = cls._field(choice, "message")
+                    if message is not None:
+                        add("message")
+                        if cls._field(message, "content") is not None:
+                            add("output_text")
+        return counts
 
     @staticmethod
     def _safe_type_name(value: Any) -> str | None:
