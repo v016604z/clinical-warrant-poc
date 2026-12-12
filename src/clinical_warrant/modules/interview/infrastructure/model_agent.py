@@ -252,6 +252,11 @@ class ModelInterviewAgent:
                 total_tokens=self._integer(metadata, "total_tokens"),
                 latency_ms=self._number(metadata, "latency_ms"),
                 response_id=getattr(metadata, "response_id", None) if isinstance(getattr(metadata, "response_id", None), str) else None,
+                reasoning_tokens=self._nonnegative_integer(metadata, "reasoning_tokens"),
+                output_text_length=self._nonnegative_integer(metadata, "output_text_length"),
+                output_text_prefix_category=self._allowed(metadata, "output_text_prefix_category", {
+                    "empty", "json_object", "json_array", "markdown_fence", "other"}),
+                output_type_counts=self._safe_output_type_counts(metadata),
                 error=usage_error, raw_output=attempt_raw if isinstance(attempt_raw, str) else None, parse_error=parse_error,
             )
             self._records.append(record)
@@ -682,6 +687,27 @@ class ModelInterviewAgent:
         return value if isinstance(value, int) and not isinstance(value, bool) else None
 
     @staticmethod
+    def _nonnegative_integer(metadata: Any, name: str) -> int | None:
+        value = getattr(metadata, name, None)
+        return value if isinstance(value, int) and not isinstance(value, bool) and value >= 0 else None
+
+    @staticmethod
+    def _allowed(metadata: Any, name: str, allowed: set[str]) -> str | None:
+        value = getattr(metadata, name, None)
+        return value if isinstance(value, str) and value in allowed else None
+
+    @staticmethod
+    def _safe_output_type_counts(metadata: Any) -> dict[str, int] | None:
+        counts = getattr(metadata, "output_type_counts", None)
+        if not isinstance(counts, Mapping):
+            return None
+        allowed = {"message", "reasoning", "function_call", "function_call_output", "web_search_call",
+                   "file_search_call", "computer_call", "image_generation_call", "code_interpreter_call",
+                   "mcp_call", "refusal", "output_text", "input_text", "summary_text", "unknown_bucket"}
+        return {key: value for key, value in counts.items()
+                if key in allowed and type(value) is int and value >= 0}
+
+    @staticmethod
     def _string(metadata: Any, name: str) -> str | None:
         value = getattr(metadata, name, None)
         return value if isinstance(value, str) and value else None
@@ -735,10 +761,16 @@ class ModelInterviewAgent:
             "field_key": {"type": "string"},
             "event_ref": cls._nullable_event_ref_schema(),
             "status": {"type": "string", "enum": [s.value for s in FactStatus]},
-            "value": {"anyOf": [{"type": "string"}, {"type": "number"},
-                                 {"type": "boolean"}, {"type": "null"}]},
+            "value": {"description": (
+                'When this field is a KNOWN date/time, preserve the source wording: if it says "11/10", '
+                'keep both time_text and value as "11/10"; do not add a year, convert to ISO, or translate.'
+            ), "anyOf": [{"type": "string"}, {"type": "number"},
+                         {"type": "boolean"}, {"type": "null"}]},
             "source_refs": {"type": "array", "items": source_schema},
-            "correction": {"type": "boolean"}, "time_text": {"type": ["string", "null"]},
+            "correction": {"type": "boolean"}, "time_text": {"type": ["string", "null"], "description": (
+                'For a KNOWN date/time, copy the exact source substring; if the source says "11/10", '
+                'set time_text to "11/10" and keep value identical, without adding a year, ISO conversion, or translation.'
+            )},
             "time_precision": {"type": ["string", "null"]}, "reason": {"type": ["string", "null"]},
         }, "required": ["field_key", "event_ref", "status", "value", "source_refs", "correction", "time_text", "time_precision", "reason"], "additionalProperties": False}
         return {"type": "object", "properties": {"fact_updates": {"type": "array", "items": fact}},
@@ -768,7 +800,8 @@ class ModelInterviewAgent:
             "question_units": {"type": "array", "maxItems": 12, "items": question},
             "education_claims": {"type": "array", "maxItems": 12, "items": claim},
             "handoff_items": {"type": "array", "maxItems": 12, "items": handoff},
-            "end_request": {"type": "boolean"}, "end_reason": {"type": ["string", "null"]},
+            "end_request": {"type": "boolean"}, "end_reason": {"type": ["string", "null"],
+                "enum": [*(reason.value for reason in EndReason), None]},
         }, "required": ["patient_message", "question_units", "education_claims", "handoff_items", "end_request", "end_reason"], "additionalProperties": False}
 
     @classmethod
@@ -801,11 +834,13 @@ class ModelInterviewAgent:
         """Constrain B summary source IDs and versions to the visible source catalogue."""
         branches = []
 
-        def source_branch(kind: str, source_id: str, version: str | None) -> dict[str, Any]:
+        def source_branch(kind: str, source_id: str, version: str | None,
+                          exact_quote: str | None = None) -> dict[str, Any]:
             return {"type": "object", "properties": {
                 "kind": {"type": "string", "enum": [kind]},
                 "source_id": {"type": "string", "enum": [source_id]},
-                "quote": {"type": "string"},
+                "quote": ({"type": "string", "enum": [exact_quote]} if exact_quote is not None
+                          else {"type": "string"}),
                 "version": {"type": "string", "enum": [version]} if version is not None else {"type": "null"},
             }, "required": ["kind", "source_id", "quote", "version"], "additionalProperties": False}
 
@@ -818,8 +853,9 @@ class ModelInterviewAgent:
             # These are the only public initial metadata fields in the
             # interview runner. The metadata version labels references; it is
             # not itself a fact source.
-            branches.extend(source_branch("initial_metadata", key, metadata_version)
-                            for key in ("anonymous_id", "self_gender") if key in metadata)
+            branches.extend(source_branch("initial_metadata", key, metadata_version, metadata[key])
+                            for key in ("anonymous_id", "self_gender")
+                            if isinstance(metadata.get(key), str) and metadata[key])
 
         bundle = cls._clean(knowledge_bundle if knowledge_bundle is not None else context.knowledge_bundle)
         for source in cls._reference_items(bundle):
@@ -855,7 +891,8 @@ class ModelInterviewAgent:
         metadata = cls._clean(context.initial_metadata)
         if not isinstance(metadata, Mapping):
             metadata = {}
-        return json.dumps({"fields": [key for key in ("anonymous_id", "self_gender") if key in metadata],
+        return json.dumps({"fields": [key for key in ("anonymous_id", "self_gender")
+                                       if isinstance(metadata.get(key), str) and metadata[key]],
                            "version": str(metadata.get("version", "initial.v1"))},
                           ensure_ascii=False, separators=(",", ":"))
 

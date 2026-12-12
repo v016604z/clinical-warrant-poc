@@ -1,4 +1,5 @@
 import json
+from dataclasses import replace
 from types import SimpleNamespace
 
 import pytest
@@ -7,7 +8,7 @@ from jsonschema import Draft202012Validator, ValidationError
 from clinical_warrant.modules.interview.application.agents import MockInterviewAgent, PROMPT_VERSION, prompt_digest
 from clinical_warrant.modules.context_intake.infrastructure.openai_adapter import OpenAIResponsesAdapter
 from clinical_warrant.modules.interview.infrastructure.model_agent import ModelInterviewAgent, validate_strict_schema
-from clinical_warrant.shared.domain.interview_contracts import Group, Message, RunConfig, VisibleContext
+from clinical_warrant.shared.domain.interview_contracts import EndReason, Group, Message, RunConfig, VisibleContext
 
 
 class FakeAdapter:
@@ -295,6 +296,92 @@ def test_public_output_schema_has_shared_conservative_bounds_and_keeps_quotes_ex
     summary = ModelInterviewAgent._summary_schema()["properties"]["summary_claims"]
     assert "maxItems" not in summary
     assert "maxLength" not in summary["items"]["properties"]["source_refs"]["items"]["properties"]["quote"]
+
+
+def test_public_output_schema_restricts_end_reason_to_supported_values_and_null():
+    schema = ModelInterviewAgent._output_schema()
+    validator = Draft202012Validator(schema)
+    value = json.loads(output_json())
+    assert schema["properties"]["end_reason"]["enum"] == [reason.value for reason in EndReason] + [None]
+    validator.validate(value)  # end_reason=None stays valid
+    for reason in EndReason:
+        validator.validate({**value, "end_reason": reason.value})
+    with pytest.raises(ValidationError):
+        validator.validate({**value, "end_reason": "unsupported_reason"})
+
+
+def test_b_metadata_source_schema_allows_only_exact_nonempty_visible_values():
+    ctx = context()
+    fact_schema = ModelInterviewAgent._fact_schema(ctx)
+    refs_schema = fact_schema["properties"]["fact_updates"]["items"]["properties"]["source_refs"]["items"]
+    branches = refs_schema["anyOf"]
+    metadata_branches = [branch for branch in branches
+                         if branch["properties"]["kind"].get("enum") == ["initial_metadata"]]
+    anonymous_branch = next(branch for branch in metadata_branches
+                            if branch["properties"]["source_id"].get("enum") == ["anonymous_id"])
+    assert anonymous_branch["properties"]["quote"]["enum"] == ["anon-1"]
+    assert anonymous_branch["properties"]["version"]["enum"] == ["meta-v1"]
+    Draft202012Validator(refs_schema).validate({"kind": "initial_metadata", "source_id": "anonymous_id",
+                                                "quote": "anon-1", "version": "meta-v1"})
+    for quote in ("anon", "translated-identifier", "meta-v1"):
+        with pytest.raises(ValidationError):
+            Draft202012Validator(refs_schema).validate({"kind": "initial_metadata", "source_id": "anonymous_id",
+                                                        "quote": quote, "version": "meta-v1"})
+    summary_schema = ModelInterviewAgent._summary_schema(ctx)
+    summary_refs = summary_schema["properties"]["summary_claims"]["items"]["anyOf"][0]["properties"]["source_refs"]["items"]
+    assert summary_refs == refs_schema
+
+    empty_metadata = replace(ctx, initial_metadata={"anonymous_id": "", "self_gender": None,
+                                                     "version": "meta-v1", "other": "not public"})
+    empty_refs_schema = ModelInterviewAgent._fact_schema(empty_metadata)["properties"]["fact_updates"]["items"]["properties"]["source_refs"]["items"]
+    assert not any(branch["properties"]["kind"].get("enum") == ["initial_metadata"]
+                   for branch in empty_refs_schema["anyOf"])
+
+
+def test_b_fact_schema_time_descriptions_preserve_literal_date_text():
+    schema = ModelInterviewAgent._fact_schema(context())
+    fact = schema["properties"]["fact_updates"]["items"]["properties"]
+    assert 'source says "11/10"' in fact["time_text"]["description"]
+    assert 'both time_text and value as "11/10"' in fact["value"]["description"]
+    assert "without adding a year" in fact["time_text"]["description"]
+
+
+@pytest.mark.parametrize("invalid_metadata", [False, True])
+def test_model_agent_transfers_only_safe_output_shape_metadata(invalid_metadata):
+    response_metadata = []
+    fields = ({"reasoning_tokens": -1, "output_text_length": True,
+               "output_text_prefix_category": "raw provider prefix", "output_type_counts": {
+                   "message": 2, "vendor_private_type": 3, "reasoning": True, "refusal": -1}}
+              if invalid_metadata else
+              {"reasoning_tokens": 5, "output_text_length": 128, "output_text_prefix_category": "json_object",
+               "output_type_counts": {"message": 1, "reasoning": 2}})
+
+    class MetadataAdapter:
+        def create_structured_response(self, **_kwargs):
+            response_metadata.append(SimpleNamespace(
+                input_tokens=10, output_tokens=4, total_tokens=14, latency_ms=3,
+                model="fake", response_id="resp-shape",
+                reasoning_tokens=fields["reasoning_tokens"], output_text_length=fields["output_text_length"],
+                output_text_prefix_category=fields["output_text_prefix_category"],
+                output_type_counts=fields["output_type_counts"],
+            ))
+            return "not JSON"
+
+    result = ModelInterviewAgent(
+        Group.A, adapter=MetadataAdapter(), config=RunConfig(model="fake"),
+        metadata_provider=lambda: response_metadata[-1] if response_metadata else None,
+    ).respond(context())
+    record = result.usage_records[0]
+    assert record.error == "JSONDecodeError"
+    if invalid_metadata:
+        assert record.reasoning_tokens is None
+        assert record.output_text_length is None
+        assert record.output_text_prefix_category is None
+        assert record.output_type_counts == {"message": 2}
+    else:
+        assert (record.reasoning_tokens, record.output_text_length,
+                record.output_text_prefix_category) == (5, 128, "json_object")
+        assert record.output_type_counts == {"message": 1, "reasoning": 2}
 
 
 def test_all_groups_use_bounded_public_output_schema_for_response_phase():
