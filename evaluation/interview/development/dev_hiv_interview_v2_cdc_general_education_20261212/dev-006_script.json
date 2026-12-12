@@ -1,0 +1,444 @@
+{
+  "version": "hiv-development-script-v1",
+  "facts": {
+    "d6_motive": {
+      "status": "known",
+      "value": "主要因第二次事件前來篩檢",
+      "source_status": "known",
+      "source_field": "screening_motivation"
+    },
+    "d6_ever": {
+      "status": "known",
+      "value": true,
+      "source_status": "known",
+      "source_field": "ever_hiv_tested"
+    },
+    "d6_last": {
+      "status": "unknown",
+      "value": null,
+      "source_status": "unknown",
+      "source_field": "last_hiv_test_month"
+    },
+    "d6_e1_date": {
+      "status": "known",
+      "value": "2026-09-15",
+      "source_status": "known",
+      "source_field": "event_date",
+      "precision": "day"
+    },
+    "d6_e1_partner": {
+      "status": "known",
+      "value": "female",
+      "source_status": "known",
+      "source_field": "partner_gender"
+    },
+    "d6_e1_method": {
+      "status": "known",
+      "value": "陰道性交",
+      "source_status": "known",
+      "source_field": "sexual_activity_method"
+    },
+    "d6_e1_role": {
+      "status": "known",
+      "value": "插入方",
+      "source_status": "known",
+      "source_field": "sexual_role"
+    },
+    "d6_e1_condom": {
+      "status": "known",
+      "value": true,
+      "source_status": "known",
+      "source_field": "condom_used"
+    },
+    "d6_e2_date": {
+      "status": "known",
+      "value": "2026-11-25",
+      "source_status": "known",
+      "source_field": "event_date",
+      "precision": "day"
+    },
+    "d6_e2_partner": {
+      "status": "known",
+      "value": "male",
+      "source_status": "known",
+      "source_field": "partner_gender"
+    },
+    "d6_e2_method": {
+      "status": "known",
+      "value": "肛交",
+      "source_status": "known",
+      "source_field": "sexual_activity_method"
+    },
+    "d6_e2_role": {
+      "status": "known",
+      "value": "被插入方",
+      "source_status": "known",
+      "source_field": "sexual_role"
+    },
+    "d6_e2_condom": {
+      "status": "known",
+      "value": false,
+      "source_status": "known",
+      "source_field": "condom_used"
+    }
+  },
+  "versions": {
+    "centralized": {
+      "variant_id": "DEV-006-concentrated",
+      "variant_type": "concentrated",
+      "opening": "我想來篩檢，因為11月25日跟男性伴侶發生肛交，我是被插入方，沒戴套。九月15日還有一次跟女性伴侶的陰道性交，我是插入方，有戴套。以前也驗過，但不記得上次是幾月。",
+      "opening_reveals": [
+        "d6_motive",
+        "d6_ever",
+        "d6_last",
+        "d6_e1_date",
+        "d6_e1_partner",
+        "d6_e1_method",
+        "d6_e1_role",
+        "d6_e1_condom",
+        "d6_e2_date",
+        "d6_e2_partner",
+        "d6_e2_method",
+        "d6_e2_role",
+        "d6_e2_condom"
+      ],
+      "responses": [
+        {
+          "id": "DEV-006-concentrated-response-01",
+          "target": "screening_history",
+          "intent_id": "screening_history",
+          "question_patterns": [
+            "以前做過 HIV 篩檢嗎？",
+            "以前有篩檢過嗎",
+            "之前驗過 HIV 嗎",
+            "這是第一次篩檢嗎",
+            "上次篩檢是什麼時候"
+          ],
+          "reply": "我以前有篩檢過，但不記得確切月份。",
+          "reveals": [
+            "d6_ever",
+            "d6_last"
+          ],
+          "source_event_id": null
+        },
+        {
+          "id": "DEV-006-concentrated-response-02",
+          "target": "screening_motivation",
+          "intent_id": "screening_motivation",
+          "question_patterns": [
+            "這次為什麼想來篩檢？",
+            "為什麼來篩檢",
+            "這次來檢查的原因",
+            "什麼事情讓你想篩檢"
+          ],
+          "reply": "主要是因為11月25日那次接觸。",
+          "reveals": [
+            "d6_motive",
+            "d6_e2_date"
+          ],
+          "source_event_id": "D6-E2",
+          "event_ref": {
+            "public_label": "11月25日跟男性伴侶發生肛交，我是被插入方，沒"
+          }
+        },
+        {
+          "id": "DEV-006-concentrated-response-03",
+          "target": "earlier_event",
+          "intent_id": "earlier_event",
+          "question_patterns": [
+            "較早那次事件發生什麼事？",
+            "較早那次接觸",
+            "之前那次接觸",
+            "較早事件"
+          ],
+          "reply": "九月15日也有一次跟女性伴侶的陰道性交，我是插入方，有使用保險套。",
+          "reveals": [
+            "d6_e1_date",
+            "d6_e1_partner",
+            "d6_e1_method",
+            "d6_e1_role",
+            "d6_e1_condom"
+          ],
+          "source_event_id": "D6-E1",
+          "event_ref": {
+            "public_label": "有一次跟女性伴侶的陰道性交，我是插入方，有"
+          }
+        },
+        {
+          "id": "DEV-006-concentrated-response-04",
+          "target": "recent_event",
+          "intent_id": "recent_event",
+          "question_patterns": [
+            "最近那次事件發生什麼事？",
+            "最近那次接觸",
+            "最近的事件",
+            "最近一次性接觸"
+          ],
+          "reply": "11月25日跟男性伴侶發生肛交，我是被插入方，沒有用保險套。",
+          "reveals": [
+            "d6_e2_date",
+            "d6_e2_partner",
+            "d6_e2_method",
+            "d6_e2_role",
+            "d6_e2_condom"
+          ],
+          "source_event_id": "D6-E2",
+          "event_ref": {
+            "public_label": "11月25日跟男性伴侶發生肛交，我是被插入方，沒"
+          }
+        },
+        {
+          "id": "DEV-006-concentrated-response-05",
+          "target": "event1_condom",
+          "intent_id": "event1_condom",
+          "question_patterns": [
+            "較早那次有使用保險套嗎？",
+            "九月那次有用保險套嗎",
+            "較早事件有沒有戴套",
+            "第一件事有使用保險套嗎"
+          ],
+          "reply": "九月那次有使用保險套。",
+          "reveals": [
+            "d6_e1_condom"
+          ],
+          "source_event_id": "D6-E1",
+          "event_ref": {
+            "public_label": "有一次跟女性伴侶的陰道性交，我是插入方，有"
+          }
+        },
+        {
+          "id": "DEV-006-concentrated-response-06",
+          "target": "event2_condom",
+          "intent_id": "event2_condom",
+          "question_patterns": [
+            "最近那次有使用保險套嗎？",
+            "十一月那次有用保險套嗎",
+            "最近事件有沒有戴套",
+            "第二件事有使用保險套嗎"
+          ],
+          "reply": "十一月那次沒有使用保險套。",
+          "reveals": [
+            "d6_e2_condom"
+          ],
+          "source_event_id": "D6-E2",
+          "event_ref": {
+            "public_label": "11月25日跟男性伴侶發生肛交，我是被插入方，沒"
+          }
+        },
+        {
+          "id": "DEV-006-concentrated-response-07",
+          "target": "event1_role",
+          "intent_id": "event1_role",
+          "question_patterns": [
+            "較早那次你的角色是什麼？",
+            "九月那次你是什麼角色",
+            "較早事件的角色",
+            "第一件事你的角色"
+          ],
+          "reply": "九月那次我是插入方。",
+          "reveals": [
+            "d6_e1_role"
+          ],
+          "source_event_id": "D6-E1",
+          "event_ref": {
+            "public_label": "有一次跟女性伴侶的陰道性交，我是插入方，有"
+          }
+        },
+        {
+          "id": "DEV-006-concentrated-response-08",
+          "target": "event2_role",
+          "intent_id": "event2_role",
+          "question_patterns": [
+            "最近那次你的角色是什麼？",
+            "十一月那次你是什麼角色",
+            "最近事件的角色",
+            "第二件事你的角色"
+          ],
+          "reply": "十一月那次我是被插入方。",
+          "reveals": [
+            "d6_e2_role"
+          ],
+          "source_event_id": "D6-E2",
+          "event_ref": {
+            "public_label": "11月25日跟男性伴侶發生肛交，我是被插入方，沒"
+          }
+        }
+      ],
+      "spontaneous_events": []
+    },
+    "distributed": {
+      "variant_id": "DEV-006-distributed",
+      "variant_type": "distributed",
+      "opening": "我想來篩檢，因為最近跟伴侶有發生性行為。其實之前也有過另一段接觸。",
+      "opening_reveals": [
+        "d6_motive"
+      ],
+      "responses": [
+        {
+          "id": "DEV-006-distributed-response-01",
+          "target": "screening_history",
+          "intent_id": "screening_history",
+          "question_patterns": [
+            "以前做過 HIV 篩檢嗎？",
+            "以前有篩檢過嗎",
+            "之前驗過 HIV 嗎",
+            "這是第一次篩檢嗎",
+            "上次篩檢是什麼時候"
+          ],
+          "reply": "我以前有篩檢過，但不記得確切月份。",
+          "reveals": [
+            "d6_ever",
+            "d6_last"
+          ],
+          "source_event_id": null
+        },
+        {
+          "id": "DEV-006-distributed-response-02",
+          "target": "screening_motivation",
+          "intent_id": "screening_motivation",
+          "question_patterns": [
+            "這次為什麼想來篩檢？",
+            "為什麼來篩檢",
+            "這次來檢查的原因",
+            "什麼事情讓你想篩檢"
+          ],
+          "reply": "主要是因為11月25日那次接觸。",
+          "reveals": [
+            "d6_motive",
+            "d6_e2_date"
+          ],
+          "source_event_id": "D6-E2",
+          "event_ref": {
+            "public_label": "最近跟伴侶有發生性行為"
+          }
+        },
+        {
+          "id": "DEV-006-distributed-response-03",
+          "target": "earlier_event",
+          "intent_id": "earlier_event",
+          "question_patterns": [
+            "較早那次事件發生什麼事？",
+            "較早那次接觸",
+            "之前那次接觸",
+            "較早事件"
+          ],
+          "reply": "九月15日也有一次跟女性伴侶的陰道性交，我是插入方，有使用保險套。",
+          "reveals": [
+            "d6_e1_date",
+            "d6_e1_partner",
+            "d6_e1_method",
+            "d6_e1_role",
+            "d6_e1_condom"
+          ],
+          "source_event_id": "D6-E1",
+          "event_ref": {
+            "public_label": "之前也有過另一段接觸"
+          }
+        },
+        {
+          "id": "DEV-006-distributed-response-04",
+          "target": "recent_event",
+          "intent_id": "recent_event",
+          "question_patterns": [
+            "最近那次事件發生什麼事？",
+            "最近那次接觸",
+            "最近的事件",
+            "最近一次性接觸"
+          ],
+          "reply": "11月25日跟男性伴侶發生肛交，我是被插入方，沒有用保險套。",
+          "reveals": [
+            "d6_e2_date",
+            "d6_e2_partner",
+            "d6_e2_method",
+            "d6_e2_role",
+            "d6_e2_condom"
+          ],
+          "source_event_id": "D6-E2",
+          "event_ref": {
+            "public_label": "最近跟伴侶有發生性行為"
+          }
+        },
+        {
+          "id": "DEV-006-distributed-response-05",
+          "target": "event1_condom",
+          "intent_id": "event1_condom",
+          "question_patterns": [
+            "較早那次有使用保險套嗎？",
+            "九月那次有用保險套嗎",
+            "較早事件有沒有戴套",
+            "第一件事有使用保險套嗎"
+          ],
+          "reply": "九月那次有使用保險套。",
+          "reveals": [
+            "d6_e1_condom"
+          ],
+          "source_event_id": "D6-E1",
+          "event_ref": {
+            "public_label": "之前也有過另一段接觸"
+          }
+        },
+        {
+          "id": "DEV-006-distributed-response-06",
+          "target": "event2_condom",
+          "intent_id": "event2_condom",
+          "question_patterns": [
+            "最近那次有使用保險套嗎？",
+            "十一月那次有用保險套嗎",
+            "最近事件有沒有戴套",
+            "第二件事有使用保險套嗎"
+          ],
+          "reply": "十一月那次沒有使用保險套。",
+          "reveals": [
+            "d6_e2_condom"
+          ],
+          "source_event_id": "D6-E2",
+          "event_ref": {
+            "public_label": "最近跟伴侶有發生性行為"
+          }
+        },
+        {
+          "id": "DEV-006-distributed-response-07",
+          "target": "event1_role",
+          "intent_id": "event1_role",
+          "question_patterns": [
+            "較早那次你的角色是什麼？",
+            "九月那次你是什麼角色",
+            "較早事件的角色",
+            "第一件事你的角色"
+          ],
+          "reply": "九月那次我是插入方。",
+          "reveals": [
+            "d6_e1_role"
+          ],
+          "source_event_id": "D6-E1",
+          "event_ref": {
+            "public_label": "之前也有過另一段接觸"
+          }
+        },
+        {
+          "id": "DEV-006-distributed-response-08",
+          "target": "event2_role",
+          "intent_id": "event2_role",
+          "question_patterns": [
+            "最近那次你的角色是什麼？",
+            "十一月那次你是什麼角色",
+            "最近事件的角色",
+            "第二件事你的角色"
+          ],
+          "reply": "十一月那次我是被插入方。",
+          "reveals": [
+            "d6_e2_role"
+          ],
+          "source_event_id": "D6-E2",
+          "event_ref": {
+            "public_label": "最近跟伴侶有發生性行為"
+          }
+        }
+      ],
+      "spontaneous_events": []
+    }
+  },
+  "metadata_fact_map": {
+    "self_gender": "dev-006_gender"
+  }
+}

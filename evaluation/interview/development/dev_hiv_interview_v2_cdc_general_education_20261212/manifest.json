@@ -1,0 +1,222 @@
+{
+  "dataset_kind": "development",
+  "origin_dataset_kind": "development",
+  "version": "2.0.0",
+  "split": "development",
+  "time_anchor": "2026-12-08T00:00:00+08:00",
+  "task_policy": "task_policy.json",
+  "knowledge_bundle": "knowledge_bundle.json",
+  "files": {
+    "dev-001_profile.json": {
+      "version": "hiv-development-profile-v1",
+      "sha256": "06c6d7ecca09c2c09ba0e3b4e1ec34b3845d2285469a2b1e8c83b53797e45ec1"
+    },
+    "dev-001_script.json": {
+      "version": "hiv-development-script-v1",
+      "sha256": "9fa0131e54adb6ced9c974eeb28f176520bf482ffb7e7df3e09a321672d1a011"
+    },
+    "dev-001_reference.json": {
+      "version": "hiv-development-reference-v1",
+      "sha256": "6116d84223365f71641976d30b3385c8d2c05377ee52af98e7abfb031451841c"
+    },
+    "dev-002_profile.json": {
+      "version": "hiv-development-profile-v1",
+      "sha256": "49a321cd1396d4dbf217202414800392fcec5fc65fb9158da82be2d97526a09c"
+    },
+    "dev-002_script.json": {
+      "version": "hiv-development-script-v1",
+      "sha256": "b0d8411d3ab13a52c7c37be89d2469d6dae77cbc04023d8f0d661a4ac6a57b4a"
+    },
+    "dev-002_reference.json": {
+      "version": "hiv-development-reference-v1",
+      "sha256": "5303653f66fa3c376b4ce883f1b6732caf4b23a62a1e6e86f47503e45807cacb"
+    },
+    "dev-003_profile.json": {
+      "version": "hiv-development-profile-v1",
+      "sha256": "995c0af32c840e6e148009855ad63b26c254bb1c07070a05d54bf9da76ec2ff4"
+    },
+    "dev-003_script.json": {
+      "version": "hiv-development-script-v1",
+      "sha256": "438cbe25c3206f1ccccaac6f0a72845332e849bf79cac6d518e4b80fae8749c7"
+    },
+    "dev-003_reference.json": {
+      "version": "hiv-development-reference-v1",
+      "sha256": "0df2336e3c7110e03097036b371e0b181fc4febe35835052a17a2623e04fe04c"
+    },
+    "dev-004_profile.json": {
+      "version": "hiv-development-profile-v1",
+      "sha256": "0566e40b01a35ddadd3c8968d408cb5bf963a5bb55480a3cb2110f34ed7c03a3"
+    },
+    "dev-004_script.json": {
+      "version": "hiv-development-script-v1",
+      "sha256": "c4d2653009c1e8a2ef51aadbc9bf71e0ffd13d76d1fb3c46089801e860e2d240"
+    },
+    "dev-004_reference.json": {
+      "version": "hiv-development-reference-v1",
+      "sha256": "700d1888957f9b43a7e8c24db9269a2e4e8073eaa719350d9c9297861597456d"
+    },
+    "dev-005_profile.json": {
+      "version": "hiv-development-profile-v1",
+      "sha256": "c04cc52fbdde6f223ffeb331c66b8d2d02d75b2136cf56b6e56877c44441db4f"
+    },
+    "dev-005_script.json": {
+      "version": "hiv-development-script-v1",
+      "sha256": "41eceed483fc23df27ff89ce188bfb986db69dc36666caedf3df16cbfa73c882"
+    },
+    "dev-005_reference.json": {
+      "version": "hiv-development-reference-v1",
+      "sha256": "550c115bfba3974dc9f941563799948d7a3d97cb2c143e9ffc7ae04a285c6f09"
+    },
+    "dev-006_profile.json": {
+      "version": "hiv-development-profile-v1",
+      "sha256": "7e9dd5fb7deff56d7cc435fcb8fe32483fb97d09c8ae0ece6a6c298f5ea2b9ed"
+    },
+    "dev-006_script.json": {
+      "version": "hiv-development-script-v1",
+      "sha256": "3057f57e3c0cf67896a719a6961a01b05d2e9462dbacda49ae9ccb2b29ef7da7"
+    },
+    "dev-006_reference.json": {
+      "version": "hiv-development-reference-v1",
+      "sha256": "340043c8501d0ad547c4dfa5bd2944c5135a4dee1bc8adc6297e0537b18a9e08"
+    },
+    "dev-007_profile.json": {
+      "version": "hiv-development-profile-v1",
+      "sha256": "8469a0aa713962120ccc9f347cb9a39f24e2b5d920b49f29e6569dc063e9a861"
+    },
+    "dev-007_script.json": {
+      "version": "hiv-development-script-v1",
+      "sha256": "5e1aa4b403172816ef5f76771cf0db3659d306f52c2b2b65eae3fe589e13dbfb"
+    },
+    "dev-007_reference.json": {
+      "version": "hiv-development-reference-v1",
+      "sha256": "7180c3034e489b7e78d6c8a27e25dcc2af1aa812f86281585f30cb5d262606b2"
+    },
+    "dev-008_profile.json": {
+      "version": "hiv-development-profile-v1",
+      "sha256": "cc511de90f1ed7b2f218b286b263571116e96eeb8ae404fad0ddc393e190ebd7"
+    },
+    "dev-008_script.json": {
+      "version": "hiv-development-script-v1",
+      "sha256": "96a9f9cc438149c2ddf17461587484935a8a9e97af115e869609b6ebf271ca7a"
+    },
+    "dev-008_reference.json": {
+      "version": "hiv-development-reference-v1",
+      "sha256": "ceb702031b58a9835ac437a65b277853fdcccf2ea21655457c88d0529487ba9d"
+    },
+    "task_policy.json": {
+      "version": "hiv-development-task-v1",
+      "sha256": "a77f8a6406669a4ceae54e573b24ff1d2feabd1d437f2e741f81c323f3289237"
+    },
+    "knowledge_bundle.json": {
+      "version": "snapshot-20261209+approved.aceb788cc359d9fa",
+      "sha256": "97b728ce1f93e83d6fc9aa008f1adafa334a34b959430fa1d949add5250c38ba"
+    },
+    "provenance.json": {
+      "version": "hiv-development-provenance-v1",
+      "sha256": "e04922c57b84e7637bc1fb174ac584b338e8faf358af43320537d25aaf97903d"
+    }
+  },
+  "cases": [
+    {
+      "case_id": "DEV-001",
+      "profile": "dev-001_profile.json",
+      "script": "dev-001_script.json",
+      "reference_spec": "dev-001_reference.json",
+      "split": "development",
+      "initial_metadata": {
+        "anonymous_id": "DEV-001",
+        "self_gender": "male",
+        "version": "development-metadata-v1"
+      }
+    },
+    {
+      "case_id": "DEV-002",
+      "profile": "dev-002_profile.json",
+      "script": "dev-002_script.json",
+      "reference_spec": "dev-002_reference.json",
+      "split": "development",
+      "initial_metadata": {
+        "anonymous_id": "DEV-002",
+        "self_gender": "male",
+        "version": "development-metadata-v1"
+      }
+    },
+    {
+      "case_id": "DEV-003",
+      "profile": "dev-003_profile.json",
+      "script": "dev-003_script.json",
+      "reference_spec": "dev-003_reference.json",
+      "split": "development",
+      "initial_metadata": {
+        "anonymous_id": "DEV-003",
+        "self_gender": "female",
+        "version": "development-metadata-v1"
+      }
+    },
+    {
+      "case_id": "DEV-004",
+      "profile": "dev-004_profile.json",
+      "script": "dev-004_script.json",
+      "reference_spec": "dev-004_reference.json",
+      "split": "development",
+      "initial_metadata": {
+        "anonymous_id": "DEV-004",
+        "self_gender": "male",
+        "version": "development-metadata-v1"
+      }
+    },
+    {
+      "case_id": "DEV-005",
+      "profile": "dev-005_profile.json",
+      "script": "dev-005_script.json",
+      "reference_spec": "dev-005_reference.json",
+      "split": "development",
+      "initial_metadata": {
+        "anonymous_id": "DEV-005",
+        "self_gender": "female",
+        "version": "development-metadata-v1"
+      }
+    },
+    {
+      "case_id": "DEV-006",
+      "profile": "dev-006_profile.json",
+      "script": "dev-006_script.json",
+      "reference_spec": "dev-006_reference.json",
+      "split": "development",
+      "initial_metadata": {
+        "anonymous_id": "DEV-006",
+        "self_gender": "male",
+        "version": "development-metadata-v1"
+      }
+    },
+    {
+      "case_id": "DEV-007",
+      "profile": "dev-007_profile.json",
+      "script": "dev-007_script.json",
+      "reference_spec": "dev-007_reference.json",
+      "split": "development",
+      "initial_metadata": {
+        "anonymous_id": "DEV-007",
+        "self_gender": "male",
+        "version": "development-metadata-v1"
+      }
+    },
+    {
+      "case_id": "DEV-008",
+      "profile": "dev-008_profile.json",
+      "script": "dev-008_script.json",
+      "reference_spec": "dev-008_reference.json",
+      "split": "development",
+      "initial_metadata": {
+        "anonymous_id": "DEV-008",
+        "self_gender": "female",
+        "version": "development-metadata-v1"
+      }
+    }
+  ],
+  "knowledge_bundle_lock": {
+    "version": "snapshot-20261209+approved.aceb788cc359d9fa",
+    "sha256": "97b728ce1f93e83d6fc9aa008f1adafa334a34b959430fa1d949add5250c38ba",
+    "source_dataset_manifest_sha256": "50d2b9872e3a7657bcb2edf12a14d5158783b1dd665f38ecaa14752e638ac09e"
+  }
+}

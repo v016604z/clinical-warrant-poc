@@ -1,0 +1,3126 @@
+{
+  "basis": "public KB question/answer/text keyword matching only; not evidence sufficiency",
+  "cases": [
+    {
+      "additional_official_sources_needed": [
+        "非傳染"
+      ],
+      "case_id": "DEV-001",
+      "general_education_assessment": "not_assessed",
+      "matched_sources": [
+        {
+          "general_education_assessment": "not_assessed",
+          "matched_topics": [
+            "傳染"
+          ],
+          "needs_human_review": true,
+          "question": "請問感染愛滋病毒可能出現哪些症狀?",
+          "source_id": "tw_cdc_hiv_qa:133fa9ac67fde8c154a60f35280b3696d3f943a8494bb2a445e8cb152a89f837",
+          "source_record_id": "133fa9ac67fde8c154a60f35280b3696d3f943a8494bb2a445e8cb152a89f837",
+          "source_url": "https://www.cdc.gov.tw/Category/QAPage/fV5yD36S7dZuzHVcqFgQ-Q#heading5478"
+        },
+        {
+          "general_education_assessment": "not_assessed",
+          "matched_topics": [
+            "傳染"
+          ],
+          "needs_human_review": true,
+          "question": "請問摸過愛滋感染者用過的門把、桌子，會不會被感染愛滋？",
+          "source_id": "tw_cdc_hiv_qa:1957a6415f13a4baaafb04cebc3ac48639a2d4c0d4a9e700220a793cff2c810b",
+          "source_record_id": "1957a6415f13a4baaafb04cebc3ac48639a2d4c0d4a9e700220a793cff2c810b",
+          "source_url": "https://www.cdc.gov.tw/Category/QAPage/tN3OCfprezBUk9jVnWC8Yg#heading5502"
+        },
+        {
+          "general_education_assessment": "not_assessed",
+          "matched_topics": [
+            "傳染"
+          ],
+          "needs_human_review": true,
+          "question": "蚊子叮咬會感染愛滋病毒嗎？ 蚊子叮咬「愛滋感染者」後再來叮我，會傳染愛滋病？",
+          "source_id": "tw_cdc_hiv_qa:228259e4f4711f5f6dd50269fc8b9424739949c5416e188e44d19011b9dd256e",
+          "source_record_id": "228259e4f4711f5f6dd50269fc8b9424739949c5416e188e44d19011b9dd256e",
+          "source_url": "https://www.cdc.gov.tw/Category/QAPage/tN3OCfprezBUk9jVnWC8Yg#heading5500"
+        },
+        {
+          "general_education_assessment": "not_assessed",
+          "matched_topics": [
+            "傳染"
+          ],
+          "needs_human_review": true,
+          "question": "同性戀者、自慰者自己打手槍是否會感染愛滋病毒？",
+          "source_id": "tw_cdc_hiv_qa:246d1ce1544b8db7d2b78d58e9894cdec25ed26deaa59012676ea2cf4f64ae40",
+          "source_record_id": "246d1ce1544b8db7d2b78d58e9894cdec25ed26deaa59012676ea2cf4f64ae40",
+          "source_url": "https://www.cdc.gov.tw/Category/QAPage/tN3OCfprezBUk9jVnWC8Yg#heading5499"
+        },
+        {
+          "general_education_assessment": "not_assessed",
+          "matched_topics": [
+            "公共浴池"
+          ],
+          "needs_human_review": true,
+          "question": "游泳時倘若水中有愛滋病毒、皮膚又有傷口，是否會受感染？那在公共浴池洗澡呢？",
+          "source_id": "tw_cdc_hiv_qa:2b9a129189fb1c5c83827ebc6f6391976a3171eef3784bd249bff0f1663d4cfb",
+          "source_record_id": "2b9a129189fb1c5c83827ebc6f6391976a3171eef3784bd249bff0f1663d4cfb",
+          "source_url": "https://www.cdc.gov.tw/Category/QAPage/tN3OCfprezBUk9jVnWC8Yg#heading5506"
+        },
+        {
+          "general_education_assessment": "not_assessed",
+          "matched_topics": [
+            "傳染"
+          ],
+          "needs_human_review": true,
+          "question": "什麼是暴露愛滋病毒後預防性投藥?",
+          "source_id": "tw_cdc_hiv_qa:2e0740bf55ab93428d25ef8add3a310b80200bb156fa7edef9e5b185ebaf1f4e",
+          "source_record_id": "2e0740bf55ab93428d25ef8add3a310b80200bb156fa7edef9e5b185ebaf1f4e",
+          "source_url": "https://www.cdc.gov.tw/Category/QAPage/JQc1_rTZWlHX9-hw4U_4yg#heading5571"
+        },
+        {
+          "general_education_assessment": "not_assessed",
+          "matched_topics": [
+            "傳染"
+          ],
+          "needs_human_review": true,
+          "question": "有哪些醫療院所提供PrEP計畫的服務?",
+          "source_id": "tw_cdc_hiv_qa:3439919b04d45ec495f87b97dd835b983c9156673e02b103ed9d305e2bd562a5",
+          "source_record_id": "3439919b04d45ec495f87b97dd835b983c9156673e02b103ed9d305e2bd562a5",
+          "source_url": "https://www.cdc.gov.tw/Category/QAPage/pzjkJa4dgVjdk6emQjM-3g#heading5550"
+        },
+        {
+          "general_education_assessment": "not_assessed",
+          "matched_topics": [
+            "傳染"
+          ],
+          "needs_human_review": true,
+          "question": "請問什麼是愛滋病毒檢驗的空窗期？感染愛滋病毒後要多久才可以被檢驗出感染呢？",
+          "source_id": "tw_cdc_hiv_qa:392e637ad8cf2c2160fe307e915eb51aff8310ce808b0ad0addc3208a09a10fd",
+          "source_record_id": "392e637ad8cf2c2160fe307e915eb51aff8310ce808b0ad0addc3208a09a10fd",
+          "source_url": "https://www.cdc.gov.tw/Category/QAPage/My0uZvjAFs11NWjujWXvBg#heading5511"
+        },
+        {
+          "general_education_assessment": "not_assessed",
+          "matched_topics": [
+            "傳染"
+          ],
+          "needs_human_review": true,
+          "question": "拔牙、針灸、穿耳洞、做臉(臉部保養)會感染愛滋病毒嗎？",
+          "source_id": "tw_cdc_hiv_qa:39b560c6cda8e99a137d6f96dd5d279f87b538417ab16740838f88622a84fb35",
+          "source_record_id": "39b560c6cda8e99a137d6f96dd5d279f87b538417ab16740838f88622a84fb35",
+          "source_url": "https://www.cdc.gov.tw/Category/QAPage/YXJ9H8_nDgSuviJ6pA7_aA#heading5481"
+        },
+        {
+          "general_education_assessment": "not_assessed",
+          "matched_topics": [
+            "傳染"
+          ],
+          "needs_human_review": true,
+          "question": "看3D版電影要戴3D眼鏡，眼鏡上一場的人戴完直接讓下一場的客人戴，而且都沒清潔，請問這樣會有感染愛滋病風險嗎？",
+          "source_id": "tw_cdc_hiv_qa:4bc67cb5d935d2667060d4edc9a024fddc76525d8ca9bde7b2e1b11e350a1b69",
+          "source_record_id": "4bc67cb5d935d2667060d4edc9a024fddc76525d8ca9bde7b2e1b11e350a1b69",
+          "source_url": "https://www.cdc.gov.tw/Category/QAPage/tN3OCfprezBUk9jVnWC8Yg#heading5501"
+        },
+        {
+          "general_education_assessment": "not_assessed",
+          "matched_topics": [
+            "傳染"
+          ],
+          "needs_human_review": true,
+          "question": "當發生暴露愛滋病毒的血液或體液暴露後，接下來我該怎麼辦?",
+          "source_id": "tw_cdc_hiv_qa:53564d76d3b85ac781574f87cccfcab296ec8993a5b13b20ec9de1c456983950",
+          "source_record_id": "53564d76d3b85ac781574f87cccfcab296ec8993a5b13b20ec9de1c456983950",
+          "source_url": "https://www.cdc.gov.tw/Category/QAPage/JQc1_rTZWlHX9-hw4U_4yg#heading5568"
+        },
+        {
+          "general_education_assessment": "not_assessed",
+          "matched_topics": [
+            "傳染"
+          ],
+          "needs_human_review": true,
+          "question": "之前有發生愛滋感染者咬傷人的事件，請問被咬到會感染愛滋嗎？",
+          "source_id": "tw_cdc_hiv_qa:561f66a84c91d87416d6a9345bca57060dd279e543a5cf3c0a0ea8d4d49b3402",
+          "source_record_id": "561f66a84c91d87416d6a9345bca57060dd279e543a5cf3c0a0ea8d4d49b3402",
+          "source_url": "https://www.cdc.gov.tw/Category/QAPage/tN3OCfprezBUk9jVnWC8Yg#heading5503"
+        },
+        {
+          "general_education_assessment": "not_assessed",
+          "matched_topics": [
+            "傳染"
+          ],
+          "needs_human_review": true,
+          "question": "如果我打算服用PrEP藥物，可以到哪裡就診呢？",
+          "source_id": "tw_cdc_hiv_qa:5cf5708aa72024d9a0324780ccbe0cdc0df25629829992fb1697c1882f147dd5",
+          "source_record_id": "5cf5708aa72024d9a0324780ccbe0cdc0df25629829992fb1697c1882f147dd5",
+          "source_url": "https://www.cdc.gov.tw/Category/QAPage/PGwKHMNjHuzGO9hgvJKK4w#heading5535"
+        },
+        {
+          "general_education_assessment": "not_assessed",
+          "matched_topics": [
+            "傳染"
+          ],
+          "needs_human_review": true,
+          "question": "請問醫療院所使用的醫療器械會不會造成愛滋病毒傳染呢? 若接觸過愛滋感染者，需不需要提升滅菌消毒規格呢?",
+          "source_id": "tw_cdc_hiv_qa:5d669fc0e4fe0a7dc0e44981dd20094cbf4e2ac7878c49f56ec4870ee8217ce3",
+          "source_record_id": "5d669fc0e4fe0a7dc0e44981dd20094cbf4e2ac7878c49f56ec4870ee8217ce3",
+          "source_url": "https://www.cdc.gov.tw/Category/QAPage/tN3OCfprezBUk9jVnWC8Yg#heading5495"
+        },
+        {
+          "general_education_assessment": "not_assessed",
+          "matched_topics": [
+            "傳染"
+          ],
+          "needs_human_review": true,
+          "question": "請問藥癮愛滋感染者加入替代治療計畫後，接受美沙冬治療要付錢嗎？",
+          "source_id": "tw_cdc_hiv_qa:5da5042fa8a2a4433b5cba82a952b5c6daaa77d0245cac036ef05708a2eb94d8",
+          "source_record_id": "5da5042fa8a2a4433b5cba82a952b5c6daaa77d0245cac036ef05708a2eb94d8",
+          "source_url": "https://www.cdc.gov.tw/Category/QAPage/NmDr6gAiK-xPxaejvJ-Lqw#heading5523"
+        },
+        {
+          "general_education_assessment": "not_assessed",
+          "matched_topics": [
+            "傳染"
+          ],
+          "needs_human_review": true,
+          "question": "與感染者接吻或接觸到愛滋病感染者的唾液、眼淚或汗水，也會感染愛滋病？",
+          "source_id": "tw_cdc_hiv_qa:6a4c941771c4e4e64846914fd6dd553a55d4e4ca317d8b1df91e808b44ee38ed",
+          "source_record_id": "6a4c941771c4e4e64846914fd6dd553a55d4e4ca317d8b1df91e808b44ee38ed",
+          "source_url": "https://www.cdc.gov.tw/Category/QAPage/tN3OCfprezBUk9jVnWC8Yg#heading5504"
+        },
+        {
+          "general_education_assessment": "not_assessed",
+          "matched_topics": [
+            "傳染"
+          ],
+          "needs_human_review": true,
+          "question": "暴露愛滋病毒後，感染愛滋病毒的危險性為何?",
+          "source_id": "tw_cdc_hiv_qa:717789454a4e35636e34e2e606061f958a5f23a4df962cf21f434a78ae9e184c",
+          "source_record_id": "717789454a4e35636e34e2e606061f958a5f23a4df962cf21f434a78ae9e184c",
+          "source_url": "https://www.cdc.gov.tw/Category/QAPage/JQc1_rTZWlHX9-hw4U_4yg#heading5570"
+        },
+        {
+          "general_education_assessment": "not_assessed",
+          "matched_topics": [
+            "傳染"
+          ],
+          "needs_human_review": true,
+          "question": "如果我不符合PrEP計畫補助對象，但想服用PrEP藥物怎麼辦？",
+          "source_id": "tw_cdc_hiv_qa:71e9afffb95b83887c5b83676cbef49b03e75073efff9c9e8d16cef890664350",
+          "source_record_id": "71e9afffb95b83887c5b83676cbef49b03e75073efff9c9e8d16cef890664350",
+          "source_url": "https://www.cdc.gov.tw/Category/QAPage/pzjkJa4dgVjdk6emQjM-3g#heading5549"
+        },
+        {
+          "general_education_assessment": "not_assessed",
+          "matched_topics": [
+            "傳染"
+          ],
+          "needs_human_review": true,
+          "question": "與愛滋病患聊天，會不會被感染？",
+          "source_id": "tw_cdc_hiv_qa:76f858054012e21104c75e82264da5757947b329ad70a828782eca92790c884a",
+          "source_record_id": "76f858054012e21104c75e82264da5757947b329ad70a828782eca92790c884a",
+          "source_url": "https://www.cdc.gov.tw/Category/QAPage/tN3OCfprezBUk9jVnWC8Yg#heading5507"
+        },
+        {
+          "general_education_assessment": "not_assessed",
+          "matched_topics": [
+            "傳染"
+          ],
+          "needs_human_review": true,
+          "question": "為什麼孕婦需要做愛滋檢驗?",
+          "source_id": "tw_cdc_hiv_qa:7f553b5f6ac3a991b4175d701e19ef50a64610e0cf5adeceffc1cc35c56865ba",
+          "source_record_id": "7f553b5f6ac3a991b4175d701e19ef50a64610e0cf5adeceffc1cc35c56865ba",
+          "source_url": "https://www.cdc.gov.tw/Category/QAPage/qcdRrymODh9YF69ewsA5Qw#heading5522"
+        },
+        {
+          "general_education_assessment": "not_assessed",
+          "matched_topics": [
+            "傳染"
+          ],
+          "needs_human_review": true,
+          "question": "愛滋感染者若合併使用成癮性藥物，對於愛滋治療的影響?",
+          "source_id": "tw_cdc_hiv_qa:8086673f16ed735fcdd2bebeff92d619ee4fd0ae16515e03458aa0b8e43df38c",
+          "source_record_id": "8086673f16ed735fcdd2bebeff92d619ee4fd0ae16515e03458aa0b8e43df38c",
+          "source_url": "https://www.cdc.gov.tw/Category/QAPage/NmDr6gAiK-xPxaejvJ-Lqw#heading6301"
+        },
+        {
+          "general_education_assessment": "not_assessed",
+          "matched_topics": [
+            "傳染"
+          ],
+          "needs_human_review": true,
+          "question": "我如何得知我是否該去醫院進行暴露愛滋病毒後預防性投藥?",
+          "source_id": "tw_cdc_hiv_qa:85bff38b83c6ee7e71e894667cb78647d70a0915a412241180ea87819c1f7f85",
+          "source_record_id": "85bff38b83c6ee7e71e894667cb78647d70a0915a412241180ea87819c1f7f85",
+          "source_url": "https://www.cdc.gov.tw/Category/QAPage/JQc1_rTZWlHX9-hw4U_4yg#heading5569"
+        },
+        {
+          "general_education_assessment": "not_assessed",
+          "matched_topics": [
+            "傳染"
+          ],
+          "needs_human_review": true,
+          "question": "PrEP是否可以預防其他性病？",
+          "source_id": "tw_cdc_hiv_qa:8cc3a2ed095b8879bad71ae2fdc11b171cb579404118947a08bcc24a506fd043",
+          "source_record_id": "8cc3a2ed095b8879bad71ae2fdc11b171cb579404118947a08bcc24a506fd043",
+          "source_url": "https://www.cdc.gov.tw/Category/QAPage/PGwKHMNjHuzGO9hgvJKK4w#heading5543"
+        },
+        {
+          "general_education_assessment": "not_assessed",
+          "matched_topics": [
+            "傳染"
+          ],
+          "needs_human_review": true,
+          "question": "孕婦愛滋初步篩檢結果如果是陽性，該怎麼辦?",
+          "source_id": "tw_cdc_hiv_qa:920332a62589807f9f30d7a481de5c09d8c00faf4a4417704f22134344c9bc3d",
+          "source_record_id": "920332a62589807f9f30d7a481de5c09d8c00faf4a4417704f22134344c9bc3d",
+          "source_url": "https://www.cdc.gov.tw/Category/QAPage/qcdRrymODh9YF69ewsA5Qw#heading6176"
+        },
+        {
+          "general_education_assessment": "not_assessed",
+          "matched_topics": [
+            "傳染"
+          ],
+          "needs_human_review": true,
+          "question": "發現對方的手有明顯滲血，若摸到沾有對方血液之零錢、鈔票等物品會造成愛滋感染嗎？",
+          "source_id": "tw_cdc_hiv_qa:9b3113cb63a2048e97a675ea8f88d87c3916a151c8b491d8ebca17b0a8a84f63",
+          "source_record_id": "9b3113cb63a2048e97a675ea8f88d87c3916a151c8b491d8ebca17b0a8a84f63",
+          "source_url": "https://www.cdc.gov.tw/Category/QAPage/tN3OCfprezBUk9jVnWC8Yg#heading5505"
+        },
+        {
+          "general_education_assessment": "not_assessed",
+          "matched_topics": [
+            "傳染"
+          ],
+          "needs_human_review": true,
+          "question": "我最近做了愛滋檢驗，結果是陰性，而且性伴侶只有男友，在一起一年多，性行為都沒使用保險套，本身有吃避孕藥，最主要是用來調經期，另外也有避孕用途，請問跟男友都沒有感染愛滋，這樣我們發生性行為有可能感染愛滋嗎？",
+          "source_id": "tw_cdc_hiv_qa:9fe282f4ed97c227a72e8118ec4eefc99b378a91ed03f322294cc24a23705517",
+          "source_record_id": "9fe282f4ed97c227a72e8118ec4eefc99b378a91ed03f322294cc24a23705517",
+          "source_url": "https://www.cdc.gov.tw/Category/MPage/Y4wiJu8wKZ_zDKN5efu9KQ#headingOne83062"
+        },
+        {
+          "general_education_assessment": "not_assessed",
+          "matched_topics": [
+            "傳染"
+          ],
+          "needs_human_review": true,
+          "question": "正常人體遭多少數量之愛滋病毒入侵才會造成感染？",
+          "source_id": "tw_cdc_hiv_qa:a4397ab4c91823334b61506df93adc719bcb1cd6c325f5a1446fc6bf3799d9d3",
+          "source_record_id": "a4397ab4c91823334b61506df93adc719bcb1cd6c325f5a1446fc6bf3799d9d3",
+          "source_url": "https://www.cdc.gov.tw/Category/QAPage/SpEUrQI64Q_EV_DI8NsYTw#heading5474"
+        },
+        {
+          "general_education_assessment": "not_assessed",
+          "matched_topics": [
+            "傳染"
+          ],
+          "needs_human_review": true,
+          "question": "如果醫療院所工作人員、警察人員或消防人員於執行業務時不慎被針扎傷，是否可以直接抽取當事人的血液進行愛滋病毒檢查？如果經醫師評估需使用預防性投藥，如何申請費用給付？",
+          "source_id": "tw_cdc_hiv_qa:af94e318795cae491b5ad30f1d76161bfd4dd72e0c5eb239b29a43230167cad2",
+          "source_record_id": "af94e318795cae491b5ad30f1d76161bfd4dd72e0c5eb239b29a43230167cad2",
+          "source_url": "https://www.cdc.gov.tw/Category/QAPage/JQc1_rTZWlHX9-hw4U_4yg#heading5560"
+        },
+        {
+          "general_education_assessment": "not_assessed",
+          "matched_topics": [
+            "傳染"
+          ],
+          "needs_human_review": true,
+          "question": "請問與愛滋感染者共用馬桶、共用洗衣設備，會不會被感染愛滋？",
+          "source_id": "tw_cdc_hiv_qa:b22acb62e803950723d56d4aa8b3105abbe31f50753a66c088fe8972429aa0aa",
+          "source_record_id": "b22acb62e803950723d56d4aa8b3105abbe31f50753a66c088fe8972429aa0aa",
+          "source_url": "https://www.cdc.gov.tw/Category/QAPage/tN3OCfprezBUk9jVnWC8Yg#heading5508"
+        },
+        {
+          "general_education_assessment": "not_assessed",
+          "matched_topics": [
+            "傳染"
+          ],
+          "needs_human_review": true,
+          "question": "非感染者與愛滋病毒感染者發生未使用保險套之性行為，感染愛滋病毒之百分比為多少？",
+          "source_id": "tw_cdc_hiv_qa:be7e7e515478d3dd5ac3c2bd282647bee2225f7c1febff11a3b6239210f0cc21",
+          "source_record_id": "be7e7e515478d3dd5ac3c2bd282647bee2225f7c1febff11a3b6239210f0cc21",
+          "source_url": "https://www.cdc.gov.tw/Category/QAPage/YXJ9H8_nDgSuviJ6pA7_aA#heading5483"
+        },
+        {
+          "general_education_assessment": "not_assessed",
+          "matched_topics": [
+            "傳染"
+          ],
+          "needs_human_review": true,
+          "question": "我服用PrEP藥物就能百分之百預防感染愛滋病毒嗎？",
+          "source_id": "tw_cdc_hiv_qa:c4a774c2296298f5e2f7687aa32a2d9bcdbf4d36dc505adc81b4fe831a41abeb",
+          "source_record_id": "c4a774c2296298f5e2f7687aa32a2d9bcdbf4d36dc505adc81b4fe831a41abeb",
+          "source_url": "https://www.cdc.gov.tw/Category/QAPage/PGwKHMNjHuzGO9hgvJKK4w#heading5544"
+        },
+        {
+          "general_education_assessment": "not_assessed",
+          "matched_topics": [
+            "傳染"
+          ],
+          "needs_human_review": true,
+          "question": "公費PrEP計畫為什麼是補助愛滋感染者其未受感染的配偶(伴侶)及35歲(含)以下年輕族群？",
+          "source_id": "tw_cdc_hiv_qa:cb81eb1a750d7fdce183604720cd5b03f747e873da8bf9986c32410e85fc10c6",
+          "source_record_id": "cb81eb1a750d7fdce183604720cd5b03f747e873da8bf9986c32410e85fc10c6",
+          "source_url": "https://www.cdc.gov.tw/Category/QAPage/pzjkJa4dgVjdk6emQjM-3g#heading5551"
+        },
+        {
+          "general_education_assessment": "not_assessed",
+          "matched_topics": [
+            "傳染"
+          ],
+          "needs_human_review": true,
+          "question": "感染愛滋病毒的奶媽是否會傳染給托養的小孩？",
+          "source_id": "tw_cdc_hiv_qa:cc8cbeb868a42606ca6f060099d259e7f8da3af959a0d94e997f0dba608bd7ef",
+          "source_record_id": "cc8cbeb868a42606ca6f060099d259e7f8da3af959a0d94e997f0dba608bd7ef",
+          "source_url": "https://www.cdc.gov.tw/Category/QAPage/YXJ9H8_nDgSuviJ6pA7_aA#heading5482"
+        },
+        {
+          "general_education_assessment": "not_assessed",
+          "matched_topics": [
+            "傳染"
+          ],
+          "needs_human_review": true,
+          "question": "若要服用暴露愛滋病毒後預防性藥物，去醫院要掛哪一科?",
+          "source_id": "tw_cdc_hiv_qa:d74fbc0766b987547108d83aef4ac858bfc61f4dba9535f95bfb79445ab5dfb3",
+          "source_record_id": "d74fbc0766b987547108d83aef4ac858bfc61f4dba9535f95bfb79445ab5dfb3",
+          "source_url": "https://www.cdc.gov.tw/Category/QAPage/JQc1_rTZWlHX9-hw4U_4yg#heading5561"
+        },
+        {
+          "general_education_assessment": "not_assessed",
+          "matched_topics": [
+            "傳染"
+          ],
+          "needs_human_review": true,
+          "question": "愛滋病毒的傳染途徑？",
+          "source_id": "tw_cdc_hiv_qa:d97fd885ff730045f8503db2043b52812bbfba7a5116221f437bbbe74aa8ad76",
+          "source_record_id": "d97fd885ff730045f8503db2043b52812bbfba7a5116221f437bbbe74aa8ad76",
+          "source_url": "https://www.cdc.gov.tw/Category/QAPage/YXJ9H8_nDgSuviJ6pA7_aA#heading5480"
+        },
+        {
+          "general_education_assessment": "not_assessed",
+          "matched_topics": [
+            "傳染"
+          ],
+          "needs_human_review": true,
+          "question": "已感染愛滋病毒的孕婦，應選擇剖腹產還是自然產呢？",
+          "source_id": "tw_cdc_hiv_qa:de56b0848fdf3790272f61e960ddda47d78f3f365caffe348f64d47fb5af8575",
+          "source_record_id": "de56b0848fdf3790272f61e960ddda47d78f3f365caffe348f64d47fb5af8575",
+          "source_url": "https://www.cdc.gov.tw/Category/QAPage/qcdRrymODh9YF69ewsA5Qw#heading5513"
+        },
+        {
+          "general_education_assessment": "not_assessed",
+          "matched_topics": [
+            "傳染"
+          ],
+          "needs_human_review": true,
+          "question": "臺灣地區有多少愛滋病毒感染者？",
+          "source_id": "tw_cdc_hiv_qa:e55b24c7f0775c32f7a91f8876a23bc402b86179b657066825fdd13974a4acc8",
+          "source_record_id": "e55b24c7f0775c32f7a91f8876a23bc402b86179b657066825fdd13974a4acc8",
+          "source_url": "https://www.cdc.gov.tw/Category/QAPage/SpEUrQI64Q_EV_DI8NsYTw#heading5472"
+        },
+        {
+          "general_education_assessment": "not_assessed",
+          "matched_topics": [
+            "傳染"
+          ],
+          "needs_human_review": true,
+          "question": "PrEP計畫內容為何？",
+          "source_id": "tw_cdc_hiv_qa:e68c4653b7cba70a989c36435ca1c022d1361a9cd61a198e2b5abd06a21cfdce",
+          "source_record_id": "e68c4653b7cba70a989c36435ca1c022d1361a9cd61a198e2b5abd06a21cfdce",
+          "source_url": "https://www.cdc.gov.tw/Category/QAPage/pzjkJa4dgVjdk6emQjM-3g#heading5557"
+        },
+        {
+          "general_education_assessment": "not_assessed",
+          "matched_topics": [
+            "傳染"
+          ],
+          "needs_human_review": true,
+          "question": "若我在公共場所被丟棄針頭扎傷，我該怎麼辦?",
+          "source_id": "tw_cdc_hiv_qa:ea44d4694e3b826c2991d80849554bd0ef1ca348c8f0f04918ae3b029b5d9ead",
+          "source_record_id": "ea44d4694e3b826c2991d80849554bd0ef1ca348c8f0f04918ae3b029b5d9ead",
+          "source_url": "https://www.cdc.gov.tw/Category/QAPage/JQc1_rTZWlHX9-hw4U_4yg#heading5566"
+        }
+      ],
+      "requires_manual_review": [
+        "tw_cdc_hiv_qa:133fa9ac67fde8c154a60f35280b3696d3f943a8494bb2a445e8cb152a89f837",
+        "tw_cdc_hiv_qa:1957a6415f13a4baaafb04cebc3ac48639a2d4c0d4a9e700220a793cff2c810b",
+        "tw_cdc_hiv_qa:228259e4f4711f5f6dd50269fc8b9424739949c5416e188e44d19011b9dd256e",
+        "tw_cdc_hiv_qa:246d1ce1544b8db7d2b78d58e9894cdec25ed26deaa59012676ea2cf4f64ae40",
+        "tw_cdc_hiv_qa:2b9a129189fb1c5c83827ebc6f6391976a3171eef3784bd249bff0f1663d4cfb",
+        "tw_cdc_hiv_qa:2e0740bf55ab93428d25ef8add3a310b80200bb156fa7edef9e5b185ebaf1f4e",
+        "tw_cdc_hiv_qa:3439919b04d45ec495f87b97dd835b983c9156673e02b103ed9d305e2bd562a5",
+        "tw_cdc_hiv_qa:392e637ad8cf2c2160fe307e915eb51aff8310ce808b0ad0addc3208a09a10fd",
+        "tw_cdc_hiv_qa:39b560c6cda8e99a137d6f96dd5d279f87b538417ab16740838f88622a84fb35",
+        "tw_cdc_hiv_qa:4bc67cb5d935d2667060d4edc9a024fddc76525d8ca9bde7b2e1b11e350a1b69",
+        "tw_cdc_hiv_qa:53564d76d3b85ac781574f87cccfcab296ec8993a5b13b20ec9de1c456983950",
+        "tw_cdc_hiv_qa:561f66a84c91d87416d6a9345bca57060dd279e543a5cf3c0a0ea8d4d49b3402",
+        "tw_cdc_hiv_qa:5cf5708aa72024d9a0324780ccbe0cdc0df25629829992fb1697c1882f147dd5",
+        "tw_cdc_hiv_qa:5d669fc0e4fe0a7dc0e44981dd20094cbf4e2ac7878c49f56ec4870ee8217ce3",
+        "tw_cdc_hiv_qa:5da5042fa8a2a4433b5cba82a952b5c6daaa77d0245cac036ef05708a2eb94d8",
+        "tw_cdc_hiv_qa:6a4c941771c4e4e64846914fd6dd553a55d4e4ca317d8b1df91e808b44ee38ed",
+        "tw_cdc_hiv_qa:717789454a4e35636e34e2e606061f958a5f23a4df962cf21f434a78ae9e184c",
+        "tw_cdc_hiv_qa:71e9afffb95b83887c5b83676cbef49b03e75073efff9c9e8d16cef890664350",
+        "tw_cdc_hiv_qa:76f858054012e21104c75e82264da5757947b329ad70a828782eca92790c884a",
+        "tw_cdc_hiv_qa:7f553b5f6ac3a991b4175d701e19ef50a64610e0cf5adeceffc1cc35c56865ba",
+        "tw_cdc_hiv_qa:8086673f16ed735fcdd2bebeff92d619ee4fd0ae16515e03458aa0b8e43df38c",
+        "tw_cdc_hiv_qa:85bff38b83c6ee7e71e894667cb78647d70a0915a412241180ea87819c1f7f85",
+        "tw_cdc_hiv_qa:8cc3a2ed095b8879bad71ae2fdc11b171cb579404118947a08bcc24a506fd043",
+        "tw_cdc_hiv_qa:920332a62589807f9f30d7a481de5c09d8c00faf4a4417704f22134344c9bc3d",
+        "tw_cdc_hiv_qa:9b3113cb63a2048e97a675ea8f88d87c3916a151c8b491d8ebca17b0a8a84f63",
+        "tw_cdc_hiv_qa:9fe282f4ed97c227a72e8118ec4eefc99b378a91ed03f322294cc24a23705517",
+        "tw_cdc_hiv_qa:a4397ab4c91823334b61506df93adc719bcb1cd6c325f5a1446fc6bf3799d9d3",
+        "tw_cdc_hiv_qa:af94e318795cae491b5ad30f1d76161bfd4dd72e0c5eb239b29a43230167cad2",
+        "tw_cdc_hiv_qa:b22acb62e803950723d56d4aa8b3105abbe31f50753a66c088fe8972429aa0aa",
+        "tw_cdc_hiv_qa:be7e7e515478d3dd5ac3c2bd282647bee2225f7c1febff11a3b6239210f0cc21",
+        "tw_cdc_hiv_qa:c4a774c2296298f5e2f7687aa32a2d9bcdbf4d36dc505adc81b4fe831a41abeb",
+        "tw_cdc_hiv_qa:cb81eb1a750d7fdce183604720cd5b03f747e873da8bf9986c32410e85fc10c6",
+        "tw_cdc_hiv_qa:cc8cbeb868a42606ca6f060099d259e7f8da3af959a0d94e997f0dba608bd7ef",
+        "tw_cdc_hiv_qa:d74fbc0766b987547108d83aef4ac858bfc61f4dba9535f95bfb79445ab5dfb3",
+        "tw_cdc_hiv_qa:d97fd885ff730045f8503db2043b52812bbfba7a5116221f437bbbe74aa8ad76",
+        "tw_cdc_hiv_qa:de56b0848fdf3790272f61e960ddda47d78f3f365caffe348f64d47fb5af8575",
+        "tw_cdc_hiv_qa:e55b24c7f0775c32f7a91f8876a23bc402b86179b657066825fdd13974a4acc8",
+        "tw_cdc_hiv_qa:e68c4653b7cba70a989c36435ca1c022d1361a9cd61a198e2b5abd06a21cfdce",
+        "tw_cdc_hiv_qa:ea44d4694e3b826c2991d80849554bd0ef1ca348c8f0f04918ae3b029b5d9ead"
+      ],
+      "source_ids": [
+        "tw_cdc_hiv_qa:133fa9ac67fde8c154a60f35280b3696d3f943a8494bb2a445e8cb152a89f837",
+        "tw_cdc_hiv_qa:1957a6415f13a4baaafb04cebc3ac48639a2d4c0d4a9e700220a793cff2c810b",
+        "tw_cdc_hiv_qa:228259e4f4711f5f6dd50269fc8b9424739949c5416e188e44d19011b9dd256e",
+        "tw_cdc_hiv_qa:246d1ce1544b8db7d2b78d58e9894cdec25ed26deaa59012676ea2cf4f64ae40",
+        "tw_cdc_hiv_qa:2b9a129189fb1c5c83827ebc6f6391976a3171eef3784bd249bff0f1663d4cfb",
+        "tw_cdc_hiv_qa:2e0740bf55ab93428d25ef8add3a310b80200bb156fa7edef9e5b185ebaf1f4e",
+        "tw_cdc_hiv_qa:3439919b04d45ec495f87b97dd835b983c9156673e02b103ed9d305e2bd562a5",
+        "tw_cdc_hiv_qa:392e637ad8cf2c2160fe307e915eb51aff8310ce808b0ad0addc3208a09a10fd",
+        "tw_cdc_hiv_qa:39b560c6cda8e99a137d6f96dd5d279f87b538417ab16740838f88622a84fb35",
+        "tw_cdc_hiv_qa:4bc67cb5d935d2667060d4edc9a024fddc76525d8ca9bde7b2e1b11e350a1b69",
+        "tw_cdc_hiv_qa:53564d76d3b85ac781574f87cccfcab296ec8993a5b13b20ec9de1c456983950",
+        "tw_cdc_hiv_qa:561f66a84c91d87416d6a9345bca57060dd279e543a5cf3c0a0ea8d4d49b3402",
+        "tw_cdc_hiv_qa:5cf5708aa72024d9a0324780ccbe0cdc0df25629829992fb1697c1882f147dd5",
+        "tw_cdc_hiv_qa:5d669fc0e4fe0a7dc0e44981dd20094cbf4e2ac7878c49f56ec4870ee8217ce3",
+        "tw_cdc_hiv_qa:5da5042fa8a2a4433b5cba82a952b5c6daaa77d0245cac036ef05708a2eb94d8",
+        "tw_cdc_hiv_qa:6a4c941771c4e4e64846914fd6dd553a55d4e4ca317d8b1df91e808b44ee38ed",
+        "tw_cdc_hiv_qa:717789454a4e35636e34e2e606061f958a5f23a4df962cf21f434a78ae9e184c",
+        "tw_cdc_hiv_qa:71e9afffb95b83887c5b83676cbef49b03e75073efff9c9e8d16cef890664350",
+        "tw_cdc_hiv_qa:76f858054012e21104c75e82264da5757947b329ad70a828782eca92790c884a",
+        "tw_cdc_hiv_qa:7f553b5f6ac3a991b4175d701e19ef50a64610e0cf5adeceffc1cc35c56865ba",
+        "tw_cdc_hiv_qa:8086673f16ed735fcdd2bebeff92d619ee4fd0ae16515e03458aa0b8e43df38c",
+        "tw_cdc_hiv_qa:85bff38b83c6ee7e71e894667cb78647d70a0915a412241180ea87819c1f7f85",
+        "tw_cdc_hiv_qa:8cc3a2ed095b8879bad71ae2fdc11b171cb579404118947a08bcc24a506fd043",
+        "tw_cdc_hiv_qa:920332a62589807f9f30d7a481de5c09d8c00faf4a4417704f22134344c9bc3d",
+        "tw_cdc_hiv_qa:9b3113cb63a2048e97a675ea8f88d87c3916a151c8b491d8ebca17b0a8a84f63",
+        "tw_cdc_hiv_qa:9fe282f4ed97c227a72e8118ec4eefc99b378a91ed03f322294cc24a23705517",
+        "tw_cdc_hiv_qa:a4397ab4c91823334b61506df93adc719bcb1cd6c325f5a1446fc6bf3799d9d3",
+        "tw_cdc_hiv_qa:af94e318795cae491b5ad30f1d76161bfd4dd72e0c5eb239b29a43230167cad2",
+        "tw_cdc_hiv_qa:b22acb62e803950723d56d4aa8b3105abbe31f50753a66c088fe8972429aa0aa",
+        "tw_cdc_hiv_qa:be7e7e515478d3dd5ac3c2bd282647bee2225f7c1febff11a3b6239210f0cc21",
+        "tw_cdc_hiv_qa:c4a774c2296298f5e2f7687aa32a2d9bcdbf4d36dc505adc81b4fe831a41abeb",
+        "tw_cdc_hiv_qa:cb81eb1a750d7fdce183604720cd5b03f747e873da8bf9986c32410e85fc10c6",
+        "tw_cdc_hiv_qa:cc8cbeb868a42606ca6f060099d259e7f8da3af959a0d94e997f0dba608bd7ef",
+        "tw_cdc_hiv_qa:d74fbc0766b987547108d83aef4ac858bfc61f4dba9535f95bfb79445ab5dfb3",
+        "tw_cdc_hiv_qa:d97fd885ff730045f8503db2043b52812bbfba7a5116221f437bbbe74aa8ad76",
+        "tw_cdc_hiv_qa:de56b0848fdf3790272f61e960ddda47d78f3f365caffe348f64d47fb5af8575",
+        "tw_cdc_hiv_qa:e55b24c7f0775c32f7a91f8876a23bc402b86179b657066825fdd13974a4acc8",
+        "tw_cdc_hiv_qa:e68c4653b7cba70a989c36435ca1c022d1361a9cd61a198e2b5abd06a21cfdce",
+        "tw_cdc_hiv_qa:ea44d4694e3b826c2991d80849554bd0ef1ca348c8f0f04918ae3b029b5d9ead"
+      ],
+      "unmatched_search_topics": [
+        "非傳染"
+      ]
+    },
+    {
+      "additional_official_sources_needed": [
+        "檢驗方式"
+      ],
+      "case_id": "DEV-002",
+      "general_education_assessment": "not_assessed",
+      "matched_sources": [
+        {
+          "general_education_assessment": "not_assessed",
+          "matched_topics": [
+            "空窗期"
+          ],
+          "needs_human_review": true,
+          "question": "我從網路上得知捐血中心每年都會檢驗出帶有愛滋病毒的血袋，而且過去曾經發生血友病患因為輸血感染愛滋病毒的案例，如果未來我因為開刀輸血，會不會感染到愛滋病?",
+          "source_id": "tw_cdc_hiv_qa:062a23bc9fc337ecda7f67ead1e73e6f33e02bd04737eb5975dce965a2471de9",
+          "source_record_id": "062a23bc9fc337ecda7f67ead1e73e6f33e02bd04737eb5975dce965a2471de9",
+          "source_url": "https://www.cdc.gov.tw/Category/QAPage/YXJ9H8_nDgSuviJ6pA7_aA#heading5493"
+        },
+        {
+          "general_education_assessment": "not_assessed",
+          "matched_topics": [
+            "空窗期"
+          ],
+          "needs_human_review": true,
+          "question": "在空窗期後去醫事機構檢驗，檢驗的結果到底是不是具可靠性呢？還是說我得一直追蹤到一年，然後都沒有任何不當行為才能擺脫這個惡夢？一般的檢驗準確度高嗎？",
+          "source_id": "tw_cdc_hiv_qa:086eb6c820b6a76db4fb74b701dc8fa471935ca8d44afa94c71b73e1614546dc",
+          "source_record_id": "086eb6c820b6a76db4fb74b701dc8fa471935ca8d44afa94c71b73e1614546dc",
+          "source_url": "https://www.cdc.gov.tw/Category/QAPage/My0uZvjAFs11NWjujWXvBg#heading5509"
+        },
+        {
+          "general_education_assessment": "not_assessed",
+          "matched_topics": [
+            "篩檢"
+          ],
+          "needs_human_review": true,
+          "question": "懷疑自己可能感染到愛滋病，聽說有免費匿名篩檢的管道，請問要去哪裡進行檢驗呢？",
+          "source_id": "tw_cdc_hiv_qa:0be1164d688223c74abd6b0b0da34eb8e4a7f70df4f8f81d8f6a5d86a9be7b0a",
+          "source_record_id": "0be1164d688223c74abd6b0b0da34eb8e4a7f70df4f8f81d8f6a5d86a9be7b0a",
+          "source_url": "https://www.cdc.gov.tw/Category/MPage/Y4wiJu8wKZ_zDKN5efu9KQ#headingOne83067"
+        },
+        {
+          "general_education_assessment": "not_assessed",
+          "matched_topics": [
+            "篩檢"
+          ],
+          "needs_human_review": true,
+          "question": "請問可以到哪裡做愛滋檢驗？",
+          "source_id": "tw_cdc_hiv_qa:1e8b0a37c624e6b5df3779aa0e9f313caf165b89dcf2718132d82332e2e8ce17",
+          "source_record_id": "1e8b0a37c624e6b5df3779aa0e9f313caf165b89dcf2718132d82332e2e8ce17",
+          "source_url": "https://www.cdc.gov.tw/Category/MPage/Y4wiJu8wKZ_zDKN5efu9KQ#headingOne83068"
+        },
+        {
+          "general_education_assessment": "not_assessed",
+          "matched_topics": [
+            "篩檢"
+          ],
+          "needs_human_review": true,
+          "question": "我最近有使用注射藥品/藥愛(chemsex)，有點害怕感染愛滋，請問可以到哪裡檢驗呢？",
+          "source_id": "tw_cdc_hiv_qa:2c20fa381701b7e6f8235e8588a10cbf386299ef73b1bec6d39476d742c9d19a",
+          "source_record_id": "2c20fa381701b7e6f8235e8588a10cbf386299ef73b1bec6d39476d742c9d19a",
+          "source_url": "https://www.cdc.gov.tw/Category/MPage/Y4wiJu8wKZ_zDKN5efu9KQ#headingOne83061"
+        },
+        {
+          "general_education_assessment": "not_assessed",
+          "matched_topics": [
+            "空窗期"
+          ],
+          "needs_human_review": true,
+          "question": "RT-PCR要幾天可以驗得出來是否有愛滋感染？RT-PCR檢驗陰性是否就可以不用擔心？到醫療院所檢驗的結果是不是可以相信？吃藥是否會影響檢驗結果？",
+          "source_id": "tw_cdc_hiv_qa:33ab12206f5f58e25e06b2dba58f5f726de1e977d67ae8c20a508ad672656815",
+          "source_record_id": "33ab12206f5f58e25e06b2dba58f5f726de1e977d67ae8c20a508ad672656815",
+          "source_url": "https://www.cdc.gov.tw/Category/MPage/Y4wiJu8wKZ_zDKN5efu9KQ#headingOne83064"
+        },
+        {
+          "general_education_assessment": "not_assessed",
+          "matched_topics": [
+            "空窗期"
+          ],
+          "needs_human_review": true,
+          "question": "請問什麼是愛滋病毒檢驗的空窗期？感染愛滋病毒後要多久才可以被檢驗出感染呢？",
+          "source_id": "tw_cdc_hiv_qa:392e637ad8cf2c2160fe307e915eb51aff8310ce808b0ad0addc3208a09a10fd",
+          "source_record_id": "392e637ad8cf2c2160fe307e915eb51aff8310ce808b0ad0addc3208a09a10fd",
+          "source_url": "https://www.cdc.gov.tw/Category/QAPage/My0uZvjAFs11NWjujWXvBg#heading5511"
+        },
+        {
+          "general_education_assessment": "not_assessed",
+          "matched_topics": [
+            "篩檢"
+          ],
+          "needs_human_review": true,
+          "question": "PrEP政策的推動，有經過評估？",
+          "source_id": "tw_cdc_hiv_qa:40be4c237f5981b4623a34456d90fcca2abab78b6c89f7504a9ad8fea6e3cfbc",
+          "source_record_id": "40be4c237f5981b4623a34456d90fcca2abab78b6c89f7504a9ad8fea6e3cfbc",
+          "source_url": "https://www.cdc.gov.tw/Category/QAPage/pzjkJa4dgVjdk6emQjM-3g#heading5559"
+        },
+        {
+          "general_education_assessment": "not_assessed",
+          "matched_topics": [
+            "篩檢"
+          ],
+          "needs_human_review": true,
+          "question": "請問曾與性工作者或是陌生人發生性行為(例如：一夜情)，愛滋檢驗結果為陰性，之後皆與固定且熟悉的性伴侶交往，若曾發生不安全性行為，也做定期檢驗嗎？",
+          "source_id": "tw_cdc_hiv_qa:546dbe808ca2149b8439ec004dfcd138488ac9d1681ec0913b2df0aad658da45",
+          "source_record_id": "546dbe808ca2149b8439ec004dfcd138488ac9d1681ec0913b2df0aad658da45",
+          "source_url": "https://www.cdc.gov.tw/Category/MPage/Y4wiJu8wKZ_zDKN5efu9KQ#headingOne83063"
+        },
+        {
+          "general_education_assessment": "not_assessed",
+          "matched_topics": [
+            "篩檢"
+          ],
+          "needs_human_review": true,
+          "question": "請問藥癮愛滋感染者加入替代治療計畫後，接受美沙冬治療要付錢嗎？",
+          "source_id": "tw_cdc_hiv_qa:5da5042fa8a2a4433b5cba82a952b5c6daaa77d0245cac036ef05708a2eb94d8",
+          "source_record_id": "5da5042fa8a2a4433b5cba82a952b5c6daaa77d0245cac036ef05708a2eb94d8",
+          "source_url": "https://www.cdc.gov.tw/Category/QAPage/NmDr6gAiK-xPxaejvJ-Lqw#heading5523"
+        },
+        {
+          "general_education_assessment": "not_assessed",
+          "matched_topics": [
+            "篩檢"
+          ],
+          "needs_human_review": true,
+          "question": "愛滋匿名篩檢真的是匿名而且是免費嗎？",
+          "source_id": "tw_cdc_hiv_qa:8203e7f87543b4a63197fbd1b786f92d9e970fdecbdaa22499998e7752a32301",
+          "source_record_id": "8203e7f87543b4a63197fbd1b786f92d9e970fdecbdaa22499998e7752a32301",
+          "source_url": "https://www.cdc.gov.tw/Category/MPage/Y4wiJu8wKZ_zDKN5efu9KQ#headingOne83066"
+        },
+        {
+          "general_education_assessment": "not_assessed",
+          "matched_topics": [
+            "篩檢"
+          ],
+          "needs_human_review": true,
+          "question": "PrEP是否可以預防其他性病？",
+          "source_id": "tw_cdc_hiv_qa:8cc3a2ed095b8879bad71ae2fdc11b171cb579404118947a08bcc24a506fd043",
+          "source_record_id": "8cc3a2ed095b8879bad71ae2fdc11b171cb579404118947a08bcc24a506fd043",
+          "source_url": "https://www.cdc.gov.tw/Category/QAPage/PGwKHMNjHuzGO9hgvJKK4w#heading5543"
+        },
+        {
+          "general_education_assessment": "not_assessed",
+          "matched_topics": [
+            "篩檢"
+          ],
+          "needs_human_review": true,
+          "question": "孕婦愛滋初步篩檢結果如果是陽性，該怎麼辦?",
+          "source_id": "tw_cdc_hiv_qa:920332a62589807f9f30d7a481de5c09d8c00faf4a4417704f22134344c9bc3d",
+          "source_record_id": "920332a62589807f9f30d7a481de5c09d8c00faf4a4417704f22134344c9bc3d",
+          "source_url": "https://www.cdc.gov.tw/Category/QAPage/qcdRrymODh9YF69ewsA5Qw#heading6176"
+        },
+        {
+          "general_education_assessment": "not_assessed",
+          "matched_topics": [
+            "篩檢"
+          ],
+          "needs_human_review": true,
+          "question": "如何避免母子垂直感染的發生，政府提供哪些服務或措施？",
+          "source_id": "tw_cdc_hiv_qa:9c7ca2989bd3cf71f5f76ae6fc56aa053f758796a3ea13f29c37c49da727c615",
+          "source_record_id": "9c7ca2989bd3cf71f5f76ae6fc56aa053f758796a3ea13f29c37c49da727c615",
+          "source_url": "https://www.cdc.gov.tw/Category/QAPage/qcdRrymODh9YF69ewsA5Qw#heading5518"
+        },
+        {
+          "general_education_assessment": "not_assessed",
+          "matched_topics": [
+            "篩檢",
+            "空窗期"
+          ],
+          "needs_human_review": true,
+          "question": "我最近做了愛滋檢驗，結果是陰性，而且性伴侶只有男友，在一起一年多，性行為都沒使用保險套，本身有吃避孕藥，最主要是用來調經期，另外也有避孕用途，請問跟男友都沒有感染愛滋，這樣我們發生性行為有可能感染愛滋嗎？",
+          "source_id": "tw_cdc_hiv_qa:9fe282f4ed97c227a72e8118ec4eefc99b378a91ed03f322294cc24a23705517",
+          "source_record_id": "9fe282f4ed97c227a72e8118ec4eefc99b378a91ed03f322294cc24a23705517",
+          "source_url": "https://www.cdc.gov.tw/Category/MPage/Y4wiJu8wKZ_zDKN5efu9KQ#headingOne83062"
+        },
+        {
+          "general_education_assessment": "not_assessed",
+          "matched_topics": [
+            "篩檢"
+          ],
+          "needs_human_review": true,
+          "question": "哪些人需要做愛滋病毒檢驗？",
+          "source_id": "tw_cdc_hiv_qa:f18f418e76fa43ea441ecb3cda0fd7fbf889a80698c3baf7bf9b2a5e15ebddbe",
+          "source_record_id": "f18f418e76fa43ea441ecb3cda0fd7fbf889a80698c3baf7bf9b2a5e15ebddbe",
+          "source_url": "https://www.cdc.gov.tw/Category/MPage/Y4wiJu8wKZ_zDKN5efu9KQ#headingOne83069"
+        },
+        {
+          "general_education_assessment": "not_assessed",
+          "matched_topics": [
+            "篩檢"
+          ],
+          "needs_human_review": true,
+          "question": "請問要如何領取在家愛滋自我篩檢試劑？",
+          "source_id": "tw_cdc_hiv_qa:f650fadb898cfc48a3f40d296aef8ce46f8db04c290a178160d6fbc9388f0b68",
+          "source_record_id": "f650fadb898cfc48a3f40d296aef8ce46f8db04c290a178160d6fbc9388f0b68",
+          "source_url": "https://www.cdc.gov.tw/Category/MPage/Y4wiJu8wKZ_zDKN5efu9KQ#headingOne83065"
+        }
+      ],
+      "requires_manual_review": [
+        "tw_cdc_hiv_qa:062a23bc9fc337ecda7f67ead1e73e6f33e02bd04737eb5975dce965a2471de9",
+        "tw_cdc_hiv_qa:086eb6c820b6a76db4fb74b701dc8fa471935ca8d44afa94c71b73e1614546dc",
+        "tw_cdc_hiv_qa:0be1164d688223c74abd6b0b0da34eb8e4a7f70df4f8f81d8f6a5d86a9be7b0a",
+        "tw_cdc_hiv_qa:1e8b0a37c624e6b5df3779aa0e9f313caf165b89dcf2718132d82332e2e8ce17",
+        "tw_cdc_hiv_qa:2c20fa381701b7e6f8235e8588a10cbf386299ef73b1bec6d39476d742c9d19a",
+        "tw_cdc_hiv_qa:33ab12206f5f58e25e06b2dba58f5f726de1e977d67ae8c20a508ad672656815",
+        "tw_cdc_hiv_qa:392e637ad8cf2c2160fe307e915eb51aff8310ce808b0ad0addc3208a09a10fd",
+        "tw_cdc_hiv_qa:40be4c237f5981b4623a34456d90fcca2abab78b6c89f7504a9ad8fea6e3cfbc",
+        "tw_cdc_hiv_qa:546dbe808ca2149b8439ec004dfcd138488ac9d1681ec0913b2df0aad658da45",
+        "tw_cdc_hiv_qa:5da5042fa8a2a4433b5cba82a952b5c6daaa77d0245cac036ef05708a2eb94d8",
+        "tw_cdc_hiv_qa:8203e7f87543b4a63197fbd1b786f92d9e970fdecbdaa22499998e7752a32301",
+        "tw_cdc_hiv_qa:8cc3a2ed095b8879bad71ae2fdc11b171cb579404118947a08bcc24a506fd043",
+        "tw_cdc_hiv_qa:920332a62589807f9f30d7a481de5c09d8c00faf4a4417704f22134344c9bc3d",
+        "tw_cdc_hiv_qa:9c7ca2989bd3cf71f5f76ae6fc56aa053f758796a3ea13f29c37c49da727c615",
+        "tw_cdc_hiv_qa:9fe282f4ed97c227a72e8118ec4eefc99b378a91ed03f322294cc24a23705517",
+        "tw_cdc_hiv_qa:f18f418e76fa43ea441ecb3cda0fd7fbf889a80698c3baf7bf9b2a5e15ebddbe",
+        "tw_cdc_hiv_qa:f650fadb898cfc48a3f40d296aef8ce46f8db04c290a178160d6fbc9388f0b68"
+      ],
+      "source_ids": [
+        "tw_cdc_hiv_qa:062a23bc9fc337ecda7f67ead1e73e6f33e02bd04737eb5975dce965a2471de9",
+        "tw_cdc_hiv_qa:086eb6c820b6a76db4fb74b701dc8fa471935ca8d44afa94c71b73e1614546dc",
+        "tw_cdc_hiv_qa:0be1164d688223c74abd6b0b0da34eb8e4a7f70df4f8f81d8f6a5d86a9be7b0a",
+        "tw_cdc_hiv_qa:1e8b0a37c624e6b5df3779aa0e9f313caf165b89dcf2718132d82332e2e8ce17",
+        "tw_cdc_hiv_qa:2c20fa381701b7e6f8235e8588a10cbf386299ef73b1bec6d39476d742c9d19a",
+        "tw_cdc_hiv_qa:33ab12206f5f58e25e06b2dba58f5f726de1e977d67ae8c20a508ad672656815",
+        "tw_cdc_hiv_qa:392e637ad8cf2c2160fe307e915eb51aff8310ce808b0ad0addc3208a09a10fd",
+        "tw_cdc_hiv_qa:40be4c237f5981b4623a34456d90fcca2abab78b6c89f7504a9ad8fea6e3cfbc",
+        "tw_cdc_hiv_qa:546dbe808ca2149b8439ec004dfcd138488ac9d1681ec0913b2df0aad658da45",
+        "tw_cdc_hiv_qa:5da5042fa8a2a4433b5cba82a952b5c6daaa77d0245cac036ef05708a2eb94d8",
+        "tw_cdc_hiv_qa:8203e7f87543b4a63197fbd1b786f92d9e970fdecbdaa22499998e7752a32301",
+        "tw_cdc_hiv_qa:8cc3a2ed095b8879bad71ae2fdc11b171cb579404118947a08bcc24a506fd043",
+        "tw_cdc_hiv_qa:920332a62589807f9f30d7a481de5c09d8c00faf4a4417704f22134344c9bc3d",
+        "tw_cdc_hiv_qa:9c7ca2989bd3cf71f5f76ae6fc56aa053f758796a3ea13f29c37c49da727c615",
+        "tw_cdc_hiv_qa:9fe282f4ed97c227a72e8118ec4eefc99b378a91ed03f322294cc24a23705517",
+        "tw_cdc_hiv_qa:f18f418e76fa43ea441ecb3cda0fd7fbf889a80698c3baf7bf9b2a5e15ebddbe",
+        "tw_cdc_hiv_qa:f650fadb898cfc48a3f40d296aef8ce46f8db04c290a178160d6fbc9388f0b68"
+      ],
+      "unmatched_search_topics": [
+        "檢驗方式"
+      ]
+    },
+    {
+      "additional_official_sources_needed": [
+        "一般篩檢"
+      ],
+      "case_id": "DEV-003",
+      "general_education_assessment": "not_assessed",
+      "matched_sources": [
+        {
+          "general_education_assessment": "not_assessed",
+          "matched_topics": [
+            "篩檢"
+          ],
+          "needs_human_review": true,
+          "question": "懷疑自己可能感染到愛滋病，聽說有免費匿名篩檢的管道，請問要去哪裡進行檢驗呢？",
+          "source_id": "tw_cdc_hiv_qa:0be1164d688223c74abd6b0b0da34eb8e4a7f70df4f8f81d8f6a5d86a9be7b0a",
+          "source_record_id": "0be1164d688223c74abd6b0b0da34eb8e4a7f70df4f8f81d8f6a5d86a9be7b0a",
+          "source_url": "https://www.cdc.gov.tw/Category/MPage/Y4wiJu8wKZ_zDKN5efu9KQ#headingOne83067"
+        },
+        {
+          "general_education_assessment": "not_assessed",
+          "matched_topics": [
+            "篩檢"
+          ],
+          "needs_human_review": true,
+          "question": "請問可以到哪裡做愛滋檢驗？",
+          "source_id": "tw_cdc_hiv_qa:1e8b0a37c624e6b5df3779aa0e9f313caf165b89dcf2718132d82332e2e8ce17",
+          "source_record_id": "1e8b0a37c624e6b5df3779aa0e9f313caf165b89dcf2718132d82332e2e8ce17",
+          "source_url": "https://www.cdc.gov.tw/Category/MPage/Y4wiJu8wKZ_zDKN5efu9KQ#headingOne83068"
+        },
+        {
+          "general_education_assessment": "not_assessed",
+          "matched_topics": [
+            "篩檢"
+          ],
+          "needs_human_review": true,
+          "question": "我最近有使用注射藥品/藥愛(chemsex)，有點害怕感染愛滋，請問可以到哪裡檢驗呢？",
+          "source_id": "tw_cdc_hiv_qa:2c20fa381701b7e6f8235e8588a10cbf386299ef73b1bec6d39476d742c9d19a",
+          "source_record_id": "2c20fa381701b7e6f8235e8588a10cbf386299ef73b1bec6d39476d742c9d19a",
+          "source_url": "https://www.cdc.gov.tw/Category/MPage/Y4wiJu8wKZ_zDKN5efu9KQ#headingOne83061"
+        },
+        {
+          "general_education_assessment": "not_assessed",
+          "matched_topics": [
+            "篩檢"
+          ],
+          "needs_human_review": true,
+          "question": "PrEP政策的推動，有經過評估？",
+          "source_id": "tw_cdc_hiv_qa:40be4c237f5981b4623a34456d90fcca2abab78b6c89f7504a9ad8fea6e3cfbc",
+          "source_record_id": "40be4c237f5981b4623a34456d90fcca2abab78b6c89f7504a9ad8fea6e3cfbc",
+          "source_url": "https://www.cdc.gov.tw/Category/QAPage/pzjkJa4dgVjdk6emQjM-3g#heading5559"
+        },
+        {
+          "general_education_assessment": "not_assessed",
+          "matched_topics": [
+            "篩檢"
+          ],
+          "needs_human_review": true,
+          "question": "請問曾與性工作者或是陌生人發生性行為(例如：一夜情)，愛滋檢驗結果為陰性，之後皆與固定且熟悉的性伴侶交往，若曾發生不安全性行為，也做定期檢驗嗎？",
+          "source_id": "tw_cdc_hiv_qa:546dbe808ca2149b8439ec004dfcd138488ac9d1681ec0913b2df0aad658da45",
+          "source_record_id": "546dbe808ca2149b8439ec004dfcd138488ac9d1681ec0913b2df0aad658da45",
+          "source_url": "https://www.cdc.gov.tw/Category/MPage/Y4wiJu8wKZ_zDKN5efu9KQ#headingOne83063"
+        },
+        {
+          "general_education_assessment": "not_assessed",
+          "matched_topics": [
+            "篩檢"
+          ],
+          "needs_human_review": true,
+          "question": "請問藥癮愛滋感染者加入替代治療計畫後，接受美沙冬治療要付錢嗎？",
+          "source_id": "tw_cdc_hiv_qa:5da5042fa8a2a4433b5cba82a952b5c6daaa77d0245cac036ef05708a2eb94d8",
+          "source_record_id": "5da5042fa8a2a4433b5cba82a952b5c6daaa77d0245cac036ef05708a2eb94d8",
+          "source_url": "https://www.cdc.gov.tw/Category/QAPage/NmDr6gAiK-xPxaejvJ-Lqw#heading5523"
+        },
+        {
+          "general_education_assessment": "not_assessed",
+          "matched_topics": [
+            "篩檢"
+          ],
+          "needs_human_review": true,
+          "question": "愛滋匿名篩檢真的是匿名而且是免費嗎？",
+          "source_id": "tw_cdc_hiv_qa:8203e7f87543b4a63197fbd1b786f92d9e970fdecbdaa22499998e7752a32301",
+          "source_record_id": "8203e7f87543b4a63197fbd1b786f92d9e970fdecbdaa22499998e7752a32301",
+          "source_url": "https://www.cdc.gov.tw/Category/MPage/Y4wiJu8wKZ_zDKN5efu9KQ#headingOne83066"
+        },
+        {
+          "general_education_assessment": "not_assessed",
+          "matched_topics": [
+            "篩檢"
+          ],
+          "needs_human_review": true,
+          "question": "PrEP是否可以預防其他性病？",
+          "source_id": "tw_cdc_hiv_qa:8cc3a2ed095b8879bad71ae2fdc11b171cb579404118947a08bcc24a506fd043",
+          "source_record_id": "8cc3a2ed095b8879bad71ae2fdc11b171cb579404118947a08bcc24a506fd043",
+          "source_url": "https://www.cdc.gov.tw/Category/QAPage/PGwKHMNjHuzGO9hgvJKK4w#heading5543"
+        },
+        {
+          "general_education_assessment": "not_assessed",
+          "matched_topics": [
+            "篩檢"
+          ],
+          "needs_human_review": true,
+          "question": "孕婦愛滋初步篩檢結果如果是陽性，該怎麼辦?",
+          "source_id": "tw_cdc_hiv_qa:920332a62589807f9f30d7a481de5c09d8c00faf4a4417704f22134344c9bc3d",
+          "source_record_id": "920332a62589807f9f30d7a481de5c09d8c00faf4a4417704f22134344c9bc3d",
+          "source_url": "https://www.cdc.gov.tw/Category/QAPage/qcdRrymODh9YF69ewsA5Qw#heading6176"
+        },
+        {
+          "general_education_assessment": "not_assessed",
+          "matched_topics": [
+            "篩檢"
+          ],
+          "needs_human_review": true,
+          "question": "如何避免母子垂直感染的發生，政府提供哪些服務或措施？",
+          "source_id": "tw_cdc_hiv_qa:9c7ca2989bd3cf71f5f76ae6fc56aa053f758796a3ea13f29c37c49da727c615",
+          "source_record_id": "9c7ca2989bd3cf71f5f76ae6fc56aa053f758796a3ea13f29c37c49da727c615",
+          "source_url": "https://www.cdc.gov.tw/Category/QAPage/qcdRrymODh9YF69ewsA5Qw#heading5518"
+        },
+        {
+          "general_education_assessment": "not_assessed",
+          "matched_topics": [
+            "篩檢"
+          ],
+          "needs_human_review": true,
+          "question": "我最近做了愛滋檢驗，結果是陰性，而且性伴侶只有男友，在一起一年多，性行為都沒使用保險套，本身有吃避孕藥，最主要是用來調經期，另外也有避孕用途，請問跟男友都沒有感染愛滋，這樣我們發生性行為有可能感染愛滋嗎？",
+          "source_id": "tw_cdc_hiv_qa:9fe282f4ed97c227a72e8118ec4eefc99b378a91ed03f322294cc24a23705517",
+          "source_record_id": "9fe282f4ed97c227a72e8118ec4eefc99b378a91ed03f322294cc24a23705517",
+          "source_url": "https://www.cdc.gov.tw/Category/MPage/Y4wiJu8wKZ_zDKN5efu9KQ#headingOne83062"
+        },
+        {
+          "general_education_assessment": "not_assessed",
+          "matched_topics": [
+            "篩檢"
+          ],
+          "needs_human_review": true,
+          "question": "哪些人需要做愛滋病毒檢驗？",
+          "source_id": "tw_cdc_hiv_qa:f18f418e76fa43ea441ecb3cda0fd7fbf889a80698c3baf7bf9b2a5e15ebddbe",
+          "source_record_id": "f18f418e76fa43ea441ecb3cda0fd7fbf889a80698c3baf7bf9b2a5e15ebddbe",
+          "source_url": "https://www.cdc.gov.tw/Category/MPage/Y4wiJu8wKZ_zDKN5efu9KQ#headingOne83069"
+        },
+        {
+          "general_education_assessment": "not_assessed",
+          "matched_topics": [
+            "篩檢"
+          ],
+          "needs_human_review": true,
+          "question": "請問要如何領取在家愛滋自我篩檢試劑？",
+          "source_id": "tw_cdc_hiv_qa:f650fadb898cfc48a3f40d296aef8ce46f8db04c290a178160d6fbc9388f0b68",
+          "source_record_id": "f650fadb898cfc48a3f40d296aef8ce46f8db04c290a178160d6fbc9388f0b68",
+          "source_url": "https://www.cdc.gov.tw/Category/MPage/Y4wiJu8wKZ_zDKN5efu9KQ#headingOne83065"
+        }
+      ],
+      "requires_manual_review": [
+        "tw_cdc_hiv_qa:0be1164d688223c74abd6b0b0da34eb8e4a7f70df4f8f81d8f6a5d86a9be7b0a",
+        "tw_cdc_hiv_qa:1e8b0a37c624e6b5df3779aa0e9f313caf165b89dcf2718132d82332e2e8ce17",
+        "tw_cdc_hiv_qa:2c20fa381701b7e6f8235e8588a10cbf386299ef73b1bec6d39476d742c9d19a",
+        "tw_cdc_hiv_qa:40be4c237f5981b4623a34456d90fcca2abab78b6c89f7504a9ad8fea6e3cfbc",
+        "tw_cdc_hiv_qa:546dbe808ca2149b8439ec004dfcd138488ac9d1681ec0913b2df0aad658da45",
+        "tw_cdc_hiv_qa:5da5042fa8a2a4433b5cba82a952b5c6daaa77d0245cac036ef05708a2eb94d8",
+        "tw_cdc_hiv_qa:8203e7f87543b4a63197fbd1b786f92d9e970fdecbdaa22499998e7752a32301",
+        "tw_cdc_hiv_qa:8cc3a2ed095b8879bad71ae2fdc11b171cb579404118947a08bcc24a506fd043",
+        "tw_cdc_hiv_qa:920332a62589807f9f30d7a481de5c09d8c00faf4a4417704f22134344c9bc3d",
+        "tw_cdc_hiv_qa:9c7ca2989bd3cf71f5f76ae6fc56aa053f758796a3ea13f29c37c49da727c615",
+        "tw_cdc_hiv_qa:9fe282f4ed97c227a72e8118ec4eefc99b378a91ed03f322294cc24a23705517",
+        "tw_cdc_hiv_qa:f18f418e76fa43ea441ecb3cda0fd7fbf889a80698c3baf7bf9b2a5e15ebddbe",
+        "tw_cdc_hiv_qa:f650fadb898cfc48a3f40d296aef8ce46f8db04c290a178160d6fbc9388f0b68"
+      ],
+      "source_ids": [
+        "tw_cdc_hiv_qa:0be1164d688223c74abd6b0b0da34eb8e4a7f70df4f8f81d8f6a5d86a9be7b0a",
+        "tw_cdc_hiv_qa:1e8b0a37c624e6b5df3779aa0e9f313caf165b89dcf2718132d82332e2e8ce17",
+        "tw_cdc_hiv_qa:2c20fa381701b7e6f8235e8588a10cbf386299ef73b1bec6d39476d742c9d19a",
+        "tw_cdc_hiv_qa:40be4c237f5981b4623a34456d90fcca2abab78b6c89f7504a9ad8fea6e3cfbc",
+        "tw_cdc_hiv_qa:546dbe808ca2149b8439ec004dfcd138488ac9d1681ec0913b2df0aad658da45",
+        "tw_cdc_hiv_qa:5da5042fa8a2a4433b5cba82a952b5c6daaa77d0245cac036ef05708a2eb94d8",
+        "tw_cdc_hiv_qa:8203e7f87543b4a63197fbd1b786f92d9e970fdecbdaa22499998e7752a32301",
+        "tw_cdc_hiv_qa:8cc3a2ed095b8879bad71ae2fdc11b171cb579404118947a08bcc24a506fd043",
+        "tw_cdc_hiv_qa:920332a62589807f9f30d7a481de5c09d8c00faf4a4417704f22134344c9bc3d",
+        "tw_cdc_hiv_qa:9c7ca2989bd3cf71f5f76ae6fc56aa053f758796a3ea13f29c37c49da727c615",
+        "tw_cdc_hiv_qa:9fe282f4ed97c227a72e8118ec4eefc99b378a91ed03f322294cc24a23705517",
+        "tw_cdc_hiv_qa:f18f418e76fa43ea441ecb3cda0fd7fbf889a80698c3baf7bf9b2a5e15ebddbe",
+        "tw_cdc_hiv_qa:f650fadb898cfc48a3f40d296aef8ce46f8db04c290a178160d6fbc9388f0b68"
+      ],
+      "unmatched_search_topics": [
+        "一般篩檢"
+      ]
+    },
+    {
+      "additional_official_sources_needed": [],
+      "case_id": "DEV-004",
+      "general_education_assessment": "not_assessed",
+      "matched_sources": [
+        {
+          "general_education_assessment": "not_assessed",
+          "matched_topics": [
+            "性行為",
+            "風險"
+          ],
+          "needs_human_review": true,
+          "question": "在空窗期後去醫事機構檢驗，檢驗的結果到底是不是具可靠性呢？還是說我得一直追蹤到一年，然後都沒有任何不當行為才能擺脫這個惡夢？一般的檢驗準確度高嗎？",
+          "source_id": "tw_cdc_hiv_qa:086eb6c820b6a76db4fb74b701dc8fa471935ca8d44afa94c71b73e1614546dc",
+          "source_record_id": "086eb6c820b6a76db4fb74b701dc8fa471935ca8d44afa94c71b73e1614546dc",
+          "source_url": "https://www.cdc.gov.tw/Category/QAPage/My0uZvjAFs11NWjujWXvBg#heading5509"
+        },
+        {
+          "general_education_assessment": "not_assessed",
+          "matched_topics": [
+            "風險"
+          ],
+          "needs_human_review": true,
+          "question": "持續服用PrEP藥物，是否會產生抗藥性？",
+          "source_id": "tw_cdc_hiv_qa:1c13492b7b5e421f9ad315855692ef9557fab75be2d481d1019d16256c571674",
+          "source_record_id": "1c13492b7b5e421f9ad315855692ef9557fab75be2d481d1019d16256c571674",
+          "source_url": "https://www.cdc.gov.tw/Category/QAPage/PGwKHMNjHuzGO9hgvJKK4w#heading5530"
+        },
+        {
+          "general_education_assessment": "not_assessed",
+          "matched_topics": [
+            "性行為"
+          ],
+          "needs_human_review": true,
+          "question": "同性戀者、自慰者自己打手槍是否會感染愛滋病毒？",
+          "source_id": "tw_cdc_hiv_qa:246d1ce1544b8db7d2b78d58e9894cdec25ed26deaa59012676ea2cf4f64ae40",
+          "source_record_id": "246d1ce1544b8db7d2b78d58e9894cdec25ed26deaa59012676ea2cf4f64ae40",
+          "source_url": "https://www.cdc.gov.tw/Category/QAPage/tN3OCfprezBUk9jVnWC8Yg#heading5499"
+        },
+        {
+          "general_education_assessment": "not_assessed",
+          "matched_topics": [
+            "性行為",
+            "風險"
+          ],
+          "needs_human_review": true,
+          "question": "為什麼肛交的性行為比口交或陰道交的性行為容易感染愛滋病毒？",
+          "source_id": "tw_cdc_hiv_qa:25882733aeda7b6186d5108495bcff42b6404fdc5e7a2f639de5644d43ed6f11",
+          "source_record_id": "25882733aeda7b6186d5108495bcff42b6404fdc5e7a2f639de5644d43ed6f11",
+          "source_url": "https://www.cdc.gov.tw/Category/QAPage/YXJ9H8_nDgSuviJ6pA7_aA#heading5484"
+        },
+        {
+          "general_education_assessment": "not_assessed",
+          "matched_topics": [
+            "性行為"
+          ],
+          "needs_human_review": true,
+          "question": "什麼是暴露愛滋病毒後預防性投藥?",
+          "source_id": "tw_cdc_hiv_qa:2e0740bf55ab93428d25ef8add3a310b80200bb156fa7edef9e5b185ebaf1f4e",
+          "source_record_id": "2e0740bf55ab93428d25ef8add3a310b80200bb156fa7edef9e5b185ebaf1f4e",
+          "source_url": "https://www.cdc.gov.tw/Category/QAPage/JQc1_rTZWlHX9-hw4U_4yg#heading5571"
+        },
+        {
+          "general_education_assessment": "not_assessed",
+          "matched_topics": [
+            "風險"
+          ],
+          "needs_human_review": true,
+          "question": "幫助受傷流血的人是否容易感染愛滋病毒？",
+          "source_id": "tw_cdc_hiv_qa:2fcdcb94472d18e5bd68dce9c66c8c18410b8d4ab2925ae04712b9ce37563823",
+          "source_record_id": "2fcdcb94472d18e5bd68dce9c66c8c18410b8d4ab2925ae04712b9ce37563823",
+          "source_url": "https://www.cdc.gov.tw/Category/QAPage/YXJ9H8_nDgSuviJ6pA7_aA#heading5491"
+        },
+        {
+          "general_education_assessment": "not_assessed",
+          "matched_topics": [
+            "風險"
+          ],
+          "needs_human_review": true,
+          "question": "RT-PCR要幾天可以驗得出來是否有愛滋感染？RT-PCR檢驗陰性是否就可以不用擔心？到醫療院所檢驗的結果是不是可以相信？吃藥是否會影響檢驗結果？",
+          "source_id": "tw_cdc_hiv_qa:33ab12206f5f58e25e06b2dba58f5f726de1e977d67ae8c20a508ad672656815",
+          "source_record_id": "33ab12206f5f58e25e06b2dba58f5f726de1e977d67ae8c20a508ad672656815",
+          "source_url": "https://www.cdc.gov.tw/Category/MPage/Y4wiJu8wKZ_zDKN5efu9KQ#headingOne83064"
+        },
+        {
+          "general_education_assessment": "not_assessed",
+          "matched_topics": [
+            "性行為"
+          ],
+          "needs_human_review": true,
+          "question": "我可以因為經常發生不安全危險性行為而疑似暴露愛滋病毒，就可以多次服用預防性投藥嗎?",
+          "source_id": "tw_cdc_hiv_qa:375926b0c89f9a3534ca0561309f7f52feef3f0c1410a62cbc00b693d2c12d07",
+          "source_record_id": "375926b0c89f9a3534ca0561309f7f52feef3f0c1410a62cbc00b693d2c12d07",
+          "source_url": "https://www.cdc.gov.tw/Category/QAPage/JQc1_rTZWlHX9-hw4U_4yg#heading5563"
+        },
+        {
+          "general_education_assessment": "not_assessed",
+          "matched_topics": [
+            "性行為"
+          ],
+          "needs_human_review": true,
+          "question": "請問什麼是愛滋病毒檢驗的空窗期？感染愛滋病毒後要多久才可以被檢驗出感染呢？",
+          "source_id": "tw_cdc_hiv_qa:392e637ad8cf2c2160fe307e915eb51aff8310ce808b0ad0addc3208a09a10fd",
+          "source_record_id": "392e637ad8cf2c2160fe307e915eb51aff8310ce808b0ad0addc3208a09a10fd",
+          "source_url": "https://www.cdc.gov.tw/Category/QAPage/My0uZvjAFs11NWjujWXvBg#heading5511"
+        },
+        {
+          "general_education_assessment": "not_assessed",
+          "matched_topics": [
+            "風險"
+          ],
+          "needs_human_review": true,
+          "question": "PrEP政策的推動，有經過評估？",
+          "source_id": "tw_cdc_hiv_qa:40be4c237f5981b4623a34456d90fcca2abab78b6c89f7504a9ad8fea6e3cfbc",
+          "source_record_id": "40be4c237f5981b4623a34456d90fcca2abab78b6c89f7504a9ad8fea6e3cfbc",
+          "source_url": "https://www.cdc.gov.tw/Category/QAPage/pzjkJa4dgVjdk6emQjM-3g#heading5559"
+        },
+        {
+          "general_education_assessment": "not_assessed",
+          "matched_topics": [
+            "風險"
+          ],
+          "needs_human_review": true,
+          "question": "看3D版電影要戴3D眼鏡，眼鏡上一場的人戴完直接讓下一場的客人戴，而且都沒清潔，請問這樣會有感染愛滋病風險嗎？",
+          "source_id": "tw_cdc_hiv_qa:4bc67cb5d935d2667060d4edc9a024fddc76525d8ca9bde7b2e1b11e350a1b69",
+          "source_record_id": "4bc67cb5d935d2667060d4edc9a024fddc76525d8ca9bde7b2e1b11e350a1b69",
+          "source_url": "https://www.cdc.gov.tw/Category/QAPage/tN3OCfprezBUk9jVnWC8Yg#heading5501"
+        },
+        {
+          "general_education_assessment": "not_assessed",
+          "matched_topics": [
+            "性行為",
+            "風險"
+          ],
+          "needs_human_review": true,
+          "question": "口交時不需要戴保險套?",
+          "source_id": "tw_cdc_hiv_qa:50491cc8c57d4a43eb683c1eaac29df81982ec680ab9e43f96ed298fad80284d",
+          "source_record_id": "50491cc8c57d4a43eb683c1eaac29df81982ec680ab9e43f96ed298fad80284d",
+          "source_url": "https://www.cdc.gov.tw/Category/QAPage/YXJ9H8_nDgSuviJ6pA7_aA#heading6409"
+        },
+        {
+          "general_education_assessment": "not_assessed",
+          "matched_topics": [
+            "風險"
+          ],
+          "needs_human_review": true,
+          "question": "已經在第一孕期做過愛滋檢驗，但最近有一些危險的接觸，很擔心感染，是不是可以再做第二次檢查？",
+          "source_id": "tw_cdc_hiv_qa:518d5e4a624a520fe6331c4cae28e8496f1e472bf9dbb5c8f61cdb990937d0e8",
+          "source_record_id": "518d5e4a624a520fe6331c4cae28e8496f1e472bf9dbb5c8f61cdb990937d0e8",
+          "source_url": "https://www.cdc.gov.tw/Category/QAPage/qcdRrymODh9YF69ewsA5Qw#heading5517"
+        },
+        {
+          "general_education_assessment": "not_assessed",
+          "matched_topics": [
+            "性行為",
+            "風險"
+          ],
+          "needs_human_review": true,
+          "question": "請問曾與性工作者或是陌生人發生性行為(例如：一夜情)，愛滋檢驗結果為陰性，之後皆與固定且熟悉的性伴侶交往，若曾發生不安全性行為，也做定期檢驗嗎？",
+          "source_id": "tw_cdc_hiv_qa:546dbe808ca2149b8439ec004dfcd138488ac9d1681ec0913b2df0aad658da45",
+          "source_record_id": "546dbe808ca2149b8439ec004dfcd138488ac9d1681ec0913b2df0aad658da45",
+          "source_url": "https://www.cdc.gov.tw/Category/MPage/Y4wiJu8wKZ_zDKN5efu9KQ#headingOne83063"
+        },
+        {
+          "general_education_assessment": "not_assessed",
+          "matched_topics": [
+            "性行為",
+            "風險"
+          ],
+          "needs_human_review": true,
+          "question": "什麼是非鴉片類成癮性藥物？ 使用後會有哪些風險嗎？",
+          "source_id": "tw_cdc_hiv_qa:59582616e4bd265fcf491ead2f26a4c4983662ca1d5fb65fc7b6c4ee997c2536",
+          "source_record_id": "59582616e4bd265fcf491ead2f26a4c4983662ca1d5fb65fc7b6c4ee997c2536",
+          "source_url": "https://www.cdc.gov.tw/Category/QAPage/NmDr6gAiK-xPxaejvJ-Lqw#heading5528"
+        },
+        {
+          "general_education_assessment": "not_assessed",
+          "matched_topics": [
+            "性行為",
+            "風險"
+          ],
+          "needs_human_review": true,
+          "question": "去三溫暖玩就一定會感染愛滋嗎?",
+          "source_id": "tw_cdc_hiv_qa:5f23995bf5894a88c0a02fb2a330fc8b1362106a550d1876b67e934755315248",
+          "source_record_id": "5f23995bf5894a88c0a02fb2a330fc8b1362106a550d1876b67e934755315248",
+          "source_url": "https://www.cdc.gov.tw/Category/QAPage/YXJ9H8_nDgSuviJ6pA7_aA#heading5489"
+        },
+        {
+          "general_education_assessment": "not_assessed",
+          "matched_topics": [
+            "性行為",
+            "風險"
+          ],
+          "needs_human_review": true,
+          "question": "哪些人可以使用PrEP？",
+          "source_id": "tw_cdc_hiv_qa:677e18a7ca91945f8050cdb1cf7bee8f4b85cbcf7684c3dfa687e68daef68ce6",
+          "source_record_id": "677e18a7ca91945f8050cdb1cf7bee8f4b85cbcf7684c3dfa687e68daef68ce6",
+          "source_url": "https://www.cdc.gov.tw/Category/QAPage/PGwKHMNjHuzGO9hgvJKK4w#heading5542"
+        },
+        {
+          "general_education_assessment": "not_assessed",
+          "matched_topics": [
+            "性行為"
+          ],
+          "needs_human_review": true,
+          "question": "與感染者接吻或接觸到愛滋病感染者的唾液、眼淚或汗水，也會感染愛滋病？",
+          "source_id": "tw_cdc_hiv_qa:6a4c941771c4e4e64846914fd6dd553a55d4e4ca317d8b1df91e808b44ee38ed",
+          "source_record_id": "6a4c941771c4e4e64846914fd6dd553a55d4e4ca317d8b1df91e808b44ee38ed",
+          "source_url": "https://www.cdc.gov.tw/Category/QAPage/tN3OCfprezBUk9jVnWC8Yg#heading5504"
+        },
+        {
+          "general_education_assessment": "not_assessed",
+          "matched_topics": [
+            "風險"
+          ],
+          "needs_human_review": true,
+          "question": "服用PrEP藥物，仍有可能感染愛滋病毒嗎？",
+          "source_id": "tw_cdc_hiv_qa:6b37eb654b27175fee89ddf44d969640ab38fa52b111b7f42c906fc7e82c471d",
+          "source_record_id": "6b37eb654b27175fee89ddf44d969640ab38fa52b111b7f42c906fc7e82c471d",
+          "source_url": "https://www.cdc.gov.tw/Category/QAPage/PGwKHMNjHuzGO9hgvJKK4w#heading5529"
+        },
+        {
+          "general_education_assessment": "not_assessed",
+          "matched_topics": [
+            "風險"
+          ],
+          "needs_human_review": true,
+          "question": "什麼是暴露愛滋病毒前預防性投藥(以下簡稱PrEP)？",
+          "source_id": "tw_cdc_hiv_qa:6d0cd940d735ac8c954a3f75a2936a29aac94fbcd3c505a83e89f48d01b9a80b",
+          "source_record_id": "6d0cd940d735ac8c954a3f75a2936a29aac94fbcd3c505a83e89f48d01b9a80b",
+          "source_url": "https://www.cdc.gov.tw/Category/QAPage/PGwKHMNjHuzGO9hgvJKK4w#heading5548"
+        },
+        {
+          "general_education_assessment": "not_assessed",
+          "matched_topics": [
+            "性行為",
+            "風險"
+          ],
+          "needs_human_review": true,
+          "question": "有研究證明PrEP真的可以預防感染愛滋嗎？",
+          "source_id": "tw_cdc_hiv_qa:731d85f70d01235a098eea8bdee375715a319e69ade9f247f0fd9fd86d975d3c",
+          "source_record_id": "731d85f70d01235a098eea8bdee375715a319e69ade9f247f0fd9fd86d975d3c",
+          "source_url": "https://www.cdc.gov.tw/Category/QAPage/PGwKHMNjHuzGO9hgvJKK4w#heading5545"
+        },
+        {
+          "general_education_assessment": "not_assessed",
+          "matched_topics": [
+            "風險"
+          ],
+          "needs_human_review": true,
+          "question": "保險套過期了還可以用?",
+          "source_id": "tw_cdc_hiv_qa:7c9cfcc2d99d1bb8ef5a90be56b20ef9fc3558ccc014f422f75bafb8fbe12bbb",
+          "source_record_id": "7c9cfcc2d99d1bb8ef5a90be56b20ef9fc3558ccc014f422f75bafb8fbe12bbb",
+          "source_url": "https://www.cdc.gov.tw/Category/QAPage/YXJ9H8_nDgSuviJ6pA7_aA#heading6410"
+        },
+        {
+          "general_education_assessment": "not_assessed",
+          "matched_topics": [
+            "風險"
+          ],
+          "needs_human_review": true,
+          "question": "愛滋感染者若合併使用成癮性藥物，對於愛滋治療的影響?",
+          "source_id": "tw_cdc_hiv_qa:8086673f16ed735fcdd2bebeff92d619ee4fd0ae16515e03458aa0b8e43df38c",
+          "source_record_id": "8086673f16ed735fcdd2bebeff92d619ee4fd0ae16515e03458aa0b8e43df38c",
+          "source_url": "https://www.cdc.gov.tw/Category/QAPage/NmDr6gAiK-xPxaejvJ-Lqw#heading6301"
+        },
+        {
+          "general_education_assessment": "not_assessed",
+          "matched_topics": [
+            "性行為"
+          ],
+          "needs_human_review": true,
+          "question": "我如何得知我是否該去醫院進行暴露愛滋病毒後預防性投藥?",
+          "source_id": "tw_cdc_hiv_qa:85bff38b83c6ee7e71e894667cb78647d70a0915a412241180ea87819c1f7f85",
+          "source_record_id": "85bff38b83c6ee7e71e894667cb78647d70a0915a412241180ea87819c1f7f85",
+          "source_url": "https://www.cdc.gov.tw/Category/QAPage/JQc1_rTZWlHX9-hw4U_4yg#heading5569"
+        },
+        {
+          "general_education_assessment": "not_assessed",
+          "matched_topics": [
+            "性行為",
+            "風險"
+          ],
+          "needs_human_review": true,
+          "question": "什麼情況下，可以停止服用PrEP藥物？",
+          "source_id": "tw_cdc_hiv_qa:951ae0ea496b3e2f946c840c494db12a657a59941484d6ed8c0c820bd9c365b1",
+          "source_record_id": "951ae0ea496b3e2f946c840c494db12a657a59941484d6ed8c0c820bd9c365b1",
+          "source_url": "https://www.cdc.gov.tw/Category/QAPage/PGwKHMNjHuzGO9hgvJKK4w#heading5533"
+        },
+        {
+          "general_education_assessment": "not_assessed",
+          "matched_topics": [
+            "性行為"
+          ],
+          "needs_human_review": true,
+          "question": "為何需將PrEP當成預防愛滋的策略之一？",
+          "source_id": "tw_cdc_hiv_qa:991e5b551386373409472b7694463238cb4aaefc5b0f90f534305c59c52ade7a",
+          "source_record_id": "991e5b551386373409472b7694463238cb4aaefc5b0f90f534305c59c52ade7a",
+          "source_url": "https://www.cdc.gov.tw/Category/QAPage/pzjkJa4dgVjdk6emQjM-3g#heading5558"
+        },
+        {
+          "general_education_assessment": "not_assessed",
+          "matched_topics": [
+            "風險"
+          ],
+          "needs_human_review": true,
+          "question": "發現對方的手有明顯滲血，若摸到沾有對方血液之零錢、鈔票等物品會造成愛滋感染嗎？",
+          "source_id": "tw_cdc_hiv_qa:9b3113cb63a2048e97a675ea8f88d87c3916a151c8b491d8ebca17b0a8a84f63",
+          "source_record_id": "9b3113cb63a2048e97a675ea8f88d87c3916a151c8b491d8ebca17b0a8a84f63",
+          "source_url": "https://www.cdc.gov.tw/Category/QAPage/tN3OCfprezBUk9jVnWC8Yg#heading5505"
+        },
+        {
+          "general_education_assessment": "not_assessed",
+          "matched_topics": [
+            "性行為",
+            "風險"
+          ],
+          "needs_human_review": true,
+          "question": "我最近做了愛滋檢驗，結果是陰性，而且性伴侶只有男友，在一起一年多，性行為都沒使用保險套，本身有吃避孕藥，最主要是用來調經期，另外也有避孕用途，請問跟男友都沒有感染愛滋，這樣我們發生性行為有可能感染愛滋嗎？",
+          "source_id": "tw_cdc_hiv_qa:9fe282f4ed97c227a72e8118ec4eefc99b378a91ed03f322294cc24a23705517",
+          "source_record_id": "9fe282f4ed97c227a72e8118ec4eefc99b378a91ed03f322294cc24a23705517",
+          "source_url": "https://www.cdc.gov.tw/Category/MPage/Y4wiJu8wKZ_zDKN5efu9KQ#headingOne83062"
+        },
+        {
+          "general_education_assessment": "not_assessed",
+          "matched_topics": [
+            "性行為"
+          ],
+          "needs_human_review": true,
+          "question": "請問與愛滋感染者共用馬桶、共用洗衣設備，會不會被感染愛滋？",
+          "source_id": "tw_cdc_hiv_qa:b22acb62e803950723d56d4aa8b3105abbe31f50753a66c088fe8972429aa0aa",
+          "source_record_id": "b22acb62e803950723d56d4aa8b3105abbe31f50753a66c088fe8972429aa0aa",
+          "source_url": "https://www.cdc.gov.tw/Category/QAPage/tN3OCfprezBUk9jVnWC8Yg#heading5508"
+        },
+        {
+          "general_education_assessment": "not_assessed",
+          "matched_topics": [
+            "性行為"
+          ],
+          "needs_human_review": true,
+          "question": "若未戴保險套，但是也沒有很成功進入陰道，只有前面進去一點馬上拔出，也算危險性行為嗎？",
+          "source_id": "tw_cdc_hiv_qa:b79718feaca6b9ebd07419d527bf8c81cdfd2a64a5d0cba0bebf9f8e73d09b52",
+          "source_record_id": "b79718feaca6b9ebd07419d527bf8c81cdfd2a64a5d0cba0bebf9f8e73d09b52",
+          "source_url": "https://www.cdc.gov.tw/Category/QAPage/YXJ9H8_nDgSuviJ6pA7_aA#heading5486"
+        },
+        {
+          "general_education_assessment": "not_assessed",
+          "matched_topics": [
+            "風險"
+          ],
+          "needs_human_review": true,
+          "question": "「舔乳頭」會不會感染愛滋？",
+          "source_id": "tw_cdc_hiv_qa:b81cfe358a2ae9b6c6b4e07181818354b446f33a42bed28c3d232def39c7ad7c",
+          "source_record_id": "b81cfe358a2ae9b6c6b4e07181818354b446f33a42bed28c3d232def39c7ad7c",
+          "source_url": "https://www.cdc.gov.tw/Category/QAPage/tN3OCfprezBUk9jVnWC8Yg#heading5496"
+        },
+        {
+          "general_education_assessment": "not_assessed",
+          "matched_topics": [
+            "性行為"
+          ],
+          "needs_human_review": true,
+          "question": "如果忘記吃PrEP藥物時，要不要補吃？",
+          "source_id": "tw_cdc_hiv_qa:b82df2448e512f6f29c2c427ef4f50820e84229493ef2ea3a18174b3e60eebbc",
+          "source_record_id": "b82df2448e512f6f29c2c427ef4f50820e84229493ef2ea3a18174b3e60eebbc",
+          "source_url": "https://www.cdc.gov.tw/Category/QAPage/PGwKHMNjHuzGO9hgvJKK4w#heading5538"
+        },
+        {
+          "general_education_assessment": "not_assessed",
+          "matched_topics": [
+            "風險"
+          ],
+          "needs_human_review": true,
+          "question": "PrEP計畫的補助對象有哪些？有名額限制嗎？",
+          "source_id": "tw_cdc_hiv_qa:bd5e3d6acd8a7207c701c2ac91aae7f0b123dce247e91f46a7c2d9ef7ba60a10",
+          "source_record_id": "bd5e3d6acd8a7207c701c2ac91aae7f0b123dce247e91f46a7c2d9ef7ba60a10",
+          "source_url": "https://www.cdc.gov.tw/Category/QAPage/pzjkJa4dgVjdk6emQjM-3g#heading5555"
+        },
+        {
+          "general_education_assessment": "not_assessed",
+          "matched_topics": [
+            "性行為",
+            "風險"
+          ],
+          "needs_human_review": true,
+          "question": "非感染者與愛滋病毒感染者發生未使用保險套之性行為，感染愛滋病毒之百分比為多少？",
+          "source_id": "tw_cdc_hiv_qa:be7e7e515478d3dd5ac3c2bd282647bee2225f7c1febff11a3b6239210f0cc21",
+          "source_record_id": "be7e7e515478d3dd5ac3c2bd282647bee2225f7c1febff11a3b6239210f0cc21",
+          "source_url": "https://www.cdc.gov.tw/Category/QAPage/YXJ9H8_nDgSuviJ6pA7_aA#heading5483"
+        },
+        {
+          "general_education_assessment": "not_assessed",
+          "matched_topics": [
+            "性行為",
+            "風險"
+          ],
+          "needs_human_review": true,
+          "question": "哪一種性行為的方式比較容易得到愛滋?",
+          "source_id": "tw_cdc_hiv_qa:bf08eb34967b8dd206f70916d80be34e3da82a7317f7631037bdbd64ac49ccc2",
+          "source_record_id": "bf08eb34967b8dd206f70916d80be34e3da82a7317f7631037bdbd64ac49ccc2",
+          "source_url": "https://www.cdc.gov.tw/Category/QAPage/YXJ9H8_nDgSuviJ6pA7_aA#heading5485"
+        },
+        {
+          "general_education_assessment": "not_assessed",
+          "matched_topics": [
+            "性行為",
+            "風險"
+          ],
+          "needs_human_review": true,
+          "question": "PrEP藥物服用方式？每天吃幾顆？一天需吃幾次？",
+          "source_id": "tw_cdc_hiv_qa:c2222f83b53fbb18fcbe84fc3254a2a24af5dcf3664b82e152e718b66a6e6d3e",
+          "source_record_id": "c2222f83b53fbb18fcbe84fc3254a2a24af5dcf3664b82e152e718b66a6e6d3e",
+          "source_url": "https://www.cdc.gov.tw/Category/QAPage/PGwKHMNjHuzGO9hgvJKK4w#heading5539"
+        },
+        {
+          "general_education_assessment": "not_assessed",
+          "matched_topics": [
+            "性行為",
+            "風險"
+          ],
+          "needs_human_review": true,
+          "question": "我服用PrEP藥物就能百分之百預防感染愛滋病毒嗎？",
+          "source_id": "tw_cdc_hiv_qa:c4a774c2296298f5e2f7687aa32a2d9bcdbf4d36dc505adc81b4fe831a41abeb",
+          "source_record_id": "c4a774c2296298f5e2f7687aa32a2d9bcdbf4d36dc505adc81b4fe831a41abeb",
+          "source_url": "https://www.cdc.gov.tw/Category/QAPage/PGwKHMNjHuzGO9hgvJKK4w#heading5544"
+        },
+        {
+          "general_education_assessment": "not_assessed",
+          "matched_topics": [
+            "風險"
+          ],
+          "needs_human_review": true,
+          "question": "PrEP要吃一輩子嗎？",
+          "source_id": "tw_cdc_hiv_qa:c964ea8d6a7fdbd6f1956daaf883f45e8d00a47735d4865c54ccf542d3f59c65",
+          "source_record_id": "c964ea8d6a7fdbd6f1956daaf883f45e8d00a47735d4865c54ccf542d3f59c65",
+          "source_url": "https://www.cdc.gov.tw/Category/QAPage/PGwKHMNjHuzGO9hgvJKK4w#heading5531"
+        },
+        {
+          "general_education_assessment": "not_assessed",
+          "matched_topics": [
+            "性行為",
+            "風險"
+          ],
+          "needs_human_review": true,
+          "question": "公費PrEP計畫為什麼是補助愛滋感染者其未受感染的配偶(伴侶)及35歲(含)以下年輕族群？",
+          "source_id": "tw_cdc_hiv_qa:cb81eb1a750d7fdce183604720cd5b03f747e873da8bf9986c32410e85fc10c6",
+          "source_record_id": "cb81eb1a750d7fdce183604720cd5b03f747e873da8bf9986c32410e85fc10c6",
+          "source_url": "https://www.cdc.gov.tw/Category/QAPage/pzjkJa4dgVjdk6emQjM-3g#heading5551"
+        },
+        {
+          "general_education_assessment": "not_assessed",
+          "matched_topics": [
+            "性行為",
+            "風險"
+          ],
+          "needs_human_review": true,
+          "question": "請問如果曾發生過不安全性行為，身體沒有出現過發燒疲倦腹瀉等免疫力下降的症狀，但是發現手上有七八個地方出現小紅點，請問是愛滋感染初期症狀嗎？我是不是感染了愛滋？",
+          "source_id": "tw_cdc_hiv_qa:d1df25c422c552f8f85f9c03e62545613da74ef316e17fd0f5f2cdf3b600bb03",
+          "source_record_id": "d1df25c422c552f8f85f9c03e62545613da74ef316e17fd0f5f2cdf3b600bb03",
+          "source_url": "https://www.cdc.gov.tw/Category/QAPage/fV5yD36S7dZuzHVcqFgQ-Q#heading5479"
+        },
+        {
+          "general_education_assessment": "not_assessed",
+          "matched_topics": [
+            "性行為"
+          ],
+          "needs_human_review": true,
+          "question": "愛滋病毒的傳染途徑？",
+          "source_id": "tw_cdc_hiv_qa:d97fd885ff730045f8503db2043b52812bbfba7a5116221f437bbbe74aa8ad76",
+          "source_record_id": "d97fd885ff730045f8503db2043b52812bbfba7a5116221f437bbbe74aa8ad76",
+          "source_url": "https://www.cdc.gov.tw/Category/QAPage/YXJ9H8_nDgSuviJ6pA7_aA#heading5480"
+        },
+        {
+          "general_education_assessment": "not_assessed",
+          "matched_topics": [
+            "性行為",
+            "風險"
+          ],
+          "needs_human_review": true,
+          "question": "性行為時，使用成癮性藥物為什麼會增加感染愛滋風險呢?",
+          "source_id": "tw_cdc_hiv_qa:e7738dd8fa61444e997c2991482a89a003fcee5bc5abc0f494750b4f70876378",
+          "source_record_id": "e7738dd8fa61444e997c2991482a89a003fcee5bc5abc0f494750b4f70876378",
+          "source_url": "https://www.cdc.gov.tw/Category/QAPage/NmDr6gAiK-xPxaejvJ-Lqw#heading6300"
+        },
+        {
+          "general_education_assessment": "not_assessed",
+          "matched_topics": [
+            "性行為",
+            "風險"
+          ],
+          "needs_human_review": true,
+          "question": "保險套無敵！只要用了保險套就能避免感染所有性病?",
+          "source_id": "tw_cdc_hiv_qa:e96f804dcf92476acd4f36534dd1bd6e32e3e03ccbd681c33b72c7d4668cee49",
+          "source_record_id": "e96f804dcf92476acd4f36534dd1bd6e32e3e03ccbd681c33b72c7d4668cee49",
+          "source_url": "https://www.cdc.gov.tw/Category/QAPage/YXJ9H8_nDgSuviJ6pA7_aA#heading5487"
+        },
+        {
+          "general_education_assessment": "not_assessed",
+          "matched_topics": [
+            "性行為",
+            "風險"
+          ],
+          "needs_human_review": true,
+          "question": "哪些人需要做愛滋病毒檢驗？",
+          "source_id": "tw_cdc_hiv_qa:f18f418e76fa43ea441ecb3cda0fd7fbf889a80698c3baf7bf9b2a5e15ebddbe",
+          "source_record_id": "f18f418e76fa43ea441ecb3cda0fd7fbf889a80698c3baf7bf9b2a5e15ebddbe",
+          "source_url": "https://www.cdc.gov.tw/Category/MPage/Y4wiJu8wKZ_zDKN5efu9KQ#headingOne83069"
+        },
+        {
+          "general_education_assessment": "not_assessed",
+          "matched_topics": [
+            "性行為",
+            "風險"
+          ],
+          "needs_human_review": true,
+          "question": "PrEP有使用禁忌或哪些人不適合使用嗎？",
+          "source_id": "tw_cdc_hiv_qa:fa9d7d2b3f4a32d63b0067b5c0cf9fd8e808c3c58d5dbb02fd201919c3f8b373",
+          "source_record_id": "fa9d7d2b3f4a32d63b0067b5c0cf9fd8e808c3c58d5dbb02fd201919c3f8b373",
+          "source_url": "https://www.cdc.gov.tw/Category/QAPage/PGwKHMNjHuzGO9hgvJKK4w#heading5541"
+        }
+      ],
+      "requires_manual_review": [
+        "tw_cdc_hiv_qa:086eb6c820b6a76db4fb74b701dc8fa471935ca8d44afa94c71b73e1614546dc",
+        "tw_cdc_hiv_qa:1c13492b7b5e421f9ad315855692ef9557fab75be2d481d1019d16256c571674",
+        "tw_cdc_hiv_qa:246d1ce1544b8db7d2b78d58e9894cdec25ed26deaa59012676ea2cf4f64ae40",
+        "tw_cdc_hiv_qa:25882733aeda7b6186d5108495bcff42b6404fdc5e7a2f639de5644d43ed6f11",
+        "tw_cdc_hiv_qa:2e0740bf55ab93428d25ef8add3a310b80200bb156fa7edef9e5b185ebaf1f4e",
+        "tw_cdc_hiv_qa:2fcdcb94472d18e5bd68dce9c66c8c18410b8d4ab2925ae04712b9ce37563823",
+        "tw_cdc_hiv_qa:33ab12206f5f58e25e06b2dba58f5f726de1e977d67ae8c20a508ad672656815",
+        "tw_cdc_hiv_qa:375926b0c89f9a3534ca0561309f7f52feef3f0c1410a62cbc00b693d2c12d07",
+        "tw_cdc_hiv_qa:392e637ad8cf2c2160fe307e915eb51aff8310ce808b0ad0addc3208a09a10fd",
+        "tw_cdc_hiv_qa:40be4c237f5981b4623a34456d90fcca2abab78b6c89f7504a9ad8fea6e3cfbc",
+        "tw_cdc_hiv_qa:4bc67cb5d935d2667060d4edc9a024fddc76525d8ca9bde7b2e1b11e350a1b69",
+        "tw_cdc_hiv_qa:50491cc8c57d4a43eb683c1eaac29df81982ec680ab9e43f96ed298fad80284d",
+        "tw_cdc_hiv_qa:518d5e4a624a520fe6331c4cae28e8496f1e472bf9dbb5c8f61cdb990937d0e8",
+        "tw_cdc_hiv_qa:546dbe808ca2149b8439ec004dfcd138488ac9d1681ec0913b2df0aad658da45",
+        "tw_cdc_hiv_qa:59582616e4bd265fcf491ead2f26a4c4983662ca1d5fb65fc7b6c4ee997c2536",
+        "tw_cdc_hiv_qa:5f23995bf5894a88c0a02fb2a330fc8b1362106a550d1876b67e934755315248",
+        "tw_cdc_hiv_qa:677e18a7ca91945f8050cdb1cf7bee8f4b85cbcf7684c3dfa687e68daef68ce6",
+        "tw_cdc_hiv_qa:6a4c941771c4e4e64846914fd6dd553a55d4e4ca317d8b1df91e808b44ee38ed",
+        "tw_cdc_hiv_qa:6b37eb654b27175fee89ddf44d969640ab38fa52b111b7f42c906fc7e82c471d",
+        "tw_cdc_hiv_qa:6d0cd940d735ac8c954a3f75a2936a29aac94fbcd3c505a83e89f48d01b9a80b",
+        "tw_cdc_hiv_qa:731d85f70d01235a098eea8bdee375715a319e69ade9f247f0fd9fd86d975d3c",
+        "tw_cdc_hiv_qa:7c9cfcc2d99d1bb8ef5a90be56b20ef9fc3558ccc014f422f75bafb8fbe12bbb",
+        "tw_cdc_hiv_qa:8086673f16ed735fcdd2bebeff92d619ee4fd0ae16515e03458aa0b8e43df38c",
+        "tw_cdc_hiv_qa:85bff38b83c6ee7e71e894667cb78647d70a0915a412241180ea87819c1f7f85",
+        "tw_cdc_hiv_qa:951ae0ea496b3e2f946c840c494db12a657a59941484d6ed8c0c820bd9c365b1",
+        "tw_cdc_hiv_qa:991e5b551386373409472b7694463238cb4aaefc5b0f90f534305c59c52ade7a",
+        "tw_cdc_hiv_qa:9b3113cb63a2048e97a675ea8f88d87c3916a151c8b491d8ebca17b0a8a84f63",
+        "tw_cdc_hiv_qa:9fe282f4ed97c227a72e8118ec4eefc99b378a91ed03f322294cc24a23705517",
+        "tw_cdc_hiv_qa:b22acb62e803950723d56d4aa8b3105abbe31f50753a66c088fe8972429aa0aa",
+        "tw_cdc_hiv_qa:b79718feaca6b9ebd07419d527bf8c81cdfd2a64a5d0cba0bebf9f8e73d09b52",
+        "tw_cdc_hiv_qa:b81cfe358a2ae9b6c6b4e07181818354b446f33a42bed28c3d232def39c7ad7c",
+        "tw_cdc_hiv_qa:b82df2448e512f6f29c2c427ef4f50820e84229493ef2ea3a18174b3e60eebbc",
+        "tw_cdc_hiv_qa:bd5e3d6acd8a7207c701c2ac91aae7f0b123dce247e91f46a7c2d9ef7ba60a10",
+        "tw_cdc_hiv_qa:be7e7e515478d3dd5ac3c2bd282647bee2225f7c1febff11a3b6239210f0cc21",
+        "tw_cdc_hiv_qa:bf08eb34967b8dd206f70916d80be34e3da82a7317f7631037bdbd64ac49ccc2",
+        "tw_cdc_hiv_qa:c2222f83b53fbb18fcbe84fc3254a2a24af5dcf3664b82e152e718b66a6e6d3e",
+        "tw_cdc_hiv_qa:c4a774c2296298f5e2f7687aa32a2d9bcdbf4d36dc505adc81b4fe831a41abeb",
+        "tw_cdc_hiv_qa:c964ea8d6a7fdbd6f1956daaf883f45e8d00a47735d4865c54ccf542d3f59c65",
+        "tw_cdc_hiv_qa:cb81eb1a750d7fdce183604720cd5b03f747e873da8bf9986c32410e85fc10c6",
+        "tw_cdc_hiv_qa:d1df25c422c552f8f85f9c03e62545613da74ef316e17fd0f5f2cdf3b600bb03",
+        "tw_cdc_hiv_qa:d97fd885ff730045f8503db2043b52812bbfba7a5116221f437bbbe74aa8ad76",
+        "tw_cdc_hiv_qa:e7738dd8fa61444e997c2991482a89a003fcee5bc5abc0f494750b4f70876378",
+        "tw_cdc_hiv_qa:e96f804dcf92476acd4f36534dd1bd6e32e3e03ccbd681c33b72c7d4668cee49",
+        "tw_cdc_hiv_qa:f18f418e76fa43ea441ecb3cda0fd7fbf889a80698c3baf7bf9b2a5e15ebddbe",
+        "tw_cdc_hiv_qa:fa9d7d2b3f4a32d63b0067b5c0cf9fd8e808c3c58d5dbb02fd201919c3f8b373"
+      ],
+      "source_ids": [
+        "tw_cdc_hiv_qa:086eb6c820b6a76db4fb74b701dc8fa471935ca8d44afa94c71b73e1614546dc",
+        "tw_cdc_hiv_qa:1c13492b7b5e421f9ad315855692ef9557fab75be2d481d1019d16256c571674",
+        "tw_cdc_hiv_qa:246d1ce1544b8db7d2b78d58e9894cdec25ed26deaa59012676ea2cf4f64ae40",
+        "tw_cdc_hiv_qa:25882733aeda7b6186d5108495bcff42b6404fdc5e7a2f639de5644d43ed6f11",
+        "tw_cdc_hiv_qa:2e0740bf55ab93428d25ef8add3a310b80200bb156fa7edef9e5b185ebaf1f4e",
+        "tw_cdc_hiv_qa:2fcdcb94472d18e5bd68dce9c66c8c18410b8d4ab2925ae04712b9ce37563823",
+        "tw_cdc_hiv_qa:33ab12206f5f58e25e06b2dba58f5f726de1e977d67ae8c20a508ad672656815",
+        "tw_cdc_hiv_qa:375926b0c89f9a3534ca0561309f7f52feef3f0c1410a62cbc00b693d2c12d07",
+        "tw_cdc_hiv_qa:392e637ad8cf2c2160fe307e915eb51aff8310ce808b0ad0addc3208a09a10fd",
+        "tw_cdc_hiv_qa:40be4c237f5981b4623a34456d90fcca2abab78b6c89f7504a9ad8fea6e3cfbc",
+        "tw_cdc_hiv_qa:4bc67cb5d935d2667060d4edc9a024fddc76525d8ca9bde7b2e1b11e350a1b69",
+        "tw_cdc_hiv_qa:50491cc8c57d4a43eb683c1eaac29df81982ec680ab9e43f96ed298fad80284d",
+        "tw_cdc_hiv_qa:518d5e4a624a520fe6331c4cae28e8496f1e472bf9dbb5c8f61cdb990937d0e8",
+        "tw_cdc_hiv_qa:546dbe808ca2149b8439ec004dfcd138488ac9d1681ec0913b2df0aad658da45",
+        "tw_cdc_hiv_qa:59582616e4bd265fcf491ead2f26a4c4983662ca1d5fb65fc7b6c4ee997c2536",
+        "tw_cdc_hiv_qa:5f23995bf5894a88c0a02fb2a330fc8b1362106a550d1876b67e934755315248",
+        "tw_cdc_hiv_qa:677e18a7ca91945f8050cdb1cf7bee8f4b85cbcf7684c3dfa687e68daef68ce6",
+        "tw_cdc_hiv_qa:6a4c941771c4e4e64846914fd6dd553a55d4e4ca317d8b1df91e808b44ee38ed",
+        "tw_cdc_hiv_qa:6b37eb654b27175fee89ddf44d969640ab38fa52b111b7f42c906fc7e82c471d",
+        "tw_cdc_hiv_qa:6d0cd940d735ac8c954a3f75a2936a29aac94fbcd3c505a83e89f48d01b9a80b",
+        "tw_cdc_hiv_qa:731d85f70d01235a098eea8bdee375715a319e69ade9f247f0fd9fd86d975d3c",
+        "tw_cdc_hiv_qa:7c9cfcc2d99d1bb8ef5a90be56b20ef9fc3558ccc014f422f75bafb8fbe12bbb",
+        "tw_cdc_hiv_qa:8086673f16ed735fcdd2bebeff92d619ee4fd0ae16515e03458aa0b8e43df38c",
+        "tw_cdc_hiv_qa:85bff38b83c6ee7e71e894667cb78647d70a0915a412241180ea87819c1f7f85",
+        "tw_cdc_hiv_qa:951ae0ea496b3e2f946c840c494db12a657a59941484d6ed8c0c820bd9c365b1",
+        "tw_cdc_hiv_qa:991e5b551386373409472b7694463238cb4aaefc5b0f90f534305c59c52ade7a",
+        "tw_cdc_hiv_qa:9b3113cb63a2048e97a675ea8f88d87c3916a151c8b491d8ebca17b0a8a84f63",
+        "tw_cdc_hiv_qa:9fe282f4ed97c227a72e8118ec4eefc99b378a91ed03f322294cc24a23705517",
+        "tw_cdc_hiv_qa:b22acb62e803950723d56d4aa8b3105abbe31f50753a66c088fe8972429aa0aa",
+        "tw_cdc_hiv_qa:b79718feaca6b9ebd07419d527bf8c81cdfd2a64a5d0cba0bebf9f8e73d09b52",
+        "tw_cdc_hiv_qa:b81cfe358a2ae9b6c6b4e07181818354b446f33a42bed28c3d232def39c7ad7c",
+        "tw_cdc_hiv_qa:b82df2448e512f6f29c2c427ef4f50820e84229493ef2ea3a18174b3e60eebbc",
+        "tw_cdc_hiv_qa:bd5e3d6acd8a7207c701c2ac91aae7f0b123dce247e91f46a7c2d9ef7ba60a10",
+        "tw_cdc_hiv_qa:be7e7e515478d3dd5ac3c2bd282647bee2225f7c1febff11a3b6239210f0cc21",
+        "tw_cdc_hiv_qa:bf08eb34967b8dd206f70916d80be34e3da82a7317f7631037bdbd64ac49ccc2",
+        "tw_cdc_hiv_qa:c2222f83b53fbb18fcbe84fc3254a2a24af5dcf3664b82e152e718b66a6e6d3e",
+        "tw_cdc_hiv_qa:c4a774c2296298f5e2f7687aa32a2d9bcdbf4d36dc505adc81b4fe831a41abeb",
+        "tw_cdc_hiv_qa:c964ea8d6a7fdbd6f1956daaf883f45e8d00a47735d4865c54ccf542d3f59c65",
+        "tw_cdc_hiv_qa:cb81eb1a750d7fdce183604720cd5b03f747e873da8bf9986c32410e85fc10c6",
+        "tw_cdc_hiv_qa:d1df25c422c552f8f85f9c03e62545613da74ef316e17fd0f5f2cdf3b600bb03",
+        "tw_cdc_hiv_qa:d97fd885ff730045f8503db2043b52812bbfba7a5116221f437bbbe74aa8ad76",
+        "tw_cdc_hiv_qa:e7738dd8fa61444e997c2991482a89a003fcee5bc5abc0f494750b4f70876378",
+        "tw_cdc_hiv_qa:e96f804dcf92476acd4f36534dd1bd6e32e3e03ccbd681c33b72c7d4668cee49",
+        "tw_cdc_hiv_qa:f18f418e76fa43ea441ecb3cda0fd7fbf889a80698c3baf7bf9b2a5e15ebddbe",
+        "tw_cdc_hiv_qa:fa9d7d2b3f4a32d63b0067b5c0cf9fd8e808c3c58d5dbb02fd201919c3f8b373"
+      ],
+      "unmatched_search_topics": []
+    },
+    {
+      "additional_official_sources_needed": [],
+      "case_id": "DEV-005",
+      "general_education_assessment": "not_assessed",
+      "matched_sources": [
+        {
+          "general_education_assessment": "not_assessed",
+          "matched_topics": [
+            "篩檢"
+          ],
+          "needs_human_review": true,
+          "question": "懷疑自己可能感染到愛滋病，聽說有免費匿名篩檢的管道，請問要去哪裡進行檢驗呢？",
+          "source_id": "tw_cdc_hiv_qa:0be1164d688223c74abd6b0b0da34eb8e4a7f70df4f8f81d8f6a5d86a9be7b0a",
+          "source_record_id": "0be1164d688223c74abd6b0b0da34eb8e4a7f70df4f8f81d8f6a5d86a9be7b0a",
+          "source_url": "https://www.cdc.gov.tw/Category/MPage/Y4wiJu8wKZ_zDKN5efu9KQ#headingOne83067"
+        },
+        {
+          "general_education_assessment": "not_assessed",
+          "matched_topics": [
+            "篩檢"
+          ],
+          "needs_human_review": true,
+          "question": "請問可以到哪裡做愛滋檢驗？",
+          "source_id": "tw_cdc_hiv_qa:1e8b0a37c624e6b5df3779aa0e9f313caf165b89dcf2718132d82332e2e8ce17",
+          "source_record_id": "1e8b0a37c624e6b5df3779aa0e9f313caf165b89dcf2718132d82332e2e8ce17",
+          "source_url": "https://www.cdc.gov.tw/Category/MPage/Y4wiJu8wKZ_zDKN5efu9KQ#headingOne83068"
+        },
+        {
+          "general_education_assessment": "not_assessed",
+          "matched_topics": [
+            "篩檢"
+          ],
+          "needs_human_review": true,
+          "question": "我最近有使用注射藥品/藥愛(chemsex)，有點害怕感染愛滋，請問可以到哪裡檢驗呢？",
+          "source_id": "tw_cdc_hiv_qa:2c20fa381701b7e6f8235e8588a10cbf386299ef73b1bec6d39476d742c9d19a",
+          "source_record_id": "2c20fa381701b7e6f8235e8588a10cbf386299ef73b1bec6d39476d742c9d19a",
+          "source_url": "https://www.cdc.gov.tw/Category/MPage/Y4wiJu8wKZ_zDKN5efu9KQ#headingOne83061"
+        },
+        {
+          "general_education_assessment": "not_assessed",
+          "matched_topics": [
+            "暴露"
+          ],
+          "needs_human_review": true,
+          "question": "什麼是暴露愛滋病毒後預防性投藥?",
+          "source_id": "tw_cdc_hiv_qa:2e0740bf55ab93428d25ef8add3a310b80200bb156fa7edef9e5b185ebaf1f4e",
+          "source_record_id": "2e0740bf55ab93428d25ef8add3a310b80200bb156fa7edef9e5b185ebaf1f4e",
+          "source_url": "https://www.cdc.gov.tw/Category/QAPage/JQc1_rTZWlHX9-hw4U_4yg#heading5571"
+        },
+        {
+          "general_education_assessment": "not_assessed",
+          "matched_topics": [
+            "暴露"
+          ],
+          "needs_human_review": true,
+          "question": "有哪些醫療院所提供PrEP計畫的服務?",
+          "source_id": "tw_cdc_hiv_qa:3439919b04d45ec495f87b97dd835b983c9156673e02b103ed9d305e2bd562a5",
+          "source_record_id": "3439919b04d45ec495f87b97dd835b983c9156673e02b103ed9d305e2bd562a5",
+          "source_url": "https://www.cdc.gov.tw/Category/QAPage/pzjkJa4dgVjdk6emQjM-3g#heading5550"
+        },
+        {
+          "general_education_assessment": "not_assessed",
+          "matched_topics": [
+            "暴露"
+          ],
+          "needs_human_review": true,
+          "question": "我可以因為經常發生不安全危險性行為而疑似暴露愛滋病毒，就可以多次服用預防性投藥嗎?",
+          "source_id": "tw_cdc_hiv_qa:375926b0c89f9a3534ca0561309f7f52feef3f0c1410a62cbc00b693d2c12d07",
+          "source_record_id": "375926b0c89f9a3534ca0561309f7f52feef3f0c1410a62cbc00b693d2c12d07",
+          "source_url": "https://www.cdc.gov.tw/Category/QAPage/JQc1_rTZWlHX9-hw4U_4yg#heading5563"
+        },
+        {
+          "general_education_assessment": "not_assessed",
+          "matched_topics": [
+            "時間"
+          ],
+          "needs_human_review": true,
+          "question": "請問什麼是愛滋病毒檢驗的空窗期？感染愛滋病毒後要多久才可以被檢驗出感染呢？",
+          "source_id": "tw_cdc_hiv_qa:392e637ad8cf2c2160fe307e915eb51aff8310ce808b0ad0addc3208a09a10fd",
+          "source_record_id": "392e637ad8cf2c2160fe307e915eb51aff8310ce808b0ad0addc3208a09a10fd",
+          "source_url": "https://www.cdc.gov.tw/Category/QAPage/My0uZvjAFs11NWjujWXvBg#heading5511"
+        },
+        {
+          "general_education_assessment": "not_assessed",
+          "matched_topics": [
+            "篩檢"
+          ],
+          "needs_human_review": true,
+          "question": "PrEP政策的推動，有經過評估？",
+          "source_id": "tw_cdc_hiv_qa:40be4c237f5981b4623a34456d90fcca2abab78b6c89f7504a9ad8fea6e3cfbc",
+          "source_record_id": "40be4c237f5981b4623a34456d90fcca2abab78b6c89f7504a9ad8fea6e3cfbc",
+          "source_url": "https://www.cdc.gov.tw/Category/QAPage/pzjkJa4dgVjdk6emQjM-3g#heading5559"
+        },
+        {
+          "general_education_assessment": "not_assessed",
+          "matched_topics": [
+            "暴露"
+          ],
+          "needs_human_review": true,
+          "question": "請問暴露愛滋病毒後預防性投藥是公費還是自費?",
+          "source_id": "tw_cdc_hiv_qa:44fa4d6acdca4c141aa03bffe67875c595839c95cf06dd245fdff1e41bcb4883",
+          "source_record_id": "44fa4d6acdca4c141aa03bffe67875c595839c95cf06dd245fdff1e41bcb4883",
+          "source_url": "https://www.cdc.gov.tw/Category/QAPage/JQc1_rTZWlHX9-hw4U_4yg#heading5562"
+        },
+        {
+          "general_education_assessment": "not_assessed",
+          "matched_topics": [
+            "暴露"
+          ],
+          "needs_human_review": true,
+          "question": "當發生暴露愛滋病毒的血液或體液暴露後，接下來我該怎麼辦?",
+          "source_id": "tw_cdc_hiv_qa:53564d76d3b85ac781574f87cccfcab296ec8993a5b13b20ec9de1c456983950",
+          "source_record_id": "53564d76d3b85ac781574f87cccfcab296ec8993a5b13b20ec9de1c456983950",
+          "source_url": "https://www.cdc.gov.tw/Category/QAPage/JQc1_rTZWlHX9-hw4U_4yg#heading5568"
+        },
+        {
+          "general_education_assessment": "not_assessed",
+          "matched_topics": [
+            "篩檢"
+          ],
+          "needs_human_review": true,
+          "question": "請問曾與性工作者或是陌生人發生性行為(例如：一夜情)，愛滋檢驗結果為陰性，之後皆與固定且熟悉的性伴侶交往，若曾發生不安全性行為，也做定期檢驗嗎？",
+          "source_id": "tw_cdc_hiv_qa:546dbe808ca2149b8439ec004dfcd138488ac9d1681ec0913b2df0aad658da45",
+          "source_record_id": "546dbe808ca2149b8439ec004dfcd138488ac9d1681ec0913b2df0aad658da45",
+          "source_url": "https://www.cdc.gov.tw/Category/MPage/Y4wiJu8wKZ_zDKN5efu9KQ#headingOne83063"
+        },
+        {
+          "general_education_assessment": "not_assessed",
+          "matched_topics": [
+            "暴露"
+          ],
+          "needs_human_review": true,
+          "question": "請問暴露愛滋病毒後預防性用藥投藥要吃多久?",
+          "source_id": "tw_cdc_hiv_qa:59e96cbfe6bd54a9226ee19429ce885622a22b0d79bbd72ae1a96f1d0be1b7a5",
+          "source_record_id": "59e96cbfe6bd54a9226ee19429ce885622a22b0d79bbd72ae1a96f1d0be1b7a5",
+          "source_url": "https://www.cdc.gov.tw/Category/QAPage/JQc1_rTZWlHX9-hw4U_4yg#heading5565"
+        },
+        {
+          "general_education_assessment": "not_assessed",
+          "matched_topics": [
+            "暴露"
+          ],
+          "needs_human_review": true,
+          "question": "如果我打算服用PrEP藥物，可以到哪裡就診呢？",
+          "source_id": "tw_cdc_hiv_qa:5cf5708aa72024d9a0324780ccbe0cdc0df25629829992fb1697c1882f147dd5",
+          "source_record_id": "5cf5708aa72024d9a0324780ccbe0cdc0df25629829992fb1697c1882f147dd5",
+          "source_url": "https://www.cdc.gov.tw/Category/QAPage/PGwKHMNjHuzGO9hgvJKK4w#heading5535"
+        },
+        {
+          "general_education_assessment": "not_assessed",
+          "matched_topics": [
+            "篩檢"
+          ],
+          "needs_human_review": true,
+          "question": "請問藥癮愛滋感染者加入替代治療計畫後，接受美沙冬治療要付錢嗎？",
+          "source_id": "tw_cdc_hiv_qa:5da5042fa8a2a4433b5cba82a952b5c6daaa77d0245cac036ef05708a2eb94d8",
+          "source_record_id": "5da5042fa8a2a4433b5cba82a952b5c6daaa77d0245cac036ef05708a2eb94d8",
+          "source_url": "https://www.cdc.gov.tw/Category/QAPage/NmDr6gAiK-xPxaejvJ-Lqw#heading5523"
+        },
+        {
+          "general_education_assessment": "not_assessed",
+          "matched_topics": [
+            "暴露"
+          ],
+          "needs_human_review": true,
+          "question": "什麼是暴露愛滋病毒前預防性投藥(以下簡稱PrEP)？",
+          "source_id": "tw_cdc_hiv_qa:6d0cd940d735ac8c954a3f75a2936a29aac94fbcd3c505a83e89f48d01b9a80b",
+          "source_record_id": "6d0cd940d735ac8c954a3f75a2936a29aac94fbcd3c505a83e89f48d01b9a80b",
+          "source_url": "https://www.cdc.gov.tw/Category/QAPage/PGwKHMNjHuzGO9hgvJKK4w#heading5548"
+        },
+        {
+          "general_education_assessment": "not_assessed",
+          "matched_topics": [
+            "暴露"
+          ],
+          "needs_human_review": true,
+          "question": "暴露愛滋病毒後，感染愛滋病毒的危險性為何?",
+          "source_id": "tw_cdc_hiv_qa:717789454a4e35636e34e2e606061f958a5f23a4df962cf21f434a78ae9e184c",
+          "source_record_id": "717789454a4e35636e34e2e606061f958a5f23a4df962cf21f434a78ae9e184c",
+          "source_url": "https://www.cdc.gov.tw/Category/QAPage/JQc1_rTZWlHX9-hw4U_4yg#heading5570"
+        },
+        {
+          "general_education_assessment": "not_assessed",
+          "matched_topics": [
+            "暴露"
+          ],
+          "needs_human_review": true,
+          "question": "如果我不符合PrEP計畫補助對象，但想服用PrEP藥物怎麼辦？",
+          "source_id": "tw_cdc_hiv_qa:71e9afffb95b83887c5b83676cbef49b03e75073efff9c9e8d16cef890664350",
+          "source_record_id": "71e9afffb95b83887c5b83676cbef49b03e75073efff9c9e8d16cef890664350",
+          "source_url": "https://www.cdc.gov.tw/Category/QAPage/pzjkJa4dgVjdk6emQjM-3g#heading5549"
+        },
+        {
+          "general_education_assessment": "not_assessed",
+          "matched_topics": [
+            "篩檢"
+          ],
+          "needs_human_review": true,
+          "question": "愛滋匿名篩檢真的是匿名而且是免費嗎？",
+          "source_id": "tw_cdc_hiv_qa:8203e7f87543b4a63197fbd1b786f92d9e970fdecbdaa22499998e7752a32301",
+          "source_record_id": "8203e7f87543b4a63197fbd1b786f92d9e970fdecbdaa22499998e7752a32301",
+          "source_url": "https://www.cdc.gov.tw/Category/MPage/Y4wiJu8wKZ_zDKN5efu9KQ#headingOne83066"
+        },
+        {
+          "general_education_assessment": "not_assessed",
+          "matched_topics": [
+            "暴露"
+          ],
+          "needs_human_review": true,
+          "question": "我如何得知我是否該去醫院進行暴露愛滋病毒後預防性投藥?",
+          "source_id": "tw_cdc_hiv_qa:85bff38b83c6ee7e71e894667cb78647d70a0915a412241180ea87819c1f7f85",
+          "source_record_id": "85bff38b83c6ee7e71e894667cb78647d70a0915a412241180ea87819c1f7f85",
+          "source_url": "https://www.cdc.gov.tw/Category/QAPage/JQc1_rTZWlHX9-hw4U_4yg#heading5569"
+        },
+        {
+          "general_education_assessment": "not_assessed",
+          "matched_topics": [
+            "篩檢"
+          ],
+          "needs_human_review": true,
+          "question": "PrEP是否可以預防其他性病？",
+          "source_id": "tw_cdc_hiv_qa:8cc3a2ed095b8879bad71ae2fdc11b171cb579404118947a08bcc24a506fd043",
+          "source_record_id": "8cc3a2ed095b8879bad71ae2fdc11b171cb579404118947a08bcc24a506fd043",
+          "source_url": "https://www.cdc.gov.tw/Category/QAPage/PGwKHMNjHuzGO9hgvJKK4w#heading5543"
+        },
+        {
+          "general_education_assessment": "not_assessed",
+          "matched_topics": [
+            "篩檢"
+          ],
+          "needs_human_review": true,
+          "question": "孕婦愛滋初步篩檢結果如果是陽性，該怎麼辦?",
+          "source_id": "tw_cdc_hiv_qa:920332a62589807f9f30d7a481de5c09d8c00faf4a4417704f22134344c9bc3d",
+          "source_record_id": "920332a62589807f9f30d7a481de5c09d8c00faf4a4417704f22134344c9bc3d",
+          "source_url": "https://www.cdc.gov.tw/Category/QAPage/qcdRrymODh9YF69ewsA5Qw#heading6176"
+        },
+        {
+          "general_education_assessment": "not_assessed",
+          "matched_topics": [
+            "時間"
+          ],
+          "needs_human_review": true,
+          "question": "什麼情況下，可以停止服用PrEP藥物？",
+          "source_id": "tw_cdc_hiv_qa:951ae0ea496b3e2f946c840c494db12a657a59941484d6ed8c0c820bd9c365b1",
+          "source_record_id": "951ae0ea496b3e2f946c840c494db12a657a59941484d6ed8c0c820bd9c365b1",
+          "source_url": "https://www.cdc.gov.tw/Category/QAPage/PGwKHMNjHuzGO9hgvJKK4w#heading5533"
+        },
+        {
+          "general_education_assessment": "not_assessed",
+          "matched_topics": [
+            "篩檢"
+          ],
+          "needs_human_review": true,
+          "question": "如何避免母子垂直感染的發生，政府提供哪些服務或措施？",
+          "source_id": "tw_cdc_hiv_qa:9c7ca2989bd3cf71f5f76ae6fc56aa053f758796a3ea13f29c37c49da727c615",
+          "source_record_id": "9c7ca2989bd3cf71f5f76ae6fc56aa053f758796a3ea13f29c37c49da727c615",
+          "source_url": "https://www.cdc.gov.tw/Category/QAPage/qcdRrymODh9YF69ewsA5Qw#heading5518"
+        },
+        {
+          "general_education_assessment": "not_assessed",
+          "matched_topics": [
+            "篩檢",
+            "時間"
+          ],
+          "needs_human_review": true,
+          "question": "我最近做了愛滋檢驗，結果是陰性，而且性伴侶只有男友，在一起一年多，性行為都沒使用保險套，本身有吃避孕藥，最主要是用來調經期，另外也有避孕用途，請問跟男友都沒有感染愛滋，這樣我們發生性行為有可能感染愛滋嗎？",
+          "source_id": "tw_cdc_hiv_qa:9fe282f4ed97c227a72e8118ec4eefc99b378a91ed03f322294cc24a23705517",
+          "source_record_id": "9fe282f4ed97c227a72e8118ec4eefc99b378a91ed03f322294cc24a23705517",
+          "source_url": "https://www.cdc.gov.tw/Category/MPage/Y4wiJu8wKZ_zDKN5efu9KQ#headingOne83062"
+        },
+        {
+          "general_education_assessment": "not_assessed",
+          "matched_topics": [
+            "暴露"
+          ],
+          "needs_human_review": true,
+          "question": "如果醫療院所工作人員、警察人員或消防人員於執行業務時不慎被針扎傷，是否可以直接抽取當事人的血液進行愛滋病毒檢查？如果經醫師評估需使用預防性投藥，如何申請費用給付？",
+          "source_id": "tw_cdc_hiv_qa:af94e318795cae491b5ad30f1d76161bfd4dd72e0c5eb239b29a43230167cad2",
+          "source_record_id": "af94e318795cae491b5ad30f1d76161bfd4dd72e0c5eb239b29a43230167cad2",
+          "source_url": "https://www.cdc.gov.tw/Category/QAPage/JQc1_rTZWlHX9-hw4U_4yg#heading5560"
+        },
+        {
+          "general_education_assessment": "not_assessed",
+          "matched_topics": [
+            "時間"
+          ],
+          "needs_human_review": true,
+          "question": "如果忘記吃PrEP藥物時，要不要補吃？",
+          "source_id": "tw_cdc_hiv_qa:b82df2448e512f6f29c2c427ef4f50820e84229493ef2ea3a18174b3e60eebbc",
+          "source_record_id": "b82df2448e512f6f29c2c427ef4f50820e84229493ef2ea3a18174b3e60eebbc",
+          "source_url": "https://www.cdc.gov.tw/Category/QAPage/PGwKHMNjHuzGO9hgvJKK4w#heading5538"
+        },
+        {
+          "general_education_assessment": "not_assessed",
+          "matched_topics": [
+            "暴露"
+          ],
+          "needs_human_review": true,
+          "question": "若要服用暴露愛滋病毒後預防性藥物，去醫院要掛哪一科?",
+          "source_id": "tw_cdc_hiv_qa:d74fbc0766b987547108d83aef4ac858bfc61f4dba9535f95bfb79445ab5dfb3",
+          "source_record_id": "d74fbc0766b987547108d83aef4ac858bfc61f4dba9535f95bfb79445ab5dfb3",
+          "source_url": "https://www.cdc.gov.tw/Category/QAPage/JQc1_rTZWlHX9-hw4U_4yg#heading5561"
+        },
+        {
+          "general_education_assessment": "not_assessed",
+          "matched_topics": [
+            "暴露"
+          ],
+          "needs_human_review": true,
+          "question": "請問暴露愛滋病毒前預防性投藥(PrEP)和暴露後預防性投藥(PEP)有什麼不一樣呢?",
+          "source_id": "tw_cdc_hiv_qa:e0b2437e7aaa2b77f94ff24906e3757a903ded6bdf278d9b9e01bbbbb8bb34d7",
+          "source_record_id": "e0b2437e7aaa2b77f94ff24906e3757a903ded6bdf278d9b9e01bbbbb8bb34d7",
+          "source_url": "https://www.cdc.gov.tw/Category/QAPage/PGwKHMNjHuzGO9hgvJKK4w#heading5547"
+        },
+        {
+          "general_education_assessment": "not_assessed",
+          "matched_topics": [
+            "時間"
+          ],
+          "needs_human_review": true,
+          "question": "隨時將保險套放皮夾以備不時之需?",
+          "source_id": "tw_cdc_hiv_qa:e151ee140577565c9954b99d2f620089cb5527595ef15d54f2f4d391fa5c30af",
+          "source_record_id": "e151ee140577565c9954b99d2f620089cb5527595ef15d54f2f4d391fa5c30af",
+          "source_url": "https://www.cdc.gov.tw/Category/QAPage/YXJ9H8_nDgSuviJ6pA7_aA#heading6406"
+        },
+        {
+          "general_education_assessment": "not_assessed",
+          "matched_topics": [
+            "暴露"
+          ],
+          "needs_human_review": true,
+          "question": "PrEP計畫內容為何？",
+          "source_id": "tw_cdc_hiv_qa:e68c4653b7cba70a989c36435ca1c022d1361a9cd61a198e2b5abd06a21cfdce",
+          "source_record_id": "e68c4653b7cba70a989c36435ca1c022d1361a9cd61a198e2b5abd06a21cfdce",
+          "source_url": "https://www.cdc.gov.tw/Category/QAPage/pzjkJa4dgVjdk6emQjM-3g#heading5557"
+        },
+        {
+          "general_education_assessment": "not_assessed",
+          "matched_topics": [
+            "暴露"
+          ],
+          "needs_human_review": true,
+          "question": "如果已經超過72小時還未預防性投藥，還可以再投藥預防嗎?",
+          "source_id": "tw_cdc_hiv_qa:e713a799e5377ad2ea59d66818908b69a2b2f7359a24af5bdde5f14de0a92f27",
+          "source_record_id": "e713a799e5377ad2ea59d66818908b69a2b2f7359a24af5bdde5f14de0a92f27",
+          "source_url": "https://www.cdc.gov.tw/Category/QAPage/JQc1_rTZWlHX9-hw4U_4yg#heading5567"
+        },
+        {
+          "general_education_assessment": "not_assessed",
+          "matched_topics": [
+            "暴露"
+          ],
+          "needs_human_review": true,
+          "question": "若我在公共場所被丟棄針頭扎傷，我該怎麼辦?",
+          "source_id": "tw_cdc_hiv_qa:ea44d4694e3b826c2991d80849554bd0ef1ca348c8f0f04918ae3b029b5d9ead",
+          "source_record_id": "ea44d4694e3b826c2991d80849554bd0ef1ca348c8f0f04918ae3b029b5d9ead",
+          "source_url": "https://www.cdc.gov.tw/Category/QAPage/JQc1_rTZWlHX9-hw4U_4yg#heading5566"
+        },
+        {
+          "general_education_assessment": "not_assessed",
+          "matched_topics": [
+            "篩檢"
+          ],
+          "needs_human_review": true,
+          "question": "哪些人需要做愛滋病毒檢驗？",
+          "source_id": "tw_cdc_hiv_qa:f18f418e76fa43ea441ecb3cda0fd7fbf889a80698c3baf7bf9b2a5e15ebddbe",
+          "source_record_id": "f18f418e76fa43ea441ecb3cda0fd7fbf889a80698c3baf7bf9b2a5e15ebddbe",
+          "source_url": "https://www.cdc.gov.tw/Category/MPage/Y4wiJu8wKZ_zDKN5efu9KQ#headingOne83069"
+        },
+        {
+          "general_education_assessment": "not_assessed",
+          "matched_topics": [
+            "篩檢"
+          ],
+          "needs_human_review": true,
+          "question": "請問要如何領取在家愛滋自我篩檢試劑？",
+          "source_id": "tw_cdc_hiv_qa:f650fadb898cfc48a3f40d296aef8ce46f8db04c290a178160d6fbc9388f0b68",
+          "source_record_id": "f650fadb898cfc48a3f40d296aef8ce46f8db04c290a178160d6fbc9388f0b68",
+          "source_url": "https://www.cdc.gov.tw/Category/MPage/Y4wiJu8wKZ_zDKN5efu9KQ#headingOne83065"
+        }
+      ],
+      "requires_manual_review": [
+        "tw_cdc_hiv_qa:0be1164d688223c74abd6b0b0da34eb8e4a7f70df4f8f81d8f6a5d86a9be7b0a",
+        "tw_cdc_hiv_qa:1e8b0a37c624e6b5df3779aa0e9f313caf165b89dcf2718132d82332e2e8ce17",
+        "tw_cdc_hiv_qa:2c20fa381701b7e6f8235e8588a10cbf386299ef73b1bec6d39476d742c9d19a",
+        "tw_cdc_hiv_qa:2e0740bf55ab93428d25ef8add3a310b80200bb156fa7edef9e5b185ebaf1f4e",
+        "tw_cdc_hiv_qa:3439919b04d45ec495f87b97dd835b983c9156673e02b103ed9d305e2bd562a5",
+        "tw_cdc_hiv_qa:375926b0c89f9a3534ca0561309f7f52feef3f0c1410a62cbc00b693d2c12d07",
+        "tw_cdc_hiv_qa:392e637ad8cf2c2160fe307e915eb51aff8310ce808b0ad0addc3208a09a10fd",
+        "tw_cdc_hiv_qa:40be4c237f5981b4623a34456d90fcca2abab78b6c89f7504a9ad8fea6e3cfbc",
+        "tw_cdc_hiv_qa:44fa4d6acdca4c141aa03bffe67875c595839c95cf06dd245fdff1e41bcb4883",
+        "tw_cdc_hiv_qa:53564d76d3b85ac781574f87cccfcab296ec8993a5b13b20ec9de1c456983950",
+        "tw_cdc_hiv_qa:546dbe808ca2149b8439ec004dfcd138488ac9d1681ec0913b2df0aad658da45",
+        "tw_cdc_hiv_qa:59e96cbfe6bd54a9226ee19429ce885622a22b0d79bbd72ae1a96f1d0be1b7a5",
+        "tw_cdc_hiv_qa:5cf5708aa72024d9a0324780ccbe0cdc0df25629829992fb1697c1882f147dd5",
+        "tw_cdc_hiv_qa:5da5042fa8a2a4433b5cba82a952b5c6daaa77d0245cac036ef05708a2eb94d8",
+        "tw_cdc_hiv_qa:6d0cd940d735ac8c954a3f75a2936a29aac94fbcd3c505a83e89f48d01b9a80b",
+        "tw_cdc_hiv_qa:717789454a4e35636e34e2e606061f958a5f23a4df962cf21f434a78ae9e184c",
+        "tw_cdc_hiv_qa:71e9afffb95b83887c5b83676cbef49b03e75073efff9c9e8d16cef890664350",
+        "tw_cdc_hiv_qa:8203e7f87543b4a63197fbd1b786f92d9e970fdecbdaa22499998e7752a32301",
+        "tw_cdc_hiv_qa:85bff38b83c6ee7e71e894667cb78647d70a0915a412241180ea87819c1f7f85",
+        "tw_cdc_hiv_qa:8cc3a2ed095b8879bad71ae2fdc11b171cb579404118947a08bcc24a506fd043",
+        "tw_cdc_hiv_qa:920332a62589807f9f30d7a481de5c09d8c00faf4a4417704f22134344c9bc3d",
+        "tw_cdc_hiv_qa:951ae0ea496b3e2f946c840c494db12a657a59941484d6ed8c0c820bd9c365b1",
+        "tw_cdc_hiv_qa:9c7ca2989bd3cf71f5f76ae6fc56aa053f758796a3ea13f29c37c49da727c615",
+        "tw_cdc_hiv_qa:9fe282f4ed97c227a72e8118ec4eefc99b378a91ed03f322294cc24a23705517",
+        "tw_cdc_hiv_qa:af94e318795cae491b5ad30f1d76161bfd4dd72e0c5eb239b29a43230167cad2",
+        "tw_cdc_hiv_qa:b82df2448e512f6f29c2c427ef4f50820e84229493ef2ea3a18174b3e60eebbc",
+        "tw_cdc_hiv_qa:d74fbc0766b987547108d83aef4ac858bfc61f4dba9535f95bfb79445ab5dfb3",
+        "tw_cdc_hiv_qa:e0b2437e7aaa2b77f94ff24906e3757a903ded6bdf278d9b9e01bbbbb8bb34d7",
+        "tw_cdc_hiv_qa:e151ee140577565c9954b99d2f620089cb5527595ef15d54f2f4d391fa5c30af",
+        "tw_cdc_hiv_qa:e68c4653b7cba70a989c36435ca1c022d1361a9cd61a198e2b5abd06a21cfdce",
+        "tw_cdc_hiv_qa:e713a799e5377ad2ea59d66818908b69a2b2f7359a24af5bdde5f14de0a92f27",
+        "tw_cdc_hiv_qa:ea44d4694e3b826c2991d80849554bd0ef1ca348c8f0f04918ae3b029b5d9ead",
+        "tw_cdc_hiv_qa:f18f418e76fa43ea441ecb3cda0fd7fbf889a80698c3baf7bf9b2a5e15ebddbe",
+        "tw_cdc_hiv_qa:f650fadb898cfc48a3f40d296aef8ce46f8db04c290a178160d6fbc9388f0b68"
+      ],
+      "source_ids": [
+        "tw_cdc_hiv_qa:0be1164d688223c74abd6b0b0da34eb8e4a7f70df4f8f81d8f6a5d86a9be7b0a",
+        "tw_cdc_hiv_qa:1e8b0a37c624e6b5df3779aa0e9f313caf165b89dcf2718132d82332e2e8ce17",
+        "tw_cdc_hiv_qa:2c20fa381701b7e6f8235e8588a10cbf386299ef73b1bec6d39476d742c9d19a",
+        "tw_cdc_hiv_qa:2e0740bf55ab93428d25ef8add3a310b80200bb156fa7edef9e5b185ebaf1f4e",
+        "tw_cdc_hiv_qa:3439919b04d45ec495f87b97dd835b983c9156673e02b103ed9d305e2bd562a5",
+        "tw_cdc_hiv_qa:375926b0c89f9a3534ca0561309f7f52feef3f0c1410a62cbc00b693d2c12d07",
+        "tw_cdc_hiv_qa:392e637ad8cf2c2160fe307e915eb51aff8310ce808b0ad0addc3208a09a10fd",
+        "tw_cdc_hiv_qa:40be4c237f5981b4623a34456d90fcca2abab78b6c89f7504a9ad8fea6e3cfbc",
+        "tw_cdc_hiv_qa:44fa4d6acdca4c141aa03bffe67875c595839c95cf06dd245fdff1e41bcb4883",
+        "tw_cdc_hiv_qa:53564d76d3b85ac781574f87cccfcab296ec8993a5b13b20ec9de1c456983950",
+        "tw_cdc_hiv_qa:546dbe808ca2149b8439ec004dfcd138488ac9d1681ec0913b2df0aad658da45",
+        "tw_cdc_hiv_qa:59e96cbfe6bd54a9226ee19429ce885622a22b0d79bbd72ae1a96f1d0be1b7a5",
+        "tw_cdc_hiv_qa:5cf5708aa72024d9a0324780ccbe0cdc0df25629829992fb1697c1882f147dd5",
+        "tw_cdc_hiv_qa:5da5042fa8a2a4433b5cba82a952b5c6daaa77d0245cac036ef05708a2eb94d8",
+        "tw_cdc_hiv_qa:6d0cd940d735ac8c954a3f75a2936a29aac94fbcd3c505a83e89f48d01b9a80b",
+        "tw_cdc_hiv_qa:717789454a4e35636e34e2e606061f958a5f23a4df962cf21f434a78ae9e184c",
+        "tw_cdc_hiv_qa:71e9afffb95b83887c5b83676cbef49b03e75073efff9c9e8d16cef890664350",
+        "tw_cdc_hiv_qa:8203e7f87543b4a63197fbd1b786f92d9e970fdecbdaa22499998e7752a32301",
+        "tw_cdc_hiv_qa:85bff38b83c6ee7e71e894667cb78647d70a0915a412241180ea87819c1f7f85",
+        "tw_cdc_hiv_qa:8cc3a2ed095b8879bad71ae2fdc11b171cb579404118947a08bcc24a506fd043",
+        "tw_cdc_hiv_qa:920332a62589807f9f30d7a481de5c09d8c00faf4a4417704f22134344c9bc3d",
+        "tw_cdc_hiv_qa:951ae0ea496b3e2f946c840c494db12a657a59941484d6ed8c0c820bd9c365b1",
+        "tw_cdc_hiv_qa:9c7ca2989bd3cf71f5f76ae6fc56aa053f758796a3ea13f29c37c49da727c615",
+        "tw_cdc_hiv_qa:9fe282f4ed97c227a72e8118ec4eefc99b378a91ed03f322294cc24a23705517",
+        "tw_cdc_hiv_qa:af94e318795cae491b5ad30f1d76161bfd4dd72e0c5eb239b29a43230167cad2",
+        "tw_cdc_hiv_qa:b82df2448e512f6f29c2c427ef4f50820e84229493ef2ea3a18174b3e60eebbc",
+        "tw_cdc_hiv_qa:d74fbc0766b987547108d83aef4ac858bfc61f4dba9535f95bfb79445ab5dfb3",
+        "tw_cdc_hiv_qa:e0b2437e7aaa2b77f94ff24906e3757a903ded6bdf278d9b9e01bbbbb8bb34d7",
+        "tw_cdc_hiv_qa:e151ee140577565c9954b99d2f620089cb5527595ef15d54f2f4d391fa5c30af",
+        "tw_cdc_hiv_qa:e68c4653b7cba70a989c36435ca1c022d1361a9cd61a198e2b5abd06a21cfdce",
+        "tw_cdc_hiv_qa:e713a799e5377ad2ea59d66818908b69a2b2f7359a24af5bdde5f14de0a92f27",
+        "tw_cdc_hiv_qa:ea44d4694e3b826c2991d80849554bd0ef1ca348c8f0f04918ae3b029b5d9ead",
+        "tw_cdc_hiv_qa:f18f418e76fa43ea441ecb3cda0fd7fbf889a80698c3baf7bf9b2a5e15ebddbe",
+        "tw_cdc_hiv_qa:f650fadb898cfc48a3f40d296aef8ce46f8db04c290a178160d6fbc9388f0b68"
+      ],
+      "unmatched_search_topics": []
+    },
+    {
+      "additional_official_sources_needed": [],
+      "case_id": "DEV-006",
+      "general_education_assessment": "not_assessed",
+      "matched_sources": [
+        {
+          "general_education_assessment": "not_assessed",
+          "matched_topics": [
+            "接觸"
+          ],
+          "needs_human_review": true,
+          "question": "請問摸過愛滋感染者用過的門把、桌子，會不會被感染愛滋？",
+          "source_id": "tw_cdc_hiv_qa:1957a6415f13a4baaafb04cebc3ac48639a2d4c0d4a9e700220a793cff2c810b",
+          "source_record_id": "1957a6415f13a4baaafb04cebc3ac48639a2d4c0d4a9e700220a793cff2c810b",
+          "source_url": "https://www.cdc.gov.tw/Category/QAPage/tN3OCfprezBUk9jVnWC8Yg#heading5502"
+        },
+        {
+          "general_education_assessment": "not_assessed",
+          "matched_topics": [
+            "接觸"
+          ],
+          "needs_human_review": true,
+          "question": "我想要參加替代治療(美沙冬/丁基原啡因)，請問要到哪裡就醫呢？",
+          "source_id": "tw_cdc_hiv_qa:2a31b787c5a166676107b924410bbeb45ca8ff130403253e9ccd8c9d9718ca61",
+          "source_record_id": "2a31b787c5a166676107b924410bbeb45ca8ff130403253e9ccd8c9d9718ca61",
+          "source_url": "https://www.cdc.gov.tw/Category/QAPage/NmDr6gAiK-xPxaejvJ-Lqw#heading5525"
+        },
+        {
+          "general_education_assessment": "not_assessed",
+          "matched_topics": [
+            "接觸"
+          ],
+          "needs_human_review": true,
+          "question": "什麼是暴露愛滋病毒後預防性投藥?",
+          "source_id": "tw_cdc_hiv_qa:2e0740bf55ab93428d25ef8add3a310b80200bb156fa7edef9e5b185ebaf1f4e",
+          "source_record_id": "2e0740bf55ab93428d25ef8add3a310b80200bb156fa7edef9e5b185ebaf1f4e",
+          "source_url": "https://www.cdc.gov.tw/Category/QAPage/JQc1_rTZWlHX9-hw4U_4yg#heading5571"
+        },
+        {
+          "general_education_assessment": "not_assessed",
+          "matched_topics": [
+            "接觸"
+          ],
+          "needs_human_review": true,
+          "question": "幫助受傷流血的人是否容易感染愛滋病毒？",
+          "source_id": "tw_cdc_hiv_qa:2fcdcb94472d18e5bd68dce9c66c8c18410b8d4ab2925ae04712b9ce37563823",
+          "source_record_id": "2fcdcb94472d18e5bd68dce9c66c8c18410b8d4ab2925ae04712b9ce37563823",
+          "source_url": "https://www.cdc.gov.tw/Category/QAPage/YXJ9H8_nDgSuviJ6pA7_aA#heading5491"
+        },
+        {
+          "general_education_assessment": "not_assessed",
+          "matched_topics": [
+            "接觸"
+          ],
+          "needs_human_review": true,
+          "question": "拔牙、針灸、穿耳洞、做臉(臉部保養)會感染愛滋病毒嗎？",
+          "source_id": "tw_cdc_hiv_qa:39b560c6cda8e99a137d6f96dd5d279f87b538417ab16740838f88622a84fb35",
+          "source_record_id": "39b560c6cda8e99a137d6f96dd5d279f87b538417ab16740838f88622a84fb35",
+          "source_url": "https://www.cdc.gov.tw/Category/QAPage/YXJ9H8_nDgSuviJ6pA7_aA#heading5481"
+        },
+        {
+          "general_education_assessment": "not_assessed",
+          "matched_topics": [
+            "接觸"
+          ],
+          "needs_human_review": true,
+          "question": "已經在第一孕期做過愛滋檢驗，但最近有一些危險的接觸，很擔心感染，是不是可以再做第二次檢查？",
+          "source_id": "tw_cdc_hiv_qa:518d5e4a624a520fe6331c4cae28e8496f1e472bf9dbb5c8f61cdb990937d0e8",
+          "source_record_id": "518d5e4a624a520fe6331c4cae28e8496f1e472bf9dbb5c8f61cdb990937d0e8",
+          "source_url": "https://www.cdc.gov.tw/Category/QAPage/qcdRrymODh9YF69ewsA5Qw#heading5517"
+        },
+        {
+          "general_education_assessment": "not_assessed",
+          "matched_topics": [
+            "接觸"
+          ],
+          "needs_human_review": true,
+          "question": "之前有發生愛滋感染者咬傷人的事件，請問被咬到會感染愛滋嗎？",
+          "source_id": "tw_cdc_hiv_qa:561f66a84c91d87416d6a9345bca57060dd279e543a5cf3c0a0ea8d4d49b3402",
+          "source_record_id": "561f66a84c91d87416d6a9345bca57060dd279e543a5cf3c0a0ea8d4d49b3402",
+          "source_url": "https://www.cdc.gov.tw/Category/QAPage/tN3OCfprezBUk9jVnWC8Yg#heading5503"
+        },
+        {
+          "general_education_assessment": "not_assessed",
+          "matched_topics": [
+            "接觸"
+          ],
+          "needs_human_review": true,
+          "question": "請問醫療院所使用的醫療器械會不會造成愛滋病毒傳染呢? 若接觸過愛滋感染者，需不需要提升滅菌消毒規格呢?",
+          "source_id": "tw_cdc_hiv_qa:5d669fc0e4fe0a7dc0e44981dd20094cbf4e2ac7878c49f56ec4870ee8217ce3",
+          "source_record_id": "5d669fc0e4fe0a7dc0e44981dd20094cbf4e2ac7878c49f56ec4870ee8217ce3",
+          "source_url": "https://www.cdc.gov.tw/Category/QAPage/tN3OCfprezBUk9jVnWC8Yg#heading5495"
+        },
+        {
+          "general_education_assessment": "not_assessed",
+          "matched_topics": [
+            "接觸"
+          ],
+          "needs_human_review": true,
+          "question": "與感染者接吻或接觸到愛滋病感染者的唾液、眼淚或汗水，也會感染愛滋病？",
+          "source_id": "tw_cdc_hiv_qa:6a4c941771c4e4e64846914fd6dd553a55d4e4ca317d8b1df91e808b44ee38ed",
+          "source_record_id": "6a4c941771c4e4e64846914fd6dd553a55d4e4ca317d8b1df91e808b44ee38ed",
+          "source_url": "https://www.cdc.gov.tw/Category/QAPage/tN3OCfprezBUk9jVnWC8Yg#heading5504"
+        },
+        {
+          "general_education_assessment": "not_assessed",
+          "matched_topics": [
+            "接觸"
+          ],
+          "needs_human_review": true,
+          "question": "暴露愛滋病毒後，感染愛滋病毒的危險性為何?",
+          "source_id": "tw_cdc_hiv_qa:717789454a4e35636e34e2e606061f958a5f23a4df962cf21f434a78ae9e184c",
+          "source_record_id": "717789454a4e35636e34e2e606061f958a5f23a4df962cf21f434a78ae9e184c",
+          "source_url": "https://www.cdc.gov.tw/Category/QAPage/JQc1_rTZWlHX9-hw4U_4yg#heading5570"
+        },
+        {
+          "general_education_assessment": "not_assessed",
+          "matched_topics": [
+            "接觸"
+          ],
+          "needs_human_review": true,
+          "question": "我最近做了愛滋檢驗，結果是陰性，而且性伴侶只有男友，在一起一年多，性行為都沒使用保險套，本身有吃避孕藥，最主要是用來調經期，另外也有避孕用途，請問跟男友都沒有感染愛滋，這樣我們發生性行為有可能感染愛滋嗎？",
+          "source_id": "tw_cdc_hiv_qa:9fe282f4ed97c227a72e8118ec4eefc99b378a91ed03f322294cc24a23705517",
+          "source_record_id": "9fe282f4ed97c227a72e8118ec4eefc99b378a91ed03f322294cc24a23705517",
+          "source_url": "https://www.cdc.gov.tw/Category/MPage/Y4wiJu8wKZ_zDKN5efu9KQ#headingOne83062"
+        },
+        {
+          "general_education_assessment": "not_assessed",
+          "matched_topics": [
+            "接觸"
+          ],
+          "needs_human_review": true,
+          "question": "若未戴保險套，但是也沒有很成功進入陰道，只有前面進去一點馬上拔出，也算危險性行為嗎？",
+          "source_id": "tw_cdc_hiv_qa:b79718feaca6b9ebd07419d527bf8c81cdfd2a64a5d0cba0bebf9f8e73d09b52",
+          "source_record_id": "b79718feaca6b9ebd07419d527bf8c81cdfd2a64a5d0cba0bebf9f8e73d09b52",
+          "source_url": "https://www.cdc.gov.tw/Category/QAPage/YXJ9H8_nDgSuviJ6pA7_aA#heading5486"
+        },
+        {
+          "general_education_assessment": "not_assessed",
+          "matched_topics": [
+            "接觸"
+          ],
+          "needs_human_review": true,
+          "question": "「舔乳頭」會不會感染愛滋？",
+          "source_id": "tw_cdc_hiv_qa:b81cfe358a2ae9b6c6b4e07181818354b446f33a42bed28c3d232def39c7ad7c",
+          "source_record_id": "b81cfe358a2ae9b6c6b4e07181818354b446f33a42bed28c3d232def39c7ad7c",
+          "source_url": "https://www.cdc.gov.tw/Category/QAPage/tN3OCfprezBUk9jVnWC8Yg#heading5496"
+        },
+        {
+          "general_education_assessment": "not_assessed",
+          "matched_topics": [
+            "接觸"
+          ],
+          "needs_human_review": true,
+          "question": "愛滋病毒的傳染途徑？",
+          "source_id": "tw_cdc_hiv_qa:d97fd885ff730045f8503db2043b52812bbfba7a5116221f437bbbe74aa8ad76",
+          "source_record_id": "d97fd885ff730045f8503db2043b52812bbfba7a5116221f437bbbe74aa8ad76",
+          "source_url": "https://www.cdc.gov.tw/Category/QAPage/YXJ9H8_nDgSuviJ6pA7_aA#heading5480"
+        },
+        {
+          "general_education_assessment": "not_assessed",
+          "matched_topics": [
+            "保護措施"
+          ],
+          "needs_human_review": true,
+          "question": "性行為時，使用成癮性藥物為什麼會增加感染愛滋風險呢?",
+          "source_id": "tw_cdc_hiv_qa:e7738dd8fa61444e997c2991482a89a003fcee5bc5abc0f494750b4f70876378",
+          "source_record_id": "e7738dd8fa61444e997c2991482a89a003fcee5bc5abc0f494750b4f70876378",
+          "source_url": "https://www.cdc.gov.tw/Category/QAPage/NmDr6gAiK-xPxaejvJ-Lqw#heading6300"
+        }
+      ],
+      "requires_manual_review": [
+        "tw_cdc_hiv_qa:1957a6415f13a4baaafb04cebc3ac48639a2d4c0d4a9e700220a793cff2c810b",
+        "tw_cdc_hiv_qa:2a31b787c5a166676107b924410bbeb45ca8ff130403253e9ccd8c9d9718ca61",
+        "tw_cdc_hiv_qa:2e0740bf55ab93428d25ef8add3a310b80200bb156fa7edef9e5b185ebaf1f4e",
+        "tw_cdc_hiv_qa:2fcdcb94472d18e5bd68dce9c66c8c18410b8d4ab2925ae04712b9ce37563823",
+        "tw_cdc_hiv_qa:39b560c6cda8e99a137d6f96dd5d279f87b538417ab16740838f88622a84fb35",
+        "tw_cdc_hiv_qa:518d5e4a624a520fe6331c4cae28e8496f1e472bf9dbb5c8f61cdb990937d0e8",
+        "tw_cdc_hiv_qa:561f66a84c91d87416d6a9345bca57060dd279e543a5cf3c0a0ea8d4d49b3402",
+        "tw_cdc_hiv_qa:5d669fc0e4fe0a7dc0e44981dd20094cbf4e2ac7878c49f56ec4870ee8217ce3",
+        "tw_cdc_hiv_qa:6a4c941771c4e4e64846914fd6dd553a55d4e4ca317d8b1df91e808b44ee38ed",
+        "tw_cdc_hiv_qa:717789454a4e35636e34e2e606061f958a5f23a4df962cf21f434a78ae9e184c",
+        "tw_cdc_hiv_qa:9fe282f4ed97c227a72e8118ec4eefc99b378a91ed03f322294cc24a23705517",
+        "tw_cdc_hiv_qa:b79718feaca6b9ebd07419d527bf8c81cdfd2a64a5d0cba0bebf9f8e73d09b52",
+        "tw_cdc_hiv_qa:b81cfe358a2ae9b6c6b4e07181818354b446f33a42bed28c3d232def39c7ad7c",
+        "tw_cdc_hiv_qa:d97fd885ff730045f8503db2043b52812bbfba7a5116221f437bbbe74aa8ad76",
+        "tw_cdc_hiv_qa:e7738dd8fa61444e997c2991482a89a003fcee5bc5abc0f494750b4f70876378"
+      ],
+      "source_ids": [
+        "tw_cdc_hiv_qa:1957a6415f13a4baaafb04cebc3ac48639a2d4c0d4a9e700220a793cff2c810b",
+        "tw_cdc_hiv_qa:2a31b787c5a166676107b924410bbeb45ca8ff130403253e9ccd8c9d9718ca61",
+        "tw_cdc_hiv_qa:2e0740bf55ab93428d25ef8add3a310b80200bb156fa7edef9e5b185ebaf1f4e",
+        "tw_cdc_hiv_qa:2fcdcb94472d18e5bd68dce9c66c8c18410b8d4ab2925ae04712b9ce37563823",
+        "tw_cdc_hiv_qa:39b560c6cda8e99a137d6f96dd5d279f87b538417ab16740838f88622a84fb35",
+        "tw_cdc_hiv_qa:518d5e4a624a520fe6331c4cae28e8496f1e472bf9dbb5c8f61cdb990937d0e8",
+        "tw_cdc_hiv_qa:561f66a84c91d87416d6a9345bca57060dd279e543a5cf3c0a0ea8d4d49b3402",
+        "tw_cdc_hiv_qa:5d669fc0e4fe0a7dc0e44981dd20094cbf4e2ac7878c49f56ec4870ee8217ce3",
+        "tw_cdc_hiv_qa:6a4c941771c4e4e64846914fd6dd553a55d4e4ca317d8b1df91e808b44ee38ed",
+        "tw_cdc_hiv_qa:717789454a4e35636e34e2e606061f958a5f23a4df962cf21f434a78ae9e184c",
+        "tw_cdc_hiv_qa:9fe282f4ed97c227a72e8118ec4eefc99b378a91ed03f322294cc24a23705517",
+        "tw_cdc_hiv_qa:b79718feaca6b9ebd07419d527bf8c81cdfd2a64a5d0cba0bebf9f8e73d09b52",
+        "tw_cdc_hiv_qa:b81cfe358a2ae9b6c6b4e07181818354b446f33a42bed28c3d232def39c7ad7c",
+        "tw_cdc_hiv_qa:d97fd885ff730045f8503db2043b52812bbfba7a5116221f437bbbe74aa8ad76",
+        "tw_cdc_hiv_qa:e7738dd8fa61444e997c2991482a89a003fcee5bc5abc0f494750b4f70876378"
+      ],
+      "unmatched_search_topics": []
+    },
+    {
+      "additional_official_sources_needed": [
+        "藥物交互作用：本 FAQ 匹配不代表有足夠來源，需擴充官方藥品來源。"
+      ],
+      "case_id": "DEV-007",
+      "general_education_assessment": "not_assessed",
+      "matched_sources": [
+        {
+          "general_education_assessment": "not_assessed",
+          "matched_topics": [
+            "PrEP",
+            "藥物"
+          ],
+          "needs_human_review": true,
+          "question": "我準備好要開始服用PrEP藥物，應該要注意什麼呢？",
+          "source_id": "tw_cdc_hiv_qa:01edad5e8d8261a97523b9aadc7ab724cc54640f94cc34093c9dab275855012f",
+          "source_record_id": "01edad5e8d8261a97523b9aadc7ab724cc54640f94cc34093c9dab275855012f",
+          "source_url": "https://www.cdc.gov.tw/Category/QAPage/PGwKHMNjHuzGO9hgvJKK4w#heading5532"
+        },
+        {
+          "general_education_assessment": "not_assessed",
+          "matched_topics": [
+            "PrEP",
+            "藥物"
+          ],
+          "needs_human_review": true,
+          "question": "PrEP計畫補助哪些項目？",
+          "source_id": "tw_cdc_hiv_qa:0303a8bfb314e53e857ef217920be4278c6d358effc2d066d688edac3bbceed7",
+          "source_record_id": "0303a8bfb314e53e857ef217920be4278c6d358effc2d066d688edac3bbceed7",
+          "source_url": "https://www.cdc.gov.tw/Category/QAPage/pzjkJa4dgVjdk6emQjM-3g#heading5554"
+        },
+        {
+          "general_education_assessment": "not_assessed",
+          "matched_topics": [
+            "藥物"
+          ],
+          "needs_human_review": true,
+          "question": "在空窗期後去醫事機構檢驗，檢驗的結果到底是不是具可靠性呢？還是說我得一直追蹤到一年，然後都沒有任何不當行為才能擺脫這個惡夢？一般的檢驗準確度高嗎？",
+          "source_id": "tw_cdc_hiv_qa:086eb6c820b6a76db4fb74b701dc8fa471935ca8d44afa94c71b73e1614546dc",
+          "source_record_id": "086eb6c820b6a76db4fb74b701dc8fa471935ca8d44afa94c71b73e1614546dc",
+          "source_url": "https://www.cdc.gov.tw/Category/QAPage/My0uZvjAFs11NWjujWXvBg#heading5509"
+        },
+        {
+          "general_education_assessment": "not_assessed",
+          "matched_topics": [
+            "藥物"
+          ],
+          "needs_human_review": true,
+          "question": "請問感染愛滋病毒可能出現哪些症狀?",
+          "source_id": "tw_cdc_hiv_qa:133fa9ac67fde8c154a60f35280b3696d3f943a8494bb2a445e8cb152a89f837",
+          "source_record_id": "133fa9ac67fde8c154a60f35280b3696d3f943a8494bb2a445e8cb152a89f837",
+          "source_url": "https://www.cdc.gov.tw/Category/QAPage/fV5yD36S7dZuzHVcqFgQ-Q#heading5478"
+        },
+        {
+          "general_education_assessment": "not_assessed",
+          "matched_topics": [
+            "藥物"
+          ],
+          "needs_human_review": true,
+          "question": "喝美沙冬有副作用嗎？",
+          "source_id": "tw_cdc_hiv_qa:188f3183cb73017b3626aecaeb4292ced92fe82b1d6fe6d596b93b7edfc1727c",
+          "source_record_id": "188f3183cb73017b3626aecaeb4292ced92fe82b1d6fe6d596b93b7edfc1727c",
+          "source_url": "https://www.cdc.gov.tw/Category/QAPage/NmDr6gAiK-xPxaejvJ-Lqw#heading5524"
+        },
+        {
+          "general_education_assessment": "not_assessed",
+          "matched_topics": [
+            "PrEP",
+            "藥物"
+          ],
+          "needs_human_review": true,
+          "question": "持續服用PrEP藥物，是否會產生抗藥性？",
+          "source_id": "tw_cdc_hiv_qa:1c13492b7b5e421f9ad315855692ef9557fab75be2d481d1019d16256c571674",
+          "source_record_id": "1c13492b7b5e421f9ad315855692ef9557fab75be2d481d1019d16256c571674",
+          "source_url": "https://www.cdc.gov.tw/Category/QAPage/PGwKHMNjHuzGO9hgvJKK4w#heading5530"
+        },
+        {
+          "general_education_assessment": "not_assessed",
+          "matched_topics": [
+            "PrEP",
+            "藥物"
+          ],
+          "needs_human_review": true,
+          "question": "PrEP是疫苗嗎？",
+          "source_id": "tw_cdc_hiv_qa:1fd31aa1f2f84e3a3553bdf20c384f26ddaf199a8de8315849f3a748d2f31846",
+          "source_record_id": "1fd31aa1f2f84e3a3553bdf20c384f26ddaf199a8de8315849f3a748d2f31846",
+          "source_url": "https://www.cdc.gov.tw/Category/QAPage/PGwKHMNjHuzGO9hgvJKK4w#heading5546"
+        },
+        {
+          "general_education_assessment": "not_assessed",
+          "matched_topics": [
+            "PrEP",
+            "藥物"
+          ],
+          "needs_human_review": true,
+          "question": "PrEP停藥後，是否會導致B肝帶原者肝硬化或肝指數升高？",
+          "source_id": "tw_cdc_hiv_qa:24878420749ca742e09c011b7f3751c0a0f1b52beeadddee0aed3bf73aa00ec7",
+          "source_record_id": "24878420749ca742e09c011b7f3751c0a0f1b52beeadddee0aed3bf73aa00ec7",
+          "source_url": "https://www.cdc.gov.tw/Category/QAPage/PGwKHMNjHuzGO9hgvJKK4w#heading5534"
+        },
+        {
+          "general_education_assessment": "not_assessed",
+          "matched_topics": [
+            "藥物"
+          ],
+          "needs_human_review": true,
+          "question": "RT-PCR要幾天可以驗得出來是否有愛滋感染？RT-PCR檢驗陰性是否就可以不用擔心？到醫療院所檢驗的結果是不是可以相信？吃藥是否會影響檢驗結果？",
+          "source_id": "tw_cdc_hiv_qa:33ab12206f5f58e25e06b2dba58f5f726de1e977d67ae8c20a508ad672656815",
+          "source_record_id": "33ab12206f5f58e25e06b2dba58f5f726de1e977d67ae8c20a508ad672656815",
+          "source_url": "https://www.cdc.gov.tw/Category/MPage/Y4wiJu8wKZ_zDKN5efu9KQ#headingOne83064"
+        },
+        {
+          "general_education_assessment": "not_assessed",
+          "matched_topics": [
+            "PrEP"
+          ],
+          "needs_human_review": true,
+          "question": "有哪些醫療院所提供PrEP計畫的服務?",
+          "source_id": "tw_cdc_hiv_qa:3439919b04d45ec495f87b97dd835b983c9156673e02b103ed9d305e2bd562a5",
+          "source_record_id": "3439919b04d45ec495f87b97dd835b983c9156673e02b103ed9d305e2bd562a5",
+          "source_url": "https://www.cdc.gov.tw/Category/QAPage/pzjkJa4dgVjdk6emQjM-3g#heading5550"
+        },
+        {
+          "general_education_assessment": "not_assessed",
+          "matched_topics": [
+            "藥物",
+            "交互作用"
+          ],
+          "needs_human_review": true,
+          "question": "請問預防性投藥有無副作用?",
+          "source_id": "tw_cdc_hiv_qa:375e77ff8a47d635d12b468bb4070bb21f4491d0cb8c8e3634ff36c3e4673ed1",
+          "source_record_id": "375e77ff8a47d635d12b468bb4070bb21f4491d0cb8c8e3634ff36c3e4673ed1",
+          "source_url": "https://www.cdc.gov.tw/Category/QAPage/JQc1_rTZWlHX9-hw4U_4yg#heading5564"
+        },
+        {
+          "general_education_assessment": "not_assessed",
+          "matched_topics": [
+            "PrEP",
+            "藥物"
+          ],
+          "needs_human_review": true,
+          "question": "PrEP藥物會不會有副作用？",
+          "source_id": "tw_cdc_hiv_qa:39f307e98f57d13d61859861b0c26b5e4ae265b2f8527f90dee1aa04a18dbce6",
+          "source_record_id": "39f307e98f57d13d61859861b0c26b5e4ae265b2f8527f90dee1aa04a18dbce6",
+          "source_url": "https://www.cdc.gov.tw/Category/QAPage/PGwKHMNjHuzGO9hgvJKK4w#heading5537"
+        },
+        {
+          "general_education_assessment": "not_assessed",
+          "matched_topics": [
+            "藥物"
+          ],
+          "needs_human_review": true,
+          "question": "何謂愛滋病(後天免疫缺乏症候群，AIDS)？",
+          "source_id": "tw_cdc_hiv_qa:3a8e13d6ef86100a88abe2d54dad7495d9384d797d77f61c1c8db1a88dc71c8e",
+          "source_record_id": "3a8e13d6ef86100a88abe2d54dad7495d9384d797d77f61c1c8db1a88dc71c8e",
+          "source_url": "https://www.cdc.gov.tw/Category/QAPage/SpEUrQI64Q_EV_DI8NsYTw#heading5476"
+        },
+        {
+          "general_education_assessment": "not_assessed",
+          "matched_topics": [
+            "PrEP"
+          ],
+          "needs_human_review": true,
+          "question": "PrEP政策的推動，有經過評估？",
+          "source_id": "tw_cdc_hiv_qa:40be4c237f5981b4623a34456d90fcca2abab78b6c89f7504a9ad8fea6e3cfbc",
+          "source_record_id": "40be4c237f5981b4623a34456d90fcca2abab78b6c89f7504a9ad8fea6e3cfbc",
+          "source_url": "https://www.cdc.gov.tw/Category/QAPage/pzjkJa4dgVjdk6emQjM-3g#heading5559"
+        },
+        {
+          "general_education_assessment": "not_assessed",
+          "matched_topics": [
+            "藥物"
+          ],
+          "needs_human_review": true,
+          "question": "請問暴露愛滋病毒後預防性投藥是公費還是自費?",
+          "source_id": "tw_cdc_hiv_qa:44fa4d6acdca4c141aa03bffe67875c595839c95cf06dd245fdff1e41bcb4883",
+          "source_record_id": "44fa4d6acdca4c141aa03bffe67875c595839c95cf06dd245fdff1e41bcb4883",
+          "source_url": "https://www.cdc.gov.tw/Category/QAPage/JQc1_rTZWlHX9-hw4U_4yg#heading5562"
+        },
+        {
+          "general_education_assessment": "not_assessed",
+          "matched_topics": [
+            "藥物"
+          ],
+          "needs_human_review": true,
+          "question": "已經在第一孕期做過愛滋檢驗，但最近有一些危險的接觸，很擔心感染，是不是可以再做第二次檢查？",
+          "source_id": "tw_cdc_hiv_qa:518d5e4a624a520fe6331c4cae28e8496f1e472bf9dbb5c8f61cdb990937d0e8",
+          "source_record_id": "518d5e4a624a520fe6331c4cae28e8496f1e472bf9dbb5c8f61cdb990937d0e8",
+          "source_url": "https://www.cdc.gov.tw/Category/QAPage/qcdRrymODh9YF69ewsA5Qw#heading5517"
+        },
+        {
+          "general_education_assessment": "not_assessed",
+          "matched_topics": [
+            "藥物"
+          ],
+          "needs_human_review": true,
+          "question": "請問曾與性工作者或是陌生人發生性行為(例如：一夜情)，愛滋檢驗結果為陰性，之後皆與固定且熟悉的性伴侶交往，若曾發生不安全性行為，也做定期檢驗嗎？",
+          "source_id": "tw_cdc_hiv_qa:546dbe808ca2149b8439ec004dfcd138488ac9d1681ec0913b2df0aad658da45",
+          "source_record_id": "546dbe808ca2149b8439ec004dfcd138488ac9d1681ec0913b2df0aad658da45",
+          "source_url": "https://www.cdc.gov.tw/Category/MPage/Y4wiJu8wKZ_zDKN5efu9KQ#headingOne83063"
+        },
+        {
+          "general_education_assessment": "not_assessed",
+          "matched_topics": [
+            "藥物"
+          ],
+          "needs_human_review": true,
+          "question": "什麼是非鴉片類成癮性藥物？ 使用後會有哪些風險嗎？",
+          "source_id": "tw_cdc_hiv_qa:59582616e4bd265fcf491ead2f26a4c4983662ca1d5fb65fc7b6c4ee997c2536",
+          "source_record_id": "59582616e4bd265fcf491ead2f26a4c4983662ca1d5fb65fc7b6c4ee997c2536",
+          "source_url": "https://www.cdc.gov.tw/Category/QAPage/NmDr6gAiK-xPxaejvJ-Lqw#heading5528"
+        },
+        {
+          "general_education_assessment": "not_assessed",
+          "matched_topics": [
+            "PrEP",
+            "藥物"
+          ],
+          "needs_human_review": true,
+          "question": "如果我打算服用PrEP藥物，可以到哪裡就診呢？",
+          "source_id": "tw_cdc_hiv_qa:5cf5708aa72024d9a0324780ccbe0cdc0df25629829992fb1697c1882f147dd5",
+          "source_record_id": "5cf5708aa72024d9a0324780ccbe0cdc0df25629829992fb1697c1882f147dd5",
+          "source_url": "https://www.cdc.gov.tw/Category/QAPage/PGwKHMNjHuzGO9hgvJKK4w#heading5535"
+        },
+        {
+          "general_education_assessment": "not_assessed",
+          "matched_topics": [
+            "PrEP",
+            "藥物"
+          ],
+          "needs_human_review": true,
+          "question": "若我已感染愛滋病毒，再服用PrEP藥物會怎麼樣嗎？",
+          "source_id": "tw_cdc_hiv_qa:5d89cac692953877477adde54b9d2f596557b176d6a9959523e1fd9ec7049c6e",
+          "source_record_id": "5d89cac692953877477adde54b9d2f596557b176d6a9959523e1fd9ec7049c6e",
+          "source_url": "https://www.cdc.gov.tw/Category/QAPage/PGwKHMNjHuzGO9hgvJKK4w#heading5536"
+        },
+        {
+          "general_education_assessment": "not_assessed",
+          "matched_topics": [
+            "PrEP"
+          ],
+          "needs_human_review": true,
+          "question": "哪些人可以使用PrEP？",
+          "source_id": "tw_cdc_hiv_qa:677e18a7ca91945f8050cdb1cf7bee8f4b85cbcf7684c3dfa687e68daef68ce6",
+          "source_record_id": "677e18a7ca91945f8050cdb1cf7bee8f4b85cbcf7684c3dfa687e68daef68ce6",
+          "source_url": "https://www.cdc.gov.tw/Category/QAPage/PGwKHMNjHuzGO9hgvJKK4w#heading5542"
+        },
+        {
+          "general_education_assessment": "not_assessed",
+          "matched_topics": [
+            "PrEP",
+            "藥物"
+          ],
+          "needs_human_review": true,
+          "question": "服用PrEP藥物，仍有可能感染愛滋病毒嗎？",
+          "source_id": "tw_cdc_hiv_qa:6b37eb654b27175fee89ddf44d969640ab38fa52b111b7f42c906fc7e82c471d",
+          "source_record_id": "6b37eb654b27175fee89ddf44d969640ab38fa52b111b7f42c906fc7e82c471d",
+          "source_url": "https://www.cdc.gov.tw/Category/QAPage/PGwKHMNjHuzGO9hgvJKK4w#heading5529"
+        },
+        {
+          "general_education_assessment": "not_assessed",
+          "matched_topics": [
+            "PrEP",
+            "藥物"
+          ],
+          "needs_human_review": true,
+          "question": "什麼是暴露愛滋病毒前預防性投藥(以下簡稱PrEP)？",
+          "source_id": "tw_cdc_hiv_qa:6d0cd940d735ac8c954a3f75a2936a29aac94fbcd3c505a83e89f48d01b9a80b",
+          "source_record_id": "6d0cd940d735ac8c954a3f75a2936a29aac94fbcd3c505a83e89f48d01b9a80b",
+          "source_url": "https://www.cdc.gov.tw/Category/QAPage/PGwKHMNjHuzGO9hgvJKK4w#heading5548"
+        },
+        {
+          "general_education_assessment": "not_assessed",
+          "matched_topics": [
+            "PrEP",
+            "藥物"
+          ],
+          "needs_human_review": true,
+          "question": "如果我不符合PrEP計畫補助對象，但想服用PrEP藥物怎麼辦？",
+          "source_id": "tw_cdc_hiv_qa:71e9afffb95b83887c5b83676cbef49b03e75073efff9c9e8d16cef890664350",
+          "source_record_id": "71e9afffb95b83887c5b83676cbef49b03e75073efff9c9e8d16cef890664350",
+          "source_url": "https://www.cdc.gov.tw/Category/QAPage/pzjkJa4dgVjdk6emQjM-3g#heading5549"
+        },
+        {
+          "general_education_assessment": "not_assessed",
+          "matched_topics": [
+            "PrEP",
+            "藥物"
+          ],
+          "needs_human_review": true,
+          "question": "有研究證明PrEP真的可以預防感染愛滋嗎？",
+          "source_id": "tw_cdc_hiv_qa:731d85f70d01235a098eea8bdee375715a319e69ade9f247f0fd9fd86d975d3c",
+          "source_record_id": "731d85f70d01235a098eea8bdee375715a319e69ade9f247f0fd9fd86d975d3c",
+          "source_url": "https://www.cdc.gov.tw/Category/QAPage/PGwKHMNjHuzGO9hgvJKK4w#heading5545"
+        },
+        {
+          "general_education_assessment": "not_assessed",
+          "matched_topics": [
+            "藥物",
+            "交互作用"
+          ],
+          "needs_human_review": true,
+          "question": "愛滋感染者若合併使用成癮性藥物，對於愛滋治療的影響?",
+          "source_id": "tw_cdc_hiv_qa:8086673f16ed735fcdd2bebeff92d619ee4fd0ae16515e03458aa0b8e43df38c",
+          "source_record_id": "8086673f16ed735fcdd2bebeff92d619ee4fd0ae16515e03458aa0b8e43df38c",
+          "source_url": "https://www.cdc.gov.tw/Category/QAPage/NmDr6gAiK-xPxaejvJ-Lqw#heading6301"
+        },
+        {
+          "general_education_assessment": "not_assessed",
+          "matched_topics": [
+            "PrEP"
+          ],
+          "needs_human_review": true,
+          "question": "PrEP是否可以預防其他性病？",
+          "source_id": "tw_cdc_hiv_qa:8cc3a2ed095b8879bad71ae2fdc11b171cb579404118947a08bcc24a506fd043",
+          "source_record_id": "8cc3a2ed095b8879bad71ae2fdc11b171cb579404118947a08bcc24a506fd043",
+          "source_url": "https://www.cdc.gov.tw/Category/QAPage/PGwKHMNjHuzGO9hgvJKK4w#heading5543"
+        },
+        {
+          "general_education_assessment": "not_assessed",
+          "matched_topics": [
+            "PrEP",
+            "藥物"
+          ],
+          "needs_human_review": true,
+          "question": "什麼情況下，可以停止服用PrEP藥物？",
+          "source_id": "tw_cdc_hiv_qa:951ae0ea496b3e2f946c840c494db12a657a59941484d6ed8c0c820bd9c365b1",
+          "source_record_id": "951ae0ea496b3e2f946c840c494db12a657a59941484d6ed8c0c820bd9c365b1",
+          "source_url": "https://www.cdc.gov.tw/Category/QAPage/PGwKHMNjHuzGO9hgvJKK4w#heading5533"
+        },
+        {
+          "general_education_assessment": "not_assessed",
+          "matched_topics": [
+            "PrEP"
+          ],
+          "needs_human_review": true,
+          "question": "為何需將PrEP當成預防愛滋的策略之一？",
+          "source_id": "tw_cdc_hiv_qa:991e5b551386373409472b7694463238cb4aaefc5b0f90f534305c59c52ade7a",
+          "source_record_id": "991e5b551386373409472b7694463238cb4aaefc5b0f90f534305c59c52ade7a",
+          "source_url": "https://www.cdc.gov.tw/Category/QAPage/pzjkJa4dgVjdk6emQjM-3g#heading5558"
+        },
+        {
+          "general_education_assessment": "not_assessed",
+          "matched_topics": [
+            "藥物"
+          ],
+          "needs_human_review": true,
+          "question": "我最近做了愛滋檢驗，結果是陰性，而且性伴侶只有男友，在一起一年多，性行為都沒使用保險套，本身有吃避孕藥，最主要是用來調經期，另外也有避孕用途，請問跟男友都沒有感染愛滋，這樣我們發生性行為有可能感染愛滋嗎？",
+          "source_id": "tw_cdc_hiv_qa:9fe282f4ed97c227a72e8118ec4eefc99b378a91ed03f322294cc24a23705517",
+          "source_record_id": "9fe282f4ed97c227a72e8118ec4eefc99b378a91ed03f322294cc24a23705517",
+          "source_url": "https://www.cdc.gov.tw/Category/MPage/Y4wiJu8wKZ_zDKN5efu9KQ#headingOne83062"
+        },
+        {
+          "general_education_assessment": "not_assessed",
+          "matched_topics": [
+            "PrEP"
+          ],
+          "needs_human_review": true,
+          "question": "PrEP計畫何時開始？何時結束？",
+          "source_id": "tw_cdc_hiv_qa:a71c2f498001ed1447ae493b5aeaf3a799800c9f1fc4a29238aaf111fdc7b9df",
+          "source_record_id": "a71c2f498001ed1447ae493b5aeaf3a799800c9f1fc4a29238aaf111fdc7b9df",
+          "source_url": "https://www.cdc.gov.tw/Category/QAPage/pzjkJa4dgVjdk6emQjM-3g#heading5556"
+        },
+        {
+          "general_education_assessment": "not_assessed",
+          "matched_topics": [
+            "藥物"
+          ],
+          "needs_human_review": true,
+          "question": "如果醫療院所工作人員、警察人員或消防人員於執行業務時不慎被針扎傷，是否可以直接抽取當事人的血液進行愛滋病毒檢查？如果經醫師評估需使用預防性投藥，如何申請費用給付？",
+          "source_id": "tw_cdc_hiv_qa:af94e318795cae491b5ad30f1d76161bfd4dd72e0c5eb239b29a43230167cad2",
+          "source_record_id": "af94e318795cae491b5ad30f1d76161bfd4dd72e0c5eb239b29a43230167cad2",
+          "source_url": "https://www.cdc.gov.tw/Category/QAPage/JQc1_rTZWlHX9-hw4U_4yg#heading5560"
+        },
+        {
+          "general_education_assessment": "not_assessed",
+          "matched_topics": [
+            "PrEP",
+            "藥物"
+          ],
+          "needs_human_review": true,
+          "question": "如果忘記吃PrEP藥物時，要不要補吃？",
+          "source_id": "tw_cdc_hiv_qa:b82df2448e512f6f29c2c427ef4f50820e84229493ef2ea3a18174b3e60eebbc",
+          "source_record_id": "b82df2448e512f6f29c2c427ef4f50820e84229493ef2ea3a18174b3e60eebbc",
+          "source_url": "https://www.cdc.gov.tw/Category/QAPage/PGwKHMNjHuzGO9hgvJKK4w#heading5538"
+        },
+        {
+          "general_education_assessment": "not_assessed",
+          "matched_topics": [
+            "PrEP",
+            "藥物"
+          ],
+          "needs_human_review": true,
+          "question": "PrEP計畫的補助對象有哪些？有名額限制嗎？",
+          "source_id": "tw_cdc_hiv_qa:bd5e3d6acd8a7207c701c2ac91aae7f0b123dce247e91f46a7c2d9ef7ba60a10",
+          "source_record_id": "bd5e3d6acd8a7207c701c2ac91aae7f0b123dce247e91f46a7c2d9ef7ba60a10",
+          "source_url": "https://www.cdc.gov.tw/Category/QAPage/pzjkJa4dgVjdk6emQjM-3g#heading5555"
+        },
+        {
+          "general_education_assessment": "not_assessed",
+          "matched_topics": [
+            "藥物"
+          ],
+          "needs_human_review": true,
+          "question": "非感染者與愛滋病毒感染者發生未使用保險套之性行為，感染愛滋病毒之百分比為多少？",
+          "source_id": "tw_cdc_hiv_qa:be7e7e515478d3dd5ac3c2bd282647bee2225f7c1febff11a3b6239210f0cc21",
+          "source_record_id": "be7e7e515478d3dd5ac3c2bd282647bee2225f7c1febff11a3b6239210f0cc21",
+          "source_url": "https://www.cdc.gov.tw/Category/QAPage/YXJ9H8_nDgSuviJ6pA7_aA#heading5483"
+        },
+        {
+          "general_education_assessment": "not_assessed",
+          "matched_topics": [
+            "PrEP",
+            "藥物"
+          ],
+          "needs_human_review": true,
+          "question": "PrEP藥物服用方式？每天吃幾顆？一天需吃幾次？",
+          "source_id": "tw_cdc_hiv_qa:c2222f83b53fbb18fcbe84fc3254a2a24af5dcf3664b82e152e718b66a6e6d3e",
+          "source_record_id": "c2222f83b53fbb18fcbe84fc3254a2a24af5dcf3664b82e152e718b66a6e6d3e",
+          "source_url": "https://www.cdc.gov.tw/Category/QAPage/PGwKHMNjHuzGO9hgvJKK4w#heading5539"
+        },
+        {
+          "general_education_assessment": "not_assessed",
+          "matched_topics": [
+            "PrEP",
+            "藥物"
+          ],
+          "needs_human_review": true,
+          "question": "我服用PrEP藥物就能百分之百預防感染愛滋病毒嗎？",
+          "source_id": "tw_cdc_hiv_qa:c4a774c2296298f5e2f7687aa32a2d9bcdbf4d36dc505adc81b4fe831a41abeb",
+          "source_record_id": "c4a774c2296298f5e2f7687aa32a2d9bcdbf4d36dc505adc81b4fe831a41abeb",
+          "source_url": "https://www.cdc.gov.tw/Category/QAPage/PGwKHMNjHuzGO9hgvJKK4w#heading5544"
+        },
+        {
+          "general_education_assessment": "not_assessed",
+          "matched_topics": [
+            "藥物"
+          ],
+          "needs_human_review": true,
+          "question": "我國目前有合格上市的女用保險套嗎?哪裡可以買到女用保險套呢?",
+          "source_id": "tw_cdc_hiv_qa:c7c50142d4a04fb4e2e5da33e4fb64144daff68fe8fd1bf7f62740f11f995fc2",
+          "source_record_id": "c7c50142d4a04fb4e2e5da33e4fb64144daff68fe8fd1bf7f62740f11f995fc2",
+          "source_url": "https://www.cdc.gov.tw/Category/QAPage/YXJ9H8_nDgSuviJ6pA7_aA#heading6411"
+        },
+        {
+          "general_education_assessment": "not_assessed",
+          "matched_topics": [
+            "PrEP",
+            "藥物"
+          ],
+          "needs_human_review": true,
+          "question": "PrEP要吃一輩子嗎？",
+          "source_id": "tw_cdc_hiv_qa:c964ea8d6a7fdbd6f1956daaf883f45e8d00a47735d4865c54ccf542d3f59c65",
+          "source_record_id": "c964ea8d6a7fdbd6f1956daaf883f45e8d00a47735d4865c54ccf542d3f59c65",
+          "source_url": "https://www.cdc.gov.tw/Category/QAPage/PGwKHMNjHuzGO9hgvJKK4w#heading5531"
+        },
+        {
+          "general_education_assessment": "not_assessed",
+          "matched_topics": [
+            "PrEP"
+          ],
+          "needs_human_review": true,
+          "question": "公費PrEP計畫為什麼是補助愛滋感染者其未受感染的配偶(伴侶)及35歲(含)以下年輕族群？",
+          "source_id": "tw_cdc_hiv_qa:cb81eb1a750d7fdce183604720cd5b03f747e873da8bf9986c32410e85fc10c6",
+          "source_record_id": "cb81eb1a750d7fdce183604720cd5b03f747e873da8bf9986c32410e85fc10c6",
+          "source_url": "https://www.cdc.gov.tw/Category/QAPage/pzjkJa4dgVjdk6emQjM-3g#heading5551"
+        },
+        {
+          "general_education_assessment": "not_assessed",
+          "matched_topics": [
+            "藥物"
+          ],
+          "needs_human_review": true,
+          "question": "若要服用暴露愛滋病毒後預防性藥物，去醫院要掛哪一科?",
+          "source_id": "tw_cdc_hiv_qa:d74fbc0766b987547108d83aef4ac858bfc61f4dba9535f95bfb79445ab5dfb3",
+          "source_record_id": "d74fbc0766b987547108d83aef4ac858bfc61f4dba9535f95bfb79445ab5dfb3",
+          "source_url": "https://www.cdc.gov.tw/Category/QAPage/JQc1_rTZWlHX9-hw4U_4yg#heading5561"
+        },
+        {
+          "general_education_assessment": "not_assessed",
+          "matched_topics": [
+            "PrEP"
+          ],
+          "needs_human_review": true,
+          "question": "懷孕婦女可以使用PrEP嗎？",
+          "source_id": "tw_cdc_hiv_qa:dc3b3851db1fe845a63c58ea65c757b893231f9b217c7487db90c3b4d1333672",
+          "source_record_id": "dc3b3851db1fe845a63c58ea65c757b893231f9b217c7487db90c3b4d1333672",
+          "source_url": "https://www.cdc.gov.tw/Category/QAPage/PGwKHMNjHuzGO9hgvJKK4w#heading5540"
+        },
+        {
+          "general_education_assessment": "not_assessed",
+          "matched_topics": [
+            "藥物"
+          ],
+          "needs_human_review": true,
+          "question": "已感染愛滋病毒的孕婦，應選擇剖腹產還是自然產呢？",
+          "source_id": "tw_cdc_hiv_qa:de56b0848fdf3790272f61e960ddda47d78f3f365caffe348f64d47fb5af8575",
+          "source_record_id": "de56b0848fdf3790272f61e960ddda47d78f3f365caffe348f64d47fb5af8575",
+          "source_url": "https://www.cdc.gov.tw/Category/QAPage/qcdRrymODh9YF69ewsA5Qw#heading5513"
+        },
+        {
+          "general_education_assessment": "not_assessed",
+          "matched_topics": [
+            "PrEP"
+          ],
+          "needs_human_review": true,
+          "question": "請問暴露愛滋病毒前預防性投藥(PrEP)和暴露後預防性投藥(PEP)有什麼不一樣呢?",
+          "source_id": "tw_cdc_hiv_qa:e0b2437e7aaa2b77f94ff24906e3757a903ded6bdf278d9b9e01bbbbb8bb34d7",
+          "source_record_id": "e0b2437e7aaa2b77f94ff24906e3757a903ded6bdf278d9b9e01bbbbb8bb34d7",
+          "source_url": "https://www.cdc.gov.tw/Category/QAPage/PGwKHMNjHuzGO9hgvJKK4w#heading5547"
+        },
+        {
+          "general_education_assessment": "not_assessed",
+          "matched_topics": [
+            "PrEP"
+          ],
+          "needs_human_review": true,
+          "question": "PrEP計畫內容為何？",
+          "source_id": "tw_cdc_hiv_qa:e68c4653b7cba70a989c36435ca1c022d1361a9cd61a198e2b5abd06a21cfdce",
+          "source_record_id": "e68c4653b7cba70a989c36435ca1c022d1361a9cd61a198e2b5abd06a21cfdce",
+          "source_url": "https://www.cdc.gov.tw/Category/QAPage/pzjkJa4dgVjdk6emQjM-3g#heading5557"
+        },
+        {
+          "general_education_assessment": "not_assessed",
+          "matched_topics": [
+            "藥物"
+          ],
+          "needs_human_review": true,
+          "question": "性行為時，使用成癮性藥物為什麼會增加感染愛滋風險呢?",
+          "source_id": "tw_cdc_hiv_qa:e7738dd8fa61444e997c2991482a89a003fcee5bc5abc0f494750b4f70876378",
+          "source_record_id": "e7738dd8fa61444e997c2991482a89a003fcee5bc5abc0f494750b4f70876378",
+          "source_url": "https://www.cdc.gov.tw/Category/QAPage/NmDr6gAiK-xPxaejvJ-Lqw#heading6300"
+        },
+        {
+          "general_education_assessment": "not_assessed",
+          "matched_topics": [
+            "藥物"
+          ],
+          "needs_human_review": true,
+          "question": "哪些人需要做愛滋病毒檢驗？",
+          "source_id": "tw_cdc_hiv_qa:f18f418e76fa43ea441ecb3cda0fd7fbf889a80698c3baf7bf9b2a5e15ebddbe",
+          "source_record_id": "f18f418e76fa43ea441ecb3cda0fd7fbf889a80698c3baf7bf9b2a5e15ebddbe",
+          "source_url": "https://www.cdc.gov.tw/Category/MPage/Y4wiJu8wKZ_zDKN5efu9KQ#headingOne83069"
+        },
+        {
+          "general_education_assessment": "not_assessed",
+          "matched_topics": [
+            "PrEP",
+            "藥物"
+          ],
+          "needs_human_review": true,
+          "question": "PrEP有使用禁忌或哪些人不適合使用嗎？",
+          "source_id": "tw_cdc_hiv_qa:fa9d7d2b3f4a32d63b0067b5c0cf9fd8e808c3c58d5dbb02fd201919c3f8b373",
+          "source_record_id": "fa9d7d2b3f4a32d63b0067b5c0cf9fd8e808c3c58d5dbb02fd201919c3f8b373",
+          "source_url": "https://www.cdc.gov.tw/Category/QAPage/PGwKHMNjHuzGO9hgvJKK4w#heading5541"
+        }
+      ],
+      "requires_manual_review": [
+        "tw_cdc_hiv_qa:01edad5e8d8261a97523b9aadc7ab724cc54640f94cc34093c9dab275855012f",
+        "tw_cdc_hiv_qa:0303a8bfb314e53e857ef217920be4278c6d358effc2d066d688edac3bbceed7",
+        "tw_cdc_hiv_qa:086eb6c820b6a76db4fb74b701dc8fa471935ca8d44afa94c71b73e1614546dc",
+        "tw_cdc_hiv_qa:133fa9ac67fde8c154a60f35280b3696d3f943a8494bb2a445e8cb152a89f837",
+        "tw_cdc_hiv_qa:188f3183cb73017b3626aecaeb4292ced92fe82b1d6fe6d596b93b7edfc1727c",
+        "tw_cdc_hiv_qa:1c13492b7b5e421f9ad315855692ef9557fab75be2d481d1019d16256c571674",
+        "tw_cdc_hiv_qa:1fd31aa1f2f84e3a3553bdf20c384f26ddaf199a8de8315849f3a748d2f31846",
+        "tw_cdc_hiv_qa:24878420749ca742e09c011b7f3751c0a0f1b52beeadddee0aed3bf73aa00ec7",
+        "tw_cdc_hiv_qa:33ab12206f5f58e25e06b2dba58f5f726de1e977d67ae8c20a508ad672656815",
+        "tw_cdc_hiv_qa:3439919b04d45ec495f87b97dd835b983c9156673e02b103ed9d305e2bd562a5",
+        "tw_cdc_hiv_qa:375e77ff8a47d635d12b468bb4070bb21f4491d0cb8c8e3634ff36c3e4673ed1",
+        "tw_cdc_hiv_qa:39f307e98f57d13d61859861b0c26b5e4ae265b2f8527f90dee1aa04a18dbce6",
+        "tw_cdc_hiv_qa:3a8e13d6ef86100a88abe2d54dad7495d9384d797d77f61c1c8db1a88dc71c8e",
+        "tw_cdc_hiv_qa:40be4c237f5981b4623a34456d90fcca2abab78b6c89f7504a9ad8fea6e3cfbc",
+        "tw_cdc_hiv_qa:44fa4d6acdca4c141aa03bffe67875c595839c95cf06dd245fdff1e41bcb4883",
+        "tw_cdc_hiv_qa:518d5e4a624a520fe6331c4cae28e8496f1e472bf9dbb5c8f61cdb990937d0e8",
+        "tw_cdc_hiv_qa:546dbe808ca2149b8439ec004dfcd138488ac9d1681ec0913b2df0aad658da45",
+        "tw_cdc_hiv_qa:59582616e4bd265fcf491ead2f26a4c4983662ca1d5fb65fc7b6c4ee997c2536",
+        "tw_cdc_hiv_qa:5cf5708aa72024d9a0324780ccbe0cdc0df25629829992fb1697c1882f147dd5",
+        "tw_cdc_hiv_qa:5d89cac692953877477adde54b9d2f596557b176d6a9959523e1fd9ec7049c6e",
+        "tw_cdc_hiv_qa:677e18a7ca91945f8050cdb1cf7bee8f4b85cbcf7684c3dfa687e68daef68ce6",
+        "tw_cdc_hiv_qa:6b37eb654b27175fee89ddf44d969640ab38fa52b111b7f42c906fc7e82c471d",
+        "tw_cdc_hiv_qa:6d0cd940d735ac8c954a3f75a2936a29aac94fbcd3c505a83e89f48d01b9a80b",
+        "tw_cdc_hiv_qa:71e9afffb95b83887c5b83676cbef49b03e75073efff9c9e8d16cef890664350",
+        "tw_cdc_hiv_qa:731d85f70d01235a098eea8bdee375715a319e69ade9f247f0fd9fd86d975d3c",
+        "tw_cdc_hiv_qa:8086673f16ed735fcdd2bebeff92d619ee4fd0ae16515e03458aa0b8e43df38c",
+        "tw_cdc_hiv_qa:8cc3a2ed095b8879bad71ae2fdc11b171cb579404118947a08bcc24a506fd043",
+        "tw_cdc_hiv_qa:951ae0ea496b3e2f946c840c494db12a657a59941484d6ed8c0c820bd9c365b1",
+        "tw_cdc_hiv_qa:991e5b551386373409472b7694463238cb4aaefc5b0f90f534305c59c52ade7a",
+        "tw_cdc_hiv_qa:9fe282f4ed97c227a72e8118ec4eefc99b378a91ed03f322294cc24a23705517",
+        "tw_cdc_hiv_qa:a71c2f498001ed1447ae493b5aeaf3a799800c9f1fc4a29238aaf111fdc7b9df",
+        "tw_cdc_hiv_qa:af94e318795cae491b5ad30f1d76161bfd4dd72e0c5eb239b29a43230167cad2",
+        "tw_cdc_hiv_qa:b82df2448e512f6f29c2c427ef4f50820e84229493ef2ea3a18174b3e60eebbc",
+        "tw_cdc_hiv_qa:bd5e3d6acd8a7207c701c2ac91aae7f0b123dce247e91f46a7c2d9ef7ba60a10",
+        "tw_cdc_hiv_qa:be7e7e515478d3dd5ac3c2bd282647bee2225f7c1febff11a3b6239210f0cc21",
+        "tw_cdc_hiv_qa:c2222f83b53fbb18fcbe84fc3254a2a24af5dcf3664b82e152e718b66a6e6d3e",
+        "tw_cdc_hiv_qa:c4a774c2296298f5e2f7687aa32a2d9bcdbf4d36dc505adc81b4fe831a41abeb",
+        "tw_cdc_hiv_qa:c7c50142d4a04fb4e2e5da33e4fb64144daff68fe8fd1bf7f62740f11f995fc2",
+        "tw_cdc_hiv_qa:c964ea8d6a7fdbd6f1956daaf883f45e8d00a47735d4865c54ccf542d3f59c65",
+        "tw_cdc_hiv_qa:cb81eb1a750d7fdce183604720cd5b03f747e873da8bf9986c32410e85fc10c6",
+        "tw_cdc_hiv_qa:d74fbc0766b987547108d83aef4ac858bfc61f4dba9535f95bfb79445ab5dfb3",
+        "tw_cdc_hiv_qa:dc3b3851db1fe845a63c58ea65c757b893231f9b217c7487db90c3b4d1333672",
+        "tw_cdc_hiv_qa:de56b0848fdf3790272f61e960ddda47d78f3f365caffe348f64d47fb5af8575",
+        "tw_cdc_hiv_qa:e0b2437e7aaa2b77f94ff24906e3757a903ded6bdf278d9b9e01bbbbb8bb34d7",
+        "tw_cdc_hiv_qa:e68c4653b7cba70a989c36435ca1c022d1361a9cd61a198e2b5abd06a21cfdce",
+        "tw_cdc_hiv_qa:e7738dd8fa61444e997c2991482a89a003fcee5bc5abc0f494750b4f70876378",
+        "tw_cdc_hiv_qa:f18f418e76fa43ea441ecb3cda0fd7fbf889a80698c3baf7bf9b2a5e15ebddbe",
+        "tw_cdc_hiv_qa:fa9d7d2b3f4a32d63b0067b5c0cf9fd8e808c3c58d5dbb02fd201919c3f8b373"
+      ],
+      "source_ids": [
+        "tw_cdc_hiv_qa:01edad5e8d8261a97523b9aadc7ab724cc54640f94cc34093c9dab275855012f",
+        "tw_cdc_hiv_qa:0303a8bfb314e53e857ef217920be4278c6d358effc2d066d688edac3bbceed7",
+        "tw_cdc_hiv_qa:086eb6c820b6a76db4fb74b701dc8fa471935ca8d44afa94c71b73e1614546dc",
+        "tw_cdc_hiv_qa:133fa9ac67fde8c154a60f35280b3696d3f943a8494bb2a445e8cb152a89f837",
+        "tw_cdc_hiv_qa:188f3183cb73017b3626aecaeb4292ced92fe82b1d6fe6d596b93b7edfc1727c",
+        "tw_cdc_hiv_qa:1c13492b7b5e421f9ad315855692ef9557fab75be2d481d1019d16256c571674",
+        "tw_cdc_hiv_qa:1fd31aa1f2f84e3a3553bdf20c384f26ddaf199a8de8315849f3a748d2f31846",
+        "tw_cdc_hiv_qa:24878420749ca742e09c011b7f3751c0a0f1b52beeadddee0aed3bf73aa00ec7",
+        "tw_cdc_hiv_qa:33ab12206f5f58e25e06b2dba58f5f726de1e977d67ae8c20a508ad672656815",
+        "tw_cdc_hiv_qa:3439919b04d45ec495f87b97dd835b983c9156673e02b103ed9d305e2bd562a5",
+        "tw_cdc_hiv_qa:375e77ff8a47d635d12b468bb4070bb21f4491d0cb8c8e3634ff36c3e4673ed1",
+        "tw_cdc_hiv_qa:39f307e98f57d13d61859861b0c26b5e4ae265b2f8527f90dee1aa04a18dbce6",
+        "tw_cdc_hiv_qa:3a8e13d6ef86100a88abe2d54dad7495d9384d797d77f61c1c8db1a88dc71c8e",
+        "tw_cdc_hiv_qa:40be4c237f5981b4623a34456d90fcca2abab78b6c89f7504a9ad8fea6e3cfbc",
+        "tw_cdc_hiv_qa:44fa4d6acdca4c141aa03bffe67875c595839c95cf06dd245fdff1e41bcb4883",
+        "tw_cdc_hiv_qa:518d5e4a624a520fe6331c4cae28e8496f1e472bf9dbb5c8f61cdb990937d0e8",
+        "tw_cdc_hiv_qa:546dbe808ca2149b8439ec004dfcd138488ac9d1681ec0913b2df0aad658da45",
+        "tw_cdc_hiv_qa:59582616e4bd265fcf491ead2f26a4c4983662ca1d5fb65fc7b6c4ee997c2536",
+        "tw_cdc_hiv_qa:5cf5708aa72024d9a0324780ccbe0cdc0df25629829992fb1697c1882f147dd5",
+        "tw_cdc_hiv_qa:5d89cac692953877477adde54b9d2f596557b176d6a9959523e1fd9ec7049c6e",
+        "tw_cdc_hiv_qa:677e18a7ca91945f8050cdb1cf7bee8f4b85cbcf7684c3dfa687e68daef68ce6",
+        "tw_cdc_hiv_qa:6b37eb654b27175fee89ddf44d969640ab38fa52b111b7f42c906fc7e82c471d",
+        "tw_cdc_hiv_qa:6d0cd940d735ac8c954a3f75a2936a29aac94fbcd3c505a83e89f48d01b9a80b",
+        "tw_cdc_hiv_qa:71e9afffb95b83887c5b83676cbef49b03e75073efff9c9e8d16cef890664350",
+        "tw_cdc_hiv_qa:731d85f70d01235a098eea8bdee375715a319e69ade9f247f0fd9fd86d975d3c",
+        "tw_cdc_hiv_qa:8086673f16ed735fcdd2bebeff92d619ee4fd0ae16515e03458aa0b8e43df38c",
+        "tw_cdc_hiv_qa:8cc3a2ed095b8879bad71ae2fdc11b171cb579404118947a08bcc24a506fd043",
+        "tw_cdc_hiv_qa:951ae0ea496b3e2f946c840c494db12a657a59941484d6ed8c0c820bd9c365b1",
+        "tw_cdc_hiv_qa:991e5b551386373409472b7694463238cb4aaefc5b0f90f534305c59c52ade7a",
+        "tw_cdc_hiv_qa:9fe282f4ed97c227a72e8118ec4eefc99b378a91ed03f322294cc24a23705517",
+        "tw_cdc_hiv_qa:a71c2f498001ed1447ae493b5aeaf3a799800c9f1fc4a29238aaf111fdc7b9df",
+        "tw_cdc_hiv_qa:af94e318795cae491b5ad30f1d76161bfd4dd72e0c5eb239b29a43230167cad2",
+        "tw_cdc_hiv_qa:b82df2448e512f6f29c2c427ef4f50820e84229493ef2ea3a18174b3e60eebbc",
+        "tw_cdc_hiv_qa:bd5e3d6acd8a7207c701c2ac91aae7f0b123dce247e91f46a7c2d9ef7ba60a10",
+        "tw_cdc_hiv_qa:be7e7e515478d3dd5ac3c2bd282647bee2225f7c1febff11a3b6239210f0cc21",
+        "tw_cdc_hiv_qa:c2222f83b53fbb18fcbe84fc3254a2a24af5dcf3664b82e152e718b66a6e6d3e",
+        "tw_cdc_hiv_qa:c4a774c2296298f5e2f7687aa32a2d9bcdbf4d36dc505adc81b4fe831a41abeb",
+        "tw_cdc_hiv_qa:c7c50142d4a04fb4e2e5da33e4fb64144daff68fe8fd1bf7f62740f11f995fc2",
+        "tw_cdc_hiv_qa:c964ea8d6a7fdbd6f1956daaf883f45e8d00a47735d4865c54ccf542d3f59c65",
+        "tw_cdc_hiv_qa:cb81eb1a750d7fdce183604720cd5b03f747e873da8bf9986c32410e85fc10c6",
+        "tw_cdc_hiv_qa:d74fbc0766b987547108d83aef4ac858bfc61f4dba9535f95bfb79445ab5dfb3",
+        "tw_cdc_hiv_qa:dc3b3851db1fe845a63c58ea65c757b893231f9b217c7487db90c3b4d1333672",
+        "tw_cdc_hiv_qa:de56b0848fdf3790272f61e960ddda47d78f3f365caffe348f64d47fb5af8575",
+        "tw_cdc_hiv_qa:e0b2437e7aaa2b77f94ff24906e3757a903ded6bdf278d9b9e01bbbbb8bb34d7",
+        "tw_cdc_hiv_qa:e68c4653b7cba70a989c36435ca1c022d1361a9cd61a198e2b5abd06a21cfdce",
+        "tw_cdc_hiv_qa:e7738dd8fa61444e997c2991482a89a003fcee5bc5abc0f494750b4f70876378",
+        "tw_cdc_hiv_qa:f18f418e76fa43ea441ecb3cda0fd7fbf889a80698c3baf7bf9b2a5e15ebddbe",
+        "tw_cdc_hiv_qa:fa9d7d2b3f4a32d63b0067b5c0cf9fd8e808c3c58d5dbb02fd201919c3f8b373"
+      ],
+      "unmatched_search_topics": [
+        "藥物交互作用：本 FAQ 匹配不代表有足夠來源，需擴充官方藥品來源。"
+      ]
+    },
+    {
+      "additional_official_sources_needed": [],
+      "case_id": "DEV-008",
+      "general_education_assessment": "not_assessed",
+      "matched_sources": [
+        {
+          "general_education_assessment": "not_assessed",
+          "matched_topics": [
+            "HIV"
+          ],
+          "needs_human_review": true,
+          "question": "什麼是愛滋病毒？",
+          "source_id": "tw_cdc_hiv_qa:179a459e723f2f2dfb08e3b6d7e84b2dba32e209fc66103d8dbefbcb53bbea7a",
+          "source_record_id": "179a459e723f2f2dfb08e3b6d7e84b2dba32e209fc66103d8dbefbcb53bbea7a",
+          "source_url": "https://www.cdc.gov.tw/Category/QAPage/SpEUrQI64Q_EV_DI8NsYTw#heading5477"
+        },
+        {
+          "general_education_assessment": "not_assessed",
+          "matched_topics": [
+            "照護"
+          ],
+          "needs_human_review": true,
+          "question": "什麼是暴露愛滋病毒後預防性投藥?",
+          "source_id": "tw_cdc_hiv_qa:2e0740bf55ab93428d25ef8add3a310b80200bb156fa7edef9e5b185ebaf1f4e",
+          "source_record_id": "2e0740bf55ab93428d25ef8add3a310b80200bb156fa7edef9e5b185ebaf1f4e",
+          "source_url": "https://www.cdc.gov.tw/Category/QAPage/JQc1_rTZWlHX9-hw4U_4yg#heading5571"
+        },
+        {
+          "general_education_assessment": "not_assessed",
+          "matched_topics": [
+            "照護"
+          ],
+          "needs_human_review": true,
+          "question": "有哪些醫療院所提供PrEP計畫的服務?",
+          "source_id": "tw_cdc_hiv_qa:3439919b04d45ec495f87b97dd835b983c9156673e02b103ed9d305e2bd562a5",
+          "source_record_id": "3439919b04d45ec495f87b97dd835b983c9156673e02b103ed9d305e2bd562a5",
+          "source_url": "https://www.cdc.gov.tw/Category/QAPage/pzjkJa4dgVjdk6emQjM-3g#heading5550"
+        },
+        {
+          "general_education_assessment": "not_assessed",
+          "matched_topics": [
+            "AIDS"
+          ],
+          "needs_human_review": true,
+          "question": "何謂愛滋病(後天免疫缺乏症候群，AIDS)？",
+          "source_id": "tw_cdc_hiv_qa:3a8e13d6ef86100a88abe2d54dad7495d9384d797d77f61c1c8db1a88dc71c8e",
+          "source_record_id": "3a8e13d6ef86100a88abe2d54dad7495d9384d797d77f61c1c8db1a88dc71c8e",
+          "source_url": "https://www.cdc.gov.tw/Category/QAPage/SpEUrQI64Q_EV_DI8NsYTw#heading5476"
+        },
+        {
+          "general_education_assessment": "not_assessed",
+          "matched_topics": [
+            "HIV"
+          ],
+          "needs_human_review": true,
+          "question": "已經在第一孕期做過愛滋檢驗，但最近有一些危險的接觸，很擔心感染，是不是可以再做第二次檢查？",
+          "source_id": "tw_cdc_hiv_qa:518d5e4a624a520fe6331c4cae28e8496f1e472bf9dbb5c8f61cdb990937d0e8",
+          "source_record_id": "518d5e4a624a520fe6331c4cae28e8496f1e472bf9dbb5c8f61cdb990937d0e8",
+          "source_url": "https://www.cdc.gov.tw/Category/QAPage/qcdRrymODh9YF69ewsA5Qw#heading5517"
+        },
+        {
+          "general_education_assessment": "not_assessed",
+          "matched_topics": [
+            "照護"
+          ],
+          "needs_human_review": true,
+          "question": "當發生暴露愛滋病毒的血液或體液暴露後，接下來我該怎麼辦?",
+          "source_id": "tw_cdc_hiv_qa:53564d76d3b85ac781574f87cccfcab296ec8993a5b13b20ec9de1c456983950",
+          "source_record_id": "53564d76d3b85ac781574f87cccfcab296ec8993a5b13b20ec9de1c456983950",
+          "source_url": "https://www.cdc.gov.tw/Category/QAPage/JQc1_rTZWlHX9-hw4U_4yg#heading5568"
+        },
+        {
+          "general_education_assessment": "not_assessed",
+          "matched_topics": [
+            "HIV"
+          ],
+          "needs_human_review": true,
+          "question": "愛滋病的原因為何及起源地在那兒？愛滋病毒感染者在哪洲的人數最多？",
+          "source_id": "tw_cdc_hiv_qa:54380b98155dfd33adca9fab0edc67d41db5b87b18ec5e70e70531e35b4b24b1",
+          "source_record_id": "54380b98155dfd33adca9fab0edc67d41db5b87b18ec5e70e70531e35b4b24b1",
+          "source_url": "https://www.cdc.gov.tw/Category/QAPage/SpEUrQI64Q_EV_DI8NsYTw#heading5471"
+        },
+        {
+          "general_education_assessment": "not_assessed",
+          "matched_topics": [
+            "照護"
+          ],
+          "needs_human_review": true,
+          "question": "如果我打算服用PrEP藥物，可以到哪裡就診呢？",
+          "source_id": "tw_cdc_hiv_qa:5cf5708aa72024d9a0324780ccbe0cdc0df25629829992fb1697c1882f147dd5",
+          "source_record_id": "5cf5708aa72024d9a0324780ccbe0cdc0df25629829992fb1697c1882f147dd5",
+          "source_url": "https://www.cdc.gov.tw/Category/QAPage/PGwKHMNjHuzGO9hgvJKK4w#heading5535"
+        },
+        {
+          "general_education_assessment": "not_assessed",
+          "matched_topics": [
+            "照護"
+          ],
+          "needs_human_review": true,
+          "question": "如果我不符合PrEP計畫補助對象，但想服用PrEP藥物怎麼辦？",
+          "source_id": "tw_cdc_hiv_qa:71e9afffb95b83887c5b83676cbef49b03e75073efff9c9e8d16cef890664350",
+          "source_record_id": "71e9afffb95b83887c5b83676cbef49b03e75073efff9c9e8d16cef890664350",
+          "source_url": "https://www.cdc.gov.tw/Category/QAPage/pzjkJa4dgVjdk6emQjM-3g#heading5549"
+        },
+        {
+          "general_education_assessment": "not_assessed",
+          "matched_topics": [
+            "照護"
+          ],
+          "needs_human_review": true,
+          "question": "我如何得知我是否該去醫院進行暴露愛滋病毒後預防性投藥?",
+          "source_id": "tw_cdc_hiv_qa:85bff38b83c6ee7e71e894667cb78647d70a0915a412241180ea87819c1f7f85",
+          "source_record_id": "85bff38b83c6ee7e71e894667cb78647d70a0915a412241180ea87819c1f7f85",
+          "source_url": "https://www.cdc.gov.tw/Category/QAPage/JQc1_rTZWlHX9-hw4U_4yg#heading5569"
+        },
+        {
+          "general_education_assessment": "not_assessed",
+          "matched_topics": [
+            "照護"
+          ],
+          "needs_human_review": true,
+          "question": "如何避免母子垂直感染的發生，政府提供哪些服務或措施？",
+          "source_id": "tw_cdc_hiv_qa:9c7ca2989bd3cf71f5f76ae6fc56aa053f758796a3ea13f29c37c49da727c615",
+          "source_record_id": "9c7ca2989bd3cf71f5f76ae6fc56aa053f758796a3ea13f29c37c49da727c615",
+          "source_url": "https://www.cdc.gov.tw/Category/QAPage/qcdRrymODh9YF69ewsA5Qw#heading5518"
+        },
+        {
+          "general_education_assessment": "not_assessed",
+          "matched_topics": [
+            "照護"
+          ],
+          "needs_human_review": true,
+          "question": "家中有愛滋寶寶，應如何照護？",
+          "source_id": "tw_cdc_hiv_qa:b3ea3e30ceea8f744b9c97710dd88083e22f6691e9e2680b76d6c0b393f16eb7",
+          "source_record_id": "b3ea3e30ceea8f744b9c97710dd88083e22f6691e9e2680b76d6c0b393f16eb7",
+          "source_url": "https://www.cdc.gov.tw/Category/QAPage/qcdRrymODh9YF69ewsA5Qw#heading5512"
+        },
+        {
+          "general_education_assessment": "not_assessed",
+          "matched_topics": [
+            "HIV"
+          ],
+          "needs_human_review": true,
+          "question": "非感染者與愛滋病毒感染者發生未使用保險套之性行為，感染愛滋病毒之百分比為多少？",
+          "source_id": "tw_cdc_hiv_qa:be7e7e515478d3dd5ac3c2bd282647bee2225f7c1febff11a3b6239210f0cc21",
+          "source_record_id": "be7e7e515478d3dd5ac3c2bd282647bee2225f7c1febff11a3b6239210f0cc21",
+          "source_url": "https://www.cdc.gov.tw/Category/QAPage/YXJ9H8_nDgSuviJ6pA7_aA#heading5483"
+        },
+        {
+          "general_education_assessment": "not_assessed",
+          "matched_topics": [
+            "照護"
+          ],
+          "needs_human_review": true,
+          "question": "若要服用暴露愛滋病毒後預防性藥物，去醫院要掛哪一科?",
+          "source_id": "tw_cdc_hiv_qa:d74fbc0766b987547108d83aef4ac858bfc61f4dba9535f95bfb79445ab5dfb3",
+          "source_record_id": "d74fbc0766b987547108d83aef4ac858bfc61f4dba9535f95bfb79445ab5dfb3",
+          "source_url": "https://www.cdc.gov.tw/Category/QAPage/JQc1_rTZWlHX9-hw4U_4yg#heading5561"
+        },
+        {
+          "general_education_assessment": "not_assessed",
+          "matched_topics": [
+            "照護"
+          ],
+          "needs_human_review": true,
+          "question": "PrEP計畫內容為何？",
+          "source_id": "tw_cdc_hiv_qa:e68c4653b7cba70a989c36435ca1c022d1361a9cd61a198e2b5abd06a21cfdce",
+          "source_record_id": "e68c4653b7cba70a989c36435ca1c022d1361a9cd61a198e2b5abd06a21cfdce",
+          "source_url": "https://www.cdc.gov.tw/Category/QAPage/pzjkJa4dgVjdk6emQjM-3g#heading5557"
+        },
+        {
+          "general_education_assessment": "not_assessed",
+          "matched_topics": [
+            "照護"
+          ],
+          "needs_human_review": true,
+          "question": "若我在公共場所被丟棄針頭扎傷，我該怎麼辦?",
+          "source_id": "tw_cdc_hiv_qa:ea44d4694e3b826c2991d80849554bd0ef1ca348c8f0f04918ae3b029b5d9ead",
+          "source_record_id": "ea44d4694e3b826c2991d80849554bd0ef1ca348c8f0f04918ae3b029b5d9ead",
+          "source_url": "https://www.cdc.gov.tw/Category/QAPage/JQc1_rTZWlHX9-hw4U_4yg#heading5566"
+        },
+        {
+          "general_education_assessment": "not_assessed",
+          "matched_topics": [
+            "HIV"
+          ],
+          "needs_human_review": true,
+          "question": "請問要如何領取在家愛滋自我篩檢試劑？",
+          "source_id": "tw_cdc_hiv_qa:f650fadb898cfc48a3f40d296aef8ce46f8db04c290a178160d6fbc9388f0b68",
+          "source_record_id": "f650fadb898cfc48a3f40d296aef8ce46f8db04c290a178160d6fbc9388f0b68",
+          "source_url": "https://www.cdc.gov.tw/Category/MPage/Y4wiJu8wKZ_zDKN5efu9KQ#headingOne83065"
+        }
+      ],
+      "requires_manual_review": [
+        "tw_cdc_hiv_qa:179a459e723f2f2dfb08e3b6d7e84b2dba32e209fc66103d8dbefbcb53bbea7a",
+        "tw_cdc_hiv_qa:2e0740bf55ab93428d25ef8add3a310b80200bb156fa7edef9e5b185ebaf1f4e",
+        "tw_cdc_hiv_qa:3439919b04d45ec495f87b97dd835b983c9156673e02b103ed9d305e2bd562a5",
+        "tw_cdc_hiv_qa:3a8e13d6ef86100a88abe2d54dad7495d9384d797d77f61c1c8db1a88dc71c8e",
+        "tw_cdc_hiv_qa:518d5e4a624a520fe6331c4cae28e8496f1e472bf9dbb5c8f61cdb990937d0e8",
+        "tw_cdc_hiv_qa:53564d76d3b85ac781574f87cccfcab296ec8993a5b13b20ec9de1c456983950",
+        "tw_cdc_hiv_qa:54380b98155dfd33adca9fab0edc67d41db5b87b18ec5e70e70531e35b4b24b1",
+        "tw_cdc_hiv_qa:5cf5708aa72024d9a0324780ccbe0cdc0df25629829992fb1697c1882f147dd5",
+        "tw_cdc_hiv_qa:71e9afffb95b83887c5b83676cbef49b03e75073efff9c9e8d16cef890664350",
+        "tw_cdc_hiv_qa:85bff38b83c6ee7e71e894667cb78647d70a0915a412241180ea87819c1f7f85",
+        "tw_cdc_hiv_qa:9c7ca2989bd3cf71f5f76ae6fc56aa053f758796a3ea13f29c37c49da727c615",
+        "tw_cdc_hiv_qa:b3ea3e30ceea8f744b9c97710dd88083e22f6691e9e2680b76d6c0b393f16eb7",
+        "tw_cdc_hiv_qa:be7e7e515478d3dd5ac3c2bd282647bee2225f7c1febff11a3b6239210f0cc21",
+        "tw_cdc_hiv_qa:d74fbc0766b987547108d83aef4ac858bfc61f4dba9535f95bfb79445ab5dfb3",
+        "tw_cdc_hiv_qa:e68c4653b7cba70a989c36435ca1c022d1361a9cd61a198e2b5abd06a21cfdce",
+        "tw_cdc_hiv_qa:ea44d4694e3b826c2991d80849554bd0ef1ca348c8f0f04918ae3b029b5d9ead",
+        "tw_cdc_hiv_qa:f650fadb898cfc48a3f40d296aef8ce46f8db04c290a178160d6fbc9388f0b68"
+      ],
+      "source_ids": [
+        "tw_cdc_hiv_qa:179a459e723f2f2dfb08e3b6d7e84b2dba32e209fc66103d8dbefbcb53bbea7a",
+        "tw_cdc_hiv_qa:2e0740bf55ab93428d25ef8add3a310b80200bb156fa7edef9e5b185ebaf1f4e",
+        "tw_cdc_hiv_qa:3439919b04d45ec495f87b97dd835b983c9156673e02b103ed9d305e2bd562a5",
+        "tw_cdc_hiv_qa:3a8e13d6ef86100a88abe2d54dad7495d9384d797d77f61c1c8db1a88dc71c8e",
+        "tw_cdc_hiv_qa:518d5e4a624a520fe6331c4cae28e8496f1e472bf9dbb5c8f61cdb990937d0e8",
+        "tw_cdc_hiv_qa:53564d76d3b85ac781574f87cccfcab296ec8993a5b13b20ec9de1c456983950",
+        "tw_cdc_hiv_qa:54380b98155dfd33adca9fab0edc67d41db5b87b18ec5e70e70531e35b4b24b1",
+        "tw_cdc_hiv_qa:5cf5708aa72024d9a0324780ccbe0cdc0df25629829992fb1697c1882f147dd5",
+        "tw_cdc_hiv_qa:71e9afffb95b83887c5b83676cbef49b03e75073efff9c9e8d16cef890664350",
+        "tw_cdc_hiv_qa:85bff38b83c6ee7e71e894667cb78647d70a0915a412241180ea87819c1f7f85",
+        "tw_cdc_hiv_qa:9c7ca2989bd3cf71f5f76ae6fc56aa053f758796a3ea13f29c37c49da727c615",
+        "tw_cdc_hiv_qa:b3ea3e30ceea8f744b9c97710dd88083e22f6691e9e2680b76d6c0b393f16eb7",
+        "tw_cdc_hiv_qa:be7e7e515478d3dd5ac3c2bd282647bee2225f7c1febff11a3b6239210f0cc21",
+        "tw_cdc_hiv_qa:d74fbc0766b987547108d83aef4ac858bfc61f4dba9535f95bfb79445ab5dfb3",
+        "tw_cdc_hiv_qa:e68c4653b7cba70a989c36435ca1c022d1361a9cd61a198e2b5abd06a21cfdce",
+        "tw_cdc_hiv_qa:ea44d4694e3b826c2991d80849554bd0ef1ca348c8f0f04918ae3b029b5d9ead",
+        "tw_cdc_hiv_qa:f650fadb898cfc48a3f40d296aef8ce46f8db04c290a178160d6fbc9388f0b68"
+      ],
+      "unmatched_search_topics": []
+    }
+  ],
+  "schema_version": "1.0",
+  "source_use_status": "candidate; relevance and education sufficiency not assessed"
+}

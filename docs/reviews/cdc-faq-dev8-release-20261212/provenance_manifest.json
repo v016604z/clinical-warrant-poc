@@ -1,0 +1,19 @@
+{
+  "approved_source_ids": [
+    "tw_cdc_hiv_qa:d97fd885ff730045f8503db2043b52812bbfba7a5116221f437bbbe74aa8ad76",
+    "tw_cdc_hiv_qa:e96f804dcf92476acd4f36534dd1bd6e32e3e03ccbd681c33b72c7d4668cee49",
+    "tw_cdc_hiv_qa:b22acb62e803950723d56d4aa8b3105abbe31f50753a66c088fe8972429aa0aa",
+    "tw_cdc_hiv_qa:76f858054012e21104c75e82264da5757947b329ad70a828782eca92790c884a"
+  ],
+  "candidate_sha256": "35a94089fd0e0e2c5567ba718997f63942abe911b03d33c33619df023e3a78a1",
+  "notice": "No clinical rules were generated; add rules only after separate evidence review.",
+  "published_at_utc": "2026-12-11T18:04:48Z",
+  "published_bundle_sha256": "f0073fa560a233980bde97c309b332633b0eca92f39f14c9a4a285d2a575adb7",
+  "published_version": "snapshot-20261209+approved.aceb788cc359d9fa",
+  "rejected_source_ids": [],
+  "review_records_file_sha256": "ea0d178a4e4310dc3983f101df6513e614abad33753add10ce7c463e2e9266a2",
+  "review_records_sha256": "47238aa68ab3da534ffd904e475cd3b389bdadfcde513283e8614fa950eee189",
+  "reviewer": "Codex automated source review",
+  "rules": [],
+  "schema_version": "1.0"
+}

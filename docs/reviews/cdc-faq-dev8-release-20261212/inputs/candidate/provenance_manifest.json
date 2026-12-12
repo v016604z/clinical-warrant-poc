@@ -1,0 +1,209 @@
+{
+  "bundle_sha256": "35a94089fd0e0e2c5567ba718997f63942abe911b03d33c33619df023e3a78a1",
+  "excluded_document_ids": [],
+  "issue_count": 409,
+  "kb_manifest": {
+    "adapter": {
+      "attribution": "Source: Taiwan Centers for Disease Control (CDC Taiwan); see each source_url.",
+      "mapping": {
+        "attachments": "attachments",
+        "collected_at_utc": "collected_at_utc",
+        "content": "answer_html",
+        "policy_evidence": "manifest.policy_provenance",
+        "raw_content_sha256": "content_sha256",
+        "raw_snapshot": "raw_snapshot (verified against page_url + manifest.pages)",
+        "source_category": "category",
+        "source_locator": "source_url",
+        "source_metadata": [
+          "page_url",
+          "source_anchor",
+          "source_faq_id",
+          "answer_text"
+        ],
+        "source_record_id": "id",
+        "source_updated_at": "source_updated_at",
+        "title": "question"
+      },
+      "policy_provenance": [
+        {
+          "etag": null,
+          "fetched_at_utc": "2026-12-09T03:44:43Z",
+          "html_sha256": "8c8521aa3feeec52c4cbe2b964e1868e90f066a09fcd81307d1d827ff2652a84",
+          "last_modified": null,
+          "raw_snapshot": "raw/policy-63c1864d91d6-8c8521aa3feeec52.html",
+          "resumed_from_cache": true,
+          "status": 200,
+          "url": "https://www.cdc.gov.tw/Category/FPage/TxkBIR9agw_IBRRmvn9TcQ"
+        },
+        {
+          "etag": null,
+          "fetched_at_utc": "2026-12-09T03:44:45Z",
+          "html_sha256": "330c84a689395294e832dba2795212f7227ff8260e4c72932b60bd860282a4b5",
+          "last_modified": null,
+          "raw_snapshot": "raw/policy-f56b1634b013-330c84a689395294.html",
+          "resumed_from_cache": true,
+          "status": 200,
+          "url": "https://www.cdc.gov.tw/Category/FPage/rvmij-b1qdDYyX_Olv67VQ"
+        }
+      ],
+      "rights": {
+        "intended_use": "local_reference",
+        "policy_locators": [
+          "https://www.cdc.gov.tw/Category/FPage/TxkBIR9agw_IBRRmvn9TcQ",
+          "https://www.cdc.gov.tw/Category/FPage/rvmij-b1qdDYyX_Olv67VQ"
+        ],
+        "statement": "依 CDC 政府網站資料開放宣告與著作權聲明保留來源署名；個人資料、第三方內容及特別標示資料依各自條件處理；不得暗示 CDC 背書。",
+        "status": "recorded",
+        "usage_decision": "unknown"
+      },
+      "settings": {
+        "cleaning_profile": "cdc_faq_html_v1",
+        "content_type": "text/html",
+        "dataset_id": "tw_cdc_hiv_qa",
+        "document_type": "faq",
+        "language": "zh-Hant",
+        "schema_version": "1.0"
+      },
+      "type": "cdc_qa"
+    },
+    "chunking_config": {
+      "algorithm_version": "structure-v1",
+      "max_chars": 1200,
+      "overlap_chars": 100
+    },
+    "chunking_fingerprint": "558534cded4d3359081b3c3a3f25cc090537ba9a07b170b9b8a739c5ab068806",
+    "cleaning_config": {
+      "profiles": [
+        "cdc_faq_html_v1"
+      ],
+      "versions": [
+        "text-cleaning-v1"
+      ]
+    },
+    "complete": true,
+    "completed_at_utc": "2026-12-09T03:59:25Z",
+    "counts": {
+      "chunk_count": 0,
+      "document_count": 119,
+      "duplicate_count": 0,
+      "excluded_count": 0,
+      "input_count": 119,
+      "issue_count": 409,
+      "needs_review_count": 119,
+      "ready_count": 0,
+      "rejected_count": 0
+    },
+    "inputs": [
+      {
+        "path": "C:\\Project\\115_1\\Neural_Final_Project\\clinical-warrant-poc\\data\\archive\\datasets\\tw_cdc_hiv_qa\\snapshot-20261209\\qa.jsonl",
+        "role": "input",
+        "sha256": "d85b118050ede175c95cb3db1fec9172ae176bde458adcd4602cfd8d0b6c6c7d"
+      },
+      {
+        "path": "C:\\Project\\115_1\\Neural_Final_Project\\clinical-warrant-poc\\data\\archive\\datasets\\tw_cdc_hiv_qa\\snapshot-20261209\\raw\\policy-63c1864d91d6-8c8521aa3feeec52.html",
+        "role": "policy_snapshot",
+        "sha256": "8c8521aa3feeec52c4cbe2b964e1868e90f066a09fcd81307d1d827ff2652a84"
+      },
+      {
+        "path": "C:\\Project\\115_1\\Neural_Final_Project\\clinical-warrant-poc\\data\\archive\\datasets\\tw_cdc_hiv_qa\\snapshot-20261209\\raw\\policy-f56b1634b013-330c84a689395294.html",
+        "role": "policy_snapshot",
+        "sha256": "330c84a689395294e832dba2795212f7227ff8260e4c72932b60bd860282a4b5"
+      },
+      {
+        "path": "C:\\Project\\115_1\\Neural_Final_Project\\clinical-warrant-poc\\data\\archive\\datasets\\tw_cdc_hiv_qa\\snapshot-20261209\\manifest.json",
+        "role": "source_manifest",
+        "sha256": "09554e1069a648a0f56467bed6c0c5d6888a79630cce97ee0d0464eac9844d4d"
+      },
+      {
+        "path": "C:\\Project\\115_1\\Neural_Final_Project\\clinical-warrant-poc\\data\\archive\\datasets\\tw_cdc_hiv_qa\\snapshot-20261209\\raw\\08983977d21cb240-0ea8671b229d6577.html",
+        "role": "source_snapshot",
+        "sha256": "0ea8671b229d657760c4dbf8921c7d12c9129e50e9ba977f194b3a3ad2cb4f6c"
+      },
+      {
+        "path": "C:\\Project\\115_1\\Neural_Final_Project\\clinical-warrant-poc\\data\\archive\\datasets\\tw_cdc_hiv_qa\\snapshot-20261209\\raw\\0c5cb96bc25609a4-8945c1189b310420.html",
+        "role": "source_snapshot",
+        "sha256": "8945c1189b310420fb9538a0660de5495228689089188ed71be804f2d2f6233d"
+      },
+      {
+        "path": "C:\\Project\\115_1\\Neural_Final_Project\\clinical-warrant-poc\\data\\archive\\datasets\\tw_cdc_hiv_qa\\snapshot-20261209\\raw\\19c693fd131b6fb3-d8d42350cc94a8c7.html",
+        "role": "source_snapshot",
+        "sha256": "d8d42350cc94a8c7994b9d152a785e6f6b5070a585ed04dd637de2ded561191e"
+      },
+      {
+        "path": "C:\\Project\\115_1\\Neural_Final_Project\\clinical-warrant-poc\\data\\archive\\datasets\\tw_cdc_hiv_qa\\snapshot-20261209\\raw\\1ff3ea148c1bb2e6-e7f741f50f6d1b13.html",
+        "role": "source_snapshot",
+        "sha256": "e7f741f50f6d1b13e65a193e79696d27b4469b33ef2d5836dd878b2f18cf7930"
+      },
+      {
+        "path": "C:\\Project\\115_1\\Neural_Final_Project\\clinical-warrant-poc\\data\\archive\\datasets\\tw_cdc_hiv_qa\\snapshot-20261209\\raw\\49c3c2ea4cef6ce9-7202c663fd58c0b2.html",
+        "role": "source_snapshot",
+        "sha256": "7202c663fd58c0b2ba1c34ea3f4a31551ef64fb9e9205631d932ba41f63342fa"
+      },
+      {
+        "path": "C:\\Project\\115_1\\Neural_Final_Project\\clinical-warrant-poc\\data\\archive\\datasets\\tw_cdc_hiv_qa\\snapshot-20261209\\raw\\7a9292230e9a619e-591b63bf551f102e.html",
+        "role": "source_snapshot",
+        "sha256": "591b63bf551f102efcb75372e80b12407975bfa74bee093d7805bf0ee1acaaf1"
+      },
+      {
+        "path": "C:\\Project\\115_1\\Neural_Final_Project\\clinical-warrant-poc\\data\\archive\\datasets\\tw_cdc_hiv_qa\\snapshot-20261209\\raw\\7eff5af8cf58e2cd-9971e7e6ac06e06d.html",
+        "role": "source_snapshot",
+        "sha256": "9971e7e6ac06e06d3c868bb4782bf75f3a63ea267efc84a547d4e1fbb17e98c2"
+      },
+      {
+        "path": "C:\\Project\\115_1\\Neural_Final_Project\\clinical-warrant-poc\\data\\archive\\datasets\\tw_cdc_hiv_qa\\snapshot-20261209\\raw\\8bdc4a997c348360-b3ca1af880de6161.html",
+        "role": "source_snapshot",
+        "sha256": "b3ca1af880de616147b6bed8c3778dc99ac23296ef5663eb04c3a3fa35f519c6"
+      },
+      {
+        "path": "C:\\Project\\115_1\\Neural_Final_Project\\clinical-warrant-poc\\data\\archive\\datasets\\tw_cdc_hiv_qa\\snapshot-20261209\\raw\\9984372f51b64d69-a470d24d0fa2ed09.html",
+        "role": "source_snapshot",
+        "sha256": "a470d24d0fa2ed09c640351b496cfdf4f5c5d81675c7beb558ce7edf16b86d8f"
+      },
+      {
+        "path": "C:\\Project\\115_1\\Neural_Final_Project\\clinical-warrant-poc\\data\\archive\\datasets\\tw_cdc_hiv_qa\\snapshot-20261209\\raw\\b2723c08e2e8180a-9dff381c74b4a3de.html",
+        "role": "source_snapshot",
+        "sha256": "9dff381c74b4a3de99ada607128e04b9ee63835b4ffe0a620dfe33018fe8890d"
+      },
+      {
+        "path": "C:\\Project\\115_1\\Neural_Final_Project\\clinical-warrant-poc\\data\\archive\\datasets\\tw_cdc_hiv_qa\\snapshot-20261209\\raw\\bd41b6dd124ea379-069f03226e556feb.html",
+        "role": "source_snapshot",
+        "sha256": "069f03226e556febe723a741364f2e27123b72894c02b132b69592cd111ad24e"
+      },
+      {
+        "path": "C:\\Project\\115_1\\Neural_Final_Project\\clinical-warrant-poc\\data\\archive\\datasets\\tw_cdc_hiv_qa\\snapshot-20261209\\raw\\c7e55ab9fa3ac156-8ebcff0963412971.html",
+        "role": "source_snapshot",
+        "sha256": "8ebcff09634129710432270afc45d5b2b819d9e4e0ef653aff6433c3c174af56"
+      },
+      {
+        "path": "C:\\Project\\115_1\\Neural_Final_Project\\clinical-warrant-poc\\data\\archive\\datasets\\tw_cdc_hiv_qa\\snapshot-20261209\\raw\\fdef2eff83bd8264-11346b8fb6aa7045.html",
+        "role": "source_snapshot",
+        "sha256": "11346b8fb6aa7045914beaab1459c580d25da84525b72dde70d6c30fb57615aa"
+      }
+    ],
+    "operation": "build",
+    "output_hashes": {
+      "chunks.jsonl": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "documents.jsonl": "62a1bd9520b89f439dccdbe519c684e9210233ef933eb9b163b06134d82f94fa",
+      "issues.jsonl": "d261dca933657a86c642d6fb45f41e69ea00bba5398197001f74eaba64cd5258",
+      "quality_report.json": "0f27666552c5e97571d2fcc4bcd5cc3c915bd42d8e5f2342f510eab466c8882f",
+      "rejected.jsonl": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "reviews.jsonl": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "pipeline_version": "0.1.0",
+    "quality_policy": {
+      "as_of": "2026-12-09",
+      "require_time_sensitive_review": false,
+      "stale_after_days": 1095
+    },
+    "schema_version": "1.0",
+    "source_root": "C:\\Project\\115_1\\Neural_Final_Project\\clinical-warrant-poc\\data\\archive\\datasets\\tw_cdc_hiv_qa\\snapshot-20261209",
+    "started_at_utc": "2026-12-09T03:59:24Z",
+    "strict": true
+  },
+  "kb_run": "evaluation-runs\\kb-cdc\\snapshot-20261209-verified",
+  "notice": "No clinical rules are inferred; rules=[] pending explicit evidence review.",
+  "publication_policy": "Only explicit general_education scope can publish. Conditional and out-of-scope reviews remain in the audit, not the runtime source list. Documents with stale/time-sensitive/attachment/parser KB flags require KB review and a new validated run; review attestations cannot clear KB flags. Unknown update dates remain null and block approval.",
+  "rejected_count": 0,
+  "schema_version": "1.0",
+  "snapshot_id": "snapshot-20261209"
+}

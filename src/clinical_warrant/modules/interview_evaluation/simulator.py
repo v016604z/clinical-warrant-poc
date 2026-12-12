@@ -86,9 +86,12 @@ class ScriptedParticipant:
         matched = [entry for entry in entries if self._matches(entry, question_text, target, assistant_text or "")
                    and set(entry.get("requires_revealed", [])) <= self._seen
                    and not any(fact_id in self._superseded for fact_id in entry.get("reveals", []))
-                   and not (self._requires_event_ref and entry.get("source_event_id") and not event_ref)
+                   and not (self._requires_event_ref and entry.get("source_event_id") and not event_ref
+                            and entry.get("intent_id") != "screening_motivation")
                    and self._reference_matches(entry.get("event_ref"), event_ref, visible_messages, entries,
-                                               entry.get("source_event_id"))]
+                                               entry.get("source_event_id"),
+                                               allow_unanchored=(entry.get("intent_id") == "screening_motivation"
+                                                                  and bool(entry.get("source_event_id"))))]
         matched = [entry for entry in matched if self._intent_matches_entry(question_text, target, entry)]
         if ambiguous_intents:
             matched = []
@@ -247,7 +250,8 @@ class ScriptedParticipant:
         return all(actual.get(key) == value for key, value in expected.items())
 
     def _reference_matches(self, expected: Any, actual: Mapping[str, Any], messages: tuple[Any, ...],
-                           entries: list[Mapping[str, Any]], source_event_id: str | None = None) -> bool:
+                           entries: list[Mapping[str, Any]], source_event_id: str | None = None,
+                           allow_unanchored: bool = False) -> bool:
         if "public_label" in actual and (not isinstance(actual["public_label"], str)
                                           or not actual["public_label"].strip()):
             return False
@@ -256,7 +260,7 @@ class ScriptedParticipant:
         if not isinstance(expected, Mapping) or not expected:
             return False
         if not actual:
-            return not self._requires_event_ref and "public_label" in expected
+            return (allow_unanchored or not self._requires_event_ref) and "public_label" in expected
         visible = [message for message in messages if getattr(message, "role", "user") == "user"]
         actual_label = actual.get("public_label")
         if "turn_id" in actual and "quote" in actual:

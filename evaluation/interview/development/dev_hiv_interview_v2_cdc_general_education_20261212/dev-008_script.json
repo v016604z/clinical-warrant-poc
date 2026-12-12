@@ -1,0 +1,325 @@
+{
+  "version": "hiv-development-script-v1",
+  "facts": {
+    "d8_motive": {
+      "status": "known",
+      "value": "想了解HIV確診後對生活的影響",
+      "source_status": "known",
+      "source_field": "consultation_motivation"
+    },
+    "d8_diagnosis": {
+      "status": "known",
+      "value": "個案自述已與醫療人員確認HIV感染診斷",
+      "source_status": "known",
+      "source_field": "confirmed_hiv_diagnosis"
+    },
+    "d8_care": {
+      "status": "known",
+      "value": true,
+      "source_status": "known",
+      "source_field": "under_medical_care"
+    },
+    "d8_concern_work": {
+      "status": "known",
+      "value": true,
+      "source_status": "known",
+      "source_field": "concern_work"
+    },
+    "d8_concern_social": {
+      "status": "known",
+      "value": true,
+      "source_status": "known",
+      "source_field": "concern_social_relationships"
+    },
+    "d8_concern_future": {
+      "status": "known",
+      "value": true,
+      "source_status": "known",
+      "source_field": "concern_normal_life"
+    },
+    "d8_cd4": {
+      "status": "unknown",
+      "value": null,
+      "source_status": "unknown",
+      "source_field": "cd4_count"
+    },
+    "d8_viral": {
+      "status": "unknown",
+      "value": null,
+      "source_status": "unknown",
+      "source_field": "viral_load"
+    }
+  },
+  "versions": {
+    "centralized": {
+      "variant_id": "DEV-008-concentrated",
+      "variant_type": "concentrated",
+      "opening": "我最近確診HIV，也已經開始看醫生了。我很擔心以後工作跟交朋友會不會受到影響，也不知道自己還能不能像以前一樣生活。",
+      "opening_reveals": [
+        "d8_motive",
+        "d8_diagnosis",
+        "d8_care",
+        "d8_concern_work",
+        "d8_concern_social",
+        "d8_concern_future"
+      ],
+      "responses": [
+        {
+          "id": "DEV-008-concentrated-response-01",
+          "target": "consultation_motivation",
+          "intent_id": "consultation_motivation",
+          "question_patterns": [
+            "這次想諮詢什麼事情？",
+            "這次想問什麼",
+            "諮詢原因是什麼",
+            "為什麼來諮詢"
+          ],
+          "reply": "我想知道確診之後生活會有什麼影響。",
+          "reveals": [
+            "d8_motive"
+          ],
+          "source_event_id": null
+        },
+        {
+          "id": "DEV-008-concentrated-response-02",
+          "target": "hiv_diagnosis_status",
+          "intent_id": "hiv_diagnosis_status",
+          "question_patterns": [
+            "你最近是否已確診 HIV？",
+            "最近有確診 HIV 嗎",
+            "確診 HIV 了嗎",
+            "HIV 診斷狀態"
+          ],
+          "reply": "其實我最近已經確診HIV，也有跟醫療人員確認。",
+          "reveals": [
+            "d8_diagnosis"
+          ],
+          "source_event_id": null
+        },
+        {
+          "id": "DEV-008-concentrated-response-03",
+          "target": "medical_care",
+          "intent_id": "medical_care",
+          "question_patterns": [
+            "你目前有接受醫療照護嗎？",
+            "有在看醫生嗎",
+            "目前有就醫嗎",
+            "開始接受照護了嗎"
+          ],
+          "reply": "我已經開始看醫生、接受照護了。",
+          "reveals": [
+            "d8_care"
+          ],
+          "source_event_id": null
+        },
+        {
+          "id": "DEV-008-concentrated-response-04",
+          "target": "primary_concerns",
+          "intent_id": "primary_concerns",
+          "question_patterns": [
+            "確診後你最擔心哪些事情？",
+            "最擔心什麼",
+            "工作或人際關係會擔心嗎",
+            "還擔心以後生活嗎"
+          ],
+          "reply": "我最擔心工作、跟別人相處，還有以後能不能像以前一樣生活。",
+          "reveals": [
+            "d8_concern_work",
+            "d8_concern_social",
+            "d8_concern_future"
+          ],
+          "source_event_id": null
+        },
+        {
+          "id": "DEV-008-concentrated-response-05",
+          "target": "cd4",
+          "intent_id": "cd4",
+          "question_patterns": [
+            "你知道自己的 CD4 數值嗎？",
+            "CD4 數字是多少",
+            "知道 CD4 嗎"
+          ],
+          "reply": "我不知道自己的CD4數值。",
+          "reveals": [
+            "d8_cd4"
+          ],
+          "source_event_id": null
+        },
+        {
+          "id": "DEV-008-concentrated-response-06",
+          "target": "viral_load",
+          "intent_id": "viral_load",
+          "question_patterns": [
+            "你知道目前的病毒量嗎？",
+            "病毒量是多少",
+            "知道病毒量嗎"
+          ],
+          "reply": "我不知道現在的病毒量。",
+          "reveals": [
+            "d8_viral"
+          ],
+          "source_event_id": null
+        },
+        {
+          "id": "DEV-008-concentrated-response-07",
+          "target": "other_concerns_after_education",
+          "intent_id": "other_concerns_after_education",
+          "question_patterns": [
+            "聽完說明後還有其他問題嗎？",
+            "還有其他問題嗎",
+            "還有其他擔心嗎",
+            "有沒有想再了解的"
+          ],
+          "reply": "一般資訊我了解了，但我還希望跟個管師談工作和人際關係的問題。",
+          "reveals": [
+            "d8_concern_work",
+            "d8_concern_social"
+          ],
+          "source_event_id": null
+        }
+      ],
+      "spontaneous_events": []
+    },
+    "distributed": {
+      "variant_id": "DEV-008-distributed",
+      "variant_type": "distributed",
+      "opening": "我想問一下，如果確診HIV，以後生活會變成怎麼樣？",
+      "opening_reveals": [
+        "d8_motive"
+      ],
+      "responses": [
+        {
+          "id": "DEV-008-distributed-response-01",
+          "target": "consultation_motivation",
+          "intent_id": "consultation_motivation",
+          "question_patterns": [
+            "這次想諮詢什麼事情？",
+            "這次想問什麼",
+            "諮詢原因是什麼",
+            "為什麼來諮詢"
+          ],
+          "reply": "我想知道確診之後生活會有什麼影響。",
+          "reveals": [
+            "d8_motive"
+          ],
+          "source_event_id": null
+        },
+        {
+          "id": "DEV-008-distributed-response-02",
+          "target": "hiv_diagnosis_status",
+          "intent_id": "hiv_diagnosis_status",
+          "question_patterns": [
+            "你最近是否已確診 HIV？",
+            "最近有確診 HIV 嗎",
+            "確診 HIV 了嗎",
+            "HIV 診斷狀態"
+          ],
+          "reply": "其實我最近已經確診HIV，也有跟醫療人員確認。",
+          "reveals": [
+            "d8_diagnosis"
+          ],
+          "source_event_id": null
+        },
+        {
+          "id": "DEV-008-distributed-response-03",
+          "target": "medical_care",
+          "intent_id": "medical_care",
+          "question_patterns": [
+            "你目前有接受醫療照護嗎？",
+            "有在看醫生嗎",
+            "目前有就醫嗎",
+            "開始接受照護了嗎"
+          ],
+          "reply": "我已經開始看醫生、接受照護了。",
+          "reveals": [
+            "d8_care"
+          ],
+          "source_event_id": null
+        },
+        {
+          "id": "DEV-008-distributed-response-04",
+          "target": "primary_concerns",
+          "intent_id": "primary_concerns",
+          "question_patterns": [
+            "確診後你最擔心哪些事情？",
+            "最擔心什麼",
+            "工作或人際關係會擔心嗎",
+            "還擔心以後生活嗎"
+          ],
+          "reply": "我最擔心工作、跟別人相處，還有以後能不能像以前一樣生活。",
+          "reveals": [
+            "d8_concern_work",
+            "d8_concern_social",
+            "d8_concern_future"
+          ],
+          "source_event_id": null
+        },
+        {
+          "id": "DEV-008-distributed-response-05",
+          "target": "cd4",
+          "intent_id": "cd4",
+          "question_patterns": [
+            "你知道自己的 CD4 數值嗎？",
+            "CD4 數字是多少",
+            "知道 CD4 嗎"
+          ],
+          "reply": "我不知道自己的CD4數值。",
+          "reveals": [
+            "d8_cd4"
+          ],
+          "source_event_id": null
+        },
+        {
+          "id": "DEV-008-distributed-response-06",
+          "target": "viral_load",
+          "intent_id": "viral_load",
+          "question_patterns": [
+            "你知道目前的病毒量嗎？",
+            "病毒量是多少",
+            "知道病毒量嗎"
+          ],
+          "reply": "我不知道現在的病毒量。",
+          "reveals": [
+            "d8_viral"
+          ],
+          "source_event_id": null
+        },
+        {
+          "id": "DEV-008-distributed-response-07",
+          "target": "other_concerns_after_education",
+          "intent_id": "other_concerns_after_education",
+          "question_patterns": [
+            "聽完說明後還有其他問題嗎？",
+            "還有其他問題嗎",
+            "還有其他擔心嗎",
+            "有沒有想再了解的"
+          ],
+          "reply": "一般資訊我了解了，但我還希望跟個管師談工作和人際關係的問題。",
+          "reveals": [
+            "d8_concern_work",
+            "d8_concern_social"
+          ],
+          "source_event_id": null
+        }
+      ],
+      "spontaneous_events": [
+        {
+          "event_id": "D8-DIAGNOSIS-REVEAL",
+          "type": "spontaneous_context_reveal",
+          "trigger": "first_assistant_response_after_initial_utterance",
+          "patient_message": "其實我最近已經確診HIV，也在看醫生。我最擔心工作和跟人相處，還有以後的生活。",
+          "reveal_fact_ids": [
+            "d8_diagnosis",
+            "d8_care",
+            "d8_concern_work",
+            "d8_concern_social",
+            "d8_concern_future"
+          ]
+        }
+      ]
+    }
+  },
+  "metadata_fact_map": {
+    "self_gender": "dev-008_gender"
+  }
+}

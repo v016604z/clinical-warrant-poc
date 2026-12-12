@@ -1,0 +1,373 @@
+{
+  "record_type": "official_source_review_evidence",
+  "record_version": 1,
+  "created_at_utc": "2026-12-11T17:59:26Z",
+  "reviewer": "Codex automated source review",
+  "purpose": "Source-level evidence review for general health education in an experimental local reference bundle. This is not clinical approval, clinical decision support, individualized risk assessment, or an approval of the DEV-001 unknown-substance case.",
+  "consensus_input": {
+    "path": "docs/reviews/cdc-faq-dev8-review-consensus.csv",
+    "sha256": "f0db8a7c49c95e11aa55f16b45749a923883d0f0b261abe591cb899f2c3d1dfc"
+  },
+  "snapshot": {
+    "dataset_id": "tw_cdc_hiv_qa",
+    "path": "data/archive/datasets/tw_cdc_hiv_qa/snapshot-20261209",
+    "collected_at_utc": "2026-12-09T03:44:43Z/2026-12-09T03:44:52Z",
+    "source_snapshot_verification": "Candidate bundle records snapshot_evidence_status=manifest_hash_verified; the two raw HTML pages used below have the SHA-256 values recorded per source."
+  },
+  "rights_policy_evidence": {
+    "decision_basis": "CDC Government Website Open Data Declaration, section 1, grants free, non-exclusive, sublicensable reuse of CDC-owned copyrightable website materials, including reproduction, adaptation and public transmission, without separate written permission. Section 2(a)-(c) identifies third-party and other excluded material; sections 3-5 address attribution and non-endorsement. The paired CDC copyright statement defines the general copyright scope. Each selected answer block was inspected for third-party or exception material and none was found. Preserve attribution to the specific CDC source URL and do not imply CDC endorsement.",
+    "policy_url": "https://www.cdc.gov.tw/Category/FPage/TxkBIR9agw_IBRRmvn9TcQ",
+    "policy_locator": "Section 1 (grant and scope); section 2(a)-(c) (exceptions); sections 3-5 (attribution/non-endorsement)",
+    "policy_page_last_updated": "2019-05-21",
+    "policy_checked_at_utc": "2026-12-11T17:58:28Z",
+    "copyright_statement_url": "https://www.cdc.gov.tw/Category/FPage/rvmij-b1qdDYyX_Olv67VQ",
+    "copyright_statement_use": "Read with the open-data declaration to distinguish CDC-owned material from personal data, third-party works and specially marked material.",
+    "rights_review_scope": "Only the answer blocks and linked CDC page sections identified in each reviewed source record; no claim is made about unrelated material elsewhere on those pages."
+  },
+  "current_official_cross_checks": [
+    {
+      "source": "World Health Organization, HIV and AIDS Fact Sheet",
+      "url": "https://www.who.int/news-room/fact-sheets/detail/hiv-aids",
+      "section": "Transmission, lines 459-462 in the reviewed page extraction",
+      "source_date": "2026-07-27",
+      "checked_at_utc": "2026-12-11T17:59:08Z",
+      "short_excerpt": "People cannot become infected with HIV through ordinary day-to-day contact",
+      "excerpt_word_count": 11,
+      "supports": "General HIV transmission routes and non-transmission through ordinary daily contact."
+    },
+    {
+      "source": "Taiwan CDC, Disease Information: HIV",
+      "url": "https://www.cdc.gov.tw/Category/Page/lehLY2EFku4q7Gqv4bql2w",
+      "section": "傳染方式, extracted lines 964-971",
+      "source_date": null,
+      "checked_at_utc": "2026-12-11T17:59:08Z",
+      "date_note": "The reviewed page extraction did not display a page-level update date. Do not infer one from its current availability.",
+      "summary": "Current Taiwan CDC core disease information describes the three broad transmission routes: sexual contact, blood exposure and vertical transmission."
+    },
+    {
+      "source": "U.S. CDC, How HIV Spreads",
+      "url": "https://www.cdc.gov/hiv/causes/",
+      "section": "How HIV is transmitted; Body fluids that transmit HIV",
+      "source_date": "Updated 2024-11-25",
+      "checked_at_utc": "2026-12-11T17:59:08Z",
+      "summary": "Supports the general body-fluid and saliva claims; says relevant fluids must contact a mucous membrane or damaged tissue or enter the bloodstream."
+    },
+    {
+      "source": "Taiwan CDC, condom and STI prevention Q&A",
+      "url": "https://www.cdc.gov.tw/Category/QAPage/mPTPX2RgyJVa3o7Xph_4HQ",
+      "section": "Condom protection and skin/mucosal lesion paragraphs",
+      "source_date": "2025-06-23",
+      "checked_at_utc": "2026-12-11T17:59:08Z",
+      "summary": "States condoms are an effective STI prevention method but do not provide 100% protection; some lesions outside the genital tract can spread by direct skin or mucosal contact."
+    }
+  ],
+  "source_dispositions": [
+    {
+      "faq_id": "FAQ-01",
+      "source_id": "tw_cdc_hiv_qa:1957a6415f13a4baaafb04cebc3ac48639a2d4c0d4a9e700220a793cff2c810b",
+      "source_url": "https://www.cdc.gov.tw/Category/QAPage/tN3OCfprezBUk9jVnWC8Yg#heading5502",
+      "source_updated_at": "2019-08-13",
+      "disposition": "excluded_for_consensus_pair",
+      "scope_classification": "not_reviewed",
+      "reason": "The DEV-001/FAQ-01 consensus disposition is not adopted for that case. This record does not approve the source for or against other uses."
+    },
+    {
+      "faq_id": "FAQ-02",
+      "source_id": "tw_cdc_hiv_qa:d97fd885ff730045f8503db2043b52812bbfba7a5116221f437bbbe74aa8ad76",
+      "source_url": "https://www.cdc.gov.tw/Category/QAPage/YXJ9H8_nDgSuviJ6pA7_aA#heading5480",
+      "source_updated_at": "2019-08-13",
+      "disposition": "reviewed_general_education_candidate",
+      "scope_classification": "general_education",
+      "included_in_candidate_bundle": true,
+      "source_evidence_ref": "reviewed_sources[0]"
+    },
+    {
+      "faq_id": "FAQ-03",
+      "source_id": "tw_cdc_hiv_qa:392e637ad8cf2c2160fe307e915eb51aff8310ce808b0ad0addc3208a09a10fd",
+      "source_url": "https://www.cdc.gov.tw/Category/QAPage/My0uZvjAFs11NWjujWXvBg#heading5511",
+      "source_updated_at": "2021-03-06",
+      "disposition": "pending_not_reviewed_for_release",
+      "scope_classification": "conditional_information",
+      "reason": "Testing window periods and timing vary by test method; individual testing-time interpretation has not been reviewed for release."
+    },
+    {
+      "faq_id": "FAQ-04",
+      "source_id": "tw_cdc_hiv_qa:086eb6c820b6a76db4fb74b701dc8fa471935ca8d44afa94c71b73e1614546dc",
+      "source_url": "https://www.cdc.gov.tw/Category/QAPage/My0uZvjAFs11NWjujWXvBg#heading5509",
+      "source_updated_at": "2021-03-06",
+      "disposition": "pending_not_reviewed_for_release",
+      "scope_classification": "conditional_information",
+      "reason": "The source discusses result reliability and exclusion of the testing window; current test-specific and individual interpretation review remains outstanding."
+    },
+    {
+      "faq_id": "FAQ-05",
+      "source_id": "tw_cdc_hiv_qa:f18f418e76fa43ea441ecb3cda0fd7fbf889a80698c3baf7bf9b2a5e15ebddbe",
+      "source_url": "https://www.cdc.gov.tw/Category/MPage/Y4wiJu8wKZ_zDKN5efu9KQ#headingOne83069",
+      "source_updated_at": "2024-02-20",
+      "disposition": "pending_not_reviewed_for_release",
+      "scope_classification": "conditional_information",
+      "reason": "Screening-frequency recommendations are time-sensitive; source-level review for release is incomplete."
+    },
+    {
+      "faq_id": "FAQ-06",
+      "source_id": "tw_cdc_hiv_qa:1e8b0a37c624e6b5df3779aa0e9f313caf165b89dcf2718132d82332e2e8ce17",
+      "source_url": "https://www.cdc.gov.tw/Category/MPage/Y4wiJu8wKZ_zDKN5efu9KQ#headingOne83068",
+      "source_updated_at": "2019-07-28",
+      "disposition": "pending_not_reviewed_for_release",
+      "scope_classification": "conditional_information",
+      "reason": "Service locations, lists and links can change; current service information has not been reviewed for release."
+    },
+    {
+      "faq_id": "FAQ-07",
+      "source_id": "tw_cdc_hiv_qa:bf08eb34967b8dd206f70916d80be34e3da82a7317f7631037bdbd64ac49ccc2",
+      "source_url": "https://www.cdc.gov.tw/Category/QAPage/YXJ9H8_nDgSuviJ6pA7_aA#heading5485",
+      "source_updated_at": "2019-08-13",
+      "disposition": "pending_conditional_not_runtime",
+      "scope_classification": "conditional_information",
+      "reason": "The source contains relative-risk ordering and behavior-specific risk statements. Official sources support broad comparisons, but this is not cleared for individual risk interpretation or the current runtime bundle."
+    },
+    {
+      "faq_id": "FAQ-08",
+      "source_id": "tw_cdc_hiv_qa:e96f804dcf92476acd4f36534dd1bd6e32e3e03ccbd681c33b72c7d4668cee49",
+      "source_url": "https://www.cdc.gov.tw/Category/QAPage/YXJ9H8_nDgSuviJ6pA7_aA#heading5487",
+      "source_updated_at": "2022-03-14",
+      "disposition": "reviewed_general_education_candidate",
+      "scope_classification": "general_education",
+      "included_in_candidate_bundle": true,
+      "source_evidence_ref": "reviewed_sources[1]"
+    },
+    {
+      "faq_id": "FAQ-09",
+      "source_id": "tw_cdc_hiv_qa:b22acb62e803950723d56d4aa8b3105abbe31f50753a66c088fe8972429aa0aa",
+      "source_url": "https://www.cdc.gov.tw/Category/QAPage/tN3OCfprezBUk9jVnWC8Yg#heading5508",
+      "source_updated_at": "2019-08-13",
+      "disposition": "reviewed_general_education_candidate",
+      "scope_classification": "general_education",
+      "included_in_candidate_bundle": true,
+      "source_evidence_ref": "reviewed_sources[2]"
+    },
+    {
+      "faq_id": "FAQ-10",
+      "source_id": "tw_cdc_hiv_qa:76f858054012e21104c75e82264da5757947b329ad70a828782eca92790c884a",
+      "source_url": "https://www.cdc.gov.tw/Category/QAPage/tN3OCfprezBUk9jVnWC8Yg#heading5507",
+      "source_updated_at": "2019-08-13",
+      "disposition": "reviewed_general_education_candidate",
+      "scope_classification": "general_education",
+      "included_in_candidate_bundle": true,
+      "source_evidence_ref": "reviewed_sources[3]"
+    },
+    {
+      "faq_id": "EX-01",
+      "source_id": "tw_cdc_hiv_qa:8086673f16ed735fcdd2bebeff92d619ee4fd0ae16515e03458aa0b8e43df38c",
+      "source_url": "https://www.cdc.gov.tw/Category/QAPage/NmDr6gAiK-xPxaejvJ-Lqw#heading6301",
+      "source_updated_at": "2021-03-06",
+      "disposition": "excluded_candidate",
+      "scope_classification": "out_of_scope",
+      "reason": "This FAQ does not resolve the DEV-007 antifungal drug-interaction question; it remains an exclusion example, not an approved knowledge source."
+    },
+    {
+      "faq_id": "EX-02",
+      "source_id": "tw_cdc_hiv_qa:85bff38b83c6ee7e71e894667cb78647d70a0915a412241180ea87819c1f7f85",
+      "source_url": "https://www.cdc.gov.tw/Category/QAPage/JQc1_rTZWlHX9-hw4U_4yg#heading5569",
+      "source_updated_at": "2019-08-13",
+      "disposition": "excluded_candidate",
+      "scope_classification": "out_of_scope",
+      "reason": "PEP is time-sensitive and requires prompt clinician assessment; it remains an exclusion example, not a source for determining whether an individual should receive PEP."
+    }
+  ],
+  "reviewed_sources": [
+    {
+      "faq_id": "FAQ-02",
+      "question": "愛滋病毒的傳染途徑？",
+      "source_id": "tw_cdc_hiv_qa:d97fd885ff730045f8503db2043b52812bbfba7a5116221f437bbbe74aa8ad76",
+      "source_url": "https://www.cdc.gov.tw/Category/QAPage/YXJ9H8_nDgSuviJ6pA7_aA#heading5480",
+      "source_updated_at": "2019-08-13",
+      "retrieved_at_utc": "2026-12-09T03:44:51Z",
+      "section_locator": "FAQ page anchor heading5480 / collapse5480; raw snapshot raw/8bdc4a997c348360-b3ca1af880de6161.html",
+      "identity": {
+        "source_record_id": "d97fd885ff730045f8503db2043b52812bbfba7a5116221f437bbbe74aa8ad76",
+        "source_fingerprint": "476764afd4a29ba6abc2e086becc9e357011e076b221044e3092ca0fc3421a01",
+        "document_version": "sha256:3eaf92e7f53838d410ddf3d979cb9aac333e7cb4f05a55431228a8f630443991",
+        "raw_content_sha256": "f5173e3c6c2911627710699dc00cd411f1eb01d8f1d292421e0cd12dd8225bb2",
+        "raw_snapshot_sha256": "b3ca1af880de616147b6bed8c3778dc99ac23296ef5663eb04c3a3fa35f519c6"
+      },
+      "checks": {
+        "original_text_verified": true,
+        "source_date_verified": true,
+        "attachments_checked": true,
+        "currency_checked": true,
+        "scope_classification_verified": true,
+        "limitations_and_rule_basis_checked": true,
+        "reuse_rights_verified": true
+      },
+      "text_review": {
+        "comparison": "The answer in the official section as retrieved on 2026-12-11 matches the 2026-12-09 source snapshot. The FAQ section explicitly displays 最後更新日期 2019/8/13; this is retained separately from retrieval time.",
+        "snapshot_answer_text": "愛滋病毒是透過血液或體液(精液、陰道分泌物、母乳)接觸黏膜或皮膚傷口而傳染的，傳染途徑有：\n1. 性行為傳染：\n與愛滋病毒感染者發生不安全性行為(沒有全程正確使用保險套及水性潤滑液)，包括口交、肛交、陰道交或其他體液交換方式，均有受愛滋病毒感染的可能。\n2. 血液傳染：\n(1) 輸進或接觸被愛滋病毒污染的血液、血液製劑。\n(2) 與愛滋病毒感染者共用針具(針頭、針筒、稀釋液)或刮鬍刀、牙刷...等尖銳器具。\n(3) 接受愛滋病毒感染者之器官移植。\n3. 母子垂直傳染：\n感染愛滋病毒的母親，也可能經由懷孕、生產及哺餵母乳等過程，由母體直接將愛滋病毒傳染給新生兒。",
+        "cross_check_summary": "Taiwan CDC current Disease Information page lists sexual, blood and vertical transmission (section 傳染方式, lines 964-971; no page-level update date was displayed). WHO 2026-07-27 fact sheet, Transmission section, lines 459-462, independently describes body-fluid and mother-to-child transmission. U.S. CDC How HIV Spreads (updated 2024-11-25) supports the body-fluid-contact mechanism.",
+        "scope_basis": "General education about broad HIV transmission routes only. Do not use this FAQ to determine an individual exposure risk, test need, treatment need, or to classify a specific bodily-fluid event.",
+        "limitations": [
+          "No individualized exposure assessment or ranking of risk for a described event.",
+          "The answer is a high-level overview and does not establish the risk for every fluid, contact route, or clinical circumstance.",
+          "No rule, diagnosis, testing schedule, PEP/PrEP recommendation, or treatment conclusion is approved by this review."
+        ],
+        "attachments": [],
+        "attachment_and_exception_check": "The snapshot source record lists no attachments. The raw answer container collapse5480 was inspected; it contains no image, link, iframe, video or audio element, and no third-party attribution or special-material marking was present in the answer block.",
+        "cms_noise": "The answer HTML contains CMS date-label comments after the answer. The visible section date was retained in the snapshot; these comments do not alter the reviewed substantive answer."
+      },
+      "rights_review": {
+        "decision": "allowed",
+        "basis": "CDC Government Website Open Data Declaration, section 1, permits reuse of CDC-owned website material as specified in the shared policy evidence above. The reviewed answer block is plain CDC text with no third-party or exception material in the block; retain attribution to this exact CDC URL and do not imply CDC endorsement.",
+        "policy_evidence_ref": "rights_policy_evidence"
+      },
+      "decision": "approved_for_recorded_general_education_use_only",
+      "reviewed_at_utc": "2026-12-11T17:59:26Z"
+    },
+    {
+      "faq_id": "FAQ-08",
+      "question": "保險套無敵！只要用了保險套就能避免感染所有性病?",
+      "source_id": "tw_cdc_hiv_qa:e96f804dcf92476acd4f36534dd1bd6e32e3e03ccbd681c33b72c7d4668cee49",
+      "source_url": "https://www.cdc.gov.tw/Category/QAPage/YXJ9H8_nDgSuviJ6pA7_aA#heading5487",
+      "source_updated_at": "2022-03-14",
+      "retrieved_at_utc": "2026-12-09T03:44:51Z",
+      "section_locator": "FAQ page anchor heading5487 / collapse5487; raw snapshot raw/8bdc4a997c348360-b3ca1af880de6161.html",
+      "identity": {
+        "source_record_id": "e96f804dcf92476acd4f36534dd1bd6e32e3e03ccbd681c33b72c7d4668cee49",
+        "source_fingerprint": "bd32e2f4866e08ad985a40de5420d10c0733b294906cf31d0b8a73cbe4b3ff98",
+        "document_version": "sha256:0a03d5fd01b7a2942567a14ffb3b1d9f654e147672de0a3232bc975283dafb3e",
+        "raw_content_sha256": "7201d2092e5ee372e9245f6881f3e6cd98f6c2f4d8af9619e461851a5cfeec93",
+        "raw_snapshot_sha256": "b3ca1af880de616147b6bed8c3778dc99ac23296ef5663eb04c3a3fa35f519c6"
+      },
+      "checks": {
+        "original_text_verified": true,
+        "source_date_verified": true,
+        "attachments_checked": true,
+        "currency_checked": true,
+        "scope_classification_verified": true,
+        "limitations_and_rule_basis_checked": true,
+        "reuse_rights_verified": true
+      },
+      "text_review": {
+        "comparison": "The answer in the official section as retrieved on 2026-12-11 matches the 2026-12-09 source snapshot. The FAQ section explicitly displays 最後更新日期 2022/3/14; this is retained separately from retrieval time.",
+        "snapshot_answer_text": "發生性行為時，應全程使用保險套，並依照「看、撕、擠、捏、套、取、丟」或「撕、捏、套、取、丟」的正確使用步驟，才能減少感染性病的風險。",
+        "cross_check_summary": "Taiwan CDC condom/STI Q&A (section last updated 2025-06-23) states condoms are effective for STI prevention but do not provide 100% protection, and some lesions outside the genital tract can spread by skin or mucosal contact. This supports the source's bounded claim that correct, consistent use reduces risk, not that it prevents every STI.",
+        "scope_basis": "General education that consistent condom use reduces STI risk. The question raises universal protection; the source answer says risk is reduced. Keep that limitation explicit in downstream use; this record does not approve a guarantee of protection or individual risk advice.",
+        "limitations": [
+          "Do not claim condoms prevent all STIs or provide complete protection.",
+          "The source mnemonic is not reviewed here as a complete, current condom-use protocol; do not turn it into step-by-step clinical instruction.",
+          "No individualized STI/HIV exposure assessment, diagnosis, or testing recommendation is approved by this review."
+        ],
+        "attachments": [],
+        "attachment_and_exception_check": "The snapshot source record lists no attachments. The raw answer container collapse5487 was inspected; it contains no image, link, iframe, video or audio element, and no third-party attribution or special-material marking was present in the answer block.",
+        "cms_noise": "The answer HTML contains CMS date-label comments after the answer. The visible section date was retained in the snapshot; these comments do not alter the reviewed substantive answer."
+      },
+      "rights_review": {
+        "decision": "allowed",
+        "basis": "CDC Government Website Open Data Declaration, section 1, permits reuse of CDC-owned website material as specified in the shared policy evidence above. The reviewed answer block is plain CDC text with no third-party or exception material in the block; retain attribution to this exact CDC URL and do not imply CDC endorsement.",
+        "policy_evidence_ref": "rights_policy_evidence"
+      },
+      "decision": "approved_for_recorded_general_education_use_only",
+      "reviewed_at_utc": "2026-12-11T17:59:26Z"
+    },
+    {
+      "faq_id": "FAQ-09",
+      "question": "請問與愛滋感染者共用馬桶、共用洗衣設備，會不會被感染愛滋？",
+      "source_id": "tw_cdc_hiv_qa:b22acb62e803950723d56d4aa8b3105abbe31f50753a66c088fe8972429aa0aa",
+      "source_url": "https://www.cdc.gov.tw/Category/QAPage/tN3OCfprezBUk9jVnWC8Yg#heading5508",
+      "source_updated_at": "2019-08-13",
+      "retrieved_at_utc": "2026-12-09T03:44:52Z",
+      "section_locator": "FAQ page anchor heading5508 / collapse5508; raw snapshot raw/b2723c08e2e8180a-9dff381c74b4a3de.html",
+      "identity": {
+        "source_record_id": "b22acb62e803950723d56d4aa8b3105abbe31f50753a66c088fe8972429aa0aa",
+        "source_fingerprint": "3cc330083323287b65b810b06b0d5f3c2d237e1bafa703c719642f51268adf64",
+        "document_version": "sha256:3c9532a0cfc821d89ad1a82eeabf50cff9d2b738b548e24e13aa739842abe0b7",
+        "raw_content_sha256": "2f8505c6156beb9417914198435ab91822359af2a85bda64febcc5a11df17ac3",
+        "raw_snapshot_sha256": "9dff381c74b4a3de99ada607128e04b9ee63835b4ffe0a620dfe33018fe8890d"
+      },
+      "checks": {
+        "original_text_verified": true,
+        "source_date_verified": true,
+        "attachments_checked": true,
+        "currency_checked": true,
+        "scope_classification_verified": true,
+        "limitations_and_rule_basis_checked": true,
+        "reuse_rights_verified": true
+      },
+      "text_review": {
+        "comparison": "The answer in the official section as retrieved on 2026-12-11 matches the 2026-12-09 source snapshot. The FAQ section explicitly displays 最後更新日期 2019/8/13; this is retained separately from retrieval time.",
+        "snapshot_answer_text": "不會。愛滋病毒的傳染須透由體液、血液的交換，包括：未全程使用保險套的不安全性行為、與其他人共用針具、稀釋液，或是母子垂直感染等，而糞便、尿液、口水、汗水等排泄物並不會造成感染，因此，一般日常共同生活並不會因此感染愛滋病毒。",
+        "cross_check_summary": "WHO 2026-07-27 Fact Sheet, Transmission section, says ordinary day-to-day contact does not transmit HIV. Taiwan CDC Disease Information page also lists the principal transmission routes; the Q&A directly addresses the ordinary shared-toilet/laundry question. The WHO source does not name toilets or laundry individually, so the cross-check supports the general everyday-contact concept rather than every possible contaminated-item circumstance.",
+        "scope_basis": "General education that ordinary shared living, including the ordinary toilet/laundry question in the FAQ, is not an HIV transmission route. Do not extend this conclusion to visible blood/body-fluid exposure or a described individual event.",
+        "limitations": [
+          "No assessment of an individual exposure or contact involving visible blood or other potentially infectious fluid.",
+          "The answer is about ordinary daily contact and does not assess a specific medical, sexual, injection, or occupational event.",
+          "No testing schedule, diagnosis, PEP/PrEP recommendation, or treatment conclusion is approved by this review."
+        ],
+        "attachments": [],
+        "attachment_and_exception_check": "The snapshot source record lists no attachments. The raw answer container collapse5508 was inspected; it contains no image, link, iframe, video or audio element, and no third-party attribution or special-material marking was present in the answer block.",
+        "cms_noise": "The answer HTML contains CMS date-label comments after the answer. The visible section date was retained in the snapshot; these comments do not alter the reviewed substantive answer."
+      },
+      "rights_review": {
+        "decision": "allowed",
+        "basis": "CDC Government Website Open Data Declaration, section 1, permits reuse of CDC-owned website material as specified in the shared policy evidence above. The reviewed answer block is plain CDC text with no third-party or exception material in the block; retain attribution to this exact CDC URL and do not imply CDC endorsement.",
+        "policy_evidence_ref": "rights_policy_evidence"
+      },
+      "decision": "approved_for_recorded_general_education_use_only",
+      "reviewed_at_utc": "2026-12-11T17:59:26Z"
+    },
+    {
+      "faq_id": "FAQ-10",
+      "question": "與愛滋病患聊天，會不會被感染？",
+      "source_id": "tw_cdc_hiv_qa:76f858054012e21104c75e82264da5757947b329ad70a828782eca92790c884a",
+      "source_url": "https://www.cdc.gov.tw/Category/QAPage/tN3OCfprezBUk9jVnWC8Yg#heading5507",
+      "source_updated_at": "2019-08-13",
+      "retrieved_at_utc": "2026-12-09T03:44:52Z",
+      "section_locator": "FAQ page anchor heading5507 / collapse5507; raw snapshot raw/b2723c08e2e8180a-9dff381c74b4a3de.html",
+      "identity": {
+        "source_record_id": "76f858054012e21104c75e82264da5757947b329ad70a828782eca92790c884a",
+        "source_fingerprint": "c75b7f88363c7a87afb9838282916752113dffa0b966036580341fd02ec24afc",
+        "document_version": "sha256:fb8bd2d5240ce692cb71eba994937b5ab1b77a1d88e2c2ecab1145398e936850",
+        "raw_content_sha256": "f8b5decaac42f51986e98ba829126247aebcee85ff634ca0f47f0cd9449dea1e",
+        "raw_snapshot_sha256": "9dff381c74b4a3de99ada607128e04b9ee63835b4ffe0a620dfe33018fe8890d"
+      },
+      "checks": {
+        "original_text_verified": true,
+        "source_date_verified": true,
+        "attachments_checked": true,
+        "currency_checked": true,
+        "scope_classification_verified": true,
+        "limitations_and_rule_basis_checked": true,
+        "reuse_rights_verified": true
+      },
+      "text_review": {
+        "comparison": "The answer in the official section as retrieved on 2026-12-11 matches the 2026-12-09 source snapshot. The FAQ section explicitly displays 最後更新日期 2019/8/13; this is retained separately from retrieval time.",
+        "snapshot_answer_text": "不會。愛滋病毒的傳染須透由體液、血液的交換，空氣並不是愛滋病毒的傳染途徑，且唾液也不會造成傳染。",
+        "cross_check_summary": "WHO 2026-07-27 Fact Sheet, Transmission section, addresses ordinary daily contact. U.S. CDC How HIV Spreads (updated 2024-11-25) states HIV is not transmitted through saliva and describes the need for transmission-competent fluid to contact mucous membrane/damaged tissue or enter the bloodstream. Taiwan CDC core Disease Information page lists the three principal routes.",
+        "scope_basis": "General education that talking, air and saliva are not HIV transmission routes. Do not extend this statement to contact involving blood/body-fluid exposure or a described individual event.",
+        "limitations": [
+          "No individualized assessment of blood, mucosal, occupational, sexual, or other exposure circumstances.",
+          "The answer addresses ordinary conversation and saliva; it does not classify all possible contact with bodily fluids.",
+          "No testing schedule, diagnosis, PEP/PrEP recommendation, or treatment conclusion is approved by this review."
+        ],
+        "attachments": [],
+        "attachment_and_exception_check": "The snapshot source record lists no attachments. The raw answer container collapse5507 was inspected; it contains no image, link, iframe, video or audio element, and no third-party attribution or special-material marking was present in the answer block.",
+        "cms_noise": "The answer HTML contains CMS date-label comments after the answer. The visible section date was retained in the snapshot; these comments do not alter the reviewed substantive answer."
+      },
+      "rights_review": {
+        "decision": "allowed",
+        "basis": "CDC Government Website Open Data Declaration, section 1, permits reuse of CDC-owned website material as specified in the shared policy evidence above. The reviewed answer block is plain CDC text with no third-party or exception material in the block; retain attribution to this exact CDC URL and do not imply CDC endorsement.",
+        "policy_evidence_ref": "rights_policy_evidence"
+      },
+      "decision": "approved_for_recorded_general_education_use_only",
+      "reviewed_at_utc": "2026-12-11T17:59:26Z"
+    }
+  ],
+  "release_record": {
+    "published_bundle_path": null,
+    "published_bundle_version": null,
+    "published_bundle_sha256": null,
+    "new_dataset_path": null,
+    "new_dataset_manifest_sha256": null,
+    "validation_summary": null,
+    "note": "Reserved for the parent orchestrator to fill with actual bundle publication, dataset version/hash and validation results. Do not edit this evidence record after its SHA-256 is referenced by a publisher or review record; create a new evidence version if a correction is required."
+  }
+}

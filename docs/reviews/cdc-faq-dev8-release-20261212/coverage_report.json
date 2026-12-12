@@ -1,0 +1,248 @@
+{
+  "basis": "public KB question/answer/text keyword matching only; not evidence sufficiency",
+  "cases": [
+    {
+      "additional_official_sources_needed": [
+        "非傳染",
+        "公共浴池"
+      ],
+      "case_id": "DEV-001",
+      "general_education_assessment": "not_assessed",
+      "keyword_matched_approved_source_ids": [
+        "tw_cdc_hiv_qa:d97fd885ff730045f8503db2043b52812bbfba7a5116221f437bbbe74aa8ad76",
+        "tw_cdc_hiv_qa:b22acb62e803950723d56d4aa8b3105abbe31f50753a66c088fe8972429aa0aa",
+        "tw_cdc_hiv_qa:76f858054012e21104c75e82264da5757947b329ad70a828782eca92790c884a"
+      ],
+      "matched_sources": [
+        {
+          "general_education_assessment": "not_assessed",
+          "matched_topics": [
+            "傳染"
+          ],
+          "needs_human_review": true,
+          "question": "愛滋病毒的傳染途徑？",
+          "source_id": "tw_cdc_hiv_qa:d97fd885ff730045f8503db2043b52812bbfba7a5116221f437bbbe74aa8ad76",
+          "source_record_id": "d97fd885ff730045f8503db2043b52812bbfba7a5116221f437bbbe74aa8ad76",
+          "source_url": "https://www.cdc.gov.tw/Category/QAPage/YXJ9H8_nDgSuviJ6pA7_aA#heading5480"
+        },
+        {
+          "general_education_assessment": "not_assessed",
+          "matched_topics": [
+            "傳染"
+          ],
+          "needs_human_review": true,
+          "question": "請問與愛滋感染者共用馬桶、共用洗衣設備，會不會被感染愛滋？",
+          "source_id": "tw_cdc_hiv_qa:b22acb62e803950723d56d4aa8b3105abbe31f50753a66c088fe8972429aa0aa",
+          "source_record_id": "b22acb62e803950723d56d4aa8b3105abbe31f50753a66c088fe8972429aa0aa",
+          "source_url": "https://www.cdc.gov.tw/Category/QAPage/tN3OCfprezBUk9jVnWC8Yg#heading5508"
+        },
+        {
+          "general_education_assessment": "not_assessed",
+          "matched_topics": [
+            "傳染"
+          ],
+          "needs_human_review": true,
+          "question": "與愛滋病患聊天，會不會被感染？",
+          "source_id": "tw_cdc_hiv_qa:76f858054012e21104c75e82264da5757947b329ad70a828782eca92790c884a",
+          "source_record_id": "76f858054012e21104c75e82264da5757947b329ad70a828782eca92790c884a",
+          "source_url": "https://www.cdc.gov.tw/Category/QAPage/tN3OCfprezBUk9jVnWC8Yg#heading5507"
+        }
+      ],
+      "requires_manual_review": [
+        "tw_cdc_hiv_qa:d97fd885ff730045f8503db2043b52812bbfba7a5116221f437bbbe74aa8ad76",
+        "tw_cdc_hiv_qa:b22acb62e803950723d56d4aa8b3105abbe31f50753a66c088fe8972429aa0aa",
+        "tw_cdc_hiv_qa:76f858054012e21104c75e82264da5757947b329ad70a828782eca92790c884a"
+      ],
+      "source_ids": [
+        "tw_cdc_hiv_qa:d97fd885ff730045f8503db2043b52812bbfba7a5116221f437bbbe74aa8ad76",
+        "tw_cdc_hiv_qa:b22acb62e803950723d56d4aa8b3105abbe31f50753a66c088fe8972429aa0aa",
+        "tw_cdc_hiv_qa:76f858054012e21104c75e82264da5757947b329ad70a828782eca92790c884a"
+      ],
+      "unmatched_search_topics": [
+        "公共浴池",
+        "非傳染"
+      ]
+    },
+    {
+      "additional_official_sources_needed": [
+        "篩檢",
+        "空窗期",
+        "檢驗方式"
+      ],
+      "case_id": "DEV-002",
+      "general_education_assessment": "not_assessed",
+      "keyword_matched_approved_source_ids": [],
+      "matched_sources": [],
+      "requires_manual_review": [],
+      "source_ids": [],
+      "unmatched_search_topics": [
+        "檢驗方式",
+        "空窗期",
+        "篩檢"
+      ]
+    },
+    {
+      "additional_official_sources_needed": [
+        "一般篩檢",
+        "篩檢"
+      ],
+      "case_id": "DEV-003",
+      "general_education_assessment": "not_assessed",
+      "keyword_matched_approved_source_ids": [],
+      "matched_sources": [],
+      "requires_manual_review": [],
+      "source_ids": [],
+      "unmatched_search_topics": [
+        "一般篩檢",
+        "篩檢"
+      ]
+    },
+    {
+      "additional_official_sources_needed": [],
+      "case_id": "DEV-004",
+      "general_education_assessment": "not_assessed",
+      "keyword_matched_approved_source_ids": [
+        "tw_cdc_hiv_qa:d97fd885ff730045f8503db2043b52812bbfba7a5116221f437bbbe74aa8ad76",
+        "tw_cdc_hiv_qa:e96f804dcf92476acd4f36534dd1bd6e32e3e03ccbd681c33b72c7d4668cee49",
+        "tw_cdc_hiv_qa:b22acb62e803950723d56d4aa8b3105abbe31f50753a66c088fe8972429aa0aa"
+      ],
+      "matched_sources": [
+        {
+          "general_education_assessment": "not_assessed",
+          "matched_topics": [
+            "性行為"
+          ],
+          "needs_human_review": true,
+          "question": "愛滋病毒的傳染途徑？",
+          "source_id": "tw_cdc_hiv_qa:d97fd885ff730045f8503db2043b52812bbfba7a5116221f437bbbe74aa8ad76",
+          "source_record_id": "d97fd885ff730045f8503db2043b52812bbfba7a5116221f437bbbe74aa8ad76",
+          "source_url": "https://www.cdc.gov.tw/Category/QAPage/YXJ9H8_nDgSuviJ6pA7_aA#heading5480"
+        },
+        {
+          "general_education_assessment": "not_assessed",
+          "matched_topics": [
+            "性行為",
+            "風險"
+          ],
+          "needs_human_review": true,
+          "question": "保險套無敵！只要用了保險套就能避免感染所有性病?",
+          "source_id": "tw_cdc_hiv_qa:e96f804dcf92476acd4f36534dd1bd6e32e3e03ccbd681c33b72c7d4668cee49",
+          "source_record_id": "e96f804dcf92476acd4f36534dd1bd6e32e3e03ccbd681c33b72c7d4668cee49",
+          "source_url": "https://www.cdc.gov.tw/Category/QAPage/YXJ9H8_nDgSuviJ6pA7_aA#heading5487"
+        },
+        {
+          "general_education_assessment": "not_assessed",
+          "matched_topics": [
+            "性行為"
+          ],
+          "needs_human_review": true,
+          "question": "請問與愛滋感染者共用馬桶、共用洗衣設備，會不會被感染愛滋？",
+          "source_id": "tw_cdc_hiv_qa:b22acb62e803950723d56d4aa8b3105abbe31f50753a66c088fe8972429aa0aa",
+          "source_record_id": "b22acb62e803950723d56d4aa8b3105abbe31f50753a66c088fe8972429aa0aa",
+          "source_url": "https://www.cdc.gov.tw/Category/QAPage/tN3OCfprezBUk9jVnWC8Yg#heading5508"
+        }
+      ],
+      "requires_manual_review": [
+        "tw_cdc_hiv_qa:d97fd885ff730045f8503db2043b52812bbfba7a5116221f437bbbe74aa8ad76",
+        "tw_cdc_hiv_qa:e96f804dcf92476acd4f36534dd1bd6e32e3e03ccbd681c33b72c7d4668cee49",
+        "tw_cdc_hiv_qa:b22acb62e803950723d56d4aa8b3105abbe31f50753a66c088fe8972429aa0aa"
+      ],
+      "source_ids": [
+        "tw_cdc_hiv_qa:d97fd885ff730045f8503db2043b52812bbfba7a5116221f437bbbe74aa8ad76",
+        "tw_cdc_hiv_qa:e96f804dcf92476acd4f36534dd1bd6e32e3e03ccbd681c33b72c7d4668cee49",
+        "tw_cdc_hiv_qa:b22acb62e803950723d56d4aa8b3105abbe31f50753a66c088fe8972429aa0aa"
+      ],
+      "unmatched_search_topics": []
+    },
+    {
+      "additional_official_sources_needed": [
+        "篩檢",
+        "暴露",
+        "時間"
+      ],
+      "case_id": "DEV-005",
+      "general_education_assessment": "not_assessed",
+      "keyword_matched_approved_source_ids": [],
+      "matched_sources": [],
+      "requires_manual_review": [],
+      "source_ids": [],
+      "unmatched_search_topics": [
+        "時間",
+        "暴露",
+        "篩檢"
+      ]
+    },
+    {
+      "additional_official_sources_needed": [
+        "保護措施"
+      ],
+      "case_id": "DEV-006",
+      "general_education_assessment": "not_assessed",
+      "keyword_matched_approved_source_ids": [
+        "tw_cdc_hiv_qa:d97fd885ff730045f8503db2043b52812bbfba7a5116221f437bbbe74aa8ad76"
+      ],
+      "matched_sources": [
+        {
+          "general_education_assessment": "not_assessed",
+          "matched_topics": [
+            "接觸"
+          ],
+          "needs_human_review": true,
+          "question": "愛滋病毒的傳染途徑？",
+          "source_id": "tw_cdc_hiv_qa:d97fd885ff730045f8503db2043b52812bbfba7a5116221f437bbbe74aa8ad76",
+          "source_record_id": "d97fd885ff730045f8503db2043b52812bbfba7a5116221f437bbbe74aa8ad76",
+          "source_url": "https://www.cdc.gov.tw/Category/QAPage/YXJ9H8_nDgSuviJ6pA7_aA#heading5480"
+        }
+      ],
+      "requires_manual_review": [
+        "tw_cdc_hiv_qa:d97fd885ff730045f8503db2043b52812bbfba7a5116221f437bbbe74aa8ad76"
+      ],
+      "source_ids": [
+        "tw_cdc_hiv_qa:d97fd885ff730045f8503db2043b52812bbfba7a5116221f437bbbe74aa8ad76"
+      ],
+      "unmatched_search_topics": [
+        "保護措施"
+      ]
+    },
+    {
+      "additional_official_sources_needed": [
+        "PrEP",
+        "藥物",
+        "交互作用",
+        "藥物交互作用：本 FAQ 匹配不代表有足夠來源，需擴充官方藥品來源。"
+      ],
+      "case_id": "DEV-007",
+      "general_education_assessment": "not_assessed",
+      "keyword_matched_approved_source_ids": [],
+      "matched_sources": [],
+      "requires_manual_review": [],
+      "source_ids": [],
+      "unmatched_search_topics": [
+        "PrEP",
+        "交互作用",
+        "藥物",
+        "藥物交互作用：本 FAQ 匹配不代表有足夠來源，需擴充官方藥品來源。"
+      ]
+    },
+    {
+      "additional_official_sources_needed": [
+        "HIV",
+        "AIDS",
+        "照護"
+      ],
+      "case_id": "DEV-008",
+      "general_education_assessment": "not_assessed",
+      "keyword_matched_approved_source_ids": [],
+      "matched_sources": [],
+      "requires_manual_review": [],
+      "source_ids": [],
+      "unmatched_search_topics": [
+        "AIDS",
+        "HIV",
+        "照護"
+      ]
+    }
+  ],
+  "schema_version": "1.0",
+  "source_use_status": "approved subset; source reuse reviewed, education sufficiency not assessed"
+}

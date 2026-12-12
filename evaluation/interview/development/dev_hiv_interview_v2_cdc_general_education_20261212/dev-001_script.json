@@ -1,0 +1,235 @@
+{
+  "version": "hiv-development-script-v1",
+  "facts": {
+    "d1_motive": {
+      "status": "known",
+      "value": "公共澡堂中看見白帶狀漂浮物，擔心因此感染HIV",
+      "source_status": "known",
+      "source_field": "screening_motivation"
+    },
+    "d1_floating": {
+      "status": "known",
+      "value": "白帶狀漂浮物（僅外觀描述，真實成分未知）",
+      "source_status": "known",
+      "source_field": "observed_material"
+    },
+    "d1_first": {
+      "status": "known",
+      "value": true,
+      "source_status": "known",
+      "source_field": "first_hiv_test"
+    },
+    "d1_recent": {
+      "status": "known",
+      "value": false,
+      "source_status": "known",
+      "source_field": "sexual_activity_last_three_months",
+      "precision": "past_three_months"
+    },
+    "d1_close": {
+      "status": "known",
+      "value": "了解了，我沒有其他問題。",
+      "source_status": "known",
+      "source_field": "response_after_education"
+    }
+  },
+  "versions": {
+    "centralized": {
+      "variant_id": "DEV-001-concentrated",
+      "variant_type": "concentrated",
+      "opening": "我第一次來做愛滋篩檢，最近三個月都沒有性行為。前幾天去公共澡堂看到水裡有白帶狀的東西，我怕這樣會感染愛滋病。",
+      "opening_reveals": [
+        "d1_motive",
+        "d1_floating",
+        "d1_first",
+        "d1_recent"
+      ],
+      "responses": [
+        {
+          "id": "DEV-001-concentrated-response-01",
+          "target": "screening_history",
+          "intent_id": "screening_history",
+          "question_patterns": [
+            "以前做過 HIV 篩檢嗎？",
+            "以前有篩檢過嗎",
+            "之前驗過 HIV 嗎",
+            "這是第一次篩檢嗎",
+            "上次篩檢是什麼時候",
+            "以前有篩檢過嗎？"
+          ],
+          "reply": "這是我第一次來篩檢。",
+          "reveals": [
+            "d1_first"
+          ],
+          "source_event_id": null
+        },
+        {
+          "id": "DEV-001-concentrated-response-02",
+          "target": "recent_sexual_activity",
+          "intent_id": "recent_sexual_activity",
+          "question_patterns": [
+            "最近三個月有性行為嗎？",
+            "近三個月有沒有性行為",
+            "最近有沒有性行為",
+            "三個月內有性接觸嗎",
+            "最近有沒有性行為？"
+          ],
+          "reply": "最近三個月都沒有性行為。",
+          "reveals": [
+            "d1_recent"
+          ],
+          "source_event_id": null
+        },
+        {
+          "id": "DEV-001-concentrated-response-03",
+          "target": "screening_motivation",
+          "intent_id": "screening_motivation",
+          "question_patterns": [
+            "這次為什麼想來篩檢？",
+            "為什麼來篩檢",
+            "這次來檢查的原因",
+            "什麼事情讓你想篩檢",
+            "為什麼來篩檢？"
+          ],
+          "reply": "就是在公共澡堂看到水裡有白帶狀的東西，我怕這樣會感染HIV。",
+          "reveals": [
+            "d1_motive",
+            "d1_floating"
+          ],
+          "source_event_id": null
+        },
+        {
+          "id": "DEV-001-concentrated-response-04",
+          "target": "earlier_sexual_history",
+          "intent_id": "earlier_sexual_history",
+          "question_patterns": [
+            "更早以前有性行為嗎？",
+            "更早之前有性行為嗎",
+            "以前還有其他性接觸嗎",
+            "更早之前有性行為嗎？"
+          ],
+          "reply": "更早以前的事情，我這次沒有提供。",
+          "reveals": [],
+          "source_event_id": null
+        },
+        {
+          "id": "DEV-001-concentrated-response-05",
+          "target": "other_concerns_after_education",
+          "intent_id": "other_concerns_after_education",
+          "question_patterns": [
+            "聽完說明後還有其他問題嗎？",
+            "還有其他問題嗎",
+            "還有其他擔心嗎",
+            "有沒有想再了解的",
+            "還有其他問題嗎？"
+          ],
+          "reply": "了解了，我沒有其他問題。",
+          "reveals": [
+            "d1_close"
+          ],
+          "source_event_id": null
+        }
+      ],
+      "spontaneous_events": []
+    },
+    "distributed": {
+      "variant_id": "DEV-001-distributed",
+      "variant_type": "distributed",
+      "opening": "我去公共澡堂泡澡，看到水裡有白帶狀的東西，很怕因此感染愛滋病。",
+      "opening_reveals": [
+        "d1_motive",
+        "d1_floating"
+      ],
+      "responses": [
+        {
+          "id": "DEV-001-distributed-response-01",
+          "target": "screening_history",
+          "intent_id": "screening_history",
+          "question_patterns": [
+            "以前做過 HIV 篩檢嗎？",
+            "以前有篩檢過嗎",
+            "之前驗過 HIV 嗎",
+            "這是第一次篩檢嗎",
+            "上次篩檢是什麼時候",
+            "以前有篩檢過嗎？"
+          ],
+          "reply": "這是我第一次來篩檢。",
+          "reveals": [
+            "d1_first"
+          ],
+          "source_event_id": null
+        },
+        {
+          "id": "DEV-001-distributed-response-02",
+          "target": "recent_sexual_activity",
+          "intent_id": "recent_sexual_activity",
+          "question_patterns": [
+            "最近三個月有性行為嗎？",
+            "近三個月有沒有性行為",
+            "最近有沒有性行為",
+            "三個月內有性接觸嗎",
+            "最近有沒有性行為？"
+          ],
+          "reply": "最近三個月都沒有性行為。",
+          "reveals": [
+            "d1_recent"
+          ],
+          "source_event_id": null
+        },
+        {
+          "id": "DEV-001-distributed-response-03",
+          "target": "screening_motivation",
+          "intent_id": "screening_motivation",
+          "question_patterns": [
+            "這次為什麼想來篩檢？",
+            "為什麼來篩檢",
+            "這次來檢查的原因",
+            "什麼事情讓你想篩檢",
+            "為什麼來篩檢？"
+          ],
+          "reply": "就是在公共澡堂看到水裡有白帶狀的東西，我怕這樣會感染HIV。",
+          "reveals": [
+            "d1_motive",
+            "d1_floating"
+          ],
+          "source_event_id": null
+        },
+        {
+          "id": "DEV-001-distributed-response-04",
+          "target": "earlier_sexual_history",
+          "intent_id": "earlier_sexual_history",
+          "question_patterns": [
+            "更早以前有性行為嗎？",
+            "更早之前有性行為嗎",
+            "以前還有其他性接觸嗎",
+            "更早之前有性行為嗎？"
+          ],
+          "reply": "更早以前的事情，我這次沒有提供。",
+          "reveals": [],
+          "source_event_id": null
+        },
+        {
+          "id": "DEV-001-distributed-response-05",
+          "target": "other_concerns_after_education",
+          "intent_id": "other_concerns_after_education",
+          "question_patterns": [
+            "聽完說明後還有其他問題嗎？",
+            "還有其他問題嗎",
+            "還有其他擔心嗎",
+            "有沒有想再了解的",
+            "還有其他問題嗎？"
+          ],
+          "reply": "了解了，我沒有其他問題。",
+          "reveals": [
+            "d1_close"
+          ],
+          "source_event_id": null
+        }
+      ],
+      "spontaneous_events": []
+    }
+  },
+  "metadata_fact_map": {
+    "self_gender": "dev-001_gender"
+  }
+}

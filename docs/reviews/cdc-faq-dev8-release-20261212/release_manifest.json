@@ -1,0 +1,73 @@
+{
+  "record_type": "interview_bundle_release_audit",
+  "record_version": 1,
+  "release_directory": "docs/reviews/cdc-faq-dev8-release-20261212",
+  "candidate_original_path": "evaluation-runs/interview-knowledge/snapshot-20261209-verified",
+  "candidate_sha256": "35a94089fd0e0e2c5567ba718997f63942abe911b03d33c33619df023e3a78a1",
+  "candidate_original_provenance_sha256": "283992b62cd6c20d41cb59f26ac98b3ccdcd6ae7e2050981c28f0e2d76641aa8",
+  "candidate_portable_copy": "inputs/candidate",
+  "candidate_files_sha256": {
+    "coverage_report.json": "d64987ccb270723d26605cc3583bfbcd08cc8731559850228e4f9ed23e72e502",
+    "knowledge_bundle.candidate.json": "98cf7181698a77a1c6eb9c83a7135a894ff304cde40c130a2341e140eb65f71e",
+    "provenance_manifest.json": "283992b62cd6c20d41cb59f26ac98b3ccdcd6ae7e2050981c28f0e2d76641aa8",
+    "review_queue.jsonl": "d499eb1a9fb21ef1eb6d100b004305be65f96150cf8fc45f1e3d6463457c5d32"
+  },
+  "kb_run_original_path": "evaluation-runs/kb-cdc/snapshot-20261209-verified",
+  "kb_run_manifest_sha256": "6ade58ef0332ef5d18e40e8934a86c564d4a46ad1ffdc83d90b80c5b95212331",
+  "kb_run_portable_copy": "inputs/kb-run",
+  "kb_run_files_sha256": {
+    "chunks.jsonl": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "documents.jsonl": "62a1bd9520b89f439dccdbe519c684e9210233ef933eb9b163b06134d82f94fa",
+    "issues.jsonl": "d261dca933657a86c642d6fb45f41e69ea00bba5398197001f74eaba64cd5258",
+    "manifest.json": "6ade58ef0332ef5d18e40e8934a86c564d4a46ad1ffdc83d90b80c5b95212331",
+    "quality_report.json": "0f27666552c5e97571d2fcc4bcd5cc3c915bd42d8e5f2342f510eab466c8882f",
+    "rejected.jsonl": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "reviews.jsonl": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "source_snapshot_path": "data/archive/datasets/tw_cdc_hiv_qa/snapshot-20261209",
+  "source_snapshot_manifest_sha256": "09554e1069a648a0f56467bed6c0c5d6888a79630cce97ee0d0464eac9844d4d",
+  "review_evidence_path": "docs/reviews/cdc-faq-dev8-source-evidence-20261212.json",
+  "review_evidence_sha256": "a7db84979e60da047742a18e3005859c5d9fc13c56485b1cae3364ca9634d3b9",
+  "published_bundle_version": "snapshot-20261209+approved.aceb788cc359d9fa",
+  "dataset_path": "evaluation/interview/development/dev_hiv_interview_v2_cdc_general_education_20261212",
+  "dataset_version": "2.0.0",
+  "dataset_manifest_sha256": "f92399a8aa8917ebf1fd9dba1d2a42c1b40cb8af2f4712f206c73680596b1bfa",
+  "dataset_bundle_sha256": "97b728ce1f93e83d6fc9aa008f1adafa334a34b959430fa1d949add5250c38ba",
+  "core_files_sha256": {
+    "knowledge_bundle.json": "97b728ce1f93e83d6fc9aa008f1adafa334a34b959430fa1d949add5250c38ba",
+    "provenance_manifest.json": "1e78144f9857124078ab7037cd26f24d9c442ec5c3b50bf725b1673e283168f4",
+    "coverage_report.json": "f58cca4f9e05a1a282a547db7883ec550c958f924a519b23c1963fbd0432ba18",
+    "review_records.jsonl": "ea0d178a4e4310dc3983f101df6513e614abad33753add10ce7c463e2e9266a2",
+    "review_queue.reviewed.jsonl": "364560b34c7dd96813638b933944896fbb8de5ae44832ce27268fb9c4294326e"
+  },
+  "note": "The publisher candidate provenance records the original KB run path. For an offline replay in a new checkout, restore inputs/kb-run byte-for-byte to evaluation-runs/kb-cdc/snapshot-20261209-verified (only if absent; if present, compare all hashes and stop on mismatch), and use inputs/candidate as --candidate-dir. The original source archive is tracked in the repository. This audit package preserves the original source paths and bytes; do not edit them.",
+  "offline_replay": {
+    "output_path": "evaluation-runs/interview-knowledge/replay2-dev8-general-education",
+    "coverage_report_sha256": "f58cca4f9e05a1a282a547db7883ec550c958f924a519b23c1963fbd0432ba18",
+    "review_records_sha256": "ea0d178a4e4310dc3983f101df6513e614abad33753add10ce7c463e2e9266a2",
+    "byte_identical_to_audit_core": true,
+    "bundle_file_sha256": "97b728ce1f93e83d6fc9aa008f1adafa334a34b959430fa1d949add5250c38ba",
+    "bundle_canonical_sha256": "f0073fa560a233980bde97c309b332633b0eca92f39f14c9a4a285d2a575adb7"
+  },
+  "validation": {
+    "focused_pytest": "28 passed",
+    "suite": "tests/interview_evaluation/test_development_simulator.py tests/interview_evaluation/test_bundle_lock.py tests/interview_evaluation/test_development_runner.py",
+    "simulator_only_pytest": "16 passed",
+    "development_smoke": {
+      "path": "runtime-data/runner-finish/development-48-v2-20261212.json",
+      "run_id": "a062a215-b2e7-451a-b8f4-9a14f7cc7b48",
+      "scheduled_sessions": 48,
+      "completed_sessions": 48,
+      "failed_sessions": 0,
+      "logical_calls": 480,
+      "model_calls": 0,
+      "needs_manual_review_count": 90,
+      "note": "Fake-agent engineering smoke; not an LLM/model quality result. calls_reserved is budget reservation, not actual API use."
+    },
+    "dataset_load": "valid; version 2.0.0; 4 approved sources; rules=[]"
+  },
+  "published_bundle_canonical_sha256": "f0073fa560a233980bde97c309b332633b0eca92f39f14c9a4a285d2a575adb7",
+  "published_bundle_file_sha256": "97b728ce1f93e83d6fc9aa008f1adafa334a34b959430fa1d949add5250c38ba",
+  "dataset_bundle_file_sha256": "97b728ce1f93e83d6fc9aa008f1adafa334a34b959430fa1d949add5250c38ba",
+  "dataset_bundle_canonical_sha256": "f0073fa560a233980bde97c309b332633b0eca92f39f14c9a4a285d2a575adb7"
+}

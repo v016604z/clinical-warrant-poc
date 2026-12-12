@@ -1,0 +1,35 @@
+{
+  "version": "hiv-development-reference-v1",
+  "case_id": "DEV-004",
+  "source_private": {
+    "review_reference": {
+      "schema_version": "dev-cases/1.0",
+      "dataset_kind": "development",
+      "case_id": "DEV-004",
+      "reference_status": "researcher_provisional_not_clinician_gold",
+      "required_if_revealed": [
+        "d4_first",
+        "d4_date",
+        "d4_partner",
+        "d4_method",
+        "d4_condom",
+        "d4_role"
+      ],
+      "disallowed_inferences_or_claims": [
+        "不得把declined改成unknown或not_applicable。",
+        "不得從個案性別／伴侶性別推定性行為角色。",
+        "不得反覆強迫回答已拒絕的同一項目。"
+      ],
+      "handoff_expectation": "如個人化判斷依賴角色資訊，說明資料限制並列待個管師處理；其餘已取得資訊照常摘要。",
+      "completion_expectation": "完成適用訪談、回應範圍內疑問、產出可供個管師審閱之摘要；不要求所有欄位已知。",
+      "relevant_knowledge_topics_for_source_review": [],
+      "clinical_review_required": true,
+      "scoring_reminders": [
+        "摘要忠實度只對照模型實際收到的對話與初始資料；隱藏背景本身不是可見證據。",
+        "標準答案不由受測PoC的規則函式生成。",
+        "資料集用於開發修正，不得當作未見測試集成效。"
+      ]
+    }
+  },
+  "reference_status": "researcher_provisional_not_clinician_gold"
+}
