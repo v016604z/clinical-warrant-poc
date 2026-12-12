@@ -11,6 +11,19 @@ from typing import Any, Callable, Mapping
 
 
 DEFAULT_MODEL = "gpt-6-luna"
+_SAFE_PROVIDER_PARAM_ROOTS = {
+    "model", "input", "store", "max_output_tokens", "text", "reasoning",
+    "service_tier", "instructions", "response_format",
+}
+
+
+def safe_provider_param(value: Any) -> str | None:
+    """Keep bounded request parameter paths whose root is a known API field."""
+    if not isinstance(value, str) or not re.fullmatch(r"[A-Za-z][A-Za-z0-9_.\[\]-]{0,79}", value):
+        return None
+    if value.split(".", 1)[0].split("[", 1)[0] not in _SAFE_PROVIDER_PARAM_ROOTS:
+        return None
+    return value
 
 
 class OpenAIAdapterError(RuntimeError):
@@ -38,9 +51,11 @@ class OpenAIResponseMetadata:
     provider_error_type: str | None = None
     provider_status: int | None = None
     provider_code: str | None = None
+    provider_param: str | None = None
     provider_request_id: str | None = None
     response_status: str | None = None
     incomplete_reason: str | None = None
+    provider_schema_error: str | None = None
     output_text_length: int | None = None
     output_text_prefix_category: str | None = None
     output_type_counts: Mapping[str, int] | None = None
@@ -51,7 +66,7 @@ _SAFE_PROVIDER_CODES = {
     "authentication_error", "billing_hard_limit_reached", "context_length_exceeded",
     "insufficient_quota", "internal_error", "invalid_api_key", "invalid_request_error",
     "model_not_found", "permission_denied", "rate_limit_exceeded", "request_timeout",
-    "server_error", "service_unavailable",
+    "server_error", "service_unavailable", "invalid_json_schema",
 }
 _SAFE_INCOMPLETE_REASONS = {"content_filter", "max_output_tokens"}
 _OUTPUT_TYPE_BUCKETS = (
@@ -169,6 +184,7 @@ class OpenAIResponsesAdapter:
             provider_type = self._safe_type_name(type(error).__name__)
             provider_status = self._safe_status(getattr(error, "status_code", None))
             provider_code = self._safe_provider_code(getattr(error, "code", None))
+            provider_param = self._safe_provider_param(getattr(error, "param", None))
             provider_request_id = self._safe_request_id(getattr(error, "request_id", None))
             self._report(OpenAIResponseMetadata(
                     model=self.model,
@@ -180,9 +196,13 @@ class OpenAIResponsesAdapter:
                     provider_error_type=provider_type,
                     provider_status=provider_status,
                     provider_code=provider_code,
+                    provider_param=provider_param,
                     provider_request_id=provider_request_id,
+                    provider_schema_error=self._safe_schema_error(error),
                 ))
-            diagnostic = self._format_provider_diagnostic(provider_type, provider_status, provider_code, provider_request_id)
+            diagnostic = self._format_provider_diagnostic(
+                provider_type, provider_status, provider_code, provider_param, provider_request_id
+            )
             raise OpenAIAdapterError(
                 f"OpenAI Responses API request failed ({diagnostic})."
             ) from error
@@ -287,8 +307,36 @@ class OpenAIResponsesAdapter:
         return value if isinstance(value, int) and not isinstance(value, bool) and 100 <= value <= 599 else None
 
     @staticmethod
+    def _safe_schema_error(error: Any) -> str | None:
+        if getattr(error, "code", None) != "invalid_json_schema":
+            return None
+        body = getattr(error, "body", None)
+        if isinstance(body, Mapping) and isinstance(body.get("error"), Mapping):
+            body = body["error"]
+        message = body.get("message") if isinstance(body, Mapping) else None
+        if not isinstance(message, str):
+            return "schema_validation_error"
+        reason = ("newline_in_string_constant" if ("\n" in message or "\\n" in message)
+                  and "string" in message.lower() else "schema_validation_error")
+        allowed = {"properties", "items", "anyOf", "required", "additionalProperties", "enum", "type",
+                   "fact_updates", "field_key", "event_ref", "status", "value", "source_refs", "correction",
+                   "time_precision", "reason", "time_text", "kind", "source_id", "quote", "version",
+                   "summary_claims", "basic_data", "main_needs", "known_facts", "education",
+                   "information_status", "handoff", "end_reason"}
+        context = re.search(r"context=\(([^)]{0,1000})\)", message)
+        path = []
+        if context:
+            for token in re.findall(r"'([^']*)'", context.group(1)):
+                path.append(token if token in allowed or (token.isdigit() and len(token) <= 4) else "unknown")
+        return (reason + (";path=" + ".".join(path) if path else ""))[:768]
+
+    @staticmethod
     def _safe_provider_code(value: Any) -> str | None:
         return value if isinstance(value, str) and value in _SAFE_PROVIDER_CODES else None
+
+    @staticmethod
+    def _safe_provider_param(value: Any) -> str | None:
+        return safe_provider_param(value)
 
     @staticmethod
     def _safe_request_id(value: Any) -> str | None:
@@ -335,12 +383,15 @@ class OpenAIResponsesAdapter:
 
     @staticmethod
     def _format_provider_diagnostic(provider_type: str | None, status: int | None,
-                                    code: str | None, request_id: str | None) -> str:
+                                    code: str | None, param: str | None,
+                                    request_id: str | None) -> str:
         fields = [f"provider={provider_type or 'unknown'}"]
         if status is not None:
             fields.append(f"status={status}")
         if code is not None:
             fields.append(f"code={code}")
+        if param is not None:
+            fields.append(f"param={param}")
         if request_id is not None:
             fields.append(f"request_id={request_id}")
         return ", ".join(fields)

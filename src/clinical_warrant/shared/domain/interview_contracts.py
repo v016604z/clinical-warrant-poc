@@ -169,6 +169,14 @@ class UsageRecord:
     output_text_length: int | None = None
     output_text_prefix_category: str | None = None
     output_type_counts: Mapping[str, int] | None = None
+    provider_error_type: str | None = None
+    provider_status: int | None = None
+    provider_code: str | None = None
+    provider_param: str | None = None
+    provider_request_id: str | None = None
+    response_status: str | None = None
+    incomplete_reason: str | None = None
+    provider_schema_error: str | None = None
 
 
 @dataclass(frozen=True)

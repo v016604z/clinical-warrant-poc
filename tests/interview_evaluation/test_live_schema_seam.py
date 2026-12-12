@@ -130,8 +130,25 @@ def test_safe_shape_metadata_is_schema_compatible_and_optional_for_old_records()
 
     old_record = {key: value for key, value in record.items() if key not in {
         "reasoning_tokens", "output_text_length", "output_text_prefix_category", "output_type_counts",
+        "provider_error_type", "provider_status", "provider_code", "provider_param",
+        "provider_request_id", "response_status", "incomplete_reason",
+        "provider_schema_error",
     }}
     validator.validate(old_record)
+
+    diagnostic_record = {**record, "provider_error_type": "BadRequestError", "provider_status": 400,
+                         "provider_code": "invalid_request_error", "provider_param": "text.format.schema",
+                         "provider_request_id": "req_safe123", "response_status": "incomplete",
+                         "incomplete_reason": "max_output_tokens"}
+    validator.validate(diagnostic_record)
+    for field, invalid_value in {
+        "provider_error_type": "free form text", "provider_status": 99,
+        "provider_code": "unknown_secret", "provider_param": "sk-secret-key",
+        "provider_request_id": "secret", "response_status": "unknown",
+        "incomplete_reason": "unknown",
+    }.items():
+        with pytest.raises(ValidationError):
+            validator.validate({**diagnostic_record, field: invalid_value})
 
     invalid = dict(record)
     invalid["output_type_counts"] = {"future_vendor_secret_type": 1}

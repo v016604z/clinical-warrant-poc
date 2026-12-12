@@ -24,6 +24,34 @@ CONFIG_FIELDS = {"model", "max_rounds", "max_calls", "max_output_tokens", "time_
                  "total_cost_budget", "max_attempt_cost", "total_calls_budget", "input_cost_per_1k", "output_cost_per_1k", "mode"}
 
 
+def classify_session_failure(task: Mapping[str, Any]) -> str | None:
+    """Separate execution integrity from rejected model output; do not reclassify history."""
+    if task.get("status") in {"budget_exhausted", "skipped_budget"}:
+        return "budget_censored"
+    if task.get("status") == "completed":
+        return None
+    if task.get("status") == "skipped_api_error":
+        return "common_api_failure"
+    if task.get("critical_provider_error"):
+        return "common_api_failure"
+    if task.get("status") == "skipped_engineering_error" or task.get("engineering_error_type"):
+        return "engineering_failure"
+    failures = [record for record in task.get("usage_records", [])
+                if record.get("error") or record.get("parse_error")]
+    if not failures:
+        return "engineering_failure" if task.get("error") else "unattributed_failure"
+    record = failures[-1]
+    if record.get("provider_status") is not None:
+        return "common_api_failure"
+    if record.get("error") == "JSONDecodeError":
+        return "unattributed_output_format_failure"
+    if record.get("error") in {"ValueError", "ValidationError"} and isinstance(record.get("raw_output"), str):
+        return "model_output_or_evidence_failure"
+    if record.get("error") == "ProviderRefusalError" or record.get("incomplete_reason") in {"content_filter", "max_output_tokens"}:
+        return "model_generation_failure"
+    return "unattributed_failure"
+
+
 def _public_data(value: Any) -> Any:
     forbidden = {"profile", "script", "reference", "reference_spec", "gold", "labels", "ledger", "private",
                  "answer_key", "source_private", "hidden_profile", "patient_response_catalog",
@@ -104,7 +132,8 @@ def _actual_cost(usage: UsageRecord, config: Mapping[str, Any]) -> float | None:
 def run_experiment(dataset_path: str | Path, output_path: str | Path, *, config: Mapping[str, Any],
                    lifecycle_factory: LifecycleFactory | None = None, dry_run: bool = True,
                    version_metadata: Mapping[str, Any] | None = None,
-                   case_id: str | None = None, agent=None) -> dict[str, Any]:
+                   case_id: str | None = None, agent=None,
+                   provider_error_check: Callable[[dict[str, Any]], dict[str, Any] | None] | None = None) -> dict[str, Any]:
     unknown = set(config) - CONFIG_FIELDS
     if unknown:
         raise ValueError(f"unsupported run config fields: {', '.join(sorted(unknown))}")
@@ -163,14 +192,34 @@ def run_experiment(dataset_path: str | Path, output_path: str | Path, *, config:
            "known_cost_subtotal": 0.0, "cost_complete": True, "budget_charge": 0.0, "total_cost_budget": total_budget,
            "total_calls_budget": total_calls_budget, "calls_reserved": 0}
     path = Path(output_path)
+    if provider_error_check is not None:
+        run["provider_stop_enabled"] = True
+
+    def provider_stopped() -> bool:
+        if run.get("engineering_failure"):
+            return True
+        details = provider_error_check(run) if provider_error_check is not None else None
+        if details is not None:
+            run["critical_provider_error"] = details
+        return run.get("critical_provider_error") is not None
+
     path.parent.mkdir(parents=True, exist_ok=True)
     with path.open("x", encoding="utf-8"):
         pass
     _write(path, run)
     exhausted = False
     for task in schedule:
+        if provider_stopped():
+            task["status"] = "skipped_engineering_error" if run.get("engineering_failure") else "skipped_api_error"
+            task["error"] = "not executed after common execution failure"
+            task["failure_category"] = classify_session_failure(task)
+            task.update(logical_calls=0, model_calls=0, rounds_used=0, elapsed_ms=0.0, interview_completed=False)
+            _write(path, run)
+            continue
         if exhausted:
             task["status"] = "skipped_budget"
+            task["failure_category"] = "budget_censored"
+            task.update(logical_calls=0, model_calls=0, rounds_used=0, elapsed_ms=0.0, interview_completed=False)
             _write(path, run)
             continue
         task["status"] = "running"
@@ -178,7 +227,14 @@ def run_experiment(dataset_path: str | Path, output_path: str | Path, *, config:
         _write(path, run)
         case = next(item for item in dataset["cases"] if item["case_id"] == task["case_id"])
         try:
-            _run_session(task, case, dataset, run_config, config, factory, run, lambda: _write(path, run), agent=agent)
+            _run_session(task, case, dataset, run_config, config, factory, run, lambda: _write(path, run),
+                         agent=agent, provider_stopped=provider_stopped)
+            if provider_stopped():
+                task["status"] = "failed"
+                task["end_reason"] = "technical_failure"
+                task["summary_status"] = "failed"
+                if run.get("critical_provider_error"):
+                    task["critical_provider_error"] = run["critical_provider_error"]
             if task.get("end_reason") == "budget_exhausted":
                 task["status"] = "budget_exhausted"
                 exhausted = True
@@ -187,6 +243,7 @@ def run_experiment(dataset_path: str | Path, output_path: str | Path, *, config:
             exhausted = True
         except Exception as exc:
             task["status"], task["error"] = "failed", f"{type(exc).__name__}: {exc}"
+            task["engineering_error_type"] = type(exc).__name__
         finally:
             task.setdefault("elapsed_ms", round((perf_counter() - task_started) * 1000, 3))
             task.setdefault("logical_calls", None)
@@ -194,6 +251,14 @@ def run_experiment(dataset_path: str | Path, output_path: str | Path, *, config:
             task.setdefault("rounds_used", None)
             if task["status"] == "failed" and task.get("summary_status") == "not_started":
                 task["summary_status"] = "failed"
+        task["failure_category"] = classify_session_failure(task)
+        task["interview_completed"] = (task.get("end_reason") in {
+            "completed", "round_limit", "participant_stop", "human_handoff"})
+        if task["failure_category"] == "engineering_failure":
+            run["engineering_failure"] = {"error_type": task.get("engineering_error_type", "session_execution_error"),
+                                          "session_id": task["session_id"]}
+        if task["failure_category"] in {"engineering_failure", "common_api_failure", "budget_censored"}:
+            run["halt_reason"] = task["failure_category"]
         _write(path, run)
     run["status"] = "failed" if any(item["status"] == "failed" for item in schedule) else "completed"
     run["logical_calls"] = _sum_observed(schedule, "logical_calls")
@@ -201,6 +266,7 @@ def run_experiment(dataset_path: str | Path, output_path: str | Path, *, config:
     elapsed_total = _sum_observed(schedule, "elapsed_ms")
     run["elapsed_ms"] = round(elapsed_total, 3) if elapsed_total is not None else None
     run["failed_sessions"] = sum(task["status"] == "failed" for task in schedule)
+    run["execution_completed"] = all(task["status"] in {"completed", "failed"} for task in schedule)
     run["needs_manual_review_count"] = _sum_observed(schedule, "needs_manual_review_count")
     _write(path, run)
     return run
@@ -216,7 +282,8 @@ class BudgetExhausted(RuntimeError):
 
 
 def _run_session(task: dict[str, Any], case: dict[str, Any], dataset: dict[str, Any], run_config: RunConfig,
-                 config: Mapping[str, Any], factory: LifecycleFactory, run: dict[str, Any], checkpoint: Callable[[], None], *, agent=None) -> None:
+                 config: Mapping[str, Any], factory: LifecycleFactory, run: dict[str, Any], checkpoint: Callable[[], None], *,
+                 agent=None, provider_stopped: Callable[[], bool] = lambda: False) -> None:
     started_at = perf_counter()
     sid, anchor = task["session_id"], run_config.time_anchor
     variant = case["script"]["versions"][task["script_version"]]
@@ -240,6 +307,9 @@ def _run_session(task: dict[str, Any], case: dict[str, Any], dataset: dict[str, 
 
     def guard(_purpose: str, _attempt: int) -> bool:
         nonlocal session_charge, guard_blocked
+        if provider_stopped():
+            guard_blocked = True
+            return False
         if run["total_calls_budget"] is not None and run["calls_reserved"] >= run["total_calls_budget"]:
             guard_blocked = True
             return False

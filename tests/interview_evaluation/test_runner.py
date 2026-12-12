@@ -69,6 +69,42 @@ class FakeLifecycle:
         return AgentTurnOutput(raw_output="fake summary")
 
 
+@pytest.mark.parametrize("diagnostic", ["provider=BadRequestError, status=400", "code=invalid_request_error"])
+def test_provider_error_stops_same_session_calls_and_preserves_unexecuted_sessions(tmp_path, diagnostic):
+    from scripts.run_interview_plan import _critical_provider_error
+    paid_calls = []
+
+    class FailingLifecycle(FakeLifecycle):
+        def _attempt(self, purpose):
+            if not self.guard(purpose, 1):
+                return False
+            paid_calls.append(purpose)
+            self.calls_used += 1
+            self.recorder(UsageRecord("failed-call", purpose, 1, "fake",
+                                     error=f"OpenAIAdapterError ({diagnostic})"))
+            return True
+
+        def step(self, context):
+            output = super().step(context)
+            self._attempt("next-phase")
+            return output
+
+    out = tmp_path / "stopped.json"
+    run = run_experiment(FIXTURE, out, config=CONFIG, dry_run=False,
+                         lifecycle_factory=lambda group, **kw: FailingLifecycle(
+                             group, kw["config"], kw["cost_guard"], kw["cost_recorder"], []),
+                         provider_error_check=_critical_provider_error)
+    assert paid_calls == ["respond"]
+    assert run["status"] == "failed" and run["calls_reserved"] == 1
+    assert run["budget_charge"] == pytest.approx(0.01)
+    assert run["cost_complete"] is False
+    assert run["schedule"][0]["status"] == "failed"
+    assert run["schedule"][0]["summary_status"] == "failed"
+    assert len(run["schedule"][0]["usage_records"]) == 1
+    assert all(task["status"] == "skipped_api_error" for task in run["schedule"][1:])
+    assert json.loads(out.read_text(encoding="utf-8")) == run
+
+
 def test_runner_schedules_every_group_and_version_blinds_context_and_keeps_budget_skips(tmp_path):
     contexts = []
 
@@ -366,3 +402,34 @@ def test_checkpoint_replace_does_not_retry_unrelated_windows_error(tmp_path, mon
     assert json.loads(target.read_text(encoding="utf-8")) == old_run
     assert not target.with_name(target.name + ".tmp").exists()
 
+
+
+@pytest.mark.parametrize("error_type,category", [("ValueError", "model_output_or_evidence_failure"),
+    ("JSONDecodeError", "unattributed_output_format_failure"), ("TypeError", "unattributed_failure")])
+def test_exploratory_runner_continues_model_and_unattributed_failures_with_raw_records(tmp_path, error_type, category):
+    raw = "invalid candidate preserved"
+    class RejectedLifecycle(FakeLifecycle):
+        def step(self, context):
+            assert self.guard("extract", 1)
+            self.calls_used += 1
+            usage = UsageRecord(f"{self.group.value}-failed", "extract", 1, "fake", 3, 2, 5,
+                                cost=0.001, error=error_type, raw_output=raw, parse_error="rejected")
+            self.recorder(usage)
+            return AgentTurnOutput(end_request=True, end_reason="technical_failure", usage_records=(usage,), raw_output=raw)
+    run = run_experiment(FIXTURE, tmp_path / "exploratory.json", config={**CONFIG, "total_calls_budget": 6},
+        lifecycle_factory=lambda group, **kw: RejectedLifecycle(group, kw["config"], kw["cost_guard"], kw["cost_recorder"], []))
+    assert run["calls_reserved"] == 6 and run["execution_completed"] is True
+    assert all(t["status"] == "failed" and t["failure_category"] == category for t in run["schedule"])
+    assert all(t["usage_records"][0]["raw_output"] == raw for t in run["schedule"])
+
+
+def test_engineering_failure_stops_following_sessions_without_more_reservations(tmp_path):
+    factories = []
+    def broken_factory(*args, **kwargs):
+        factories.append(1)
+        raise RuntimeError("broken integration")
+    run = run_experiment(FIXTURE, tmp_path / "engineering.json", config=CONFIG, lifecycle_factory=broken_factory)
+    assert factories == [1] and run["calls_reserved"] == 0
+    assert run["schedule"][0]["failure_category"] == "engineering_failure"
+    assert all(t["status"] == "skipped_engineering_error" for t in run["schedule"][1:])
+    assert run["execution_completed"] is False

@@ -255,7 +255,7 @@ def _accounting(run: Mapping[str, Any]) -> dict[str, Any]:
         by_group[group] = {"scheduled": len(tasks), "completed": sum(t["status"] == "completed" for t in tasks),
                            "failed": sum(t["status"] == "failed" for t in tasks),
                            "budget_exhausted": sum(t["status"] == "budget_exhausted" for t in tasks),
-                           "not_executed": sum(t["status"] in {"planned", "skipped_budget"} for t in tasks),
+                           "not_executed": sum(t["status"] == "planned" or t["status"].startswith("skipped_") for t in tasks),
                            "rounds_used": observed_sum(tasks, "rounds_used"),
                            "logical_calls": observed_sum(tasks, "logical_calls"),
                            "model_calls": observed_sum(tasks, "model_calls"),

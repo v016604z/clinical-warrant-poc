@@ -107,6 +107,7 @@ def test_adapter_reports_only_allowlisted_provider_error_fields(status, code):
             super().__init__("SECRET_BODY_SENTINEL Authorization: SECRET_HEADER_SENTINEL sk-secret-key")
             self.status_code = status
             self.code = code
+            self.param = "text.format.schema"
             self.request_id = "req_safe123"
 
     class FailingResponses:
@@ -122,15 +123,20 @@ def test_adapter_reports_only_allowlisted_provider_error_fields(status, code):
 
     diagnostic = str(caught.value)
     assert "provider=APIStatusError" in diagnostic and f"status={status}" in diagnostic
-    assert f"code={code}" in diagnostic and "request_id=req_safe123" in diagnostic
+    assert f"code={code}" in diagnostic and "param=text.format.schema" in diagnostic
+    assert "request_id=req_safe123" in diagnostic
     assert all(secret not in diagnostic for secret in ("SECRET_BODY_SENTINEL", "SECRET_HEADER_SENTINEL", "sk-secret-key"))
     assert metadata[0].provider_error_type == "APIStatusError"
     assert metadata[0].provider_status == status
     assert metadata[0].provider_code == code
+    assert metadata[0].provider_param == "text.format.schema"
     assert metadata[0].provider_request_id == "req_safe123"
 
 
-def test_adapter_rejects_untrusted_error_code_and_request_id():
+@pytest.mark.parametrize("param", [
+    "sk-secret-key", "SECRET_SENTINEL", "text.format.schema." + ("x" * 80),
+])
+def test_adapter_rejects_untrusted_error_code_request_id_and_param(param):
     class APIError(Exception):
         pass
 
@@ -144,6 +150,7 @@ def test_adapter_rejects_untrusted_error_code_and_request_id():
             raise APIStatusError("private")
 
     metadata = []
+    APIStatusError.param = param
     adapter = OpenAIResponsesAdapter(
         client=type("Client", (), {"responses": FailingResponses()})(), on_response=metadata.append,
     )
@@ -152,6 +159,7 @@ def test_adapter_rejects_untrusted_error_code_and_request_id():
     assert "status=500" in str(caught.value)
     assert "SECRET_SENTINEL" not in str(caught.value)
     assert metadata[0].provider_code is None
+    assert metadata[0].provider_param is None
     assert metadata[0].provider_request_id is None
 
 
@@ -512,3 +520,15 @@ def test_openai_api_structured_output_smoke():
     assert isinstance(metadata[0].output_tokens, int) and metadata[0].output_tokens >= 0
     assert isinstance(metadata[0].total_tokens, int) and metadata[0].total_tokens >= 0
     assert metadata[0].latency_ms >= 0
+
+
+def test_schema_error_diagnostic_keeps_newline_reason_and_path_without_values():
+    from types import SimpleNamespace
+    error = SimpleNamespace(code="invalid_json_schema", body={"message":
+        "Invalid schema: In context=('properties', 'fact_updates', 'items', 'quote'), "
+        "\n is not allowed in string constants for this model. sk-secret-key SECRET_BODY_SENTINEL"})
+    assert OpenAIResponsesAdapter._safe_provider_code(error.code) == "invalid_json_schema"
+    safe = OpenAIResponsesAdapter._safe_schema_error(error)
+    assert safe == "newline_in_string_constant;path=properties.fact_updates.items.quote"
+    assert "SECRET" not in safe and "sk-" not in safe
+    assert OpenAIResponsesAdapter._safe_schema_error(SimpleNamespace(code="other")) is None

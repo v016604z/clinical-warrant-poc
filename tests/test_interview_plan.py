@@ -51,6 +51,16 @@ def test_legacy_carryforward_plans_keep_their_original_stage_caps(tmp_path, monk
     assert loaded["config_by_stage"]["formal"]["total_calls_budget"] == 1920
 
 
+def test_fd4_predecessor_snapshot_is_immutable_and_retains_reallocated_caps():
+    snapshot = Path(__file__).resolve().parents[1] / "evaluation/interview/plans/history/gpt-6-luna-v2-plan-fd4dabce.json"
+    assert protocol._sha256_file(snapshot) == protocol.FD4_PLAN_SHA256
+    prior = json.loads(snapshot.read_text(encoding="utf-8"))
+    assert prior["source_fingerprint_sha256"] == protocol.FD4_SOURCE_FINGERPRINT_SHA256
+    assert prior["config_by_stage"]["pilot"]["total_calls_budget"] == 300
+    assert prior["config_by_stage"]["formal"]["total_calls_budget"] == 1860
+    assert prior["approved_carryforward"] == protocol._approved_carryforward_131()
+
+
 def test_current_plan_carryforward_manifest_is_pinned(tmp_path, monkeypatch):
     plan = json.loads(protocol.PLAN_PATH.read_text(encoding="utf-8"))
     plan["source_files"] = protocol.source_hashes()
@@ -157,7 +167,11 @@ def test_dry_and_live_have_distinct_ledgers_and_only_dry_skips_cost_reservations
 
 
 def test_dry_pilot_cannot_unlock_formal_live_stage(tmp_path, monkeypatch):
-    plan, plan_sha = _plan()
+    plan, _ = _plan()
+    plan.pop("formal_admission", None)
+    strict_path = tmp_path / "strict-plan.json"
+    protocol._write_json_atomic(strict_path, plan)
+    _, plan_sha = protocol.validate_plan(strict_path)
     monkeypatch.setattr(protocol, "RUNTIME_ROOT", tmp_path)
     dry_dir = protocol._runtime_dir(plan_sha, live=False)
     dry_dir.mkdir(parents=True)
@@ -167,7 +181,7 @@ def test_dry_pilot_cannot_unlock_formal_live_stage(tmp_path, monkeypatch):
             "pilot_gate_passed": True}],
     })
     with pytest.raises(protocol.PlanError, match="pilot"):
-        protocol.run_stage(stage="formal", expected_plan_sha256=plan_sha, live=True)
+        protocol.run_stage(stage="formal", plan_path=strict_path, expected_plan_sha256=plan_sha, live=True)
 
 
 def test_interrupted_checkpoint_recovery_keeps_calls_and_reservations(tmp_path):
@@ -203,11 +217,24 @@ def test_interrupted_checkpoint_recovery_keeps_calls_and_reservations(tmp_path):
     assert recovered["cost_complete"] is False
 
 
-def _carryforward_fixture(tmp_path, monkeypatch):
+def _carryforward_fixture(tmp_path, monkeypatch, *, current=False):
     root = Path(__file__).resolve().parents[1]
     plan = json.loads(protocol.PLAN_PATH.read_text(encoding="utf-8"))
+    if not current:
+        plan.pop("formal_admission", None)
+        plan["approved_carryforward"] = protocol._approved_carryforward_173()
+        monkeypatch.setattr(protocol, "_approved_carryforward", protocol._approved_carryforward_173)
     plan["source_fingerprint_sha256"] = "a" * 64
     monkeypatch.setattr(protocol, "ROOT", tmp_path)
+    manifest_relative = Path("evaluation/interview/plans/history/gpt-6-luna-v2-carryforward-197.json")
+    (tmp_path / manifest_relative).parent.mkdir(parents=True, exist_ok=True)
+    shutil.copyfile(root / manifest_relative, tmp_path / manifest_relative)
+    manifest_relative = Path("evaluation/interview/plans/history/gpt-6-luna-v2-carryforward-199.json")
+    shutil.copyfile(root / manifest_relative, tmp_path / manifest_relative)
+    manifest_relative = Path("evaluation/interview/plans/history/gpt-6-luna-v2-carryforward-242.json")
+    shutil.copyfile(root / manifest_relative, tmp_path / manifest_relative)
+    manifest_relative = Path("evaluation/interview/plans/history/gpt-6-luna-v2-carryforward-300.json")
+    shutil.copyfile(root / manifest_relative, tmp_path / manifest_relative)
     for relative in (plan["approved_carryforward"]["prior_plan_path"],
                      plan["approved_carryforward"]["prior_ledger_path"]):
         target = tmp_path / relative
@@ -215,7 +242,7 @@ def _carryforward_fixture(tmp_path, monkeypatch):
         source = root / relative
         shutil.copyfile(source, target)
     evidence = [protocol._approved_carryforward_58d(), protocol._approved_carryforward_73(),
-                protocol._approved_carryforward_131()]
+                protocol._approved_carryforward_131(), protocol._approved_carryforward_173()]
     for item in evidence:
         for relative in (item["prior_plan_path"], item["prior_ledger_path"]):
             source = root / relative
@@ -242,28 +269,35 @@ def test_live_plan_seeds_exact_failed_history_and_remaining_aggregate_budget(tmp
     assert [entry["attempt_id"] for entry in ledger["attempts"]] == [
         item["attempt_id"] for item in plan["approved_carryforward"]["attempts"]]
     assert all(entry["status"] == "failed" and entry["carryforward_seeded"] for entry in ledger["attempts"])
-    assert [entry.get("carryforward_imported") for entry in ledger["attempts"]] == [True, True, None, None]
+    assert [entry.get("carryforward_imported") for entry in ledger["attempts"]] == [True, True, None, None, None]
+    assert [entry.get("carryforward_seeded") for entry in ledger["attempts"]] == [True, True, True, True, True]
     assert [entry.get("origin_plan_sha256") for entry in ledger["attempts"]] == [
         protocol.PRIOR_PLAN_SHA256, protocol.PRIOR_PLAN_SHA256,
-        protocol.CHAIN_PLAN_SHA256, protocol.CURRENT_PLAN_SHA256]
-    assert protocol._totals(ledger, "pilot")[0] == 131
-    assert protocol._totals(ledger)[1] == pytest.approx(0.1505344)
+        protocol.CHAIN_PLAN_SHA256, protocol.CURRENT_PLAN_SHA256, protocol.FD4_PLAN_SHA256]
+    assert ledger["attempts"][-1]["calls_reserved"] == 42
+    assert ledger["attempts"][-1]["known_cost_subtotal"] == pytest.approx(0.0444041)
+    assert ledger["attempts"][-1]["budget_charge"] == pytest.approx(0.0544041)
+    assert ledger["attempts"][-1]["cost_complete"] is False
+    assert protocol._totals(ledger, "pilot")[0] == 173
+    assert protocol._totals(ledger)[1] == pytest.approx(0.2049385)
     assert ledger["carryforward_manifest_sha256"] == protocol._sha256_bytes(
         protocol._canonical(plan["approved_carryforward"]))
 
     protocol._recover_and_verify_attempts(ledger, directory, plan, plan_sha)
     pilot = protocol._execution_config(plan, ledger, "pilot", live=True)
     formal = protocol._execution_config(plan, ledger, "formal", live=True)
-    assert pilot["total_calls_budget"] == 169
-    assert pilot["total_cost_budget"] == pytest.approx(0.8494656)
+    assert pilot["total_calls_budget"] == 127
+    assert pilot["total_cost_budget"] == pytest.approx(0.7950615)
     assert formal["total_calls_budget"] == 1860
     assert formal["total_cost_budget"] == pytest.approx(4.0)
-    assert plan["total_logical_call_cap"] - protocol._totals(ledger)[0] == 2029
-    assert plan["estimated_cost_stop_threshold"] - protocol._totals(ledger)[1] == pytest.approx(4.8494656)
+    assert plan["total_logical_call_cap"] - protocol._totals(ledger)[0] == 1987
+    assert plan["estimated_cost_stop_threshold"] - protocol._totals(ledger)[1] == pytest.approx(4.7950615)
 
     reloaded = protocol._load_ledger(directory, plan_sha, live=True, plan=plan)
-    assert len(reloaded["attempts"]) == 4
-    assert protocol._totals(reloaded) == pytest.approx((131, 0.1505344))
+    assert len(reloaded["attempts"]) == 5
+    assert reloaded["attempts"][-1]["cost_complete"] is False
+    assert reloaded["attempts"][-1]["budget_charge"] == pytest.approx(0.0544041)
+    assert protocol._totals(reloaded) == pytest.approx((173, 0.2049385))
     with pytest.raises(protocol.PlanError, match="current source plan"):
         protocol._check_formal_gate(reloaded, directory, plan, plan_sha)
 
@@ -277,15 +311,18 @@ def test_dry_namespace_does_not_import_live_carryforward(tmp_path):
 
 
 @pytest.mark.parametrize("damage", ["missing_first", "missing_second", "missing_third", "missing_fourth",
-                                    "tampered_second", "tampered_third", "tampered_fourth", "tampered_ledger"])
+                                    "missing_fifth", "tampered_second", "tampered_third", "tampered_fourth",
+                                    "tampered_fifth", "tampered_ledger"])
 def test_carryforward_evidence_must_be_complete_and_unchanged(tmp_path, monkeypatch, damage):
     plan, plan_sha = _carryforward_fixture(tmp_path, monkeypatch)
     prior = plan["approved_carryforward"]
-    if damage in {"missing_first", "missing_second", "missing_third", "missing_fourth"}:
-        index = {"missing_first": 0, "missing_second": 1, "missing_third": 2, "missing_fourth": 3}[damage]
+    if damage in {"missing_first", "missing_second", "missing_third", "missing_fourth", "missing_fifth"}:
+        index = {"missing_first": 0, "missing_second": 1, "missing_third": 2,
+                 "missing_fourth": 3, "missing_fifth": 4}[damage]
         (tmp_path / prior["prior_runtime_directory"] / prior["attempts"][index]["artifact_path"]).unlink()
-    elif damage in {"tampered_second", "tampered_third", "tampered_fourth"}:
-        index = {"tampered_second": 1, "tampered_third": 2, "tampered_fourth": 3}[damage]
+    elif damage in {"tampered_second", "tampered_third", "tampered_fourth", "tampered_fifth"}:
+        index = {"tampered_second": 1, "tampered_third": 2, "tampered_fourth": 3,
+                 "tampered_fifth": 4}[damage]
         path = tmp_path / prior["prior_runtime_directory"] / prior["attempts"][index]["artifact_path"]
         path.write_bytes(path.read_bytes() + b" ")
     else:
@@ -335,8 +372,8 @@ def test_failed_carryforward_publish_cleans_only_new_outputs_and_can_retry(tmp_p
     monkeypatch.setattr(protocol.shutil, "copyfileobj", original_copy)
     monkeypatch.setattr(protocol, "_sha256_file", original_hash)
     ledger = protocol._load_ledger(directory, plan_sha, live=True, plan=plan)
-    assert len(ledger["attempts"]) == 4
-    assert protocol._totals(ledger) == pytest.approx((131, 0.1505344))
+    assert len(ledger["attempts"]) == 5
+    assert protocol._totals(ledger) == pytest.approx((173, 0.2049385))
 
 
 def test_carryforward_source_identity_tampering_fails_recovery(tmp_path, monkeypatch):
@@ -408,10 +445,20 @@ def test_formal_attempt_requires_each_case_group_version_cell_exactly_once():
     assert not protocol._attempt_passes({"stage": "formal"}, duplicated)
 
 
-def test_fast_exiting_child_final_checkpoint_still_detects_critical_error(tmp_path, monkeypatch):
+@pytest.mark.parametrize("diagnostic,expected", [
+    ("provider=APIStatusError, status=401, code=invalid_api_key",
+     {"provider_type": "APIStatusError", "http_status": 401, "provider_code": "invalid_api_key"}),
+    ("provider=APIStatusError, status=400",
+     {"provider_type": "APIStatusError", "http_status": 400, "provider_code": None}),
+    ("provider=BadRequestError",
+     {"provider_type": "BadRequestError", "http_status": None, "provider_code": None}),
+    ("code=invalid_request_error",
+     {"provider_type": None, "http_status": None, "provider_code": "invalid_request_error"}),
+])
+def test_fast_exiting_child_final_checkpoint_still_detects_critical_error(tmp_path, monkeypatch, diagnostic, expected):
     output = tmp_path / "fast-run.json"
     output.write_text(json.dumps({"schedule": [{"usage_records": [
-        {"error": "OpenAIAdapterError (provider=APIStatusError, status=401, code=invalid_api_key)"}
+        {"error": f"OpenAIAdapterError ({diagnostic})"}
     ]}]}), encoding="utf-8")
 
     class FastChild:
@@ -428,5 +475,98 @@ def test_fast_exiting_child_final_checkpoint_still_detects_critical_error(tmp_pa
     child_code, _summary, critical = protocol._capture_live(
         ["fake-child"], env={}, output=output, secret="not-a-real-key")
     assert child_code == 1
-    assert critical == {"provider_type": "APIStatusError", "http_status": 401,
-                        "provider_code": "invalid_api_key"}
+    assert critical == expected
+
+
+def test_guarded_child_is_allowed_to_finish_failure_accounting(tmp_path, monkeypatch):
+    output = tmp_path / "guarded-run.json"
+    snapshot = {"provider_stop_enabled": True, "schedule": [{"usage_records": [
+        {"error": "OpenAIAdapterError (provider=BadRequestError, status=400)"}]}]}
+    output.write_text(json.dumps(snapshot), encoding="utf-8")
+
+    class GuardedChild:
+        returncode = 1
+        polls = 0
+
+        def __init__(self, *_args, **_kwargs):
+            pass
+
+        def communicate(self, timeout=None):
+            self.polls += 1
+            if self.polls == 1:
+                raise protocol.subprocess.TimeoutExpired("fake", timeout)
+            snapshot["schedule"].append({"status": "skipped_api_error"})
+            output.write_text(json.dumps(snapshot), encoding="utf-8")
+            return "{}", ""
+
+        def terminate(self):
+            pytest.fail("guarded child must finish its accounting")
+
+    monkeypatch.setattr(protocol.subprocess, "Popen", GuardedChild)
+    code, _, critical = protocol._capture_live(["fake"], env={}, output=output, secret="unused")
+    assert code == 1 and critical["http_status"] == 400
+    assert json.loads(output.read_text())["schedule"][-1]["status"] == "skipped_api_error"
+
+
+def test_current_extension_preserves_fifth_pilot_and_diagnostic_budget(tmp_path, monkeypatch):
+    plan, sha = _carryforward_fixture(tmp_path, monkeypatch, current=True)
+    directory = tmp_path / "new-current" / "live"
+    ledger = protocol._load_ledger(directory, sha, live=True, plan=plan)
+    protocol._recover_and_verify_attempts(ledger, directory, plan, sha)
+    assert len(ledger["attempts"]) == 12
+    assert ledger["attempts"][-3]["diagnostic_only"] is True
+    assert protocol._totals(ledger) == pytest.approx((300, 0.4047998))
+    with pytest.raises(protocol.PlanError, match="cap is exhausted"):
+        protocol._execution_config(plan, ledger, "pilot", live=True)
+    remaining = protocol._execution_config(plan, ledger, "formal", live=True)
+    assert remaining["total_calls_budget"] == 1860
+    assert remaining["total_cost_budget"] == pytest.approx(4.0)
+    assert ledger["attempts"][-1]["pilot_gate_passed"] is False
+    protocol._check_formal_gate(ledger, directory, plan, sha)
+    assert ledger["attempts"][-1]["pilot_gate_passed"] is False
+    ledger["attempts"].append({"stage": "formal", "status": "interrupted"})
+    with pytest.raises(protocol.PlanError, match="already registered"):
+        protocol._check_formal_gate(ledger, directory, plan, sha)
+
+
+@pytest.mark.parametrize("failure", ["tampered_diagnostic", "copy_error"])
+def test_current_extension_rejects_damage_and_cleans_unpublished_outputs(tmp_path, monkeypatch, failure):
+    plan, sha = _carryforward_fixture(tmp_path, monkeypatch, current=True)
+    directory = tmp_path / "new-current" / "live"
+    if failure == "tampered_diagnostic":
+        manifest = plan["approved_carryforward"]
+        diagnostic = next(item for item in reversed(manifest["attempts"])
+                          if "diagnostic" in item["origin_artifact_path"])
+        source = tmp_path / manifest["prior_runtime_directory"] / diagnostic["artifact_path"]
+        source.write_bytes(source.read_bytes() + b" ")
+        expected = protocol.PlanError
+    else:
+        original_copy = protocol.shutil.copyfileobj
+        calls = 0
+        def fail_copy(source, target):
+            nonlocal calls
+            calls += 1
+            original_copy(source, target)
+            if calls == 2:
+                raise OSError("injected copy error")
+        monkeypatch.setattr(protocol.shutil, "copyfileobj", fail_copy)
+        expected = OSError
+    with pytest.raises(expected):
+        protocol._load_ledger(directory, sha, live=True, plan=plan)
+    assert not (directory / "ledger.json").exists()
+    assert not list((directory / "runs").glob("run-*.json"))
+
+
+def test_exploratory_admission_cannot_reclassify_or_tamper_with_prior_pilot(tmp_path, monkeypatch):
+    plan, sha = _carryforward_fixture(tmp_path, monkeypatch, current=True)
+    directory = tmp_path / "admission" / "live"
+    ledger = protocol._load_ledger(directory, sha, live=True, plan=plan)
+    ledger["attempts"][-1]["pilot_gate_passed"] = True
+    with pytest.raises(protocol.PlanError, match="reclassified"):
+        protocol._check_formal_gate(ledger, directory, plan, sha)
+
+
+@pytest.mark.parametrize("diagnostic", ["provider=APIConnectionError", "provider=APITimeoutError", "status=503"])
+def test_common_provider_faults_halt_exploratory_execution(diagnostic):
+    run = {"schedule": [{"usage_records": [{"error": f"OpenAIAdapterError ({diagnostic})"}]}]}
+    assert protocol._critical_provider_error(run) is not None
