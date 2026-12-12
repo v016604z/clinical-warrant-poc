@@ -8,7 +8,7 @@ test alone. The opt-in test makes a billable request and loads credentials from 
 import json
 import os
 import sys
-from types import ModuleType
+from types import ModuleType, SimpleNamespace
 
 import pytest
 
@@ -62,6 +62,103 @@ def test_adapter_wraps_api_error_without_exposing_request_data():
     assert metadata[0].error_type == "TimeoutError"
     assert metadata[0].latency_ms >= 0
     assert metadata[0].response_model is None
+
+
+@pytest.mark.parametrize(("status", "code"), [(401, "invalid_api_key"), (429, "insufficient_quota")])
+def test_adapter_reports_only_allowlisted_provider_error_fields(status, code):
+    class APIError(Exception):
+        pass
+
+    class APIStatusError(APIError):
+        def __init__(self):
+            super().__init__("SECRET_BODY_SENTINEL Authorization: SECRET_HEADER_SENTINEL sk-secret-key")
+            self.status_code = status
+            self.code = code
+            self.request_id = "req_safe123"
+
+    class FailingResponses:
+        def create(self, **_kwargs):
+            raise APIStatusError()
+
+    metadata = []
+    adapter = OpenAIResponsesAdapter(
+        client=type("Client", (), {"responses": FailingResponses()})(), on_response=metadata.append,
+    )
+    with pytest.raises(OpenAIAdapterError) as caught:
+        adapter.create_structured_response(input="x", schema_name="test", schema={"type": "object"})
+
+    diagnostic = str(caught.value)
+    assert "provider=APIStatusError" in diagnostic and f"status={status}" in diagnostic
+    assert f"code={code}" in diagnostic and "request_id=req_safe123" in diagnostic
+    assert all(secret not in diagnostic for secret in ("SECRET_BODY_SENTINEL", "SECRET_HEADER_SENTINEL", "sk-secret-key"))
+    assert metadata[0].provider_error_type == "APIStatusError"
+    assert metadata[0].provider_status == status
+    assert metadata[0].provider_code == code
+    assert metadata[0].provider_request_id == "req_safe123"
+
+
+def test_adapter_rejects_untrusted_error_code_and_request_id():
+    class APIError(Exception):
+        pass
+
+    class APIStatusError(APIError):
+        status_code = 500
+        code = "SECRET_SENTINEL_abcdefghijklmnopqrstuvwxyz"
+        request_id = "SECRET_SENTINEL"
+
+    class FailingResponses:
+        def create(self, **_kwargs):
+            raise APIStatusError("private")
+
+    metadata = []
+    adapter = OpenAIResponsesAdapter(
+        client=type("Client", (), {"responses": FailingResponses()})(), on_response=metadata.append,
+    )
+    with pytest.raises(OpenAIAdapterError) as caught:
+        adapter.create_structured_response(input="x", schema_name="test", schema={"type": "object"})
+    assert "status=500" in str(caught.value)
+    assert "SECRET_SENTINEL" not in str(caught.value)
+    assert metadata[0].provider_code is None
+    assert metadata[0].provider_request_id is None
+
+
+def test_adapter_reports_connection_failure_class_without_message():
+    class FailingResponses:
+        def create(self, **_kwargs):
+            raise ConnectionError("SECRET_SENTINEL private host and request body")
+
+    metadata = []
+    adapter = OpenAIResponsesAdapter(
+        client=type("Client", (), {"responses": FailingResponses()})(), on_response=metadata.append,
+    )
+    with pytest.raises(OpenAIAdapterError) as caught:
+        adapter.create_structured_response(input="x", schema_name="test", schema={"type": "object"})
+
+    assert "provider=ConnectionError" in str(caught.value)
+    assert "SECRET_SENTINEL" not in str(caught.value)
+    assert metadata[0].provider_error_type == "ConnectionError"
+    assert metadata[0].provider_status is None and metadata[0].provider_code is None
+    assert metadata[0].provider_request_id is None
+
+
+def test_adapter_keeps_usage_for_incomplete_response():
+    response = SimpleNamespace(
+        output_text="", model="test-model", id="response-incomplete",
+        status="incomplete", incomplete_details=SimpleNamespace(reason="max_output_tokens"),
+        usage=SimpleNamespace(input_tokens=11, output_tokens=5, total_tokens=16),
+    )
+    client = type("Client", (), {"responses": type("Responses", (), {"create": lambda self, **_kwargs: response})()})()
+    metadata = []
+    adapter = OpenAIResponsesAdapter(client=client, on_response=metadata.append)
+
+    with pytest.raises(OpenAIAdapterError, match="incomplete response"):
+        adapter.create_structured_response(input="x", schema_name="test", schema={"type": "object"})
+
+    assert len(metadata) == 1
+    assert (metadata[0].input_tokens, metadata[0].output_tokens, metadata[0].total_tokens) == (11, 5, 16)
+    assert metadata[0].error_type == "IncompleteResponse"
+    assert metadata[0].response_status == "incomplete"
+    assert metadata[0].incomplete_reason == "max_output_tokens"
 
 
 def test_adapter_sends_strict_json_schema_and_returns_output_text(monkeypatch):

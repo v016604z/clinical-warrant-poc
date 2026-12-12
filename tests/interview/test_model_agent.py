@@ -4,6 +4,7 @@ from types import SimpleNamespace
 import pytest
 
 from clinical_warrant.modules.interview.application.agents import MockInterviewAgent, PROMPT_VERSION, prompt_digest
+from clinical_warrant.modules.context_intake.infrastructure.openai_adapter import OpenAIResponsesAdapter
 from clinical_warrant.modules.interview.infrastructure.model_agent import ModelInterviewAgent, validate_strict_schema
 from clinical_warrant.shared.domain.interview_contracts import Group, Message, RunConfig, VisibleContext
 
@@ -70,6 +71,74 @@ def test_a_and_a_plus_keep_original_response_and_skip_b_extraction():
             assert "個案資訊充分性" not in adapter.calls[0]["instructions"]
         assert agent.prompt_version == PROMPT_VERSION
         assert len(agent.prompts_digest) == 64 == len(prompt_digest(group))
+
+
+def test_model_agent_usage_record_keeps_safe_adapter_diagnostics_and_tokens():
+    class APIError(Exception):
+        pass
+
+    class APIStatusError(APIError):
+        status_code = 429
+        code = "insufficient_quota"
+        request_id = "req_test123"
+
+        def __init__(self):
+            super().__init__("SECRET_SENTINEL response body and Authorization header")
+
+    class Responses:
+        def create(self, **_kwargs):
+            raise APIStatusError()
+
+    metadata = []
+    adapter = OpenAIResponsesAdapter(
+        client=SimpleNamespace(responses=Responses()), on_response=metadata.append,
+    )
+    result = ModelInterviewAgent(
+        Group.A, adapter=adapter, config=RunConfig(model="fake"),
+        metadata_provider=lambda: metadata[-1] if metadata else None,
+    ).respond(context())
+
+    assert len(result.usage_records) == 1
+    record = result.usage_records[0]
+    assert record.error == "OpenAIAdapterError (provider=APIStatusError, status=429, code=insufficient_quota, request_id=req_test123)"
+    assert "SECRET_SENTINEL" not in record.error
+    assert record.input_tokens is None and record.output_tokens is None
+
+
+def test_generic_adapter_exception_remains_type_only():
+    class FailingAdapter:
+        def create_structured_response(self, **_kwargs):
+            raise ValueError("SECRET_SENTINEL do not record")
+
+    result = ModelInterviewAgent(Group.A, adapter=FailingAdapter(), config=RunConfig(model="fake")).respond(context())
+    assert len(result.usage_records) == 1
+    assert result.usage_records[0].error == "ValueError"
+    assert "SECRET_SENTINEL" not in result.usage_records[0].error
+
+
+def test_model_agent_usage_record_keeps_incomplete_response_usage():
+    response = SimpleNamespace(
+        output_text="", status="incomplete", incomplete_details=SimpleNamespace(reason="max_output_tokens"),
+        usage=SimpleNamespace(input_tokens=13, output_tokens=4, total_tokens=17),
+        model="fake", id="resp-incomplete",
+    )
+
+    class Responses:
+        def create(self, **_kwargs):
+            return response
+
+    metadata = []
+    adapter = OpenAIResponsesAdapter(
+        client=SimpleNamespace(responses=Responses()), on_response=metadata.append,
+    )
+    result = ModelInterviewAgent(
+        Group.A, adapter=adapter, config=RunConfig(model="fake"),
+        metadata_provider=lambda: metadata[-1] if metadata else None,
+    ).respond(context())
+
+    record = result.usage_records[0]
+    assert record.error == "OpenAIAdapterError (response_status=incomplete, incomplete_reason=max_output_tokens)"
+    assert (record.input_tokens, record.output_tokens, record.total_tokens) == (13, 4, 17)
 
 
 def test_a_summary_does_not_apply_b_source_semantic_validation():

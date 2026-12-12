@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import json
+import re
 import uuid
 from dataclasses import replace
 from collections.abc import Callable, Mapping
@@ -236,6 +237,9 @@ class ModelInterviewAgent:
                     parse_error = str(error)[:240]
             after = self.metadata_provider() if self.metadata_provider else None
             metadata = after if after is not before else None
+            usage_error = error_type
+            if error_type == "OpenAIAdapterError" and metadata is not None:
+                usage_error = self._safe_adapter_error(metadata)
             record = UsageRecord(
                 call_id=str(uuid.uuid4()), purpose=purpose, attempt=attempt,
                 model=self._string(metadata, "response_model") or self._string(metadata, "model") or self.config.model,
@@ -244,7 +248,7 @@ class ModelInterviewAgent:
                 total_tokens=self._integer(metadata, "total_tokens"),
                 latency_ms=self._number(metadata, "latency_ms"),
                 response_id=getattr(metadata, "response_id", None) if isinstance(getattr(metadata, "response_id", None), str) else None,
-                error=error_type, raw_output=attempt_raw if isinstance(attempt_raw, str) else None, parse_error=parse_error,
+                error=usage_error, raw_output=attempt_raw if isinstance(attempt_raw, str) else None, parse_error=parse_error,
             )
             self._records.append(record)
             self._record(record)
@@ -674,6 +678,33 @@ class ModelInterviewAgent:
     def _number(metadata: Any, name: str) -> float | None:
         value = getattr(metadata, name, None)
         return float(value) if isinstance(value, (int, float)) and not isinstance(value, bool) else None
+
+    @staticmethod
+    def _safe_adapter_error(metadata: Any) -> str:
+        """Copy only adapter diagnostics that satisfy the local safe-field contract."""
+        fields = []
+        provider_type = getattr(metadata, "provider_error_type", None)
+        if isinstance(provider_type, str) and re.fullmatch(r"[A-Za-z][A-Za-z0-9]{0,63}", provider_type):
+            fields.append(f"provider={provider_type}")
+        status = getattr(metadata, "provider_status", None)
+        if isinstance(status, int) and not isinstance(status, bool) and 100 <= status <= 599:
+            fields.append(f"status={status}")
+        code = getattr(metadata, "provider_code", None)
+        if isinstance(code, str) and code in {"authentication_error", "billing_hard_limit_reached", "context_length_exceeded",
+                    "insufficient_quota", "internal_error", "invalid_api_key", "invalid_request_error",
+                    "model_not_found", "permission_denied", "rate_limit_exceeded", "request_timeout",
+                    "server_error", "service_unavailable"}:
+            fields.append(f"code={code}")
+        request_id = getattr(metadata, "provider_request_id", None)
+        if isinstance(request_id, str) and re.fullmatch(r"req_[A-Za-z0-9_-]{1,64}", request_id):
+            fields.append(f"request_id={request_id}")
+        response_status = getattr(metadata, "response_status", None)
+        if isinstance(response_status, str) and response_status in {"completed", "incomplete", "failed", "in_progress", "cancelled", "queued"}:
+            fields.append(f"response_status={response_status}")
+        reason = getattr(metadata, "incomplete_reason", None)
+        if isinstance(reason, str) and reason in {"content_filter", "max_output_tokens"}:
+            fields.append(f"incomplete_reason={reason}")
+        return "OpenAIAdapterError" + (f" ({', '.join(fields)})" if fields else "")
 
     @staticmethod
     def _source_schema() -> dict[str, Any]:
