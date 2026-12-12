@@ -90,3 +90,5 @@ unknown、declined、未問的資料不會增加可回答項目的分子；`answ
 配對單位是基本個案。同一 group 的 centralized、distributed 兩版先在版本內等權平均；只有 A+、B 的四個版本值都可評時，才計算該案 `B − A+`。一組版本若混有已評分與 N/A，視為未完整配對並列出缺值原因。報表列平均數、中位數，及依指標方向計算的改善／相同／較差個案數。pending 或 N/A 不會被當成零或正確；不產生加權總分或顯著性檢定。成本、失敗與未執行場次另外按組別列出。
 
 正式研究仍需研究端提供：封存個案包、development／held-out split、同源 task policy、knowledge bundle、reference spec/評分單位、各比例的人工判讀規則與模型／提示設定凍結方式。工程 fixture 和 mock run 不能替代正式資料，也不能作臨床或模型效能結論。
+
+See [interview-live-preflight.md](interview-live-preflight.md) for the non-live DEV-005 proposal config and live API authorization checklist.
