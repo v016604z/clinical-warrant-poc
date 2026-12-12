@@ -13,6 +13,7 @@ from clinical_warrant.modules.interview.application.agents import (
     B_EXTRACT_PROMPT,
     B_GENERATE_PROMPT,
     B_INSTRUCTIONS,
+    B_SUMMARY_SOURCE_PROMPT,
     PROMPT_VERSION,
     STRATEGIES,
     SUMMARY_PROMPT,
@@ -199,8 +200,11 @@ class ModelInterviewAgent:
         if end_reason not in {reason.value for reason in EndReason}:
             raise ValueError("unsupported end_reason")
         prompt = self._instructions(context) + "\n\n" + SUMMARY_PROMPT
+        if self.group is Group.B:
+            prompt += "\n\n" + B_SUMMARY_SOURCE_PROMPT + "\nVisible metadata source catalogue: " + self._metadata_source_catalogue(context)
         result, raw, reason, budget = self._request(
-            "finalize", self._summary_schema(), prompt,
+            "finalize", self._summary_schema(context if self.group is Group.B else None,
+                                             self.knowledge_bundle), prompt,
             json.dumps({"visible_context": json.loads(self._visible_input(context)), "end_reason": end_reason},
                        ensure_ascii=False, separators=(",", ":")),
             parser=lambda value: self._summary_claims(value, context),
@@ -324,6 +328,9 @@ class ModelInterviewAgent:
         required = {"basic_data", "main_needs", "known_facts", "education", "information_status", "handoff", "end_reason"}
         if {claim.section for claim in claims} != required or len(claims) != len(required):
             raise ValueError("summary must include each fixed section exactly once")
+        if self.group is Group.B and any(not claim.source_refs for claim in claims
+                                         if claim.section != "end_reason"):
+            raise ValueError("B summary claims require explicit visible evidence")
         return claims
 
     def _fact_updates(self, items: Any, context: VisibleContext) -> list[FactUpdate]:
@@ -400,23 +407,26 @@ class ModelInterviewAgent:
             if source is None or ref.quote not in source.text:
                 raise ValueError("dialogue source quote must be an exact substring of its cited turn")
         elif ref.kind == "initial_metadata":
-            if ref.source_id not in context.initial_metadata:
+            visible_metadata = self._clean(context.initial_metadata)
+            if not isinstance(visible_metadata, Mapping) or ref.source_id not in visible_metadata:
                 raise ValueError("initial_metadata source field is not visible")
-            actual = self._text(context.initial_metadata[ref.source_id])
+            actual = self._text(visible_metadata[ref.source_id])
             if ref.quote not in actual:
                 raise ValueError("initial_metadata quote must be present in its cited field")
-            version = context.initial_metadata.get("version", "initial.v1")
+            version = visible_metadata.get("version", "initial.v1")
             if not ref.version or ref.version != str(version):
                 raise ValueError("initial_metadata version mismatch")
-        else:
+        elif ref.kind == "reference":
             if not ref.version:
                 raise ValueError("reference source version is required")
             if not self._reference_quote_exists(ref, context):
                 raise ValueError("reference source id/version/quote is not in the visible knowledge bundle")
+        else:
+            raise ValueError("unsupported source kind")
         return ref
 
     def _reference_quote_exists(self, ref: SourceRef, context: VisibleContext) -> bool:
-        bundle = self.knowledge_bundle or context.knowledge_bundle
+        bundle = self._clean(self.knowledge_bundle if self.knowledge_bundle is not None else context.knowledge_bundle)
         for source in self._reference_items(bundle):
             source_id = source.get("id", source.get("source_id", source.get("rule_id")))
             version = source.get("version", source.get("source_version", source.get("rule_version")))
@@ -754,14 +764,61 @@ class ModelInterviewAgent:
         }, "required": ["patient_message", "question_units", "education_claims", "handoff_items", "end_request", "end_reason"], "additionalProperties": False}
 
     @classmethod
-    def _summary_schema(cls) -> dict[str, Any]:
+    def _summary_schema(cls, context: VisibleContext | None = None,
+                        knowledge_bundle: Mapping[str, Any] | None = None) -> dict[str, Any]:
         claim = {"type": "object", "properties": {
             "claim_id": {"type": "string"},
             "section": {"type": "string", "enum": ["basic_data", "main_needs", "known_facts", "education", "information_status", "handoff", "end_reason"]},
-            "text": {"type": "string"}, "source_refs": {"type": "array", "items": cls._source_schema()},
+            "text": {"type": "string"}, "source_refs": {"type": "array", "items": (
+                cls._summary_source_schema(context, knowledge_bundle) if context is not None else cls._source_schema())},
         }, "required": ["claim_id", "section", "text", "source_refs"], "additionalProperties": False}
         return {"type": "object", "properties": {"summary_claims": {"type": "array", "items": claim}},
                 "required": ["summary_claims"], "additionalProperties": False}
+
+    @classmethod
+    def _summary_source_schema(cls, context: VisibleContext,
+                               knowledge_bundle: Mapping[str, Any] | None = None) -> dict[str, Any]:
+        """Constrain B summary source IDs and versions to the visible source catalogue."""
+        branches = []
+
+        def source_branch(kind: str, source_id: str, version: str | None) -> dict[str, Any]:
+            return {"type": "object", "properties": {
+                "kind": {"type": "string", "enum": [kind]},
+                "source_id": {"type": "string", "enum": [source_id]},
+                "quote": {"type": "string"},
+                "version": {"type": "string", "enum": [version]} if version is not None else {"type": "null"},
+            }, "required": ["kind", "source_id", "quote", "version"], "additionalProperties": False}
+
+        branches.extend(source_branch("dialogue", message.turn_id, None)
+                        for message in context.messages)
+
+        metadata = cls._clean(context.initial_metadata)
+        if isinstance(metadata, Mapping):
+            metadata_version = str(metadata.get("version", "initial.v1"))
+            branches.extend(source_branch("initial_metadata", str(key), metadata_version)
+                            for key in metadata)
+
+        bundle = cls._clean(knowledge_bundle if knowledge_bundle is not None else context.knowledge_bundle)
+        for source in cls._reference_items(bundle):
+            source_id = source.get("id", source.get("source_id", source.get("rule_id")))
+            version = source.get("version", source.get("source_version", source.get("rule_version")))
+            if isinstance(source_id, str) and source_id and isinstance(version, str) and version:
+                branches.append(source_branch("reference", source_id, version))
+
+        # A valid schema needs at least one anyOf branch. This sentinel is not a
+        # supported source kind and is rejected by the existing semantic guard.
+        if not branches:
+            branches.append(source_branch("__no_visible_source__", "__no_visible_source__", None))
+        return {"anyOf": branches}
+
+    @classmethod
+    def _metadata_source_catalogue(cls, context: VisibleContext) -> str:
+        metadata = cls._clean(context.initial_metadata)
+        if not isinstance(metadata, Mapping):
+            metadata = {}
+        return json.dumps({"fields": list(metadata),
+                           "version": str(metadata.get("version", "initial.v1"))},
+                          ensure_ascii=False, separators=(",", ":"))
 
     @staticmethod
     def _nullable_event_ref_schema() -> dict[str, Any]:

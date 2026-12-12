@@ -2,6 +2,7 @@ import json
 from types import SimpleNamespace
 
 import pytest
+from jsonschema import Draft202012Validator, ValidationError
 
 from clinical_warrant.modules.interview.application.agents import MockInterviewAgent, PROMPT_VERSION, prompt_digest
 from clinical_warrant.modules.context_intake.infrastructure.openai_adapter import OpenAIResponsesAdapter
@@ -152,6 +153,87 @@ def test_a_summary_does_not_apply_b_source_semantic_validation():
     assert result.raw_output == raw
     assert result.end_reason == "participant_stop"
     assert len(result.summary_claims) == 7
+
+
+def test_b_summary_schema_pairs_visible_metadata_field_version_and_quote():
+    sections = ["basic_data", "main_needs", "known_facts", "education", "information_status", "handoff", "end_reason"]
+    bundle = {"sources": [{"id": "guide-1", "version": "guide-v1", "text": "Public guidance excerpt."}],
+              "reference_labels": {"private-sentinel": "never send"}}
+    ctx = context(bundle=bundle)
+    rows = [{"claim_id": f"c-{section}", "section": section, "text": "summary", "source_refs": []}
+            for section in sections]
+    rows[0]["source_refs"] = [{"kind": "initial_metadata", "source_id": "anonymous_id",
+                                "quote": "anon-1", "version": "meta-v1"}]
+    rows[1]["source_refs"] = [{"kind": "dialogue", "source_id": "turn-1",
+                                "quote": ctx.messages[0].text, "version": None}]
+    rows[2]["source_refs"] = [{"kind": "reference", "source_id": "guide-1",
+                                "quote": "guidance excerpt", "version": "guide-v1"}]
+    for index in (3, 4, 5):
+        rows[index]["source_refs"] = [{"kind": "dialogue", "source_id": "turn-1",
+                                       "quote": ctx.messages[0].text, "version": None}]
+    raw = json.dumps({"summary_claims": rows}, ensure_ascii=False)
+    adapter = FakeAdapter([raw])
+    agent = ModelInterviewAgent(Group.B, adapter=adapter, config=RunConfig(model="fake"))
+    result = agent.finalize(ctx, "participant_stop")
+
+    schema = adapter.calls[0]["schema"]
+    Draft202012Validator.check_schema(schema)
+    Draft202012Validator(schema).validate(json.loads(raw))
+    assert result.end_reason == "participant_stop"
+    assert len(result.summary_claims) == 7
+    assert "private-sentinel" not in adapter.calls[0]["instructions"]
+    assert "never send" not in adapter.calls[0]["input"]
+    wrong_id = json.loads(raw)
+    wrong_id["summary_claims"][0]["source_refs"][0]["source_id"] = "meta-v1"
+    with pytest.raises(ValidationError):
+        Draft202012Validator(schema).validate(wrong_id)
+    catalogue = json.loads(adapter.calls[0]["instructions"].split("Visible metadata source catalogue: ", 1)[-1])
+    assert "meta-v1" not in catalogue["fields"]
+
+
+def test_b_summary_strict_validator_rejects_hidden_metadata_even_if_schema_is_bypassed():
+    sections = ["basic_data", "main_needs", "known_facts", "education", "information_status", "handoff", "end_reason"]
+    raw = json.dumps({"summary_claims": [{
+        "claim_id": f"c-{section}", "section": section, "text": "summary",
+        "source_refs": ([{"kind": "initial_metadata", "source_id": "hidden_profile",
+                          "quote": "do-not-send", "version": "meta-v1"}] if section == "basic_data" else []),
+    } for section in sections]}, ensure_ascii=False)
+    agent = ModelInterviewAgent(Group.B, adapter=FakeAdapter([raw]), config=RunConfig(model="fake"))
+    result = agent.finalize(context(), "participant_stop")
+    assert result.end_reason == "technical_failure"
+    assert result.summary_claims == ()
+    assert result.usage_records[0].parse_error == "initial_metadata source field is not visible"
+
+
+def test_b_summary_rejects_unknown_source_kind_even_with_valid_knowledge_reference():
+    sections = ["basic_data", "main_needs", "known_facts", "education", "information_status", "handoff", "end_reason"]
+    bundle = {"sources": [{"id": "guide-1", "version": "guide-v1", "text": "Public guidance excerpt."}]}
+    ctx = context(bundle=bundle)
+    rows = [{"claim_id": f"c-{section}", "section": section, "text": "summary",
+             "source_refs": [{"kind": "dialogue", "source_id": "turn-1",
+                              "quote": ctx.messages[0].text, "version": None}]}
+            for section in sections]
+    rows[0]["source_refs"] = [{"kind": "bogus", "source_id": "guide-1",
+                                "quote": "Public guidance excerpt.", "version": "guide-v1"}]
+    raw = json.dumps({"summary_claims": rows}, ensure_ascii=False)
+    result = ModelInterviewAgent(Group.B, adapter=FakeAdapter([raw]), config=RunConfig(model="fake"),
+                                 knowledge_bundle=bundle).finalize(ctx, "participant_stop")
+    assert result.end_reason == "technical_failure"
+    assert result.summary_claims == ()
+    assert result.usage_records[0].parse_error == "unsupported source kind"
+
+
+def test_b_summary_rejects_source_free_claims():
+    sections = ["basic_data", "main_needs", "known_facts", "education", "information_status", "handoff", "end_reason"]
+    raw = json.dumps({"summary_claims": [{
+        "claim_id": f"c-{section}", "section": section, "text": "model assertion without evidence",
+        "source_refs": [],
+    } for section in sections]}, ensure_ascii=False)
+    result = ModelInterviewAgent(Group.B, adapter=FakeAdapter([raw]),
+                                 config=RunConfig(model="fake")).finalize(context(), "participant_stop")
+    assert result.end_reason == "technical_failure"
+    assert result.summary_claims == ()
+    assert result.usage_records[0].parse_error == "B summary claims require explicit visible evidence"
 
 
 def test_b_checks_quote_unknown_evidence_and_event_source_match_before_generation():

@@ -41,7 +41,7 @@ STRATEGIES = {
     ),
 }
 
-PROMPT_VERSION = "interview-prompts.v1"
+PROMPT_VERSION = "interview-prompts.v2"
 B_INSTRUCTIONS = (
     "只可依外部 task_policy/knowledge_bundle 的 required_fields、rules、exceptions、allowed_uses 與版本作答。"
     "無可支持的公開來源時，不得產生衛教主張；可同輪說明、補問及交接。handoff item 本身不代表結束。"
@@ -64,11 +64,22 @@ B_CONTROL_PROMPT = (
 SUMMARY_PROMPT = "產生摘要，七個 section 各一項；無資料時寫明未提供，不得推論。"
 
 
+B_SUMMARY_SOURCE_PROMPT = (
+    "For initial_metadata citations, source_id must exactly match one field name in the visible metadata source catalogue below; "
+    "version must exactly match that catalogue's version, and quote must be an exact substring of that field's visible value. "
+    "Never use the metadata version as source_id unless it is itself listed as a field name. "
+    "Do not cite fields omitted from the catalogue or infer source fields. If there are no listed metadata fields, do not cite initial_metadata. "
+    "Dialogue citations must use a visible message turn_id and an exact quote from that message. "
+    "Knowledge citations must use a visible knowledge source id and version with an exact quote."
+)
+
+
 def prompt_digest(group: Group) -> str:
     """Stable digest for the strategy prompt text recorded by an experiment."""
     prompts = [STRATEGIES[group].instructions, SUMMARY_PROMPT]
     if group is Group.B:
-        prompts.extend([B_INSTRUCTIONS, B_EXTRACT_PROMPT, B_GENERATE_PROMPT, B_CONTROL_PROMPT])
+        prompts.extend([B_INSTRUCTIONS, B_EXTRACT_PROMPT, B_GENERATE_PROMPT, B_CONTROL_PROMPT,
+                        B_SUMMARY_SOURCE_PROMPT])
     content = f"{PROMPT_VERSION}\n" + "\n".join(prompts)
     return hashlib.sha256(content.encode("utf-8")).hexdigest()
 
