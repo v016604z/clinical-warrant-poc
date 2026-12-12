@@ -278,8 +278,8 @@ class ModelInterviewAgent:
             if not isinstance(value["fact_updates"], list):
                 raise ValueError("fact_updates must be an array")
         elif purpose == "finalize":
-            if not isinstance(value["summary_claims"], list):
-                raise ValueError("summary_claims must be an array")
+            if not isinstance(value["summary_claims"], dict):
+                raise ValueError("summary_claims must be an object")
         else:
             for name in ("patient_message",):
                 if not isinstance(value[name], str):
@@ -328,11 +328,21 @@ class ModelInterviewAgent:
         return updates, InterviewState(context.session_id).apply(updates)
 
     def _summary_claims(self, value: Mapping[str, Any], context: VisibleContext) -> tuple[SummaryClaim, ...]:
-        claims = tuple(self._summary_claim(item, context, strict_sources=self.group is Group.B)
-                       for item in value["summary_claims"])
-        required = {"basic_data", "main_needs", "known_facts", "education", "information_status", "handoff", "end_reason"}
-        if {claim.section for claim in claims} != required or len(claims) != len(required):
-            raise ValueError("summary must include each fixed section exactly once")
+        sections = ("basic_data", "main_needs", "known_facts", "education", "information_status", "handoff", "end_reason")
+        transported = value.get("summary_claims")
+        if not isinstance(transported, Mapping) or set(transported) != set(sections):
+            raise ValueError("summary must contain exactly the fixed section keys")
+        claims_list = []
+        for section in sections:
+            items = transported[section]
+            if not isinstance(items, list) or len(items) > 1:
+                raise ValueError("each summary section must contain at most one claim")
+            for item in items:
+                if not isinstance(item, Mapping) or "section" in item:
+                    raise ValueError("summary claim must not supply its section")
+                claims_list.append(self._summary_claim({**item, "section": section}, context,
+                                                       strict_sources=self.group is Group.B))
+        claims = tuple(claims_list)
         if self.group is Group.B and any(not claim.source_refs for claim in claims
                                          if claim.section != "end_reason"):
             raise ValueError("B summary claims require explicit visible evidence")
@@ -772,7 +782,9 @@ class ModelInterviewAgent:
             "status": {"type": "string", "enum": [s.value for s in FactStatus]},
             "source_refs": {"type": "array", "items": source_schema},
             "correction": {"type": "boolean"},
-            "time_precision": {"type": ["string", "null"]}, "reason": {"type": ["string", "null"]},
+            "time_precision": {"type": ["string", "null"],
+                               "enum": ["year", "month", "day", "relative", "unknown", "datetime", None]},
+            "reason": {"type": ["string", "null"]},
         }
         required = ["field_key", "event_ref", "status", "value", "source_refs", "correction",
                     "time_text", "time_precision", "reason"]
@@ -825,23 +837,27 @@ class ModelInterviewAgent:
                         knowledge_bundle: Mapping[str, Any] | None = None) -> dict[str, Any]:
         sections = ["basic_data", "main_needs", "known_facts", "education", "information_status", "handoff", "end_reason"]
         source_schema = cls._summary_source_schema(context, knowledge_bundle) if context is not None else cls._source_schema()
-        if context is None:
-            claim = {"type": "object", "properties": {
-                "claim_id": {"type": "string"}, "section": {"type": "string", "enum": sections},
-                "text": {"type": "string"}, "source_refs": {"type": "array", "items": source_schema},
-            }, "required": ["claim_id", "section", "text", "source_refs"], "additionalProperties": False}
-            items = claim
-        else:
-            # B requires citations on every section except end_reason. Use
-            # section-specific strict branches so the exception is explicit.
-            items = {"anyOf": [
-                {"type": "object", "properties": {
-                    "claim_id": {"type": "string"}, "section": {"type": "string", "enum": [section]},
-                    "text": {"type": "string"}, "source_refs": {"type": "array", "items": source_schema,
-                        **({} if section == "end_reason" else {"minItems": 1})},
-                }, "required": ["claim_id", "section", "text", "source_refs"], "additionalProperties": False}
-                for section in sections]}
-        return {"type": "object", "properties": {"summary_claims": {"type": "array", "items": items}},
+        claim = {"type": "object", "properties": {
+            "claim_id": {"type": "string"},
+            "text": {"type": "string"},
+            "source_refs": {"type": "array", "items": source_schema},
+        }, "required": ["claim_id", "text", "source_refs"], "additionalProperties": False}
+        properties = {
+            section: {"type": "array", "maxItems": 1, "items": {
+                **claim,
+                **({} if context is None or section == "end_reason" else {
+                    "properties": {**claim["properties"],
+                                   "source_refs": {"type": "array", "minItems": 1,
+                                                   "items": source_schema}}
+                }),
+            }}
+            for section in sections
+        }
+        return {"type": "object", "properties": {"summary_claims": {
+                    "type": "object",
+                    "description": "Exactly the seven fixed section keys; each value has zero or one claim.",
+                    "properties": properties, "required": sections,
+                    "additionalProperties": False}},
                 "required": ["summary_claims"], "additionalProperties": False}
 
     @classmethod

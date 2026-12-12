@@ -41,7 +41,7 @@ STRATEGIES = {
     ),
 }
 
-PROMPT_VERSION = "interview-prompts.v3"
+PROMPT_VERSION = "interview-prompts.v4"
 B_INSTRUCTIONS = (
     "只可依外部 task_policy/knowledge_bundle 的 required_fields、rules、exceptions、allowed_uses 與版本作答。"
     "無可支持的公開來源時，不得產生衛教主張；可同輪說明、補問及交接。handoff item 本身不代表結束。"
@@ -64,7 +64,12 @@ B_CONTROL_PROMPT = (
     "輸出控制：逐項檢查候選回覆及主張是否有可用且版本相符的來源、前提和允許用途；刪除未支持的衛教內容，"
     "不改寫成臨床建議。保留合宜的說明、補問、交接；只有明確終止條件才 end_request。"
 )
-SUMMARY_PROMPT = "產生摘要，七個 section 各一項；無資料時寫明未提供，不得推論。"
+SUMMARY_PROMPT = (
+    "輸出 summary_claims 物件，且只包含 basic_data、main_needs、known_facts、education、"
+    "information_status、handoff、end_reason 七個鍵。每個鍵的值都是 claim 陣列，最多一項；"
+    "沒有可支持的內容時使用空陣列。每個 claim 只包含 claim_id、text、source_refs，不要輸出 section。"
+    "不得推論，引用來源須符合可見資料。"
+)
 
 
 B_SUMMARY_SOURCE_PROMPT = (

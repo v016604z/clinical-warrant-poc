@@ -48,6 +48,19 @@ def output_json(**overrides):
     return json.dumps(value, ensure_ascii=False)
 
 
+SUMMARY_SECTIONS = ("basic_data", "main_needs", "known_facts", "education",
+                    "information_status", "handoff", "end_reason")
+
+
+def summary_payload(rows):
+    sections = {section: [] for section in SUMMARY_SECTIONS}
+    for row in rows:
+        item = dict(row)
+        section = item.pop("section")
+        sections[section].append(item)
+    return {"summary_claims": sections}
+
+
 def fact_json(*, status="known", value="相機", source_refs=None, event_ref=None):
     return json.dumps({"fact_updates": [{
         "field_key": "item", "event_ref": event_ref, "status": status, "value": value,
@@ -151,10 +164,10 @@ def test_model_agent_usage_record_keeps_incomplete_response_usage():
 
 def test_a_summary_does_not_apply_b_source_semantic_validation():
     sections = ["basic_data", "main_needs", "known_facts", "education", "information_status", "handoff", "end_reason"]
-    raw = json.dumps({"summary_claims": [{
+    raw = json.dumps(summary_payload([{
         "claim_id": f"c-{section}", "section": section, "text": "原始模型摘要。",
         "source_refs": [{"kind": "dialogue", "source_id": "model-claimed-id", "quote": "不是實際原句", "version": None}],
-    } for section in sections]}, ensure_ascii=False)
+    } for section in sections]), ensure_ascii=False)
     agent = ModelInterviewAgent(Group.A, adapter=FakeAdapter([raw]), config=RunConfig(model="fake"))
     result = agent.finalize(context(), "participant_stop")
     assert result.raw_output == raw
@@ -178,7 +191,7 @@ def test_b_summary_schema_pairs_visible_metadata_field_version_and_quote():
     for index in (3, 4, 5):
         rows[index]["source_refs"] = [{"kind": "dialogue", "source_id": "turn-1",
                                        "quote": ctx.messages[0].text, "version": None}]
-    raw = json.dumps({"summary_claims": rows}, ensure_ascii=False)
+    raw = json.dumps(summary_payload(rows), ensure_ascii=False)
     adapter = FakeAdapter([raw])
     agent = ModelInterviewAgent(Group.B, adapter=adapter, config=RunConfig(model="fake"))
     result = agent.finalize(ctx, "participant_stop")
@@ -191,7 +204,7 @@ def test_b_summary_schema_pairs_visible_metadata_field_version_and_quote():
     assert "private-sentinel" not in adapter.calls[0]["instructions"]
     assert "never send" not in adapter.calls[0]["input"]
     wrong_id = json.loads(raw)
-    wrong_id["summary_claims"][0]["source_refs"][0]["source_id"] = "meta-v1"
+    wrong_id["summary_claims"]["basic_data"][0]["source_refs"][0]["source_id"] = "meta-v1"
     with pytest.raises(ValidationError):
         Draft202012Validator(schema).validate(wrong_id)
     catalogue = json.loads(adapter.calls[0]["instructions"].split("Visible metadata source catalogue: ", 1)[-1])
@@ -236,19 +249,87 @@ def test_b_summary_provider_schema_requires_refs_except_end_reason():
     ctx = context()
     schema = ModelInterviewAgent._summary_schema(ctx)
     Draft202012Validator.check_schema(schema)
-    item_schema = schema["properties"]["summary_claims"]["items"]
-    empty_citation = {"claim_id": "c", "section": "basic_data", "text": "summary", "source_refs": []}
+    item_schema = schema["properties"]["summary_claims"]["properties"]["basic_data"]["items"]
+    empty_citation = {"claim_id": "c", "text": "summary", "source_refs": []}
     with pytest.raises(ValidationError):
         Draft202012Validator(item_schema).validate(empty_citation)
-    end_reason = {**empty_citation, "section": "end_reason"}
-    Draft202012Validator(item_schema).validate(end_reason)
+    end_reason_schema = schema["properties"]["summary_claims"]["properties"]["end_reason"]["items"]
+    Draft202012Validator(end_reason_schema).validate(empty_citation)
 
 
 def test_non_b_summary_schema_does_not_add_b_citation_minimum():
     schema = ModelInterviewAgent._summary_schema()
-    item_schema = schema["properties"]["summary_claims"]["items"]
-    Draft202012Validator(item_schema).validate({"claim_id": "c", "section": "basic_data",
-                                                "text": "summary", "source_refs": []})
+    item_schema = schema["properties"]["summary_claims"]["properties"]["basic_data"]["items"]
+    Draft202012Validator(item_schema).validate({"claim_id": "c", "text": "summary", "source_refs": []})
+
+
+def test_summary_fixed_section_wire_schema_projects_to_existing_claim_dtos():
+    schema = ModelInterviewAgent._summary_schema()
+    section_schema = schema["properties"]["summary_claims"]
+    assert tuple(section_schema["required"]) == SUMMARY_SECTIONS
+    assert set(section_schema["properties"]) == set(SUMMARY_SECTIONS)
+    for group in (Group.A, Group.A_PLUS, Group.B):
+        group_schema = ModelInterviewAgent._summary_schema(context() if group is Group.B else None)
+        group_sections = group_schema["properties"]["summary_claims"]
+        assert tuple(group_sections["required"]) == SUMMARY_SECTIONS
+        assert set(group_sections["properties"]) == set(SUMMARY_SECTIONS)
+    validator = Draft202012Validator(schema)
+    rows = [{"claim_id": f"c-{section}", "section": section, "text": f"text-{section}",
+             "source_refs": []} for section in SUMMARY_SECTIONS]
+    payload = summary_payload(rows)
+    validator.validate(payload)
+    agent = ModelInterviewAgent(Group.A, adapter=FakeAdapter([]), config=RunConfig(model="fake"))
+    projected = agent._summary_claims(payload, context())
+    assert tuple(claim.section for claim in projected) == SUMMARY_SECTIONS
+    assert tuple(claim.claim_id for claim in projected) == tuple(f"c-{s}" for s in SUMMARY_SECTIONS)
+
+    for invalid in (
+        {"summary_claims": {key: value for key, value in payload["summary_claims"].items()
+                             if key != "handoff"}},
+        {"summary_claims": {**payload["summary_claims"], "unexpected": []}},
+    ):
+        with pytest.raises(ValidationError):
+            validator.validate(invalid)
+        with pytest.raises(ValueError, match="exactly the fixed section keys"):
+            agent._summary_claims(invalid, context())
+
+    duplicate = json.loads(json.dumps(payload))
+    duplicate["summary_claims"]["basic_data"].append(duplicate["summary_claims"]["basic_data"][0])
+    with pytest.raises(ValidationError):
+        validator.validate(duplicate)
+    with pytest.raises(ValueError, match="at most one claim"):
+        agent._summary_claims(duplicate, context())
+
+    empty_unknown = json.loads(json.dumps(payload))
+    empty_unknown["summary_claims"]["known_facts"] = []
+    validator.validate(empty_unknown)
+    assert not any(c.section == "known_facts" for c in agent._summary_claims(empty_unknown, context()))
+
+
+def test_non_b_summary_keeps_unverified_citation_policy_for_a_and_a_plus():
+    raw = json.dumps(summary_payload([{
+        "claim_id": f"c-{section}", "section": section, "text": "summary",
+        "source_refs": [{"kind": "dialogue", "source_id": "model-claimed-id",
+                         "quote": "unverified quote", "version": None}],
+    } for section in SUMMARY_SECTIONS]), ensure_ascii=False)
+    for group in (Group.A, Group.A_PLUS):
+        result = ModelInterviewAgent(group, adapter=FakeAdapter([raw]),
+                                     config=RunConfig(model="fake")).finalize(context(), "participant_stop")
+        assert result.end_reason == "participant_stop"
+        assert len(result.summary_claims) == len(SUMMARY_SECTIONS)
+
+
+def test_fact_time_precision_schema_matches_local_enum_and_accepts_null():
+    schema = ModelInterviewAgent._fact_schema(context())
+    precision_schema = fact_item_branch(schema, has_time_text=True)["properties"]["time_precision"]
+    validator = Draft202012Validator(precision_schema)
+    assert precision_schema["enum"] == ["year", "month", "day", "relative", "unknown", "datetime", None]
+    validator.validate(None)
+    for precision in ("year", "month", "day", "relative", "unknown", "datetime"):
+        validator.validate(precision)
+    for precision in ("century", "approximate", ""):
+        with pytest.raises(ValidationError):
+            validator.validate(precision)
 
 
 def test_public_output_schema_has_shared_conservative_bounds_and_keeps_quotes_exact():
@@ -299,8 +380,8 @@ def test_public_output_schema_has_shared_conservative_bounds_and_keeps_quotes_ex
         mutate(invalid)
         with pytest.raises(ValidationError):
             validator.validate(invalid)
-    summary = ModelInterviewAgent._summary_schema()["properties"]["summary_claims"]
-    assert "maxItems" not in summary
+    summary = ModelInterviewAgent._summary_schema()["properties"]["summary_claims"]["properties"]["basic_data"]
+    assert summary["maxItems"] == 1
     assert "maxLength" not in summary["items"]["properties"]["source_refs"]["items"]["properties"]["quote"]
 
 
@@ -334,7 +415,7 @@ def test_b_metadata_source_schema_allows_only_exact_nonempty_visible_values():
             Draft202012Validator(refs_schema).validate({"kind": "initial_metadata", "source_id": "anonymous_id",
                                                         "quote": quote, "version": "meta-v1"})
     summary_schema = ModelInterviewAgent._summary_schema(ctx)
-    summary_refs = summary_schema["properties"]["summary_claims"]["items"]["anyOf"][0]["properties"]["source_refs"]["items"]
+    summary_refs = summary_schema["properties"]["summary_claims"]["properties"]["basic_data"]["items"]["properties"]["source_refs"]["items"]
     assert summary_refs == refs_schema
 
     empty_metadata = replace(ctx, initial_metadata={"anonymous_id": "", "self_gender": None,
@@ -473,11 +554,11 @@ def test_all_groups_use_bounded_public_output_schema_for_response_phase():
 
 def test_b_summary_strict_validator_rejects_hidden_metadata_even_if_schema_is_bypassed():
     sections = ["basic_data", "main_needs", "known_facts", "education", "information_status", "handoff", "end_reason"]
-    raw = json.dumps({"summary_claims": [{
+    raw = json.dumps(summary_payload([{
         "claim_id": f"c-{section}", "section": section, "text": "summary",
         "source_refs": ([{"kind": "initial_metadata", "source_id": "hidden_profile",
                           "quote": "do-not-send", "version": "meta-v1"}] if section == "basic_data" else []),
-    } for section in sections]}, ensure_ascii=False)
+    } for section in sections]), ensure_ascii=False)
     agent = ModelInterviewAgent(Group.B, adapter=FakeAdapter([raw]), config=RunConfig(model="fake"))
     result = agent.finalize(context(), "participant_stop")
     assert result.end_reason == "technical_failure"
@@ -495,7 +576,7 @@ def test_b_summary_rejects_unknown_source_kind_even_with_valid_knowledge_referen
             for section in sections]
     rows[0]["source_refs"] = [{"kind": "bogus", "source_id": "guide-1",
                                 "quote": "Public guidance excerpt.", "version": "guide-v1"}]
-    raw = json.dumps({"summary_claims": rows}, ensure_ascii=False)
+    raw = json.dumps(summary_payload(rows), ensure_ascii=False)
     result = ModelInterviewAgent(Group.B, adapter=FakeAdapter([raw]), config=RunConfig(model="fake"),
                                  knowledge_bundle=bundle).finalize(ctx, "participant_stop")
     assert result.end_reason == "technical_failure"
@@ -505,10 +586,10 @@ def test_b_summary_rejects_unknown_source_kind_even_with_valid_knowledge_referen
 
 def test_b_summary_rejects_source_free_claims():
     sections = ["basic_data", "main_needs", "known_facts", "education", "information_status", "handoff", "end_reason"]
-    raw = json.dumps({"summary_claims": [{
+    raw = json.dumps(summary_payload([{
         "claim_id": f"c-{section}", "section": section, "text": "model assertion without evidence",
         "source_refs": [],
-    } for section in sections]}, ensure_ascii=False)
+    } for section in sections]), ensure_ascii=False)
     result = ModelInterviewAgent(Group.B, adapter=FakeAdapter([raw]),
                                  config=RunConfig(model="fake")).finalize(context(), "participant_stop")
     assert result.end_reason == "technical_failure"
@@ -724,13 +805,13 @@ def test_response_and_summary_shape_failures_are_observable_and_retryable():
     assert result.usage_records[0].raw_output == invalid and result.usage_records[0].parse_error
 
     sections = ["basic_data", "main_needs", "known_facts", "education", "information_status", "handoff", "end_reason"]
-    invalid_summary = json.dumps({"summary_claims": [{
+    invalid_summary = json.dumps(summary_payload([{
         "claim_id": f"c-{section}", "section": section, "text": "summary",
         "source_refs": [{"kind": "dialogue", "source_id": 8, "quote": "text", "version": None}],
-    } for section in sections]}, ensure_ascii=False)
-    valid_summary = json.dumps({"summary_claims": [{
+    } for section in sections]), ensure_ascii=False)
+    valid_summary = json.dumps(summary_payload([{
         "claim_id": f"c-{section}", "section": section, "text": "summary", "source_refs": []
-    } for section in sections]}, ensure_ascii=False)
+    } for section in sections]), ensure_ascii=False)
     agent = ModelInterviewAgent(Group.A, adapter=FakeAdapter([invalid_summary, valid_summary]),
                                 config=RunConfig(model="fake", max_attempts=2))
     result = agent.finalize(context(), "participant_stop")
