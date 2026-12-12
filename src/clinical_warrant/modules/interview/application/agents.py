@@ -41,7 +41,7 @@ STRATEGIES = {
     ),
 }
 
-PROMPT_VERSION = "interview-prompts.v2"
+PROMPT_VERSION = "interview-prompts.v3"
 B_INSTRUCTIONS = (
     "只可依外部 task_policy/knowledge_bundle 的 required_fields、rules、exceptions、allowed_uses 與版本作答。"
     "無可支持的公開來源時，不得產生衛教主張；可同輪說明、補問及交接。handoff item 本身不代表結束。"
@@ -50,7 +50,10 @@ B_EXTRACT_PROMPT = (
     "從完整可見對話抽取所有明確提供的資訊，不限上一輪欄位。輸出六態 FactUpdate；保留 unknown、declined、"
     "not_applicable、unresolved、correction 及原始時間文字/精度。每個已知/未知/拒答/不適用值都需精確來源 quote。"
     "以公開 event_ref={turn_id,quote}區分事件，後續更正/補充同一事件沿用首次公開錨點，禁止產生隱藏 event UUID。"
-    "time_text逐字引用來源，value不得把月份補成日期；未有日期正規化規格時保留原字串。來源只需可驗原句，不代表語意支持已驗。"
+    "For a KNOWN date/time fact, copy the exact source substring to time_text and send value as null. "
+    "The local parser derives the stored value from validated time_text. Example: source says '11/10' -> "
+    "time_text='11/10', value=null; do not add a year, convert to ISO, or translate. "
+    "For non-temporal facts, keep the existing scalar value behavior."
 )
 B_GENERATE_PROMPT = (
     "依抽取候選與外部規則逐項完成：個案資訊充分性、規則適用性（true/false/unknown與例外）、回應範圍。"

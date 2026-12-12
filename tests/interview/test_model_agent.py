@@ -56,6 +56,12 @@ def fact_json(*, status="known", value="相機", source_refs=None, event_ref=Non
     }]}, ensure_ascii=False)
 
 
+def fact_item_branch(schema, *, has_time_text):
+    item = schema["properties"]["fact_updates"]["items"]
+    return next(branch for branch in item["anyOf"]
+                if (branch["properties"]["time_text"]["type"] == "string") is has_time_text)
+
+
 def test_a_and_a_plus_keep_original_response_and_skip_b_extraction():
     raw = output_json(patient_message="原始模型回覆。")
     for group in (Group.A, Group.A_PLUS):
@@ -201,7 +207,7 @@ def test_b_fact_schema_limits_sources_to_public_visible_catalogue():
                         knowledge_bundle=ctx.knowledge_bundle).respond(ctx)
     schema = adapter.calls[0]["schema"]
     Draft202012Validator.check_schema(schema)
-    ref_schema = schema["properties"]["fact_updates"]["items"]["properties"]["source_refs"]["items"]
+    ref_schema = fact_item_branch(schema, has_time_text=False)["properties"]["source_refs"]["items"]
     valid = {"kind": "initial_metadata", "source_id": "anonymous_id", "quote": "anon-1", "version": "meta-v1"}
     Draft202012Validator(ref_schema).validate(valid)
     for invalid in (
@@ -313,7 +319,7 @@ def test_public_output_schema_restricts_end_reason_to_supported_values_and_null(
 def test_b_metadata_source_schema_allows_only_exact_nonempty_visible_values():
     ctx = context()
     fact_schema = ModelInterviewAgent._fact_schema(ctx)
-    refs_schema = fact_schema["properties"]["fact_updates"]["items"]["properties"]["source_refs"]["items"]
+    refs_schema = fact_item_branch(fact_schema, has_time_text=False)["properties"]["source_refs"]["items"]
     branches = refs_schema["anyOf"]
     metadata_branches = [branch for branch in branches
                          if branch["properties"]["kind"].get("enum") == ["initial_metadata"]]
@@ -333,17 +339,87 @@ def test_b_metadata_source_schema_allows_only_exact_nonempty_visible_values():
 
     empty_metadata = replace(ctx, initial_metadata={"anonymous_id": "", "self_gender": None,
                                                      "version": "meta-v1", "other": "not public"})
-    empty_refs_schema = ModelInterviewAgent._fact_schema(empty_metadata)["properties"]["fact_updates"]["items"]["properties"]["source_refs"]["items"]
+    empty_refs_schema = fact_item_branch(ModelInterviewAgent._fact_schema(empty_metadata), has_time_text=False)["properties"]["source_refs"]["items"]
     assert not any(branch["properties"]["kind"].get("enum") == ["initial_metadata"]
                    for branch in empty_refs_schema["anyOf"])
 
 
 def test_b_fact_schema_time_descriptions_preserve_literal_date_text():
     schema = ModelInterviewAgent._fact_schema(context())
-    fact = schema["properties"]["fact_updates"]["items"]["properties"]
+    fact = fact_item_branch(schema, has_time_text=True)["properties"]
     assert 'source says "11/10"' in fact["time_text"]["description"]
-    assert 'both time_text and value as "11/10"' in fact["value"]["description"]
-    assert "without adding a year" in fact["time_text"]["description"]
+    assert 'time_text to "11/10"' in fact["time_text"]["description"]
+    assert "send value as null" in fact["value"]["description"]
+    assert "do not add a year" in fact["time_text"]["description"]
+
+
+def test_b_fact_time_transport_projects_only_validated_time_text_and_preserves_generic_states():
+    ctx = context(messages=(Message("turn-time", "session-1", 1, "user", "日期是11/10", 1,
+                                    "2026-12-08T00:00:00+08:00"),))
+    source_ref = {"kind": "dialogue", "source_id": "turn-time", "quote": "日期是11/10", "version": None}
+    schema = ModelInterviewAgent._fact_schema(ctx)
+    fact_item = schema["properties"]["fact_updates"]["items"]
+    generic_branch = fact_item_branch(schema, has_time_text=False)
+    temporal_branch = fact_item_branch(schema, has_time_text=True)
+    generic = {"field_key": "item", "event_ref": None, "status": "known", "value": "相機",
+               "source_refs": [source_ref], "correction": False, "time_text": None,
+               "time_precision": None, "reason": None}
+    temporal = {**generic, "field_key": "date", "value": None, "time_text": "11/10",
+                "time_precision": "month"}
+    Draft202012Validator(generic_branch).validate(generic)
+    Draft202012Validator(temporal_branch).validate(temporal)
+    Draft202012Validator(fact_item).validate(temporal)
+    with pytest.raises(ValidationError):
+        Draft202012Validator(fact_item).validate({**temporal, "value": "2026-11-10"})
+    with pytest.raises(ValidationError):
+        Draft202012Validator(fact_item).validate({**temporal, "time_text": ""})
+
+    source_schema = generic_branch["properties"]["source_refs"]["items"]
+    Draft202012Validator(source_schema).validate(source_ref)
+    with pytest.raises(ValidationError):
+        Draft202012Validator(source_schema).validate({**source_ref, "quote": "11/10"})
+    with pytest.raises(ValidationError):
+        Draft202012Validator(source_schema).validate({**source_ref, "source_id": "other-turn"})
+
+    raw_time = json.dumps({"fact_updates": [temporal]}, ensure_ascii=False)
+    valid_adapter = FakeAdapter([raw_time, output_json(), output_json()])
+    valid_result = ModelInterviewAgent(Group.B, adapter=valid_adapter,
+                                       config=RunConfig(model="fake")).respond(ctx)
+    assert valid_result.fact_updates[0].value == "11/10"
+    assert valid_adapter.calls[0]["schema"] == schema
+    assert valid_result.usage_records[0].raw_output == raw_time
+
+    for bad_value in ("2026-11-10", "11/10"):
+        bad_fact = {**temporal, "value": bad_value}
+        result = ModelInterviewAgent(Group.B, adapter=FakeAdapter([
+            json.dumps({"fact_updates": [bad_fact]}, ensure_ascii=False)]),
+            config=RunConfig(model="fake")).respond(ctx)
+        assert result.end_reason == "technical_failure"
+        assert "require null transport value" in result.usage_records[0].parse_error
+
+    no_source_text = {**temporal, "time_text": "12/10"}
+    result = ModelInterviewAgent(Group.B, adapter=FakeAdapter([
+        json.dumps({"fact_updates": [no_source_text]}, ensure_ascii=False)]),
+        config=RunConfig(model="fake")).respond(ctx)
+    assert result.end_reason == "technical_failure"
+    assert "exact substring" in result.usage_records[0].parse_error
+
+    unknown = {**generic, "status": "unknown", "value": None}
+    unknown_result = ModelInterviewAgent(Group.B, adapter=FakeAdapter([
+        json.dumps({"fact_updates": [unknown]}, ensure_ascii=False), output_json(), output_json()]),
+        config=RunConfig(model="fake")).respond(ctx)
+    assert unknown_result.fact_updates[0].value is None
+    assert unknown_result.fact_updates[0].status.value == "unknown"
+
+
+def test_b_extract_prompt_describes_time_transport_without_changing_a_prompts():
+    adapter = FakeAdapter([json.dumps({"fact_updates": []}), output_json(), output_json()])
+    agent = ModelInterviewAgent(Group.B, adapter=adapter, config=RunConfig(model="fake"))
+    agent.respond(context())
+    prompt = adapter.calls[0]["instructions"]
+    assert "send value as null" in prompt
+    assert "source says '11/10'" in prompt
+    assert "local parser derives the stored value" in prompt
 
 
 @pytest.mark.parametrize("invalid_metadata", [False, True])
@@ -556,6 +632,8 @@ def test_b_rule_does_not_mix_two_events_and_unknown_exception_fails_closed():
          "source_refs": [{"kind": "dialogue", "source_id": "turn-1", "quote": "我借相機", "version": None}],
          "correction": False, "time_text": None, "time_precision": None, "reason": None},
     ]
+    updates[0]["value"] = None
+    updates[0]["source_refs"][0]["quote"] = messages[1].text
     template = "外部範本。"
     bundle = {"rules": [{"id": "rule-2", "version": "v1", "required_fields": ["date"],
                          "premises": [{"field_key": "active", "operator": "equals", "value": True}],
@@ -590,6 +668,9 @@ def test_b_keeps_public_event_anchor_for_later_correction_and_rejects_invented_d
          "source_refs": [{"kind": "dialogue", "source_id": "turn-2", "quote": "更正日期為3月", "version": None}],
          "correction": True, "time_text": "3月", "time_precision": "month", "reason": None},
     ]
+    for update, message in zip(corrections, messages):
+        update["value"] = None
+        update["source_refs"][0]["quote"] = message.text
     extraction = json.dumps({"fact_updates": corrections}, ensure_ascii=False)
     draft = output_json()
     adapter = FakeAdapter([extraction, draft, draft])

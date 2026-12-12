@@ -359,7 +359,10 @@ class ModelInterviewAgent:
                 raise ValueError("correction must be a boolean")
             if status in {FactStatus.UNKNOWN, FactStatus.DECLINED, FactStatus.NOT_APPLICABLE, FactStatus.UNRESOLVED} and not sources:
                 raise ValueError(f"{status.value} requires explicit evidence")
-            if status is FactStatus.KNOWN and (value is None or not sources):
+            time_text = item.get("time_text")
+            if status is FactStatus.KNOWN and not sources:
+                raise ValueError("known facts require a value and explicit evidence")
+            if status is FactStatus.KNOWN and value is None and time_text is None:
                 raise ValueError("known facts require a value and explicit evidence")
             if status is not FactStatus.KNOWN and value is not None:
                 raise ValueError("non-known facts must not contain a value")
@@ -370,7 +373,6 @@ class ModelInterviewAgent:
             if event_ref is not None:
                 self._validate_event_ref(event_ref, context)
                 event_id = self._event_id(event_ref)
-            time_text = item.get("time_text")
             time_precision = item.get("time_precision")
             if time_precision is not None and not isinstance(time_precision, str):
                 raise ValueError("time_precision must be a string or null")
@@ -381,8 +383,10 @@ class ModelInterviewAgent:
                     raise ValueError("time_text must be a non-empty source substring")
                 if not any(ref.kind == "dialogue" and time_text in ref.quote for ref in sources):
                     raise ValueError("time_text must be an exact substring of cited dialogue evidence")
-                if status is FactStatus.KNOWN and value != time_text:
-                    raise ValueError("time value must preserve the cited source text without normalization")
+                if status is FactStatus.KNOWN:
+                    if value is not None:
+                        raise ValueError("known time facts require null transport value; derive from cited time_text without normalization")
+                    value = time_text
             elif time_precision is not None:
                 raise ValueError("time_precision requires time_text")
             reason = item.get("reason")
@@ -757,22 +761,34 @@ class ModelInterviewAgent:
                      knowledge_bundle: Mapping[str, Any] | None = None) -> dict[str, Any]:
         source_schema = (cls._source_schema() if context is None else
                          cls._summary_source_schema(context, knowledge_bundle))
-        fact = {"type": "object", "properties": {
+        time_description = (
+            'For a KNOWN date/time, copy the exact source substring; if the source says "11/10", '
+            'set time_text to "11/10" and send value as null. The local parser derives the stored value '
+            'from validated time_text; do not add a year, convert to ISO, or translate.'
+        )
+        fact_properties = {
             "field_key": {"type": "string"},
             "event_ref": cls._nullable_event_ref_schema(),
             "status": {"type": "string", "enum": [s.value for s in FactStatus]},
-            "value": {"description": (
-                'When this field is a KNOWN date/time, preserve the source wording: if it says "11/10", '
-                'keep both time_text and value as "11/10"; do not add a year, convert to ISO, or translate.'
-            ), "anyOf": [{"type": "string"}, {"type": "number"},
-                         {"type": "boolean"}, {"type": "null"}]},
             "source_refs": {"type": "array", "items": source_schema},
-            "correction": {"type": "boolean"}, "time_text": {"type": ["string", "null"], "description": (
-                'For a KNOWN date/time, copy the exact source substring; if the source says "11/10", '
-                'set time_text to "11/10" and keep value identical, without adding a year, ISO conversion, or translation.'
-            )},
+            "correction": {"type": "boolean"},
             "time_precision": {"type": ["string", "null"]}, "reason": {"type": ["string", "null"]},
-        }, "required": ["field_key", "event_ref", "status", "value", "source_refs", "correction", "time_text", "time_precision", "reason"], "additionalProperties": False}
+        }
+        required = ["field_key", "event_ref", "status", "value", "source_refs", "correction",
+                    "time_text", "time_precision", "reason"]
+        scalar_value = {"description": (
+            "For non-temporal facts, provide the value using its existing scalar representation. " + time_description
+        ), "anyOf": [{"type": "string"}, {"type": "number"},
+                     {"type": "boolean"}, {"type": "null"}]}
+        generic_fact = {"type": "object", "properties": {
+            **fact_properties, "value": scalar_value,
+            "time_text": {"type": "null", "description": time_description},
+        }, "required": required, "additionalProperties": False}
+        temporal_fact = {"type": "object", "properties": {
+            **fact_properties, "value": {"type": "null", "description": time_description},
+            "time_text": {"type": "string", "minLength": 1, "description": time_description},
+        }, "required": required, "additionalProperties": False}
+        fact = {"anyOf": [generic_fact, temporal_fact]}
         return {"type": "object", "properties": {"fact_updates": {"type": "array", "items": fact}},
                 "required": ["fact_updates"], "additionalProperties": False}
 
@@ -844,7 +860,7 @@ class ModelInterviewAgent:
                 "version": {"type": "string", "enum": [version]} if version is not None else {"type": "null"},
             }, "required": ["kind", "source_id", "quote", "version"], "additionalProperties": False}
 
-        branches.extend(source_branch("dialogue", message.turn_id, None)
+        branches.extend(source_branch("dialogue", message.turn_id, None, message.text)
                         for message in context.messages)
 
         metadata = cls._clean(context.initial_metadata)
