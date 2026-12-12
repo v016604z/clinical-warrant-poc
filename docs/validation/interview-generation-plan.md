@@ -1,11 +1,11 @@
 # Versioned interview generation plan
 
-`scripts/run_interview_plan.py --validate-only` checks the immutable pilot/formal plan, dataset and knowledge-bundle hashes, and a fingerprint of the runtime source files. It never reads a credential. Pass the returned plan SHA with `--expected-plan-sha256` for every stage invocation.
+Run the launcher from the repository root with Python's module form. Direct script invocation can put `scripts/` rather than the repository root on `sys.path` in Windows and fail to import the package. `-m scripts.run_interview_plan --validate-only` checks the immutable pilot/formal plan, dataset and knowledge-bundle hashes, and a fingerprint of the runtime source files. Pass the returned plan SHA with `--expected-plan-sha256` for every stage invocation.
 
 ```powershell
-python scripts/run_interview_plan.py --validate-only
-python scripts/run_interview_plan.py --stage pilot --dry-run --expected-plan-sha256 <sha-from-validation>
-python scripts/run_interview_plan.py --stage formal --dry-run --expected-plan-sha256 <sha-from-validation>
+.\.venv\Scripts\python.exe -m scripts.run_interview_plan --validate-only
+.\.venv\Scripts\python.exe -m scripts.run_interview_plan --stage pilot --dry-run --expected-plan-sha256 <sha-from-validation>
+.\.venv\Scripts\python.exe -m scripts.run_interview_plan --stage formal --dry-run --expected-plan-sha256 <sha-from-validation>
 ```
 
 Live execution uses the same plan SHA and an explicitly selected local credential file: `--stage pilot --live --expected-plan-sha256 <sha> --credential-file <local-file>`. A live formal run uses `--stage formal` after the pilot gate passes.
