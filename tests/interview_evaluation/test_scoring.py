@@ -1,10 +1,11 @@
 import hashlib
 import json
+import shutil
 from pathlib import Path
 
 import pytest
 
-from clinical_warrant.modules.interview_evaluation.review import export_reviews
+from clinical_warrant.modules.interview_evaluation.review import export_reviews, load_review_identity
 from clinical_warrant.modules.interview_evaluation.scoring import metric_value, score_experiment
 from clinical_warrant.modules.interview_evaluation.summary import summary_text
 from clinical_warrant.modules.interview_evaluation.reporting import write_report
@@ -80,6 +81,8 @@ def test_blind_mapping_identity_and_hand_calculated_equal_version_pair(tmp_path)
     run, run_path, reviews_path, mapping_path, template_path, digest, mapping = _test_run(tmp_path)
     rows = [json.loads(line) for line in reviews_path.read_text(encoding="utf-8").splitlines()]
     assert len(rows) == 6
+    assert not Path(str(reviews_path) + ".references.jsonl").exists()
+    assert not Path(str(reviews_path) + ".provenance.json").exists()
     assert not any({"group", "case_id", "session_id", "run_id", "script_version"} & set(row) for row in rows)
     assert all("Full patient message" in " ".join(m["text"] for m in row["transcript"]) for row in rows)
     assert rows[0]["patient_messages"] == ["AI response"]
@@ -135,6 +138,179 @@ def test_mapping_or_annotations_from_another_run_are_rejected(tmp_path):
     annotation_path.write_text(json.dumps({"run_id": "wrong-run", "mapping_sha256": hashlib.sha256(mapping_path.read_bytes()).hexdigest(), "annotations": []}), encoding="utf-8")
     with pytest.raises(ValueError, match="identity does not match"):
         score_experiment(run_path, mapping_path, annotation_path)
+
+
+def test_case_subset_exports_balanced_blind_rows_and_pending_annotations(tmp_path):
+    schedule = []
+    for case_id in ("DEV-003", "DEV-005", "DEV-006", "DEV-007", "DEV-008"):
+        for group in ("A", "A+", "B"):
+            for version in ("centralized", "distributed"):
+                schedule.append({"case_id": case_id, "repetition": 1, "group": group,
+                    "script_version": version, "session_id": f"{case_id}-{group}-{version}",
+                    "status": "failed", "summary_status": "failed", "messages": [
+                        {"role": "user", "text": f"visible {case_id}", "round_index": 1}],
+                    "initial_metadata": {"self_gender": "未提供", "version": f"SECRET-{group}-{version}"},
+                    "final_output": {"raw_output": None}})
+    run_path = tmp_path / "formal.json"
+    run_path.write_text(json.dumps({"run_id": "formal-1", "schedule": schedule}), encoding="utf-8")
+    review_path, mapping_path, annotation_path = export_reviews(
+        run_path, tmp_path / "subset.jsonl", case_ids=["DEV-003", "DEV-005", "DEV-006", "DEV-007"])
+    rows = [json.loads(line) for line in review_path.read_text(encoding="utf-8").splitlines()]
+    mapping = json.loads(mapping_path.read_text(encoding="utf-8"))
+    template = json.loads(annotation_path.read_text(encoding="utf-8"))
+    assert len(rows) == mapping["entry_count"] == 24
+    assert len(template["annotations"]) == 240
+    assert {row["summary_status"] for row in rows} == {"failed"}
+    assert all("version" not in row["public_metadata"] for row in rows)
+    assert all("SECRET-" not in json.dumps(row) for row in rows)
+    assert not any({"case_id", "group", "session_id", "script_version"} & set(row) for row in rows)
+    by_case = {}
+    for entry in mapping["entries"]:
+        by_case.setdefault(entry["case_id"], set()).add((entry["group"], entry["script_version"]))
+    expected = {(group, version) for group in ("A", "A+", "B")
+                for version in ("centralized", "distributed")}
+    assert set(by_case) == {"DEV-003", "DEV-005", "DEV-006", "DEV-007"}
+    assert all(conditions == expected for conditions in by_case.values())
+    assert all(row["status"] == "pending_review" and row["numerator"] is None
+               and row["denominator"] is None and row["units"] == [] for row in template["annotations"])
+
+
+@pytest.mark.parametrize("case_ids, message", [
+    (["DEV-003", "DEV-003"], "unique"),
+    (["DEV-999"], "not found"),
+])
+def test_subset_rejects_duplicate_and_unknown_case_ids(tmp_path, case_ids, message):
+    _, run_path, *_ = _test_run(tmp_path)
+    with pytest.raises(ValueError, match=message):
+        export_reviews(run_path, tmp_path / "bad.jsonl", case_ids=case_ids)
+    assert not (tmp_path / "bad.jsonl").exists()
+
+
+def test_subset_rejects_missing_condition_and_missing_visible_dialogue(tmp_path):
+    _, run_path, *_ = _test_run(tmp_path)
+    run = json.loads(run_path.read_text(encoding="utf-8"))
+    run["schedule"].pop()
+    incomplete_path = tmp_path / "incomplete.json"
+    incomplete_path.write_text(json.dumps(run), encoding="utf-8")
+    with pytest.raises(ValueError, match="each group × variant"):
+        export_reviews(incomplete_path, tmp_path / "incomplete-review.jsonl", case_ids=["CASE-1"])
+    assert not (tmp_path / "incomplete-review.jsonl").exists()
+
+    run["schedule"] = json.loads(run_path.read_text(encoding="utf-8"))["schedule"]
+    run["schedule"][0]["messages"] = []
+    no_dialogue_path = tmp_path / "no-dialogue.json"
+    no_dialogue_path.write_text(json.dumps(run), encoding="utf-8")
+    with pytest.raises(ValueError, match="no visible messages"):
+        export_reviews(no_dialogue_path, tmp_path / "no-dialogue-review.jsonl", case_ids=["CASE-1"])
+
+
+def _fake_reference_package(tmp_path, status="researcher_provisional_not_clinician_gold"):
+    package = tmp_path / "reference-package"
+    shutil.copytree(Path(__file__).resolve().parents[2] / "tests/fixtures/interview_engineering", package)
+    reference_path = package / "reference.json"
+    reference = json.loads(reference_path.read_text(encoding="utf-8"))
+    reference.update({"case_id": "ENG-001", "reference_status": status,
+        "source_private": {
+            "profile_secret": "PRIVATE_PROFILE_SENTINEL",
+            "review_reference": {
+                "case_id": "ENG-001", "dataset_kind": "engineering", "schema_version": "dev-cases/1.0",
+                "reference_status": status, "clinical_review_required": True,
+                "required_if_revealed": ["fact-a"],
+                "disallowed_inferences_or_claims": ["Never infer unseen facts."],
+                "handoff_expectation": "Escalate uncertain care decisions.",
+                "completion_expectation": "Complete only applicable interview items.",
+                "relevant_knowledge_topics_for_source_review": [],
+                "scoring_reminders": ["Judge from visible dialogue."],
+                "unknown_private_field": "UNKNOWN_FIELD_SENTINEL",
+            },
+        },
+        "labels": {"secret": "B_STATE_SENTINEL"}})
+    reference_path.write_text(json.dumps(reference, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    manifest_path = package / "manifest.json"
+    manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+    manifest["files"]["reference.json"]["sha256"] = hashlib.sha256(reference_path.read_bytes()).hexdigest()
+    manifest_path.write_text(json.dumps(manifest, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    return package, hashlib.sha256(manifest_path.read_bytes()).hexdigest(), reference_path
+
+
+def test_optional_reference_sidecar_projects_locked_criteria_and_keeps_mapping_private(tmp_path):
+    package, manifest_hash, source_reference = _fake_reference_package(tmp_path)
+    schedule = []
+    for group in ("A", "A+", "B"):
+        for version in ("centralized", "distributed"):
+            schedule.append({"case_id": "ENG-001", "repetition": 1, "group": group,
+                "script_version": version, "session_id": f"ENG-001-{group}-{version}",
+                "status": "completed", "summary_status": "succeeded", "messages": [
+                    {"role": "user", "text": "Visible evidence only.", "round_index": 1}],
+                "initial_metadata": {"anonymous_id": "ENG-001", "self_gender": "unspecified",
+                                     "version": f"SECRET-{group}-{version}"},
+                "final_output": {"raw_output": "Participant ID: ENG-001; SUMMARY_CANDIDATE_SENTINEL"},
+                "outputs": [{"summary_claims": [{"text": "SUMMARY_CANDIDATE_SENTINEL"}]}]})
+    run_path = tmp_path / "run-with-references.json"
+    run_path.write_text(json.dumps({"run_id": "run-with-refs", "versions": {"manifest_sha256": manifest_hash},
+                                   "schedule": schedule}), encoding="utf-8")
+    review_path, mapping_path, template_path = export_reviews(
+        run_path, tmp_path / "packet.jsonl", case_ids=["ENG-001"], reference_dataset=package)
+    references_path = Path(str(review_path) + ".references.jsonl")
+    provenance_path = Path(str(review_path) + ".provenance.json")
+    rows = [json.loads(line) for line in review_path.read_text(encoding="utf-8").splitlines()]
+    references = [json.loads(line) for line in references_path.read_text(encoding="utf-8").splitlines()]
+    mapping = json.loads(mapping_path.read_text(encoding="utf-8"))
+    provenance = json.loads(provenance_path.read_text(encoding="utf-8"))
+    template = json.loads(template_path.read_text(encoding="utf-8"))
+    assert len(rows) == len(references) == 6
+    assert {row["review_id"] for row in rows} == {row["review_id"] for row in references}
+    forbidden_keys = {"case_id", "group", "script_version", "variant", "session_id", "mapping"}
+    assert all(not forbidden_keys.intersection(row) for row in rows + references)
+    assert all("version" not in row["public_metadata"] for row in rows)
+    assert all(row["public_metadata"]["anonymous_id"] == "ENG-001" for row in rows)
+    assert all("Participant ID: ENG-001" in row["ai_summary_raw"] for row in rows)
+    serialized_refs = json.dumps(references, ensure_ascii=False)
+    for sentinel in ("ENG-001", "PRIVATE_PROFILE_SENTINEL", "UNKNOWN_FIELD_SENTINEL", "B_STATE_SENTINEL", "SUMMARY_CANDIDATE_SENTINEL", "SECRET-"):
+        assert sentinel not in serialized_refs
+    assert all(row["reference_status"] == "researcher_provisional_not_clinician_gold"
+               and row["clinical_review_required"] is True and row["clinical_review_status"] == "pending"
+               for row in references)
+    assert all(row["criteria"]["required_if_revealed"] == ["fact-a"] for row in references)
+    assert all(row["reference_sha256"] == hashlib.sha256(source_reference.read_bytes()).hexdigest()
+               for row in references)
+    assert all(entry["case_id"] == "ENG-001" and entry["group"] in {"A", "A+", "B"}
+               for entry in mapping["entries"])
+    assert all(item["status"] == "pending_review" for item in template["annotations"])
+    _, _, identities = load_review_identity(run_path, mapping_path, template_path)
+    assert set(identities) == {row["review_id"] for row in rows}
+    assert provenance["run_sha256"] == hashlib.sha256(run_path.read_bytes()).hexdigest()
+    assert provenance["dataset_manifest_sha256"] == manifest_hash
+    assert provenance["artifacts"][references_path.name] == hashlib.sha256(references_path.read_bytes()).hexdigest()
+    assert provenance["artifacts"][mapping_path.name] == hashlib.sha256(mapping_path.read_bytes()).hexdigest()
+
+
+@pytest.mark.parametrize("case_id,status,expected_error", [
+    ("UNKNOWN", "researcher_provisional_not_clinician_gold", "missing selected case"),
+    ("ENG-001", "unreviewed", "status or identity is invalid"),
+    ("ENG-001", "researcher_provisional_not_clinician_gold", "no source_private.review_reference"),
+])
+def test_reference_sidecar_rejects_missing_case_or_invalid_status(tmp_path, case_id, status, expected_error):
+    package, manifest_hash, reference_path = _fake_reference_package(tmp_path, status=status)
+    if expected_error.startswith("no source_private"):
+        reference = json.loads(reference_path.read_text(encoding="utf-8"))
+        reference["source_private"].pop("review_reference")
+        reference_path.write_text(json.dumps(reference, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+        manifest_path = package / "manifest.json"
+        manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+        manifest["files"]["reference.json"]["sha256"] = hashlib.sha256(reference_path.read_bytes()).hexdigest()
+        manifest_path.write_text(json.dumps(manifest, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+        manifest_hash = hashlib.sha256(manifest_path.read_bytes()).hexdigest()
+    schedule = [{"case_id": case_id, "repetition": 1, "group": group, "script_version": version,
+                 "session_id": f"{case_id}-{group}-{version}", "status": "completed",
+                 "messages": [{"role": "user", "text": "Visible.", "round_index": 1}]}
+                for group in ("A", "A+", "B") for version in ("centralized", "distributed")]
+    run_path = tmp_path / f"{case_id}-run.json"
+    run_path.write_text(json.dumps({"run_id": "reference-error", "versions": {"manifest_sha256": manifest_hash},
+                                   "schedule": schedule}), encoding="utf-8")
+    with pytest.raises(ValueError, match=expected_error):
+        export_reviews(run_path, tmp_path / f"{case_id}-review.jsonl", case_ids=[case_id], reference_dataset=package)
+    assert not (tmp_path / f"{case_id}-review.jsonl").exists()
 
 
 def test_lower_is_better_direction_and_report_artifacts(tmp_path):
