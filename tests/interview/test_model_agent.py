@@ -191,6 +191,123 @@ def test_b_summary_schema_pairs_visible_metadata_field_version_and_quote():
     assert "meta-v1" not in catalogue["fields"]
 
 
+def test_b_fact_schema_limits_sources_to_public_visible_catalogue():
+    ctx = context(bundle={"sources": [{"id": "guide-1", "version": "guide-v1",
+                                       "text": "Public guidance excerpt."}],
+                           "hidden_profile": {"secret": "never send"}})
+    adapter = FakeAdapter([fact_json()])
+    ModelInterviewAgent(Group.B, adapter=adapter, config=RunConfig(model="fake"),
+                        knowledge_bundle=ctx.knowledge_bundle).respond(ctx)
+    schema = adapter.calls[0]["schema"]
+    Draft202012Validator.check_schema(schema)
+    ref_schema = schema["properties"]["fact_updates"]["items"]["properties"]["source_refs"]["items"]
+    valid = {"kind": "initial_metadata", "source_id": "anonymous_id", "quote": "anon-1", "version": "meta-v1"}
+    Draft202012Validator(ref_schema).validate(valid)
+    for invalid in (
+        {**valid, "source_id": "hidden_profile"},
+        {**valid, "source_id": "version"},
+        {"kind": "reference", "source_id": "guide-1", "quote": "Public guidance excerpt.", "version": "wrong-v"},
+        {"kind": "dialogue", "source_id": "invented-turn", "quote": "text", "version": None},
+    ):
+        with pytest.raises(ValidationError):
+            Draft202012Validator(ref_schema).validate(invalid)
+    assert "hidden_profile" not in json.dumps(ref_schema)
+
+
+def test_b_local_metadata_source_allowlist_rejects_version_key():
+    agent = ModelInterviewAgent(Group.B, adapter=FakeAdapter([]), config=RunConfig(model="fake"))
+    with pytest.raises(ValueError, match="initial_metadata source field is not visible"):
+        agent._source_ref({"kind": "initial_metadata", "source_id": "version",
+                           "quote": "meta-v1", "version": "meta-v1"}, context())
+    for source_id, quote in (("anonymous_id", "anon-1"),
+                             ("self_gender", context().initial_metadata["self_gender"])):
+        assert agent._source_ref({"kind": "initial_metadata", "source_id": source_id,
+                                  "quote": quote, "version": "meta-v1"}, context()).source_id == source_id
+
+
+def test_b_summary_provider_schema_requires_refs_except_end_reason():
+    ctx = context()
+    schema = ModelInterviewAgent._summary_schema(ctx)
+    Draft202012Validator.check_schema(schema)
+    item_schema = schema["properties"]["summary_claims"]["items"]
+    empty_citation = {"claim_id": "c", "section": "basic_data", "text": "summary", "source_refs": []}
+    with pytest.raises(ValidationError):
+        Draft202012Validator(item_schema).validate(empty_citation)
+    end_reason = {**empty_citation, "section": "end_reason"}
+    Draft202012Validator(item_schema).validate(end_reason)
+
+
+def test_non_b_summary_schema_does_not_add_b_citation_minimum():
+    schema = ModelInterviewAgent._summary_schema()
+    item_schema = schema["properties"]["summary_claims"]["items"]
+    Draft202012Validator(item_schema).validate({"claim_id": "c", "section": "basic_data",
+                                                "text": "summary", "source_refs": []})
+
+
+def test_public_output_schema_has_shared_conservative_bounds_and_keeps_quotes_exact():
+    schema = ModelInterviewAgent._output_schema()
+    Draft202012Validator.check_schema(schema)
+    validator = Draft202012Validator(schema)
+    value = json.loads(output_json(patient_message="x" * 600,
+                        question_units=[{"text": "q" * 240, "target": "t" * 256,
+                                         "event_ref": {"turn_id": "t" * 128, "quote": "source"}}]))
+    value["education_claims"] = [{"claim_id": "c" * 128, "text": "e" * 240,
+                                  "source_refs": [{"kind": "dialogue", "source_id": "d" * 128,
+                                                  "quote": "q" * 10000, "version": None}],
+                                  "conditions": ["c" * 256], "rule_id": None,
+                                  "rule_version": None, "event_ref": None}]
+    value["handoff_items"] = [{"item_id": "h" * 128, "text": "h" * 240,
+                               "reason": "r" * 256, "source_refs": []}]
+    validator.validate(value)
+    assert schema["properties"]["patient_message"]["maxLength"] == 600
+    for field in ("question_units", "education_claims", "handoff_items"):
+        assert schema["properties"][field]["maxItems"] == 12
+    invalid = json.loads(json.dumps(value))
+    invalid["patient_message"] += "x"
+    with pytest.raises(ValidationError):
+        validator.validate(invalid)
+    invalid = json.loads(json.dumps(value))
+    invalid["question_units"] *= 13
+    with pytest.raises(ValidationError):
+        validator.validate(invalid)
+    invalid = json.loads(json.dumps(value))
+    invalid["education_claims"][0]["text"] += "x"
+    with pytest.raises(ValidationError):
+        validator.validate(invalid)
+    invalid = json.loads(json.dumps(value))
+    invalid["education_claims"][0]["conditions"][0] += "x"
+    with pytest.raises(ValidationError):
+        validator.validate(invalid)
+    invalid_mutations = (
+        lambda item: item["question_units"][0].update(target="t" * 257),
+        lambda item: item["question_units"][0]["event_ref"].update(turn_id="t" * 129),
+        lambda item: item["education_claims"][0].update(claim_id="c" * 129),
+        lambda item: item["education_claims"][0]["source_refs"][0].update(source_id="d" * 129),
+        lambda item: item["education_claims"][0].update(rule_id="r" * 129),
+        lambda item: item["handoff_items"][0].update(item_id="h" * 129),
+        lambda item: item["handoff_items"][0].update(reason="r" * 257),
+    )
+    for mutate in invalid_mutations:
+        invalid = json.loads(json.dumps(value))
+        mutate(invalid)
+        with pytest.raises(ValidationError):
+            validator.validate(invalid)
+    summary = ModelInterviewAgent._summary_schema()["properties"]["summary_claims"]
+    assert "maxItems" not in summary
+    assert "maxLength" not in summary["items"]["properties"]["source_refs"]["items"]["properties"]["quote"]
+
+
+def test_all_groups_use_bounded_public_output_schema_for_response_phase():
+    for group, outputs in ((Group.A, [output_json()]), (Group.A_PLUS, [output_json()]),
+                           (Group.B, [json.dumps({"fact_updates": []}), output_json(), output_json()])):
+        adapter = FakeAdapter(outputs)
+        ModelInterviewAgent(group, adapter=adapter, config=RunConfig(model="fake")).respond(context())
+        public_calls = [call for call in adapter.calls if call["schema_name"] in {
+            "interview_respond", "interview_generate", "interview_control"}]
+        assert public_calls
+        assert all(call["schema"] == ModelInterviewAgent._output_schema() for call in public_calls)
+
+
 def test_b_summary_strict_validator_rejects_hidden_metadata_even_if_schema_is_bypassed():
     sections = ["basic_data", "main_needs", "known_facts", "education", "information_status", "handoff", "end_reason"]
     raw = json.dumps({"summary_claims": [{

@@ -51,3 +51,7 @@ The separate zero-model-call DRY TEST packet is not part of this live pilot and 
 - Prompt SHA-256: A `12ef1f645ed707ad9223a28df39e9144c76da9b4a25cbf96ba8ea8bb6a191237`; A+ `647efb042a77b1af28f5c18372aadc2e92e76f3a64077a6d2af562fd4f6a4310`; B `f1ae31f82291a964e7d80e0ab1b03ca498374bc7a3c71b36b82866ab97bbd35e`
 
 Generation settings were `gpt-6-luna`, `reasoning_effort=none`, `max_output_tokens=4096`, default service tier, 12 rounds, 40 calls per session, and one attempt. Complete raw runtime artifacts remain in the gitignored `runtime-data/interview-plan/` tree for local reproduction; this report contains only engineering aggregates, allowlisted diagnostic categories, and hashes.
+
+## Follow-up output size guard
+
+After this run, the shared public response schema gained conservative field and array bounds to reduce the chance that unusually large structured outputs consume the 4,096-token response budget. These bounds apply equally to A, A+, and B public responses; final summaries and B extraction remain unchanged. They reduce output-size risk but do not guarantee completion within the token budget, and this follow-up does not establish that output length caused the pilot failures.

@@ -110,7 +110,7 @@ class ModelInterviewAgent:
 
         extractor_input = self._visible_input(context)
         extracted, extract_raw, reason, budget = self._request(
-            "extract", self._fact_schema(), self._b_extract_instructions(context), extractor_input,
+            "extract", self._fact_schema(context, self.knowledge_bundle), self._b_extract_instructions(context), extractor_input,
             parser=lambda value: self._extract_state(value, context),
         )
         if reason:
@@ -408,7 +408,9 @@ class ModelInterviewAgent:
                 raise ValueError("dialogue source quote must be an exact substring of its cited turn")
         elif ref.kind == "initial_metadata":
             visible_metadata = self._clean(context.initial_metadata)
-            if not isinstance(visible_metadata, Mapping) or ref.source_id not in visible_metadata:
+            if (not isinstance(visible_metadata, Mapping)
+                    or ref.source_id not in {"anonymous_id", "self_gender"}
+                    or ref.source_id not in visible_metadata):
                 raise ValueError("initial_metadata source field is not visible")
             actual = self._text(visible_metadata[ref.source_id])
             if ref.quote not in actual:
@@ -725,14 +727,17 @@ class ModelInterviewAgent:
         }, "required": ["kind", "source_id", "quote", "version"], "additionalProperties": False}
 
     @classmethod
-    def _fact_schema(cls) -> dict[str, Any]:
+    def _fact_schema(cls, context: VisibleContext | None = None,
+                     knowledge_bundle: Mapping[str, Any] | None = None) -> dict[str, Any]:
+        source_schema = (cls._source_schema() if context is None else
+                         cls._summary_source_schema(context, knowledge_bundle))
         fact = {"type": "object", "properties": {
             "field_key": {"type": "string"},
             "event_ref": cls._nullable_event_ref_schema(),
             "status": {"type": "string", "enum": [s.value for s in FactStatus]},
             "value": {"anyOf": [{"type": "string"}, {"type": "number"},
                                  {"type": "boolean"}, {"type": "null"}]},
-            "source_refs": {"type": "array", "items": cls._source_schema()},
+            "source_refs": {"type": "array", "items": source_schema},
             "correction": {"type": "boolean"}, "time_text": {"type": ["string", "null"]},
             "time_precision": {"type": ["string", "null"]}, "reason": {"type": ["string", "null"]},
         }, "required": ["field_key", "event_ref", "status", "value", "source_refs", "correction", "time_text", "time_precision", "reason"], "additionalProperties": False}
@@ -742,37 +747,52 @@ class ModelInterviewAgent:
     @classmethod
     def _output_schema(cls) -> dict[str, Any]:
         question = {"type": "object", "properties": {
-            "text": {"type": "string"}, "target": {"type": "string"},
-            "event_ref": cls._nullable_event_ref_schema(),
+            "text": {"type": "string", "maxLength": 240}, "target": {"type": "string", "maxLength": 256},
+            "event_ref": cls._nullable_public_event_ref_schema(),
         }, "required": ["text", "target", "event_ref"], "additionalProperties": False}
         claim = {"type": "object", "properties": {
-            "claim_id": {"type": "string"}, "text": {"type": "string"},
-            "source_refs": {"type": "array", "items": cls._source_schema()},
-            "conditions": {"type": "array", "items": {"type": "string"}},
-            "rule_id": {"type": ["string", "null"]},
-            "rule_version": {"type": ["string", "null"]},
-            "event_ref": cls._nullable_event_ref_schema(),
+            "claim_id": {"type": "string", "maxLength": 128}, "text": {"type": "string", "maxLength": 240},
+            "source_refs": {"type": "array", "items": cls._public_source_schema()},
+            "conditions": {"type": "array", "items": {"type": "string", "maxLength": 256}},
+            "rule_id": {"type": ["string", "null"], "maxLength": 128},
+            "rule_version": {"type": ["string", "null"], "maxLength": 128},
+            "event_ref": cls._nullable_public_event_ref_schema(),
         }, "required": ["claim_id", "text", "source_refs", "conditions", "rule_id", "rule_version", "event_ref"], "additionalProperties": False}
         handoff = {"type": "object", "properties": {
-            "item_id": {"type": "string"}, "text": {"type": "string"}, "reason": {"type": "string"},
-            "source_refs": {"type": "array", "items": cls._source_schema()},
+            "item_id": {"type": "string", "maxLength": 128}, "text": {"type": "string", "maxLength": 240},
+            "reason": {"type": "string", "maxLength": 256},
+            "source_refs": {"type": "array", "items": cls._public_source_schema()},
         }, "required": ["item_id", "text", "reason", "source_refs"], "additionalProperties": False}
-        return {"type": "object", "properties": {
-            "patient_message": {"type": "string"}, "question_units": {"type": "array", "items": question},
-            "education_claims": {"type": "array", "items": claim}, "handoff_items": {"type": "array", "items": handoff},
+        return {"type": "object", "description": "Keep public text concise and limited to the current turn; preserve exact cited source wording.", "properties": {
+            "patient_message": {"type": "string", "maxLength": 600},
+            "question_units": {"type": "array", "maxItems": 12, "items": question},
+            "education_claims": {"type": "array", "maxItems": 12, "items": claim},
+            "handoff_items": {"type": "array", "maxItems": 12, "items": handoff},
             "end_request": {"type": "boolean"}, "end_reason": {"type": ["string", "null"]},
         }, "required": ["patient_message", "question_units", "education_claims", "handoff_items", "end_request", "end_reason"], "additionalProperties": False}
 
     @classmethod
     def _summary_schema(cls, context: VisibleContext | None = None,
                         knowledge_bundle: Mapping[str, Any] | None = None) -> dict[str, Any]:
-        claim = {"type": "object", "properties": {
-            "claim_id": {"type": "string"},
-            "section": {"type": "string", "enum": ["basic_data", "main_needs", "known_facts", "education", "information_status", "handoff", "end_reason"]},
-            "text": {"type": "string"}, "source_refs": {"type": "array", "items": (
-                cls._summary_source_schema(context, knowledge_bundle) if context is not None else cls._source_schema())},
-        }, "required": ["claim_id", "section", "text", "source_refs"], "additionalProperties": False}
-        return {"type": "object", "properties": {"summary_claims": {"type": "array", "items": claim}},
+        sections = ["basic_data", "main_needs", "known_facts", "education", "information_status", "handoff", "end_reason"]
+        source_schema = cls._summary_source_schema(context, knowledge_bundle) if context is not None else cls._source_schema()
+        if context is None:
+            claim = {"type": "object", "properties": {
+                "claim_id": {"type": "string"}, "section": {"type": "string", "enum": sections},
+                "text": {"type": "string"}, "source_refs": {"type": "array", "items": source_schema},
+            }, "required": ["claim_id", "section", "text", "source_refs"], "additionalProperties": False}
+            items = claim
+        else:
+            # B requires citations on every section except end_reason. Use
+            # section-specific strict branches so the exception is explicit.
+            items = {"anyOf": [
+                {"type": "object", "properties": {
+                    "claim_id": {"type": "string"}, "section": {"type": "string", "enum": [section]},
+                    "text": {"type": "string"}, "source_refs": {"type": "array", "items": source_schema,
+                        **({} if section == "end_reason" else {"minItems": 1})},
+                }, "required": ["claim_id", "section", "text", "source_refs"], "additionalProperties": False}
+                for section in sections]}
+        return {"type": "object", "properties": {"summary_claims": {"type": "array", "items": items}},
                 "required": ["summary_claims"], "additionalProperties": False}
 
     @classmethod
@@ -795,8 +815,11 @@ class ModelInterviewAgent:
         metadata = cls._clean(context.initial_metadata)
         if isinstance(metadata, Mapping):
             metadata_version = str(metadata.get("version", "initial.v1"))
-            branches.extend(source_branch("initial_metadata", str(key), metadata_version)
-                            for key in metadata)
+            # These are the only public initial metadata fields in the
+            # interview runner. The metadata version labels references; it is
+            # not itself a fact source.
+            branches.extend(source_branch("initial_metadata", key, metadata_version)
+                            for key in ("anonymous_id", "self_gender") if key in metadata)
 
         bundle = cls._clean(knowledge_bundle if knowledge_bundle is not None else context.knowledge_bundle)
         for source in cls._reference_items(bundle):
@@ -812,11 +835,27 @@ class ModelInterviewAgent:
         return {"anyOf": branches}
 
     @classmethod
+    def _public_source_schema(cls) -> dict[str, Any]:
+        """Bound public output identifiers while preserving exact source quotes."""
+        return {"type": "object", "properties": {
+            "kind": {"type": "string", "enum": ["dialogue", "initial_metadata", "reference"]},
+            "source_id": {"type": "string", "maxLength": 128}, "quote": {"type": "string"},
+            "version": {"type": ["string", "null"]},
+        }, "required": ["kind", "source_id", "quote", "version"], "additionalProperties": False}
+
+    @staticmethod
+    def _nullable_public_event_ref_schema() -> dict[str, Any]:
+        event_ref = {"type": "object", "properties": {
+            "turn_id": {"type": "string", "maxLength": 128}, "quote": {"type": "string"}},
+            "required": ["turn_id", "quote"], "additionalProperties": False}
+        return {"anyOf": [event_ref, {"type": "null"}]}
+
+    @classmethod
     def _metadata_source_catalogue(cls, context: VisibleContext) -> str:
         metadata = cls._clean(context.initial_metadata)
         if not isinstance(metadata, Mapping):
             metadata = {}
-        return json.dumps({"fields": list(metadata),
+        return json.dumps({"fields": [key for key in ("anonymous_id", "self_gender") if key in metadata],
                            "version": str(metadata.get("version", "initial.v1"))},
                           ensure_ascii=False, separators=(",", ":"))
 

@@ -222,23 +222,37 @@ def test_runner_rejects_nonfinite_or_invalid_costs_before_run_creation(tmp_path,
     assert not (tmp_path / "run.json").exists()
 
 
-def test_technical_failure_is_not_marked_as_success_even_when_finalize_recovers_summary(tmp_path):
+def test_technical_failure_skips_finalize_and_keeps_failure_usage_stats(tmp_path):
     class FailingLifecycle:
         calls_used, rounds_used, max_calls, max_rounds = 0, 0, 4, 1
+        finalize_calls = 0
 
         def step(self, context):
-            raise RuntimeError("model call failed")
+            self.calls_used += 1
+            self.rounds_used += 1
+            return AgentTurnOutput(end_reason="technical_failure", usage_records=(
+                UsageRecord("failed-step", "respond", 1, "fake", error="TimeoutError"),))
 
         def finalize(self, context, end_reason):
-            self.calls_used += 1
+            self.finalize_calls += 1
             return AgentTurnOutput(raw_output="A recoverable summary")
 
+        @staticmethod
+        def should_finalize(output):
+            return output.end_reason
+
+    lifecycle = FailingLifecycle()
     run = run_experiment(FIXTURE, tmp_path / "failure.json", config={**CONFIG, "total_calls_budget": 2},
-                         lifecycle_factory=lambda *args, **kwargs: FailingLifecycle(), dry_run=False)
+                         lifecycle_factory=lambda *args, **kwargs: lifecycle, dry_run=False)
     task = run["schedule"][0]
     assert task["end_reason"] == "technical_failure"
     assert task["status"] == "failed"
-    assert task["summary_status"] == "succeeded"
+    assert task["summary_status"] == "failed"
+    assert task.get("final_output") is None
+    assert task["calls_used"] == task["logical_calls"] == task["model_calls"] == 1
+    assert [item["call_id"] for item in task["usage_records"]] == ["failed-step"]
+    assert task["usage_records"][0]["error"] == "TimeoutError"
+    assert lifecycle.finalize_calls == 0
 
 
 @pytest.mark.parametrize("recovered", [True, False])

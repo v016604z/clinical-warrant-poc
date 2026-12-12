@@ -350,7 +350,11 @@ def _run_session(task: dict[str, Any], case: dict[str, Any], dataset: dict[str, 
         end_reason = "budget_exhausted"
     task["end_reason"] = end_reason
     context = VisibleContext(sid, initial_metadata, tuple(messages), policy, knowledge, anchor)
-    if end_reason != "budget_exhausted" and lifecycle.calls_used < lifecycle.max_calls:
+    if end_reason == "technical_failure":
+        # A failed model step has no candidate summary worth another call.
+        # Preserve its failure record and usage as-is.
+        task["summary_status"] = "failed"
+    elif end_reason != "budget_exhausted" and lifecycle.calls_used < lifecycle.max_calls:
         try:
             output = lifecycle.finalize(context, end_reason)
             task["final_output"] = to_dict(output)
