@@ -1,10 +1,12 @@
 import hashlib
 import json
+import sys
 import shutil
 from pathlib import Path
 
 import pytest
 
+from clinical_warrant.modules.interview_evaluation import runner as runner_module
 from clinical_warrant.modules.interview_evaluation.runner import run_experiment
 from clinical_warrant.shared.domain.interview_contracts import AgentTurnOutput, Group, QuestionUnit, UsageRecord
 
@@ -240,4 +242,93 @@ def test_summary_status_uses_final_attempt_without_discarding_failed_history(tmp
                          lifecycle_factory=lambda *args, **kwargs: RetriedSummary(), dry_run=False)
     assert run["schedule"][0]["summary_status"] == ("succeeded" if recovered else "failed")
     assert run["schedule"][0]["usage_records"][0]["error"] == "TimeoutError"
+
+
+def _windows_reader_without_delete_sharing(path):
+    import ctypes
+
+    kernel32 = ctypes.WinDLL("kernel32", use_last_error=True)
+    create_file = kernel32.CreateFileW
+    create_file.argtypes = [ctypes.c_wchar_p, ctypes.c_uint32, ctypes.c_uint32, ctypes.c_void_p,
+                            ctypes.c_uint32, ctypes.c_uint32, ctypes.c_void_p]
+    create_file.restype = ctypes.c_void_p
+    close_handle = kernel32.CloseHandle
+    close_handle.argtypes = [ctypes.c_void_p]
+    handle = create_file(str(path), 0x80000000, 0x1 | 0x2, None, 3, 0, None)
+    if handle == ctypes.c_void_p(-1).value:
+        raise OSError(ctypes.get_last_error(), "CreateFileW failed")
+    return handle, close_handle
+
+
+@pytest.mark.skipif(sys.platform != "win32", reason="requires native Windows file sharing semantics")
+def test_checkpoint_replace_retries_until_windows_reader_closes(tmp_path, monkeypatch):
+    target = tmp_path / "checkpoint.json"
+    old_run = {"status": "running", "calls_reserved": 1}
+    new_run = {"status": "running", "calls_reserved": 1, "usage_records": 1}
+    runner_module._write(target, old_run)
+    handle, close_handle = _windows_reader_without_delete_sharing(target)
+    delays = []
+    reader_open = True
+
+    def close_on_retry(delay):
+        nonlocal reader_open
+        delays.append(delay)
+        if reader_open:
+            close_handle(handle)
+            reader_open = False
+
+    monkeypatch.setattr(runner_module.time, "sleep", close_on_retry)
+    try:
+        runner_module._write(target, new_run)
+    finally:
+        if reader_open:
+            close_handle(handle)
+
+    assert delays == [0.02]
+    assert json.loads(target.read_text(encoding="utf-8")) == new_run
+    assert not target.with_name(target.name + ".tmp").exists()
+
+
+@pytest.mark.skipif(sys.platform != "win32", reason="requires native Windows file sharing semantics")
+def test_checkpoint_replace_stops_after_five_retries_and_preserves_old_file(tmp_path, monkeypatch):
+    target = tmp_path / "checkpoint.json"
+    old_run = {"status": "running", "calls_reserved": 1}
+    runner_module._write(target, old_run)
+    handle, close_handle = _windows_reader_without_delete_sharing(target)
+    delays = []
+    monkeypatch.setattr(runner_module.time, "sleep", delays.append)
+
+    try:
+        with pytest.raises(PermissionError):
+            runner_module._write(target, {"status": "completed"})
+    finally:
+        close_handle(handle)
+
+    assert delays == [0.02, 0.04, 0.08, 0.16, 0.32]
+    assert json.loads(target.read_text(encoding="utf-8")) == old_run
+    assert not target.with_name(target.name + ".tmp").exists()
+
+
+def test_checkpoint_replace_does_not_retry_unrelated_windows_error(tmp_path, monkeypatch):
+    target = tmp_path / "checkpoint.json"
+    old_run = {"status": "running", "calls_reserved": 1}
+    runner_module._write(target, old_run)
+    replace_calls, delays = [], []
+
+    class OtherWindowsError(OSError):
+        winerror = 87
+
+    def fail_replace(_source, _target):
+        replace_calls.append(True)
+        raise OtherWindowsError("unrelated filesystem failure")
+
+    monkeypatch.setattr(runner_module.sys, "platform", "win32")
+    monkeypatch.setattr(runner_module.os, "replace", fail_replace)
+    monkeypatch.setattr(runner_module.time, "sleep", delays.append)
+    with pytest.raises(OtherWindowsError):
+        runner_module._write(target, {"status": "completed"})
+
+    assert len(replace_calls) == 1 and delays == []
+    assert json.loads(target.read_text(encoding="utf-8")) == old_run
+    assert not target.with_name(target.name + ".tmp").exists()
 

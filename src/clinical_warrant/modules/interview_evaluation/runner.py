@@ -4,6 +4,8 @@ from __future__ import annotations
 import json
 import math
 import os
+import sys
+import time
 from time import perf_counter
 import uuid
 from pathlib import Path
@@ -397,9 +399,29 @@ def _append_usage(task: dict[str, Any], records: tuple[UsageRecord, ...]) -> Non
 
 def _write(path: Path, run: dict[str, Any]) -> None:
     temporary = path.with_name(path.name + ".tmp")
-    with temporary.open("w", encoding="utf-8") as temp:
-        json.dump(run, temp, ensure_ascii=False, indent=2, default=str)
-        temp.write("\n")
-        temp.flush()
-        os.fsync(temp.fileno())
-    os.replace(temporary, path)
+    try:
+        with temporary.open("w", encoding="utf-8") as temp:
+            json.dump(run, temp, ensure_ascii=False, indent=2, default=str)
+            temp.write("\n")
+            temp.flush()
+            os.fsync(temp.fileno())
+        _replace_checkpoint(temporary, path)
+    finally:
+        try:
+            temporary.unlink()
+        except OSError:
+            # Do not mask a write/replace failure with a best-effort cleanup failure.
+            pass
+
+
+def _replace_checkpoint(temporary: Path, target: Path) -> None:
+    delays = (0.02, 0.04, 0.08, 0.16, 0.32)
+    for attempt in range(len(delays) + 1):
+        try:
+            os.replace(temporary, target)
+            return
+        except OSError as error:
+            if (sys.platform != "win32" or getattr(error, "winerror", None) not in {5, 32, 33}
+                    or attempt == len(delays)):
+                raise
+            time.sleep(delays[attempt])
