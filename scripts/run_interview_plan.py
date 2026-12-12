@@ -70,6 +70,10 @@ FORMAL_CELLS = {(case, group, version) for case in FORMAL_CASES
 PRIOR_PLAN_SHA256 = "58d1bcf4aba4d71edd7bd3f8e4794a118ca662c12555c60421e99b883fa209f0"
 PRIOR_SOURCE_FINGERPRINT_SHA256 = "ffc7fc7958943665582b83dbe6e573d8a8649fa4c620ca12802a0cd15835be98"
 PRIOR_LEDGER_SHA256 = "3b6d52f829ff13fd89f16c824e04ef6aeb63850b6b5be3626f183abecc28d6a6"
+CHAIN_PLAN_SHA256 = "6b1950c9a3f4b951b6531dce70096e2167c306e574474ac23126e5b81b95c049"
+CHAIN_SOURCE_FINGERPRINT_SHA256 = "c144f4b9c5d29693e1b8cc5818dfddf97ece220a009adf9a562a74bbadafd432"
+CHAIN_LEDGER_SHA256 = "5dcf2eb09393e603bc4d4177298763f51a05c4b99d5a281ec90b50e2373fcab1"
+CHAIN_LEDGER_CARRYFORWARD_SHA256 = "349bbda87b35a7161363064fcb212d66fc3262c1d840176691c5711aab6d2128"
 CARRYFORWARD_ATTEMPTS = (
     {
         "attempt_id": "1797068301-1f7f664705", "stage": "pilot", "status": "failed",
@@ -246,7 +250,7 @@ def _runtime_dir(plan_sha: str, *, live: bool) -> Path:
     return RUNTIME_ROOT / plan_sha[:16] / ("live" if live else "dry")
 
 
-def _approved_carryforward() -> dict[str, Any]:
+def _approved_carryforward_58d() -> dict[str, Any]:
     return {
         "prior_plan_path": "evaluation/interview/plans/history/gpt-6-luna-v2-plan-58d1bcf4.json",
         "prior_plan_sha256": PRIOR_PLAN_SHA256,
@@ -257,6 +261,68 @@ def _approved_carryforward() -> dict[str, Any]:
         "execution_mode": "live",
         "attempts": [dict(item) for item in CARRYFORWARD_ATTEMPTS],
         "totals": {"calls_reserved": 34, "budget_charge": 0.03957200000000001},
+    }
+
+
+def _approved_carryforward() -> dict[str, Any]:
+    attempts = (
+        {
+            "attempt_id": "1797068301-1f7f664705", "stage": "pilot", "status": "failed",
+            "execution_mode": "live", "prior_entry_carryforward_imported": True,
+            "artifact_path": "runs/run-pilot-carryforward-1797068301-1f7f664705.json",
+            "artifact_sha256": "39c8cac3b20eada635cd43eaa08390a957883123b042703b391301d22eb27231",
+            "origin_plan_sha256": PRIOR_PLAN_SHA256,
+            "origin_source_fingerprint_sha256": PRIOR_SOURCE_FINGERPRINT_SHA256,
+            "calls_reserved": 0, "budget_charge": 0.0, "known_cost_subtotal": 0.0,
+            "cost_complete": True, "run_status": "failed",
+            "config_sha256": "5608980a42a3e9282e0e12093bb4f50f4ca5baee4aa05dd7c3c5c383cbaabd80",
+            "plan_config_sha256": "5608980a42a3e9282e0e12093bb4f50f4ca5baee4aa05dd7c3c5c383cbaabd80",
+            "dataset_manifest_sha256": "f92399a8aa8917ebf1fd9dba1d2a42c1b40cb8af2f4712f206c73680596b1bfa",
+            "knowledge_bundle_path": "knowledge_bundle.json",
+            "bundle_sha256": "97b728ce1f93e83d6fc9aa008f1adafa334a34b959430fa1d949add5250c38ba",
+        },
+        {
+            "attempt_id": "1797068627-831a60d5f5", "stage": "pilot", "status": "failed",
+            "execution_mode": "live", "prior_entry_carryforward_imported": True,
+            "artifact_path": "runs/run-pilot-carryforward-1797068627-831a60d5f5.json",
+            "artifact_sha256": "03e2120f0ee20f7d6d4570d8aca03b82367a86f53afe086bf062e0810ab793b0",
+            "origin_plan_sha256": PRIOR_PLAN_SHA256,
+            "origin_source_fingerprint_sha256": PRIOR_SOURCE_FINGERPRINT_SHA256,
+            "calls_reserved": 34, "budget_charge": 0.03957200000000001,
+            "known_cost_subtotal": 0.039571999999999996, "cost_complete": True, "run_status": "failed",
+            "config_sha256": "5608980a42a3e9282e0e12093bb4f50f4ca5baee4aa05dd7c3c5c383cbaabd80",
+            "plan_config_sha256": "5608980a42a3e9282e0e12093bb4f50f4ca5baee4aa05dd7c3c5c383cbaabd80",
+            "dataset_manifest_sha256": "f92399a8aa8917ebf1fd9dba1d2a42c1b40cb8af2f4712f206c73680596b1bfa",
+            "knowledge_bundle_path": "knowledge_bundle.json",
+            "bundle_sha256": "97b728ce1f93e83d6fc9aa008f1adafa334a34b959430fa1d949add5250c38ba",
+        },
+        {
+            "attempt_id": "1797070114-c2d2c21d6c", "stage": "pilot", "status": "failed",
+            "execution_mode": "live", "prior_entry_carryforward_imported": None,
+            "artifact_path": "runs/run-pilot-1797070114-c2d2c21d6c.json",
+            "artifact_sha256": "3d63d897377bb412419905f55addacdbd840c5cc7da57770b89fe94bfc3145ed",
+            "origin_plan_sha256": CHAIN_PLAN_SHA256,
+            "origin_source_fingerprint_sha256": CHAIN_SOURCE_FINGERPRINT_SHA256,
+            "calls_reserved": 39, "budget_charge": 0.04011830000000001,
+            "known_cost_subtotal": 0.040118299999999996, "cost_complete": True, "run_status": "failed",
+            "config_sha256": "91ba78ececfce5f26e062fc3141243b98ac38db6f337eecdfb43b110e9f0a371",
+            "plan_config_sha256": "5608980a42a3e9282e0e12093bb4f50f4ca5baee4aa05dd7c3c5c383cbaabd80",
+            "dataset_manifest_sha256": "f92399a8aa8917ebf1fd9dba1d2a42c1b40cb8af2f4712f206c73680596b1bfa",
+            "knowledge_bundle_path": "knowledge_bundle.json",
+            "bundle_sha256": "97b728ce1f93e83d6fc9aa008f1adafa334a34b959430fa1d949add5250c38ba",
+        },
+    )
+    return {
+        "prior_plan_path": "evaluation/interview/plans/history/gpt-6-luna-v2-plan-6b1950c9.json",
+        "prior_plan_sha256": CHAIN_PLAN_SHA256,
+        "prior_source_fingerprint_sha256": CHAIN_SOURCE_FINGERPRINT_SHA256,
+        "prior_runtime_directory": "runtime-data/interview-plan/6b1950c9a3f4b951/live",
+        "prior_ledger_path": "runtime-data/interview-plan/6b1950c9a3f4b951/live/ledger.json",
+        "prior_ledger_sha256": CHAIN_LEDGER_SHA256,
+        "prior_ledger_carryforward_manifest_sha256": CHAIN_LEDGER_CARRYFORWARD_SHA256,
+        "execution_mode": "live",
+        "attempts": [dict(item) for item in attempts],
+        "totals": {"calls_reserved": 73, "budget_charge": 0.07969030000000002},
     }
 
 
@@ -271,7 +337,8 @@ def _verify_prior_plan_snapshot(carryforward: dict[str, Any], plan: dict[str, An
             or prior_plan.get("knowledge_bundle_path") != plan["knowledge_bundle_path"]
             or prior_plan.get("knowledge_bundle_sha256") != plan["knowledge_bundle_sha256"]
             or prior_plan.get("config_by_stage") != plan["config_by_stage"]
-            or prior_plan.get("config_sha256_by_stage") != plan["config_sha256_by_stage"]):
+            or prior_plan.get("config_sha256_by_stage") != plan["config_sha256_by_stage"]
+            or prior_plan.get("approved_carryforward") != _approved_carryforward_58d()):
         raise PlanError("approved carry-forward changes dataset, bundle, or generation settings")
 
 
@@ -290,46 +357,91 @@ def _seed_carryforward_ledger(directory: Path, plan: dict[str, Any], plan_sha: s
     if (prior_ledger.get("protocol_version") != "interview-ledger-v1"
             or prior_ledger.get("plan_sha256") != carryforward["prior_plan_sha256"]
             or prior_ledger.get("execution_mode") != "live"
+            or prior_ledger.get("carryforward_manifest_sha256")
+            != carryforward["prior_ledger_carryforward_manifest_sha256"]
             or not isinstance(prior_ledger.get("attempts"), list)
             or len(prior_ledger["attempts"]) != len(carryforward["attempts"])):
         raise PlanError("approved carry-forward ledger identity is invalid")
+    expected_ids = [item["attempt_id"] for item in carryforward["attempts"]]
+    if len(set(expected_ids)) != len(expected_ids):
+        raise PlanError("approved carry-forward contains duplicate attempt IDs")
+    inherited = {item["attempt_id"]: item for item in _approved_carryforward_58d()["attempts"]}
     prior_runtime = ROOT / carryforward["prior_runtime_directory"]
     runs_dir = directory / "runs"
     imported: list[dict[str, Any]] = []
     copy_jobs: list[tuple[Path, Path, str]] = []
     for prior_entry, expected in zip(prior_ledger["attempts"], carryforward["attempts"], strict=True):
-        for key in ("attempt_id", "stage", "status", "calls_reserved", "budget_charge", "cost_complete",
-                    "plan_config_sha256", "dataset_manifest_sha256", "config_sha256", "artifact_sha256"):
-            if prior_entry.get(key) != expected.get(key):
-                raise PlanError("approved carry-forward attempt differs from its pinned descriptor")
-        if (prior_entry.get("status") != "failed" or prior_entry.get("execution_mode") != "live"
-                or prior_entry.get("bundle_sha256") != expected["bundle_sha256"]
-                or prior_entry.get("knowledge_bundle_path") != plan["knowledge_bundle_path"]
-                or prior_entry.get("known_cost_subtotal") != expected["known_cost_subtotal"]):
+        entry_fields = {
+            "attempt_id": expected["attempt_id"], "stage": expected["stage"],
+            "status": expected["status"], "execution_mode": expected["execution_mode"],
+            "carryforward_imported": expected["prior_entry_carryforward_imported"],
+            "origin_plan_sha256": expected["origin_plan_sha256"],
+            "origin_source_fingerprint_sha256": expected["origin_source_fingerprint_sha256"],
+            "run_path": expected["artifact_path"], "calls_reserved": expected["calls_reserved"],
+            "budget_charge": expected["budget_charge"],
+            "known_cost_subtotal": expected["known_cost_subtotal"],
+            "cost_complete": expected["cost_complete"], "run_status": expected["run_status"],
+            "config_sha256": expected["config_sha256"],
+            "plan_config_sha256": expected["plan_config_sha256"],
+            "dataset_manifest_sha256": expected["dataset_manifest_sha256"],
+            "knowledge_bundle_path": expected["knowledge_bundle_path"],
+            "bundle_sha256": expected["bundle_sha256"], "artifact_sha256": expected["artifact_sha256"],
+        }
+        if any(prior_entry.get(key) != value for key, value in entry_fields.items()):
+            raise PlanError("approved carry-forward attempt differs from its pinned descriptor")
+        is_inherited = expected["prior_entry_carryforward_imported"] is True
+        if is_inherited:
+            old = inherited.get(expected["attempt_id"])
+            if (old is None or expected["origin_plan_sha256"] != PRIOR_PLAN_SHA256
+                    or expected["origin_source_fingerprint_sha256"] != PRIOR_SOURCE_FINGERPRINT_SHA256
+                    or any(expected.get(key) != old.get(key) for key in (
+                        "attempt_id", "stage", "status", "artifact_sha256", "calls_reserved",
+                        "budget_charge", "known_cost_subtotal", "cost_complete", "config_sha256",
+                        "plan_config_sha256", "dataset_manifest_sha256", "bundle_sha256"))):
+                raise PlanError("inherited attempt is not present in the approved predecessor history")
+        elif (expected["prior_entry_carryforward_imported"] is not None
+              or expected["origin_plan_sha256"] != carryforward["prior_plan_sha256"]
+              or expected["origin_source_fingerprint_sha256"] != carryforward["prior_source_fingerprint_sha256"]):
+            raise PlanError("current-source attempt has an invalid origin marker")
+        if (expected["status"] != "failed" or expected["execution_mode"] != "live"
+                or expected["knowledge_bundle_path"] != plan["knowledge_bundle_path"]
+                or expected["dataset_manifest_sha256"] != plan["dataset_manifest_sha256"]
+                or expected["bundle_sha256"] != plan["knowledge_bundle_sha256"]):
             raise PlanError("approved carry-forward attempt accounting or package identity is invalid")
         source_path = _safe_run_path(prior_runtime, prior_entry.get("run_path"))
         if (prior_entry.get("run_path") != expected["artifact_path"] or not source_path.is_file()
                 or _sha256_file(source_path) != expected["artifact_sha256"]):
             raise PlanError("approved carry-forward artifact is missing or changed")
         run = _read_json(source_path)
-        if (run.get("plan_sha256") != carryforward["prior_plan_sha256"]
-                or run.get("source_fingerprint_sha256") != carryforward["prior_source_fingerprint_sha256"]
+        if (run.get("plan_sha256") != expected["origin_plan_sha256"]
+                or run.get("source_fingerprint_sha256") != expected["origin_source_fingerprint_sha256"]
                 or _run_accounting(run).get("calls_reserved") != expected["calls_reserved"]
                 or _run_accounting(run).get("budget_charge") != expected["budget_charge"]
+                or _run_accounting(run).get("known_cost_subtotal") != expected["known_cost_subtotal"]
                 or _run_accounting(run).get("cost_complete") != expected["cost_complete"]
+                or run.get("status") != expected["run_status"]
                 or run.get("versions", {}).get("manifest_sha256") != expected["dataset_manifest_sha256"]
                 or run.get("versions", {}).get("files", {}).get(plan["knowledge_bundle_path"])
                 != expected["bundle_sha256"]):
             raise PlanError("approved carry-forward artifact identity or accounting is invalid")
+        if is_inherited:
+            old = inherited[expected["attempt_id"]]
+            old_runtime = ROOT / "runtime-data/interview-plan/58d1bcf4aba4d71e/live"
+            old_path = _safe_run_path(old_runtime, old["artifact_path"])
+            if not old_path.is_file() or _sha256_file(old_path) != old["artifact_sha256"]:
+                raise PlanError("inherited predecessor artifact is missing or changed")
+        if expected["calls_reserved"] == 0:
+            if (run.get("artifact_kind") != "launcher_failure_checkpoint_v1"
+                    or run.get("failure_phase") != "before_child_spawn"
+                    or run.get("api_calls_possible") is not False):
+                raise PlanError("zero-call attempt lacks its pre-child audit evidence")
         target_name = f"run-pilot-carryforward-{expected['attempt_id']}.json"
         target_path = runs_dir / target_name
         if target_path.exists():
             raise PlanError("carry-forward output exists without its ledger; refusing to reset accounting")
         entry = dict(prior_entry)
         entry["run_path"] = f"runs/{target_name}"
-        entry["origin_plan_sha256"] = carryforward["prior_plan_sha256"]
-        entry["origin_source_fingerprint_sha256"] = carryforward["prior_source_fingerprint_sha256"]
-        entry["carryforward_imported"] = True
+        entry["carryforward_seeded"] = True
         imported.append(entry)
         copy_jobs.append((source_path, target_path, expected["artifact_sha256"]))
     totals = _totals({"attempts": imported})
@@ -410,9 +522,9 @@ def _recover_and_verify_attempts(ledger: dict[str, Any], directory: Path,
     known_paths: set[Path] = set()
     if (plan.get("approved_carryforward") is not None
             and ledger.get("execution_mode") == "live"):
-        expected_ids = [item["attempt_id"] for item in CARRYFORWARD_ATTEMPTS]
+        expected_ids = [item["attempt_id"] for item in plan["approved_carryforward"]["attempts"]]
         imported_ids = [entry.get("attempt_id") for entry in ledger["attempts"]
-                        if isinstance(entry, dict) and entry.get("carryforward_imported") is True]
+                        if isinstance(entry, dict) and entry.get("carryforward_seeded") is True]
         if (ledger.get("carryforward_manifest_sha256")
                 != _sha256_bytes(_canonical(plan["approved_carryforward"]))
                 or imported_ids != expected_ids):
@@ -431,23 +543,29 @@ def _recover_and_verify_attempts(ledger: dict[str, Any], directory: Path,
         run = _read_json(path)
         if not isinstance(run, dict):
             raise PlanError("run artifact is malformed")
-        imported = entry.get("carryforward_imported") is True
+        imported = entry.get("carryforward_seeded") is True
         origin_plan = entry.get("origin_plan_sha256", plan_sha)
         origin_source = entry.get("origin_source_fingerprint_sha256", plan["source_fingerprint_sha256"])
         if imported:
             approved = plan.get("approved_carryforward")
-            allowed = {item["attempt_id"]: item for item in CARRYFORWARD_ATTEMPTS}
+            allowed = {item["attempt_id"]: item for item in approved.get("attempts", [])} if approved else {}
             item = allowed.get(entry.get("attempt_id"))
-            if (approved is None or item is None or origin_plan != approved["prior_plan_sha256"]
-                    or origin_source != approved["prior_source_fingerprint_sha256"]
+            actual_prior_marker = entry.get("carryforward_imported")
+            expected_prior_marker = item["prior_entry_carryforward_imported"] if item else None
+            marker_matches = (actual_prior_marker is None if expected_prior_marker is None
+                              else type(actual_prior_marker) is bool
+                              and actual_prior_marker is expected_prior_marker)
+            if (approved is None or item is None or origin_plan != item["origin_plan_sha256"]
+                    or origin_source != item["origin_source_fingerprint_sha256"]
                     or entry.get("status") != "failed" or entry.get("execution_mode") != "live"
-                    or entry.get("artifact_sha256") != item["artifact_sha256"]):
+                    or entry.get("artifact_sha256") != item["artifact_sha256"]
+                    or not marker_matches):
                 raise PlanError("ledger carry-forward origin is not approved")
         elif origin_plan != plan_sha or origin_source != plan["source_fingerprint_sha256"]:
             raise PlanError("ledger attempt source identity differs from the current plan")
         if (run.get("plan_sha256") not in (origin_plan, None)
                 or run.get("source_fingerprint_sha256") not in (origin_source, None)
-                or (plan.get("approved_carryforward") is not None
+                or (imported
                     and (run.get("plan_sha256") != origin_plan
                          or run.get("source_fingerprint_sha256") != origin_source))):
             raise PlanError("run artifact source identity differs from its ledger origin")
@@ -551,7 +669,7 @@ def _check_formal_gate(ledger: dict[str, Any], directory: Path, plan: dict[str, 
     if not pilots:
         raise PlanError("formal stage is locked until the six-session DEV-005 pilot passes")
     latest = pilots[-1]
-    if (latest.get("carryforward_imported") is True
+    if (latest.get("carryforward_seeded") is True
             or latest.get("origin_plan_sha256", plan_sha) != plan_sha
             or latest.get("origin_source_fingerprint_sha256", plan["source_fingerprint_sha256"])
             != plan["source_fingerprint_sha256"]):

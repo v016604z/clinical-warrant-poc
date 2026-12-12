@@ -204,6 +204,11 @@ def _carryforward_fixture(tmp_path, monkeypatch):
     (test_runtime / "runs").mkdir(parents=True, exist_ok=True)
     for item in plan["approved_carryforward"]["attempts"]:
         shutil.copyfile(old_runtime / item["artifact_path"], test_runtime / item["artifact_path"])
+    old_runtime = root / protocol._approved_carryforward_58d()["prior_runtime_directory"]
+    test_old_runtime = tmp_path / protocol._approved_carryforward_58d()["prior_runtime_directory"]
+    (test_old_runtime / "runs").mkdir(parents=True, exist_ok=True)
+    for item in protocol._approved_carryforward_58d()["attempts"]:
+        shutil.copyfile(old_runtime / item["artifact_path"], test_old_runtime / item["artifact_path"])
     return plan, "b" * 64
 
 
@@ -212,24 +217,27 @@ def test_live_plan_seeds_exact_failed_history_and_remaining_aggregate_budget(tmp
     directory = tmp_path / "new-plan" / "live"
     ledger = protocol._load_ledger(directory, plan_sha, live=True, plan=plan)
     assert [entry["attempt_id"] for entry in ledger["attempts"]] == [
-        item["attempt_id"] for item in protocol.CARRYFORWARD_ATTEMPTS]
-    assert all(entry["status"] == "failed" and entry["carryforward_imported"] for entry in ledger["attempts"])
-    assert protocol._totals(ledger, "pilot")[0] == 34
-    assert protocol._totals(ledger)[1] == pytest.approx(0.039572)
+        item["attempt_id"] for item in plan["approved_carryforward"]["attempts"]]
+    assert all(entry["status"] == "failed" and entry["carryforward_seeded"] for entry in ledger["attempts"])
+    assert [entry.get("carryforward_imported") for entry in ledger["attempts"]] == [True, True, None]
+    assert protocol._totals(ledger, "pilot")[0] == 73
+    assert protocol._totals(ledger)[1] == pytest.approx(0.0796903)
     assert ledger["carryforward_manifest_sha256"] == protocol._sha256_bytes(
         protocol._canonical(plan["approved_carryforward"]))
 
     protocol._recover_and_verify_attempts(ledger, directory, plan, plan_sha)
     pilot = protocol._execution_config(plan, ledger, "pilot", live=True)
     formal = protocol._execution_config(plan, ledger, "formal", live=True)
-    assert pilot["total_calls_budget"] == 206
-    assert pilot["total_cost_budget"] == pytest.approx(0.960428)
+    assert pilot["total_calls_budget"] == 167
+    assert pilot["total_cost_budget"] == pytest.approx(0.9203097)
     assert formal["total_calls_budget"] == 1920
     assert formal["total_cost_budget"] == pytest.approx(4.0)
+    assert plan["total_logical_call_cap"] - protocol._totals(ledger)[0] == 2087
+    assert plan["estimated_cost_stop_threshold"] - protocol._totals(ledger)[1] == pytest.approx(4.9203097)
 
     reloaded = protocol._load_ledger(directory, plan_sha, live=True, plan=plan)
-    assert len(reloaded["attempts"]) == 2
-    assert protocol._totals(reloaded) == pytest.approx((34, 0.039572))
+    assert len(reloaded["attempts"]) == 3
+    assert protocol._totals(reloaded) == pytest.approx((73, 0.0796903))
     with pytest.raises(protocol.PlanError, match="current source plan"):
         protocol._check_formal_gate(reloaded, directory, plan, plan_sha)
 
@@ -242,15 +250,17 @@ def test_dry_namespace_does_not_import_live_carryforward(tmp_path):
     protocol._recover_and_verify_attempts(ledger, tmp_path / "dry", plan, "c" * 64)
 
 
-@pytest.mark.parametrize("damage", ["missing_first", "missing_second", "tampered_second", "tampered_ledger"])
+@pytest.mark.parametrize("damage", ["missing_first", "missing_second", "missing_third",
+                                    "tampered_second", "tampered_third", "tampered_ledger"])
 def test_carryforward_evidence_must_be_complete_and_unchanged(tmp_path, monkeypatch, damage):
     plan, plan_sha = _carryforward_fixture(tmp_path, monkeypatch)
     prior = plan["approved_carryforward"]
-    if damage in {"missing_first", "missing_second"}:
-        index = 0 if damage == "missing_first" else 1
+    if damage in {"missing_first", "missing_second", "missing_third"}:
+        index = {"missing_first": 0, "missing_second": 1, "missing_third": 2}[damage]
         (tmp_path / prior["prior_runtime_directory"] / prior["attempts"][index]["artifact_path"]).unlink()
-    elif damage == "tampered_second":
-        path = tmp_path / prior["prior_runtime_directory"] / prior["attempts"][1]["artifact_path"]
+    elif damage in {"tampered_second", "tampered_third"}:
+        index = 1 if damage == "tampered_second" else 2
+        path = tmp_path / prior["prior_runtime_directory"] / prior["attempts"][index]["artifact_path"]
         path.write_bytes(path.read_bytes() + b" ")
     else:
         ledger_path = tmp_path / prior["prior_ledger_path"]
@@ -299,7 +309,8 @@ def test_failed_carryforward_publish_cleans_only_new_outputs_and_can_retry(tmp_p
     monkeypatch.setattr(protocol.shutil, "copyfileobj", original_copy)
     monkeypatch.setattr(protocol, "_sha256_file", original_hash)
     ledger = protocol._load_ledger(directory, plan_sha, live=True, plan=plan)
-    assert len(ledger["attempts"]) == 2
+    assert len(ledger["attempts"]) == 3
+    assert protocol._totals(ledger) == pytest.approx((73, 0.0796903))
 
 
 def test_carryforward_source_identity_tampering_fails_recovery(tmp_path, monkeypatch):
@@ -309,6 +320,34 @@ def test_carryforward_source_identity_tampering_fails_recovery(tmp_path, monkeyp
     ledger["attempts"][0]["origin_source_fingerprint_sha256"] = "0" * 64
     with pytest.raises(protocol.PlanError, match="origin"):
         protocol._recover_and_verify_attempts(ledger, directory, plan, plan_sha)
+
+
+@pytest.mark.parametrize("replacement", [False, 1, None])
+def test_carryforward_predecessor_marker_requires_boolean_identity(tmp_path, monkeypatch, replacement):
+    plan, plan_sha = _carryforward_fixture(tmp_path, monkeypatch)
+    directory = tmp_path / "new-plan" / "live"
+    ledger = protocol._load_ledger(directory, plan_sha, live=True, plan=plan)
+    ledger["attempts"][0]["carryforward_imported"] = replacement
+    with pytest.raises(protocol.PlanError, match="origin"):
+        protocol._recover_and_verify_attempts(ledger, directory, plan, plan_sha)
+
+
+@pytest.mark.parametrize("tamper", ["origin", "duplicate_id", "inherited_marker"])
+def test_carryforward_rejects_unapproved_chain_overlap(tmp_path, monkeypatch, tamper):
+    plan, plan_sha = _carryforward_fixture(tmp_path, monkeypatch)
+    attempts = plan["approved_carryforward"]["attempts"]
+    if tamper == "origin":
+        attempts[0]["origin_plan_sha256"] = "0" * 64
+    elif tamper == "duplicate_id":
+        attempts[2]["attempt_id"] = attempts[1]["attempt_id"]
+    else:
+        attempts[0]["prior_entry_carryforward_imported"] = False
+    with pytest.raises(protocol.PlanError, match="manifest|predecessor|origin|attempt"):
+        protocol._load_ledger(tmp_path / "chain-tamper", plan_sha, live=True, plan=plan)
+    out = tmp_path / "chain-tamper"
+    assert not (out / "ledger.json").exists()
+    if (out / "runs").exists():
+        assert not list((out / "runs").glob("run-*.json"))
 
 
 def test_child_environment_pins_provider_and_omits_ambient_secrets(monkeypatch):
