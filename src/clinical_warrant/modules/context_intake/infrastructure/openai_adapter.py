@@ -55,6 +55,8 @@ class OpenAIResponsesAdapter:
         timeout: float | None = None,
         max_retries: int | None = None,
         max_output_tokens: int = 512,
+        reasoning_effort: str | None = None,
+        service_tier: str | None = None,
         client: Any | None = None,
         on_response: Callable[[OpenAIResponseMetadata], None] | None = None,
     ) -> None:
@@ -84,12 +86,21 @@ class OpenAIResponsesAdapter:
             or max_output_tokens < 1
         ):
             raise ValueError("max_output_tokens must be a positive integer")
+        if reasoning_effort is not None and (
+            not isinstance(reasoning_effort, str)
+            or reasoning_effort not in {"none", "low", "medium", "high", "xhigh", "max"}
+        ):
+            raise ValueError("reasoning_effort must be one of none, low, medium, high, xhigh, max")
+        if service_tier is not None and (not isinstance(service_tier, str) or service_tier != "default"):
+            raise ValueError("service_tier must be default when explicitly configured")
 
         configured_model = model or os.getenv("OPENAI_MODEL", "").strip() or DEFAULT_MODEL
         self.model = configured_model
         self.timeout = float(configured_timeout)
         self.max_retries = configured_retries
         self.max_output_tokens = max_output_tokens
+        self.reasoning_effort = reasoning_effort
+        self.service_tier = service_tier
         self._on_response = on_response
         self._api_error_type: type[BaseException] | tuple[type[BaseException], ...] = ()
 
@@ -127,6 +138,10 @@ class OpenAIResponsesAdapter:
                 }
             },
         }
+        if self.reasoning_effort is not None:
+            request["reasoning"] = {"effort": self.reasoning_effort}
+        if self.service_tier is not None:
+            request["service_tier"] = self.service_tier
         if instructions is not None:
             request["instructions"] = instructions
 

@@ -64,6 +64,38 @@ def test_adapter_wraps_api_error_without_exposing_request_data():
     assert metadata[0].response_model is None
 
 
+def test_adapter_sends_explicit_generation_settings_and_omits_legacy_defaults():
+    client = FakeClient()
+    configured = OpenAIResponsesAdapter(client=client, model="gpt-6-luna", max_output_tokens=4096,
+                                        reasoning_effort="none", service_tier="default")
+    configured.create_structured_response(input="x", schema_name="test", schema={"type": "object"})
+    assert client.responses.kwargs["max_output_tokens"] == 4096
+    assert client.responses.kwargs["reasoning"] == {"effort": "none"}
+    assert client.responses.kwargs["service_tier"] == "default"
+    assert set(client.responses.kwargs) == {
+        "model", "input", "store", "max_output_tokens", "text", "reasoning", "service_tier"
+    }
+
+    legacy_client = FakeClient()
+    legacy = OpenAIResponsesAdapter(client=legacy_client, model="gpt-6-luna")
+    legacy.create_structured_response(input="x", schema_name="test", schema={"type": "object"})
+    assert "reasoning" not in legacy_client.responses.kwargs
+    assert "service_tier" not in legacy_client.responses.kwargs
+
+
+@pytest.mark.parametrize("kwargs", [
+    {"reasoning_effort": "invalid"}, {"reasoning_effort": True}, {"reasoning_effort": []},
+    {"service_tier": "auto"}, {"service_tier": False}, {"service_tier": []},
+])
+def test_adapter_rejects_invalid_generation_settings_before_client_use(kwargs):
+    class MustNotBeUsed:
+        def __getattr__(self, _name):
+            raise AssertionError("client must not be used for invalid config")
+
+    with pytest.raises(ValueError):
+        OpenAIResponsesAdapter(client=MustNotBeUsed(), **kwargs)
+
+
 @pytest.mark.parametrize(("status", "code"), [(401, "invalid_api_key"), (429, "insufficient_quota")])
 def test_adapter_reports_only_allowlisted_provider_error_fields(status, code):
     class APIError(Exception):

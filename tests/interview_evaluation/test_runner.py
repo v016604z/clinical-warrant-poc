@@ -118,6 +118,26 @@ def test_runner_rejects_secrets_in_config_before_creating_run(tmp_path):
     assert not (tmp_path / "run.json").exists()
 
 
+def test_runner_persists_explicit_generation_settings_and_preserves_legacy_omission(tmp_path):
+    configured = {**CONFIG, "reasoning_effort": "none", "service_tier": "default"}
+    out = tmp_path / "configured.json"
+    run_experiment(FIXTURE, out, config=configured,
+                   lifecycle_factory=lambda *args, **kwargs: FakeLifecycle(
+                       args[0], kwargs["config"], kwargs["cost_guard"], kwargs["cost_recorder"], []))
+    saved = json.loads(out.read_text(encoding="utf-8"))
+    assert saved["config"]["reasoning_effort"] == "none"
+    assert saved["config"]["service_tier"] == "default"
+    assert "reasoning_effort" not in CONFIG and "service_tier" not in CONFIG
+
+
+@pytest.mark.parametrize("field,value", [("reasoning_effort", True), ("reasoning_effort", "unknown"),
+                                          ("service_tier", "auto"), ("service_tier", False)])
+def test_runner_rejects_invalid_generation_settings_before_creating_run(tmp_path, field, value):
+    with pytest.raises(ValueError, match=field):
+        run_experiment(FIXTURE, tmp_path / "bad.json", config={**CONFIG, field: value})
+    assert not (tmp_path / "bad.json").exists()
+
+
 @pytest.mark.parametrize("status", ["candidate", "awaiting_reviewed_sources", "reviewed", "unknown", "null"])
 def test_live_runner_rejects_declared_non_approved_bundle_before_creating_run(tmp_path, status):
     package = _bundle_package(tmp_path, status)

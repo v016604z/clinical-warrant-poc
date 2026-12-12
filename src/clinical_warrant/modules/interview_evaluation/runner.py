@@ -20,7 +20,7 @@ from .summary import summary_text
 
 LifecycleFactory = Callable[..., Any]
 GROUPS = (Group.A, Group.A_PLUS, Group.B)
-CONFIG_FIELDS = {"model", "max_rounds", "max_calls", "max_output_tokens", "time_anchor", "max_attempts", "repetitions",
+CONFIG_FIELDS = {"model", "max_rounds", "max_calls", "max_output_tokens", "time_anchor", "max_attempts", "reasoning_effort", "service_tier", "repetitions",
                  "total_cost_budget", "max_attempt_cost", "total_calls_budget", "input_cost_per_1k", "output_cost_per_1k", "mode"}
 
 
@@ -109,7 +109,7 @@ def run_experiment(dataset_path: str | Path, output_path: str | Path, *, config:
     if unknown:
         raise ValueError(f"unsupported run config fields: {', '.join(sorted(unknown))}")
     required = ("model", "max_rounds", "max_calls", "max_output_tokens", "time_anchor", "max_attempts")
-    run_config = RunConfig(**{key: config[key] for key in required})
+    run_config = RunConfig(**{key: config[key] for key in (*required, "reasoning_effort", "service_tier") if key in config})
     dataset = load_dataset(dataset_path)
     knowledge_bundle = dataset["knowledge_bundle"].get("public", dataset["knowledge_bundle"])
     if not dry_run:
