@@ -17,6 +17,12 @@ class OpenAIAdapterError(RuntimeError):
     """An OpenAI request failed or returned no text output."""
 
 
+class ProviderRefusalError(OpenAIAdapterError):
+    """A provider explicitly returned a refusal; its text is deliberately omitted."""
+
+    category = "provider_refusal"
+
+
 @dataclass(frozen=True)
 class OpenAIResponseMetadata:
     """Safe per-call metadata that excludes prompts, outputs, and credentials."""
@@ -184,6 +190,9 @@ class OpenAIResponsesAdapter:
             response_status=self._safe_response_status(getattr(response, "status", None)),
             incomplete_reason=self._safe_incomplete_reason(response),
         )
+        if self._has_provider_refusal(response):
+            self._report(replace(metadata, error_type=ProviderRefusalError.category))
+            raise ProviderRefusalError("OpenAI Responses API returned a provider refusal.")
         output_text = getattr(response, "output_text", None)
         if metadata.response_status == "incomplete":
             metadata = replace(metadata, error_type="IncompleteResponse")
@@ -233,6 +242,34 @@ class OpenAIResponsesAdapter:
         details = getattr(response, "incomplete_details", None)
         reason = getattr(details, "reason", None)
         return reason if isinstance(reason, str) and reason in _SAFE_INCOMPLETE_REASONS else None
+
+    @classmethod
+    def _has_provider_refusal(cls, response: Any) -> bool:
+        """Recognize explicit refusal markers without reading or retaining their text."""
+        output = cls._field(response, "output")
+        if isinstance(output, (list, tuple)):
+            for item in output:
+                content = cls._field(item, "content")
+                if not isinstance(content, (list, tuple)):
+                    continue
+                if any(cls._field(part, "type") == "refusal" for part in content):
+                    return True
+
+        # Compatibility with legacy Chat Completions response objects.
+        choices = cls._field(response, "choices")
+        if isinstance(choices, (list, tuple)):
+            for choice in choices:
+                message = cls._field(choice, "message")
+                refusal = cls._field(message, "refusal")
+                if isinstance(refusal, str) and refusal.strip():
+                    return True
+        return False
+
+    @staticmethod
+    def _field(value: Any, name: str) -> Any:
+        if isinstance(value, Mapping):
+            return value.get(name)
+        return getattr(value, name, None)
 
     @staticmethod
     def _format_provider_diagnostic(provider_type: str | None, status: int | None,

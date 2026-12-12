@@ -15,6 +15,7 @@ import pytest
 from clinical_warrant.modules.context_intake.infrastructure.openai_adapter import (
     OpenAIAdapterError,
     OpenAIResponsesAdapter,
+    ProviderRefusalError,
 )
 
 
@@ -191,6 +192,79 @@ def test_adapter_keeps_usage_for_incomplete_response():
     assert metadata[0].error_type == "IncompleteResponse"
     assert metadata[0].response_status == "incomplete"
     assert metadata[0].incomplete_reason == "max_output_tokens"
+
+
+@pytest.mark.parametrize("shape", ["responses", "legacy_chat"])
+def test_adapter_classifies_explicit_refusal_without_retaining_refusal_text(shape):
+    sentinel = "REFUSAL_TEXT_SENTINEL secret clinical detail"
+    usage = SimpleNamespace(input_tokens=17, output_tokens=9, total_tokens=26)
+    if shape == "responses":
+        response = SimpleNamespace(
+            output_text=sentinel,
+            output=[SimpleNamespace(type="message", content=[
+                SimpleNamespace(type="refusal", refusal=sentinel),
+            ])],
+            model="test-model", id="response-refusal", status="completed", usage=usage,
+        )
+    else:
+        response = SimpleNamespace(
+            output_text=sentinel,
+            choices=[SimpleNamespace(message=SimpleNamespace(refusal=sentinel))],
+            model="test-model", id="chat-refusal", usage=usage,
+        )
+    client = type("Client", (), {"responses": type(
+        "Responses", (), {"create": lambda self, **_kwargs: response})()})()
+    metadata = []
+    adapter = OpenAIResponsesAdapter(client=client, on_response=metadata.append)
+
+    with pytest.raises(ProviderRefusalError) as caught:
+        adapter.create_structured_response(input="x", schema_name="test", schema={"type": "object"})
+
+    assert caught.value.category == "provider_refusal"
+    assert "provider refusal" in str(caught.value)
+    assert sentinel not in str(caught.value) and sentinel not in repr(caught.value)
+    assert len(metadata) == 1
+    assert metadata[0].error_type == "provider_refusal"
+    assert (metadata[0].input_tokens, metadata[0].output_tokens, metadata[0].total_tokens) == (17, 9, 26)
+    assert metadata[0].model == "gpt-6-luna"
+    assert metadata[0].response_model == "test-model"
+    assert metadata[0].response_status == ("completed" if shape == "responses" else None)
+    assert sentinel not in repr(metadata[0])
+
+
+def test_adapter_preserves_incomplete_metadata_when_refusal_marker_is_present():
+    sentinel = "REFUSAL_TEXT_SENTINEL"
+    response = SimpleNamespace(
+        output_text=sentinel,
+        output=[SimpleNamespace(type="message", content=[
+            SimpleNamespace(type="refusal", refusal=sentinel),
+        ])],
+        model="test-model", id="response-refusal-incomplete", status="incomplete",
+        incomplete_details=SimpleNamespace(reason="content_filter"),
+        usage=SimpleNamespace(input_tokens=11, output_tokens=5, total_tokens=16),
+    )
+    client = type("Client", (), {"responses": type(
+        "Responses", (), {"create": lambda self, **_kwargs: response})()})()
+    metadata = []
+    adapter = OpenAIResponsesAdapter(client=client, on_response=metadata.append)
+
+    with pytest.raises(ProviderRefusalError):
+        adapter.create_structured_response(input="x", schema_name="test", schema={"type": "object"})
+
+    assert metadata[0].error_type == "provider_refusal"
+    assert metadata[0].response_status == "incomplete"
+    assert metadata[0].incomplete_reason == "content_filter"
+    assert (metadata[0].input_tokens, metadata[0].output_tokens, metadata[0].total_tokens) == (11, 5, 16)
+    assert sentinel not in repr(metadata[0])
+
+
+def test_adapter_does_not_classify_generic_non_json_output_as_refusal():
+    client = FakeClient("not JSON")
+    metadata = []
+    adapter = OpenAIResponsesAdapter(client=client, on_response=metadata.append)
+
+    assert adapter.create_structured_response(input="x", schema_name="test", schema={"type": "object"}) == "not JSON"
+    assert metadata[0].error_type is None
 
 
 def test_adapter_sends_strict_json_schema_and_returns_output_text(monkeypatch):
