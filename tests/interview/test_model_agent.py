@@ -594,7 +594,12 @@ def test_b_fact_time_transport_projects_only_validated_time_text_and_preserves_g
         json.dumps({"fact_updates": [no_source_text]}, ensure_ascii=False)]),
         config=RunConfig(model="fake")).respond(ctx)
     assert result.end_reason == "technical_failure"
-    assert "exact substring" in result.usage_records[0].parse_error
+    assert "typed time_id or dialogue span" in result.usage_records[0].parse_error
+    # The transport now rejects legacy literal strings first. Retain the
+    # independent internal exact-substring guard after transport decoding.
+    with pytest.raises(ValueError, match="exact substring"):
+        ModelInterviewAgent(Group.B, adapter=FakeAdapter([]), config=RunConfig(model="fake"))._fact_updates(
+            [no_source_text], ctx)
 
     unknown = {**generic, "status": "unknown", "value": None}
     unknown_result = ModelInterviewAgent(Group.B, adapter=FakeAdapter([

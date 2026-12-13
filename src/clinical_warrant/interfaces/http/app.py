@@ -22,7 +22,7 @@ from clinical_warrant.modules.interview.application.agents import (
     EVIDENCE_TRANSPORT_VERSION, prompt_digest, prompt_version,
 )
 from clinical_warrant import __version__
-from clinical_warrant.shared.domain.interview_contracts import CONTRACT_VERSION, Group, RunConfig, SummarySnapshot, to_dict
+from clinical_warrant.shared.domain.interview_contracts import CONTRACT_VERSION, REPAIR_POLICY_VERSION, Group, RunConfig, SummarySnapshot, to_dict
 
 
 class ConfigurationConflict(Exception):
@@ -89,6 +89,7 @@ def create_app(*, mode: str = "mock", repository: InterviewRepository | None = N
         "prompt_version": prompt_version(Group.B),
         "prompt_digest": prompt_digest(Group.B),
         "evidence_transport_version": EVIDENCE_TRANSPORT_VERSION,
+        **({"repair_policy_version": REPAIR_POLICY_VERSION} if active_config.max_attempts > 1 else {}),
     }
     repo = repository or InterviewRepository()
     service = InterviewService(repo, mode=mode, config=active_config, task_policy=task_policy,

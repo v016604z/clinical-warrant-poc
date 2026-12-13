@@ -15,7 +15,7 @@ def runtime_versions() -> dict:
     from clinical_warrant.modules.interview.application.agents import (
         EVIDENCE_TRANSPORT_VERSION, prompt_digest, prompt_version,
     )
-    from clinical_warrant.shared.domain.interview_contracts import CONTRACT_VERSION, Group
+    from clinical_warrant.shared.domain.interview_contracts import CONTRACT_VERSION, REPAIR_POLICY_VERSION, Group
     root = Path(__file__).resolve().parents[1]
     digest = hashlib.sha256()
     for path in sorted([*(root / "src").rglob("*.py"), *(root / "scripts").glob("*interview*.py")]):
@@ -28,6 +28,7 @@ def runtime_versions() -> dict:
     return {"program": {"git_sha": sha, "git_dirty": dirty, "source_sha256": digest.hexdigest()},
             "contract_version": CONTRACT_VERSION,
             "evidence_transport_version": EVIDENCE_TRANSPORT_VERSION,
+            "repair_policy_version": REPAIR_POLICY_VERSION,
             "prompts": {"version": prompt_version(Group.B), "version_by_group": {
                 g.value: prompt_version(g) for g in Group},
                 "sha256_by_group": {g.value: prompt_digest(g) for g in Group}}}
