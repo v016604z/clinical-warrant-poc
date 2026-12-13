@@ -1,4 +1,5 @@
 import json
+import hashlib
 from dataclasses import replace
 from types import SimpleNamespace
 
@@ -11,10 +12,92 @@ from clinical_warrant.modules.interview.infrastructure.model_agent import ModelI
 from clinical_warrant.shared.domain.interview_contracts import EndReason, Group, Message, RunConfig, VisibleContext
 
 
+def wire_fixture(raw, request):
+    """Translate old semantic test fixtures to the current typed-ID wire shape."""
+    if "Evidence transport version" not in request.get("instructions", ""):
+        return raw
+    try:
+        value = json.loads(raw)
+        visible = json.loads(request["input"])
+        visible = visible.get("visible_context", visible)
+        ctx = VisibleContext(
+            session_id=visible["session_id"], initial_metadata=visible.get("initial_metadata", {}),
+            messages=tuple(Message(m["turn_id"], visible["session_id"], m.get("sequence", index + 1),
+                                   m["role"], m["text"], m.get("round_index", 0), "2026-12-08T00:00:00+08:00")
+                            for index, m in enumerate(visible.get("messages", []))),
+            task_policy=visible.get("task_policy", {}), knowledge_bundle=visible.get("knowledge_bundle", {}),
+            time_anchor=visible.get("time_anchor", "2026-12-08T00:00:00+08:00"),
+        )
+        snapshot = ModelInterviewAgent._catalogue_snapshot(ctx)
+        source_by_origin = {(source["kind"], source["origin_source_id"], source["version"]): source["source_id"]
+                            for source in snapshot["source_by_id"].values()}
+
+        def map_source(ref):
+            if not isinstance(ref, dict) or "source_index" in ref or set(ref) == {"source_id"}:
+                return ref
+            key = (ref.get("kind"), ref.get("source_id"), ref.get("version"))
+            source_id = source_by_origin.get(key)
+            source = snapshot["source_by_id"].get(source_id) if source_id else None
+            if source and isinstance(ref.get("quote"), str) and ref["quote"] in source["quote"]:
+                return {"source_id": source_id}
+            return ref
+
+        def map_event(ref):
+            if not isinstance(ref, dict) or "event_index" in ref or set(ref) == {"event_id"}:
+                return ref
+            if not {"turn_id", "quote"} <= set(ref):
+                return ref
+            source_id = source_by_origin.get(("dialogue", ref["turn_id"], None))
+            message = next((message for message in ctx.messages if message.turn_id == ref["turn_id"]), None)
+            if source_id and message and ref["quote"] in message.text:
+                start = message.text.index(ref["quote"])
+                return {"source_id": source_id, "start": start, "end": start + len(ref["quote"])}
+            return ref
+
+        for item in value.get("fact_updates", []):
+            if not isinstance(item, dict):
+                continue
+            original_refs = item.get("source_refs", [])
+            mapped_refs = [map_source(ref) for ref in original_refs]
+            item["source_refs"] = mapped_refs
+            item["event_ref"] = map_event(item.get("event_ref"))
+            time_text = item.get("time_text")
+            if isinstance(time_text, str) and time_text:
+                dialogue = next((ref for ref in original_refs if isinstance(ref, dict)
+                                 and ref.get("kind") == "dialogue" and ref.get("source_id")
+                                 and time_text in ref.get("quote", "")), None)
+                if dialogue:
+                    source_id = source_by_origin.get(("dialogue", dialogue["source_id"], None))
+                    match = next((timing for timing in snapshot["times"]
+                                  if timing["source_id"] == source_id and timing["text"] == time_text), None)
+                    if match:
+                        item["time_text"] = {"time_id": match["time_id"]}
+                    else:
+                        message = next(m for m in ctx.messages if m.turn_id == dialogue["source_id"])
+                        start = message.text.index(time_text)
+                        item["time_text"] = {"source_id": source_id, "start": start, "end": start + len(time_text)}
+        summary = value.get("summary_claims")
+        if isinstance(summary, dict):
+            for claims in summary.values():
+                for claim in claims:
+                    claim["source_refs"] = [map_source(ref) for ref in claim.get("source_refs", [])]
+        for key in ("question_units", "education_claims"):
+            for item in value.get(key, []):
+                item["event_ref"] = map_event(item.get("event_ref"))
+                if key == "education_claims":
+                    item["source_refs"] = [map_source(ref) for ref in item.get("source_refs", [])]
+        for item in value.get("handoff_items", []):
+            item["source_refs"] = [map_source(ref) for ref in item.get("source_refs", [])]
+        return json.dumps(value, ensure_ascii=False)
+    except (KeyError, TypeError, ValueError, StopIteration):
+        return raw
+
+
 class FakeAdapter:
     def __init__(self, outputs, metadata=None):
         self.outputs = list(outputs)
         self.calls = []
+        self.returned_outputs = []
         self.metadata = metadata
 
     def create_structured_response(self, **kwargs):
@@ -25,6 +108,8 @@ class FakeAdapter:
         if self.metadata is not None:
             self.metadata.append(SimpleNamespace(input_tokens=10, output_tokens=4, total_tokens=14,
                                                  latency_ms=12.5, response_id=f"resp-{len(self.calls)}"))
+        value = wire_fixture(value, kwargs)
+        self.returned_outputs.append(value)
         return value
 
 
@@ -90,8 +175,24 @@ def test_a_and_a_plus_keep_original_response_and_skip_b_extraction():
             assert "回應範圍" in adapter.calls[0]["instructions"]
         else:
             assert "個案資訊充分性" not in adapter.calls[0]["instructions"]
-        assert agent.prompt_version == PROMPT_VERSION
+        assert agent.prompt_version == ("interview-prompts.v5" if group is Group.B else "interview-prompts.v4")
         assert len(agent.prompts_digest) == 64 == len(prompt_digest(group))
+
+
+@pytest.mark.parametrize(("group", "expected_digest", "expected_instructions_sha"), [
+    (Group.A, "e1a46a2c17960c847a322a7a48de143c336b1942dd997ea56fabeead20db046a",
+     "541dffa1c18bd77358780c9b63b29f3b64d3a8f4ecba4fafbaa1ca14bcf26e4b"),
+    (Group.A_PLUS, "2cabdfa4bd9338fb7378f187239b058e266fc7256683f8384f439fef99f430c0",
+     "8008552cc9df5bdae6a9e8bb86c839948feeddcea756c0c0691407a596c9fe84"),
+])
+def test_a_groups_keep_baseline_prompt_version_digest_and_full_instructions(
+    group, expected_digest, expected_instructions_sha,
+):
+    agent = ModelInterviewAgent(group, adapter=FakeAdapter([output_json()]), config=RunConfig(model="fake"))
+    instructions = agent._instructions(context())
+    assert agent.prompt_version == "interview-prompts.v4"
+    assert agent.prompts_digest == expected_digest
+    assert hashlib.sha256(instructions.encode("utf-8")).hexdigest() == expected_instructions_sha
 
 
 def test_model_agent_usage_record_keeps_safe_adapter_diagnostics_and_tokens():
@@ -206,13 +307,7 @@ def test_b_summary_schema_pairs_visible_metadata_field_version_and_quote():
 
     schema = adapter.calls[0]["schema"]
     Draft202012Validator.check_schema(schema)
-    indexed = json.loads(raw)
-    catalogue_refs = agent._source_catalogue(ctx)
-    for items in indexed["summary_claims"].values():
-        for claim in items:
-            claim["source_refs"] = [{"source_index": next(i for i, entry in enumerate(catalogue_refs)
-                if entry["kind"] == ref["kind"] and entry["source_id"] == ref["source_id"]
-                and entry["version"] == ref["version"])} for ref in claim["source_refs"]]
+    indexed = json.loads(adapter.returned_outputs[0])
     Draft202012Validator(schema).validate(indexed)
     assert len(agent._summary_claims(indexed, ctx)) == 7
     assert result.end_reason == "participant_stop"
@@ -220,11 +315,11 @@ def test_b_summary_schema_pairs_visible_metadata_field_version_and_quote():
     assert "private-sentinel" not in adapter.calls[0]["instructions"]
     assert "never send" not in adapter.calls[0]["input"]
     wrong_id = json.loads(raw)
-    wrong_id["summary_claims"]["basic_data"][0]["source_refs"][0]["source_id"] = "meta-v1"
-    with pytest.raises(ValueError, match="source field is not visible"):
+    wrong_id = json.loads(adapter.returned_outputs[0])
+    wrong_id["summary_claims"]["basic_data"][0]["source_refs"][0]["source_id"] = "SRC_unknown"
+    with pytest.raises(ValueError, match="invalid or mistyped source id"):
         agent._summary_claims(wrong_id, ctx)
-    catalogue = json.loads(adapter.calls[0]["instructions"].split("Visible metadata source catalogue: ", 1)[-1])
-    assert "meta-v1" not in catalogue["fields"]
+    assert "source_id identifies a source" in adapter.calls[0]["instructions"]
 
 
 def test_b_fact_schema_limits_sources_to_public_visible_catalogue():
@@ -485,7 +580,7 @@ def test_b_fact_time_transport_projects_only_validated_time_text_and_preserves_g
                                        config=RunConfig(model="fake")).respond(ctx)
     assert valid_result.fact_updates[0].value == "11/10"
     assert valid_adapter.calls[0]["schema"] == schema
-    assert valid_result.usage_records[0].raw_output == raw_time
+    assert valid_result.usage_records[0].raw_output == valid_adapter.returned_outputs[0]
 
     for bad_value in ("2026-11-10", "11/10"):
         bad_fact = {**temporal, "value": bad_value}
@@ -566,8 +661,12 @@ def test_all_groups_use_bounded_public_output_schema_for_response_phase():
         public_calls = [call for call in adapter.calls if call["schema_name"] in {
             "interview_respond", "interview_generate", "interview_control"}]
         assert public_calls
-        assert all(call["schema"] == ModelInterviewAgent._output_schema(indexed_events=group is Group.B)
-                   for call in public_calls)
+        if group is Group.B:
+            snapshot = ModelInterviewAgent._catalogue_snapshot(context())
+            assert all(call["schema"] == ModelInterviewAgent._output_schema(snapshot=snapshot)
+                       for call in public_calls)
+        else:
+            assert all(call["schema"] == ModelInterviewAgent._output_schema() for call in public_calls)
 
 
 def test_b_summary_strict_validator_rejects_hidden_metadata_even_if_schema_is_bypassed():
@@ -581,7 +680,7 @@ def test_b_summary_strict_validator_rejects_hidden_metadata_even_if_schema_is_by
     result = agent.finalize(context(), "participant_stop")
     assert result.end_reason == "technical_failure"
     assert result.summary_claims == ()
-    assert result.usage_records[0].parse_error == "initial_metadata source field is not visible"
+    assert result.usage_records[0].parse_error == "source reference must contain only a typed source_id"
 
 
 def test_b_summary_rejects_unknown_source_kind_even_with_valid_knowledge_reference():
@@ -599,7 +698,7 @@ def test_b_summary_rejects_unknown_source_kind_even_with_valid_knowledge_referen
                                  knowledge_bundle=bundle).finalize(ctx, "participant_stop")
     assert result.end_reason == "technical_failure"
     assert result.summary_claims == ()
-    assert result.usage_records[0].parse_error == "unsupported source kind"
+    assert result.usage_records[0].parse_error == "source reference must contain only a typed source_id"
 
 
 def test_b_summary_rejects_source_free_claims():
@@ -628,7 +727,7 @@ def test_b_checks_quote_unknown_evidence_and_event_source_match_before_generatio
         assert result.end_reason == "technical_failure"
         assert result.fact_updates == ()
         assert len(adapter.calls) == 1
-        assert result.usage_records[0].raw_output == raw
+        assert result.usage_records[0].raw_output == adapter.returned_outputs[0]
         assert result.usage_records[0].parse_error
 
 
@@ -655,8 +754,8 @@ def test_b_rebuilds_visible_reply_from_supported_sources_and_strips_private_cont
     assert [call["schema_name"] for call in adapter.calls] == ["interview_extract", "interview_generate", "interview_control"]
     assert result.patient_message == "Approved text for users.\n你還記得用途嗎？"
     assert "UNSUPPORTED" not in result.patient_message
-    assert result.pre_control_output == draft
-    assert result.raw_output == control
+    assert result.pre_control_output == adapter.returned_outputs[1]
+    assert result.raw_output == adapter.returned_outputs[2]
     assert result.fact_updates[0].event_id
     assert "never send" not in adapter.calls[0]["input"]
     assert "secret" not in adapter.calls[0]["input"]
@@ -895,36 +994,26 @@ def test_b_fixed_provider_schema_keeps_original_catalogue_constraints_local():
     message = Message("multiline-turn", "session-1", 2, "assistant", "line one\nline two", 1,
                       "2026-12-08T00:00:01+08:00")
     ctx = context(messages=(*context().messages, message))
-    wire = ModelInterviewAgent._fact_schema(ctx)
-    assert wire == ModelInterviewAgent._fact_schema(context())
-    assert ModelInterviewAgent._summary_schema(ctx) == ModelInterviewAgent._summary_schema(context())
+    snapshot = ModelInterviewAgent._catalogue_snapshot(ctx)
+    wire = ModelInterviewAgent._fact_schema(ctx, snapshot=snapshot)
     assert "line one" not in json.dumps(wire)
     validate_strict_schema(wire)
-    source = {"kind": "dialogue", "source_id": message.turn_id, "quote": message.text, "version": None}
-    valid = json.loads(fact_json(source_refs=[source]))
-    agent = ModelInterviewAgent(Group.B, adapter=FakeAdapter([]), config=RunConfig(model="fake"))
-    updates, _ = agent._extract_state(valid, ctx)
-    assert updates[0].source_refs[0].quote == message.text
-    invalid_refs = [dict(source, quote="line one"), dict(source, source_id="turn-1"),
-                    dict(source, version="invented"), dict(source, unexpected="hidden")]
-    for invalid in invalid_refs:
-        payload = json.loads(fact_json(source_refs=[invalid]))
-        with pytest.raises((ValueError, ValidationError)):
-            agent._extract_state(payload, ctx)
-        raw = json.dumps(payload)
-        result = ModelInterviewAgent(Group.B, adapter=FakeAdapter([raw]),
-                                     config=RunConfig(model="fake")).respond(ctx)
-        assert result.end_reason == "technical_failure" and not result.fact_updates
-        assert result.raw_output == raw
+    catalogue = json.loads(ModelInterviewAgent(Group.B, adapter=FakeAdapter([]),
+        config=RunConfig(model="fake"))._visible_input(ctx, snapshot))
+    added = next(source for source in catalogue["source_catalogue"] if source["quote"] == message.text)
+    assert added["source_id"].startswith("SRC_")
 
 
-def test_indexed_sources_restore_exact_evidence_and_temporal_transport_without_mutation():
+def test_typed_source_and_time_transport_restores_exact_evidence_without_mutation():
     message = Message("turn-index", "session-1", 1, "user", "Date: 11/10\nExact evidence", 1,
                       "2026-12-08T00:00:00+08:00")
     ctx = context(messages=(message,))
-    payload = json.loads(fact_json(source_refs=[{"source_index": 0}]))
+    snapshot = ModelInterviewAgent._catalogue_snapshot(ctx)
+    source = next(item for item in snapshot["sources"] if item["kind"] == "dialogue")
+    timing = next(item for item in snapshot["times"] if item["text"] == "11/10")
+    payload = json.loads(fact_json(source_refs=[{"source_id": source["source_id"]}]))
     item = payload["fact_updates"][0]
-    item.update(field_key="date", value=None, time_text={"time_index": 0}, time_precision="month")
+    item.update(field_key="date", value=None, time_text={"time_id": timing["time_id"]}, time_precision="month")
     raw = json.dumps(payload)
     adapter = FakeAdapter([raw, output_json(), output_json()])
     result = ModelInterviewAgent(Group.B, adapter=adapter, config=RunConfig(model="fake")).respond(ctx)
@@ -933,100 +1022,170 @@ def test_indexed_sources_restore_exact_evidence_and_temporal_transport_without_m
     assert fact.value == fact.time_text == "11/10"
     assert fact.source_refs[0].quote == message.text and fact.source_refs[0].source_id == message.turn_id
     assert fact.source_refs[0].version is None and fact.time_precision == "month"
-    assert payload["fact_updates"][0]["source_refs"] == [{"source_index": 0}]
-    assert json.loads(adapter.calls[0]["input"])["source_catalogue"][0]["quote"] == message.text
+    assert payload["fact_updates"][0]["source_refs"] == [{"source_id": source["source_id"]}]
     Draft202012Validator(adapter.calls[0]["schema"]).validate(payload)
-    inconsistent = json.loads(raw)
-    inconsistent["fact_updates"][0].update(value="value", time_text=None, time_precision="month")
-    with pytest.raises(ValidationError):
-        Draft202012Validator(adapter.calls[0]["schema"]).validate(inconsistent)
-    wrong_evidence = json.loads(raw)
-    wrong_evidence["fact_updates"][0]["source_refs"] = [{"source_index": 1}]
+    wrong_source = next(item for item in snapshot["sources"] if item["kind"] == "initial_metadata")
+    invalid = json.loads(raw)
+    invalid["fact_updates"][0]["source_refs"] = [{"source_id": wrong_source["source_id"]}]
     agent = ModelInterviewAgent(Group.B, adapter=FakeAdapter([]), config=RunConfig(model="fake"))
-    with pytest.raises(ValueError, match="indexed time evidence must match selected dialogue source"):
-        agent._extract_state(wrong_evidence, ctx)
+    with pytest.raises(ValueError, match="must match selected dialogue source"):
+        agent._extract_state(invalid, ctx, snapshot)
 
 
-@pytest.mark.parametrize("index", [-1, 999, True, "0", 0.5, None])
-def test_invalid_source_indices_fail_closed_without_inventing_evidence(index):
-    payload = json.loads(fact_json(source_refs=[{"source_index": index}]))
-    raw = json.dumps(payload)
-    result = ModelInterviewAgent(Group.B, adapter=FakeAdapter([raw]), config=RunConfig(model="fake")).respond(context())
-    assert result.end_reason == "technical_failure" and not result.fact_updates
-    assert result.usage_records[0].parse_error == "invalid source catalogue index"
-    assert result.raw_output == raw
-
-
-def test_indexed_reference_rejects_mixed_payload_and_keeps_full_catalogue_pairing():
+def test_wrong_or_legacy_typed_source_references_fail_closed():
+    ctx = context()
     agent = ModelInterviewAgent(Group.B, adapter=FakeAdapter([]), config=RunConfig(model="fake"))
-    payload = json.loads(fact_json(source_refs=[{"source_index": 0, "quote": "invented"}]))
-    with pytest.raises(ValueError, match="invalid source catalogue index"):
-        agent._extract_state(payload, context())
+    for ref in ({"source_id": "EVT_123"}, {"source_id": "TIME_123"},
+                {"source_id": "SRC_missing"}, {"source_id": "SRC_123", "quote": "invented"},
+                {"source_index": 0}):
+        payload = json.loads(fact_json(source_refs=[ref]))
+        with pytest.raises(ValueError):
+            agent._extract_state(payload, ctx)
 
 
-def test_event_and_time_catalogues_preserve_separate_events_and_later_correction():
+def test_event_and_time_ids_preserve_distinct_events_corrections_and_stability():
     first = Message("events-turn", "session-1", 1, "user", "First event 11/10; second event 11/12", 1,
                     "2026-12-08T00:00:00+08:00")
     second = Message("correction-turn", "session-1", 2, "user", "First event correction 11/13", 2,
                      "2026-12-08T00:00:01+08:00")
     ctx = context(messages=(first, second))
     agent = ModelInterviewAgent(Group.B, adapter=FakeAdapter([]), config=RunConfig(model="fake"))
-    events, times = agent._evidence_catalogues(ctx)
-    first_anchor = next(e["event_index"] for e in events if e["quote"] == "First event 11/10;")
-    second_anchor = next(e["event_index"] for e in events if e["quote"] == "second event 11/12")
-    old_events, _ = agent._evidence_catalogues(context(messages=(first,)))
-    assert events[:len(old_events)] == old_events
+    snapshot = agent._catalogue_snapshot(ctx)
+    first_anchor = next(e["event_id"] for e in snapshot["events"] if e["quote"] == "First event 11/10;")
+    second_anchor = next(e["event_id"] for e in snapshot["events"] if e["quote"] == "second event 11/12")
+    old = agent._catalogue_snapshot(context(messages=(first,)))
+    assert {item["source_id"] for item in snapshot["sources"]} >= {item["source_id"] for item in old["sources"]}
+    assert [event for event in snapshot["events"] if event["turn_id"] == first.turn_id] == list(old["events"])
+    source_ids = {message.turn_id: next(source["source_id"] for source in snapshot["sources"]
+                  if source["kind"] == "dialogue" and snapshot["source_by_id"][source["source_id"]]["origin_source_id"] == message.turn_id)
+                  for message in (first, second)}
+    time_ids = {entry["text"]: entry["time_id"] for entry in snapshot["times"]}
     rows = []
-    for text, source_index, anchor, correction in [("11/10", 0, first_anchor, False),
-                                                  ("11/12", 0, second_anchor, False),
-                                                  ("11/13", 1, first_anchor, True)]:
-        item = json.loads(fact_json(source_refs=[{"source_index": source_index}]))["fact_updates"][0]
-        item.update(field_key="date", value=None, time_text={"time_index": next(
-            t["time_index"] for t in times if t["text"] == text)}, time_precision="month",
-            event_ref={"event_index": anchor}, correction=correction)
+    for text, turn_id, anchor, correction in [("11/10", first.turn_id, first_anchor, False),
+                                               ("11/12", first.turn_id, second_anchor, False),
+                                               ("11/13", second.turn_id, first_anchor, True)]:
+        item = json.loads(fact_json(source_refs=[{"source_id": source_ids[turn_id]}]))["fact_updates"][0]
+        item.update(field_key="date", value=None, time_text={"time_id": time_ids[text]},
+                    time_precision="month", event_ref={"event_id": anchor}, correction=correction)
         rows.append(item)
     payload = {"fact_updates": rows}
-    Draft202012Validator(agent._fact_schema(ctx)).validate(payload)
-    facts, _ = agent._extract_state(payload, ctx)
+    Draft202012Validator(agent._fact_schema(ctx, snapshot=snapshot)).validate(payload)
+    facts, _ = agent._extract_state(payload, ctx, snapshot)
     assert facts[0].event_id == facts[2].event_id != facts[1].event_id
-    assert [f.value for f in facts] == ["11/10", "11/12", "11/13"]
+    assert [fact.value for fact in facts] == ["11/10", "11/12", "11/13"]
     assert facts[2].source_refs[0].source_id == second.turn_id
-    public = json.loads(output_json(question_units=[{"text": "Clarify", "target": "date",
-                                                     "event_ref": {"event_index": first_anchor}}]))
-    Draft202012Validator(agent._output_schema(indexed_events=True)).validate(public)
-    question = agent._output(public, None, ctx).question_units[0]
-    assert question.event_ref == {"turn_id": first.turn_id, "quote": "First event 11/10;"}
+    with pytest.raises(ValueError):
+        agent._restore_event_ref({"event_id": first_anchor, "quote": "tampered"}, ctx, snapshot)
 
 
-@pytest.mark.parametrize("kind", ["event", "time"])
-@pytest.mark.parametrize("index", [-1, 999999, True, "0", None])
-def test_invalid_event_and_time_indices_are_rejected(kind, index):
+def test_cross_catalogue_ids_and_legacy_indices_are_rejected():
+    ctx = context()
+    snapshot = ModelInterviewAgent._catalogue_snapshot(ctx)
     agent = ModelInterviewAgent(Group.B, adapter=FakeAdapter([]), config=RunConfig(model="fake"))
-    if kind == "event":
-        with pytest.raises(ValueError, match="invalid event catalogue index"):
-            agent._restore_event_ref({"event_index": index}, context())
-    else:
-        with pytest.raises(ValueError, match="invalid time catalogue index"):
-            agent._restore_time_ref({"time_index": index}, context())
+    with pytest.raises(ValueError, match="invalid or mistyped event id"):
+        agent._restore_event_ref({"event_id": snapshot["sources"][0]["source_id"]}, ctx, snapshot)
+    with pytest.raises(ValueError, match="invalid or mistyped time id"):
+        agent._restore_time_ref({"time_id": "EVT_123"}, ctx, snapshot)
+    with pytest.raises(ValueError, match="legacy evidence indices"):
+        agent._restore_event_ref({"event_index": 0}, ctx, snapshot)
 
 
-def test_explicit_unicode_spans_preserve_literal_text_and_reject_wrong_source_pairing():
+def test_typed_unicode_spans_preserve_literal_text_and_reject_wrong_source_pairing():
     message = Message("span-turn", "session-1", 1, "user", "emoji \U0001f642 ????", 1,
                       "2026-12-08T00:00:00+08:00")
     ctx = context(messages=(message,))
     agent = ModelInterviewAgent(Group.B, adapter=FakeAdapter([]), config=RunConfig(model="fake"))
+    snapshot = agent._catalogue_snapshot(ctx)
+    source = next(item for item in snapshot["sources"] if item["kind"] == "dialogue")
     start = message.text.index("??")
-    span = {"source_index": 0, "start": start, "end": start + 2}
-    assert agent._restore_time_ref(span, ctx) == ("??", message.turn_id)
-    assert agent._restore_event_ref(span, ctx) == {"turn_id": message.turn_id, "quote": "??"}
+    span = {"source_id": source["source_id"], "start": start, "end": start + 2}
+    assert agent._restore_time_ref(span, ctx, snapshot) == ("??", message.turn_id)
+    assert agent._restore_event_ref(span, ctx, snapshot) == {"turn_id": message.turn_id, "quote": "??"}
     for invalid in [dict(span, end=999), dict(span, start=True), dict(span, end=start),
-                    dict(span, source_index=1), dict(span, quote="invented")]:
+                    dict(span, source_id="SRC_unknown"), dict(span, extra="invented")]:
         with pytest.raises(ValueError, match="invalid evidence span"):
-            agent._restore_time_ref(invalid, ctx)
-    events, _ = agent._evidence_catalogues(ctx)
+            agent._restore_time_ref(invalid, ctx, snapshot)
     with pytest.raises(ValueError):
-        agent._restore_event_ref({"event_index": events[0]["event_index"], "quote": "invented"}, ctx)
-    item = json.loads(fact_json(source_refs=[{"source_index": 1}]))["fact_updates"][0]
-    item.update(value=None, time_text=span, time_precision="relative")
-    with pytest.raises(ValueError, match="must match selected dialogue source"):
-        agent._extract_state({"fact_updates": [item]}, ctx)
+        agent._restore_event_ref({"event_id": snapshot["events"][0]["event_id"], "quote": "invented"}, ctx, snapshot)
+
+
+def test_b_personal_facts_cannot_use_cdc_reference_sources():
+    bundle = {"sources": [{"id": "cdc-1", "version": "v1", "text": "Public guidance."}]}
+    ctx = context(bundle=bundle)
+    snapshot = ModelInterviewAgent._catalogue_snapshot(ctx, bundle)
+    source = next(item for item in snapshot["sources"] if item["kind"] == "reference")
+    payload = json.loads(fact_json(source_refs=[{"source_id": source["source_id"]}]))
+    agent = ModelInterviewAgent(Group.B, adapter=FakeAdapter([]), config=RunConfig(model="fake"), knowledge_bundle=bundle)
+    with pytest.raises(ValueError, match="reference sources cannot establish individual facts"):
+        agent._extract_state(payload, ctx, snapshot)
+
+
+@pytest.mark.parametrize("source_id", [True, 17, None, [], {}])
+def test_source_ids_with_wrong_json_types_are_rejected(source_id):
+    ctx = context()
+    snapshot = ModelInterviewAgent._catalogue_snapshot(ctx)
+    agent = ModelInterviewAgent(Group.B, adapter=FakeAdapter([]), config=RunConfig(model="fake"))
+    payload = json.loads(fact_json(source_refs=[{"source_id": source_id}]))
+    with pytest.raises(ValueError, match="source id must be a string"):
+        agent._extract_state(payload, ctx, snapshot)
+
+
+def test_dynamic_source_event_and_time_enums_are_strictly_typed_and_cross_catalogue_safe():
+    message = Message("typed-turn", "session-1", 1, "user", "事件日期是11/10", 1,
+                      "2026-12-08T00:00:00+08:00")
+    ctx = context(messages=(message,))
+    snapshot = ModelInterviewAgent._catalogue_snapshot(ctx)
+    source = next(item for item in snapshot["sources"] if item["kind"] == "dialogue")
+    event = next(item for item in snapshot["events"] if item["turn_id"] == message.turn_id)
+    timing = next(item for item in snapshot["times"] if item["text"] == "11/10")
+    schema = ModelInterviewAgent._fact_schema(ctx, snapshot=snapshot)
+    validate_strict_schema(schema)
+    source_enum = schema["properties"]["fact_updates"]["items"]["anyOf"][0]["properties"]["source_refs"]["items"]["properties"]["source_id"]["enum"]
+    assert source["source_id"] in source_enum
+    assert all(value.startswith("SRC_") for value in source_enum)
+
+    valid = json.loads(fact_json(source_refs=[{"source_id": source["source_id"]}]))
+    item = valid["fact_updates"][0]
+    item.update(event_ref={"event_id": event["event_id"]}, value=None,
+                time_text={"time_id": timing["time_id"]}, time_precision="month")
+    Draft202012Validator(schema).validate(valid)
+    for bad_ref in ({"source_id": event["event_id"]}, {"source_id": timing["time_id"]},
+                    {"source_id": "SRC_unknown"}, {"source_id": source["source_id"], "event_id": event["event_id"]}):
+        invalid = json.loads(json.dumps(valid))
+        invalid["fact_updates"][0]["source_refs"] = [bad_ref]
+        with pytest.raises(ValidationError):
+            Draft202012Validator(schema).validate(invalid)
+    for field, wrong_id in (("event_ref", {"event_id": timing["time_id"]}),
+                            ("time_text", {"time_id": event["event_id"]})):
+        invalid = json.loads(json.dumps(valid))
+        invalid["fact_updates"][0][field] = wrong_id
+        with pytest.raises(ValidationError):
+            Draft202012Validator(schema).validate(invalid)
+
+
+def test_restored_source_refs_still_reject_quote_and_version_tampering():
+    ctx = context()
+    agent = ModelInterviewAgent(Group.B, adapter=FakeAdapter([]), config=RunConfig(model="fake"))
+    for ref in (
+        {"kind": "dialogue", "source_id": "turn-1", "quote": "invented", "version": None},
+        {"kind": "dialogue", "source_id": "turn-1", "quote": ctx.messages[0].text, "version": "wrong"},
+        {"kind": "initial_metadata", "source_id": "anonymous_id", "quote": "anon-1", "version": "wrong"},
+    ):
+        with pytest.raises(ValueError):
+            agent._source_ref(ref, ctx)
+
+
+def test_empty_catalogues_have_strict_provider_valid_null_and_empty_array_paths():
+    ctx = replace(context(bundle={"sources": []}), initial_metadata={}, messages=())
+    snapshot = ModelInterviewAgent._catalogue_snapshot(ctx)
+    fact_schema = ModelInterviewAgent._fact_schema(ctx, snapshot=snapshot)
+    output_schema = ModelInterviewAgent._output_schema(snapshot=snapshot)
+    summary_schema = ModelInterviewAgent._summary_schema(ctx, snapshot=snapshot)
+    for schema in (fact_schema, output_schema, summary_schema):
+        validate_strict_schema(schema)
+        Draft202012Validator.check_schema(schema)
+        assert '"enum": []' not in json.dumps(schema)
+    fact = fact_schema["properties"]["fact_updates"]["items"]["anyOf"][0]
+    assert fact["properties"]["source_refs"]["items"]["properties"]["source_id"]["maxLength"] == 0
+    assert ModelInterviewAgent._indexed_event_ref_schema(snapshot) == {"type": "null"}
+    assert ModelInterviewAgent._time_id_schema(snapshot) == {"type": "null"}

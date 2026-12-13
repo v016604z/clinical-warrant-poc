@@ -11,8 +11,8 @@ import uuid
 from pathlib import Path
 from typing import Any, Callable, Mapping
 
-from clinical_warrant.modules.interview.domain.policy import evaluate_rule
-from clinical_warrant.modules.interview.domain.state import InterviewState
+from clinical_warrant.modules.interview import evaluate_rule
+from clinical_warrant.modules.interview import InterviewState
 from clinical_warrant.shared.domain.interview_contracts import Group, Message, RunConfig, UsageRecord, VisibleContext, to_dict
 from .dataset import load_dataset
 from .simulator import ScriptedParticipant

@@ -12,7 +12,9 @@ from clinical_warrant.modules.interview_evaluation import DatasetError, load_dat
 
 
 def runtime_versions() -> dict:
-    from clinical_warrant.modules.interview.application.agents import PROMPT_VERSION, prompt_digest
+    from clinical_warrant.modules.interview.application.agents import (
+        EVIDENCE_TRANSPORT_VERSION, prompt_digest, prompt_version,
+    )
     from clinical_warrant.shared.domain.interview_contracts import CONTRACT_VERSION, Group
     root = Path(__file__).resolve().parents[1]
     digest = hashlib.sha256()
@@ -25,7 +27,10 @@ def runtime_versions() -> dict:
         sha, dirty = None, None
     return {"program": {"git_sha": sha, "git_dirty": dirty, "source_sha256": digest.hexdigest()},
             "contract_version": CONTRACT_VERSION,
-            "prompts": {"version": PROMPT_VERSION, "sha256_by_group": {g.value: prompt_digest(g) for g in Group}}}
+            "evidence_transport_version": EVIDENCE_TRANSPORT_VERSION,
+            "prompts": {"version": prompt_version(Group.B), "version_by_group": {
+                g.value: prompt_version(g) for g in Group},
+                "sha256_by_group": {g.value: prompt_digest(g) for g in Group}}}
 
 
 def main() -> int:

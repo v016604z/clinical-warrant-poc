@@ -18,7 +18,9 @@ from clinical_warrant.bootstrap.interview import build_interview_lifecycle
 from clinical_warrant.modules.interview.infrastructure.sqlite_repository import (InterviewRepository, OperationInProgress,
     RequestConflict, RevisionConflict)
 from clinical_warrant.modules.interview.application.service import InterviewService
-from clinical_warrant.modules.interview.application.agents import PROMPT_VERSION, prompt_digest
+from clinical_warrant.modules.interview.application.agents import (
+    EVIDENCE_TRANSPORT_VERSION, prompt_digest, prompt_version,
+)
 from clinical_warrant import __version__
 from clinical_warrant.shared.domain.interview_contracts import CONTRACT_VERSION, Group, RunConfig, SummarySnapshot, to_dict
 
@@ -84,8 +86,9 @@ def create_app(*, mode: str = "mock", repository: InterviewRepository | None = N
                if active_config.service_tier is not None else {})},
         "task_policy_sha256": _sha256_json(task_policy or {}),
         "knowledge_bundle_sha256": _sha256_json(knowledge_bundle or {}),
-        "prompt_version": PROMPT_VERSION,
+        "prompt_version": prompt_version(Group.B),
         "prompt_digest": prompt_digest(Group.B),
+        "evidence_transport_version": EVIDENCE_TRANSPORT_VERSION,
     }
     repo = repository or InterviewRepository()
     service = InterviewService(repo, mode=mode, config=active_config, task_policy=task_policy,

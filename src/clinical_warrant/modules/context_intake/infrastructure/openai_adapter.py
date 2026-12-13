@@ -9,23 +9,10 @@ from dataclasses import dataclass, replace
 from time import perf_counter
 from typing import Any, Callable, Mapping
 
+from clinical_warrant.shared.provider_metadata import safe_provider_param
+
 
 DEFAULT_MODEL = "gpt-6-luna"
-_SAFE_PROVIDER_PARAM_ROOTS = {
-    "model", "input", "store", "max_output_tokens", "text", "reasoning",
-    "service_tier", "instructions", "response_format",
-}
-
-
-def safe_provider_param(value: Any) -> str | None:
-    """Keep bounded request parameter paths whose root is a known API field."""
-    if not isinstance(value, str) or not re.fullmatch(r"[A-Za-z][A-Za-z0-9_.\[\]-]{0,79}", value):
-        return None
-    if value.split(".", 1)[0].split("[", 1)[0] not in _SAFE_PROVIDER_PARAM_ROOTS:
-        return None
-    return value
-
-
 class OpenAIAdapterError(RuntimeError):
     """An OpenAI request failed or returned no text output."""
 
