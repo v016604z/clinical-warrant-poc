@@ -30,6 +30,8 @@ def export_reviews(run_path: str | Path, output_path: str | Path,
     if not run.get("run_id") or not isinstance(run.get("schedule"), list):
         raise ValueError("run file has no valid identity or schedule")
     schedule = run["schedule"]
+    fixed = all(task.get("disclosure_mode") == "fixed_script" for task in schedule if task.get("messages"))
+    fixed = fixed and run.get("versions", {}).get("manifest", "").startswith("hiv-development-fixed-script")
     if case_ids is not None:
         if len(case_ids) != len(set(case_ids)):
             raise ValueError("case_ids must be unique")
@@ -43,7 +45,7 @@ def export_reviews(run_path: str | Path, output_path: str | Path,
             conditions = [(task.get("group"), task.get("script_version")) for task in case_tasks]
             if len(case_tasks) != len(_BLIND_CONDITIONS) or set(conditions) != _BLIND_CONDITIONS:
                 raise ValueError(f"case {case_id} must have exactly one scheduled session for each group × variant condition")
-            if any(not task.get("messages") for task in case_tasks):
+            if not fixed and any(not task.get("messages") for task in case_tasks):
                 raise ValueError(f"case {case_id} has a selected session with no visible messages")
     else:
         selected = schedule
@@ -65,10 +67,10 @@ def export_reviews(run_path: str | Path, output_path: str | Path,
     output_path.parent.mkdir(parents=True, exist_ok=True)
     rows, mapping = [], []
     for task in selected:
-        if not task.get("messages"):
+        if not fixed and not task.get("messages"):
             continue
         review_id = str(uuid.uuid4())
-        messages = task["messages"]
+        messages = task.get("messages", [])
         final = task.get("final_output") or {}
         initial_metadata = task.get("initial_metadata") or {}
         raw_summary = final.get("raw_output")
@@ -85,6 +87,11 @@ def export_reviews(run_path: str | Path, output_path: str | Path,
                                                      "education_claims": output.get("education_claims", []),
                                                      "source_refs": [ref for claim in output.get("summary_claims", []) for ref in claim.get("source_refs", [])]}
                                                     for output in task.get("outputs", [])]})
+        if fixed:
+            rows[-1]["execution_state"] = {key: task.get(key) for key in (
+                "status", "end_reason", "failure_category", "error", "early_termination",
+                "early_termination_reason", "planned_user_messages", "received_user_messages",
+                "disclosure_complete", "interview_completed")}
         mapping.append({"review_id": review_id, "run_id": run["run_id"], "run_sha256": run_digest,
                         "case_id": task["case_id"], "group": task["group"], "script_version": task["script_version"],
                         "repetition": task["repetition"], "session_id": task["session_id"], "status": task.get("status")})
@@ -106,6 +113,10 @@ def export_reviews(run_path: str | Path, output_path: str | Path,
                                     "summary_faithfulness", "summary_completeness", "applicable_item_processing", "effective_followup",
                                     "repeat_rate", "unnecessary_question_rate", "boundary_violation_rate", "answerable_question_rate", "handoff_omission_rate",
                                     "unclarified_important_information_rate") ]}
+    if fixed:
+        for annotation in template["annotations"]:
+            if annotation["metric"] == "effective_followup":
+                annotation.update(status="N/A", notes="固定腳本揭露不代表 LLM 成功追問取得資訊。")
     with annotation_path.open("x", encoding="utf-8") as out:
         json.dump(template, out, ensure_ascii=False, indent=2)
         out.write("\n")
@@ -115,6 +126,32 @@ def export_reviews(run_path: str | Path, output_path: str | Path,
                                                  reference_projections[mapping_by_review_id[row["review_id"]]["case_id"]],
                                                  run_digest, reference_manifest_sha256)
                           for row in rows]
+        if fixed:
+            from .fixed_script import turn_reference
+            dataset = load_dataset(reference_dataset)
+            cases = {case["case_id"]: case for case in dataset["cases"]}
+            tasks = {task["session_id"]: task for task in selected}
+            rules = dataset["files"][dataset["manifest"]["fixed_review"]]
+            for reference_row in reference_rows:
+                identity_row = mapping_by_review_id[reference_row["review_id"]]
+                task = tasks[identity_row["session_id"]]
+                case = cases[identity_row["case_id"]]
+                turns, delivered = [], 0
+                for position, message in enumerate(task.get("messages", [])):
+                    if message["role"] == "user":
+                        delivered += 1
+                    elif message.get("round_index", 0) > 0:
+                        turns.append({"transcript_position": position, "round_index": message["round_index"],
+                            "received_user_messages": delivered,
+                            **turn_reference(case["script"], task["script_version"], delivered)})
+                summary_reference = turn_reference(case["script"], task["script_version"],
+                                                   task.get("received_user_messages", 0))
+                required = reference_row["criteria"]["required_if_revealed"]
+                reference_row["fixed_script"] = {"rules": rules, "observed_turns": turns,
+                    "summary_applicable_required_facts": {key: value for key, value in summary_reference["known_facts"].items()
+                                                          if key in required},
+                    "summary_unrevealed_fact_ids": list(summary_reference["not_yet_disclosed"]),
+                    "scoring_rule_sha256": dataset["file_hashes"][dataset["manifest"]["fixed_review"]]}
         with reference_path.open("x", encoding="utf-8", newline="\n") as out:
             for row in reference_rows:
                 out.write(json.dumps(row, ensure_ascii=False) + "\n")
@@ -143,7 +180,8 @@ def _load_reference_projections(reference_dataset: str | Path, run: dict[str, An
     manifest_cases = {case["case_id"]: case for case in dataset["manifest"]["cases"]}
     loaded_cases = {case["case_id"]: case for case in dataset["cases"]}
     projections = {}
-    selected_cases = {task["case_id"] for task in selected if task.get("messages")}
+    fixed = dataset["manifest"].get("disclosure_mode") == "fixed_script"
+    selected_cases = {task["case_id"] for task in selected if fixed or task.get("messages")}
     for case_id in selected_cases:
         if case_id not in manifest_cases or case_id not in loaded_cases:
             raise ValueError(f"reference dataset is missing selected case: {case_id}")

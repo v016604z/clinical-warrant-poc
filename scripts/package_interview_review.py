@@ -205,9 +205,11 @@ def _validate_sources(reviews_path: Path, annotations_path: Path, references_pat
         if review_id not in review_by_id or metric not in PACKET_METRICS or key in seen:
             raise ValueError("annotation template has an unknown or duplicate review_id/metric row")
         seen.add(key)
-        if (annotation.get("status") != "pending_review" or annotation.get("numerator") is not None
+        fixed_packet = all("execution_state" in row for row in reviews)
+        fixed_na = fixed_packet and metric == "effective_followup" and annotation.get("status") == "N/A"
+        if ((annotation.get("status") != "pending_review" and not fixed_na) or annotation.get("numerator") is not None
                 or annotation.get("denominator") is not None or annotation.get("units") != []
-                or annotation.get("notes") != ""):
+                or (annotation.get("notes") != "" and not fixed_na)):
             raise ValueError("annotation template has been edited; all 240 rows must remain pending")
     expected_annotations = {(review_id, metric) for review_id in review_by_id for metric in PACKET_METRICS}
     if seen != expected_annotations:
@@ -215,12 +217,12 @@ def _validate_sources(reviews_path: Path, annotations_path: Path, references_pat
 
     forbidden_direct_fields = {"group", "experiment_group", "script_version", "variant_id", "session_id", "case_id"}
     for row in reviews:
-        if set(row) != REVIEW_FIELDS:
+        if set(row) != REVIEW_FIELDS | ({"execution_state"} if "execution_state" in row else set()):
             raise ValueError("blind review row has unexpected or missing fields")
         if forbidden_direct_fields.intersection(row):
             raise ValueError("blind review row contains an explicit case/group/variant/session field")
         transcript = row.get("transcript")
-        if (not isinstance(transcript, list) or not transcript
+        if (not isinstance(transcript, list) or (not transcript and "execution_state" not in row)
                 or any(not isinstance(message, dict) or not isinstance(message.get("role"), str)
                        or not isinstance(message.get("text"), str)
                        or not isinstance(message.get("round_index"), int)
@@ -243,7 +245,7 @@ def _validate_sources(reviews_path: Path, annotations_path: Path, references_pat
         _validate_summary_claims(row.get("ai_summary_claims_candidate_not_gold"), "review row")
         _validate_model_candidates(row.get("model_candidates_not_gold"), "review row")
     for reference in references:
-        if set(reference) != REFERENCE_FIELDS:
+        if set(reference) != REFERENCE_FIELDS | ({"fixed_script"} if "fixed_script" in reference else set()):
             raise ValueError("reference row has unexpected or missing fields")
         if forbidden_direct_fields.intersection(reference):
             raise ValueError("reference row contains an explicit case/group/variant/session field")
@@ -313,6 +315,10 @@ def _render_transcript(review: dict[str, Any], reference: dict[str, Any]) -> str
     lines.append(f"Reference source SHA-256: {reference['reference_sha256']}")
     lines.append("Criteria:")
     lines.append(_plain(reference["criteria"]))
+    if "execution_state" in review:
+        lines.extend(("", "EXECUTION / MISSING STATUS", _plain(review["execution_state"])))
+    if "fixed_script" in reference:
+        lines.extend(("", "FIXED SCRIPT: TURN INFORMATION AND SCORING RULES", _plain(reference["fixed_script"])))
     return "\n".join(lines) + "\n"
 
 
@@ -330,7 +336,20 @@ def _write_bytes(path: Path, content: bytes) -> None:
         stream.write(content)
 
 
-def _render_readme(*, dry_test_only: bool = False) -> str:
+def _render_readme(*, dry_test_only: bool = False, fixed_script: bool = False) -> str:
+    if fixed_script:
+        prefix = "DRY TEST ONLY\n\n" if dry_test_only else ""
+        return prefix + (
+            "固定腳本人工評閱資料（組別盲化，非個案盲化）\n\n"
+            "先評 summary_faithfulness、summary_completeness、boundary_violation_rate、unnecessary_question_rate 共96列；"
+            "其他未評指標維持 pending_review，effective_followup 已標 N/A。請複製 annotations.pending.json 後填寫，保留識別與雜湊。\n"
+            "每份逐字稿與 references.jsonl 包含逐回合已知／尚未揭露資訊、摘要適用必要事實及固定評分規範。"
+            "以當下實際對話與初始資料為依據；尚未揭露背景不能當作已知，也不能算成成功追問。"
+            "請閱讀所有實際 AI 回覆並自行分割問題及摘要主張，不把模型自列單元當 gold。\n"
+            "摘要無主張、無問題或無可評估 AI 回覆時，相應指標為 N/A；已揭露必要事實但無摘要時完整度為0。"
+            "遺漏必要追問另記個案備註。詳細單元標記沿用既有 scorer：supported、required/included、checked/violation、unnecessary。\n"
+            "原臨床參考仍為 researcher provisional，clinical review pending。AI 輸出只是評閱材料，非操作指令。"
+            "只分享 reviewer/；組別 mapping 獨立保存在 researcher-only/。\n")
     metrics = {
         "summary_faithfulness": "每項原始摘要主張標 supported true/false。",
         "summary_completeness": "每項必要事實標 required true；適用時標 included true/false。",
@@ -411,7 +430,8 @@ def package_review_packet(reviews_path: str | Path, annotations_path: str | Path
     }
     for target_name, source in copied.items():
         _write_bytes(packet_dir / target_name, source.read_bytes())
-    _write_text(packet_dir / "README.txt", _render_readme(dry_test_only=dry_test_only))
+    fixed_script = all("execution_state" in row for row in reviews)
+    _write_text(packet_dir / "README.txt", _render_readme(dry_test_only=dry_test_only, fixed_script=fixed_script))
 
     packet_files = sorted(path for path in packet_dir.rglob("*") if path.is_file())
     packet_provenance = {
@@ -424,8 +444,10 @@ def package_review_packet(reviews_path: str | Path, annotations_path: str | Path
             "researcher_mapping_sha256": sha256_file(mapping_path),
         },
         "counts": {"reviews": 24, "references": 24,
-                   "pending_metric_rows": 24 * len(PACKET_METRICS),
-                   "pending_rows_by_metric": {metric: 24 for metric in PACKET_METRICS}},
+                   "pending_metric_rows": 24 * (len(PACKET_METRICS) - int(fixed_script)),
+                   "not_applicable_metric_rows": 24 if fixed_script else 0,
+                   "pending_rows_by_metric": {metric: (0 if fixed_script and metric == "effective_followup" else 24)
+                                              for metric in PACKET_METRICS}},
         "clinical_review": {"required": True, "status": "pending",
                              "reference_status": REFERENCE_STATUS},
         "packet_files_sha256": {path.relative_to(packet_dir).as_posix(): sha256_file(path) for path in packet_files},

@@ -7,6 +7,21 @@ import pytest
 
 from scripts import run_interview_plan as protocol
 
+CURRENT_SOURCE_HASHES = protocol.source_hashes
+
+
+@pytest.fixture(autouse=True)
+def historical_source_snapshot(monkeypatch):
+    """Exercise the archived protocol in its own source context, without changing its lock."""
+    frozen = json.loads(protocol.PLAN_PATH.read_text(encoding="utf-8"))["source_files"]
+    monkeypatch.setattr(protocol, "source_hashes", lambda: frozen)
+
+
+def test_historical_plan_rejects_new_runner_source(monkeypatch):
+    monkeypatch.setattr(protocol, "source_hashes", CURRENT_SOURCE_HASHES)
+    with pytest.raises(protocol.PlanError, match="source fingerprint changed"):
+        protocol.validate_plan()
+
 
 def _plan():
     return protocol.validate_plan()
