@@ -454,6 +454,12 @@ def _run_session(task: dict[str, Any], case: dict[str, Any], dataset: dict[str, 
             task["messages"] = [to_dict(message) for message in messages]
             checkpoint()
         else:
+            # A failed assistant turn is not a disclosure turn. Stop before the
+            # simulator sees it or emits any further participant information.
+            if guard_blocked or output.end_reason in {"technical_failure", "budget_exhausted"}:
+                task["round_records"].append(round_record)
+                end_reason = "budget_exhausted" if guard_blocked else output.end_reason
+                break
             ledger_before = len(participant.ledger_snapshot())
             spontaneous_turn_id = f"{sid}-user-spontaneous-{round_index}"
             spontaneous = participant.on_assistant_turn(output.patient_message, visible_messages=tuple(messages),

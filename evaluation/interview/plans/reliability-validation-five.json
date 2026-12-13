@@ -6,7 +6,7 @@
   "task_policy_sha256": "a77f8a6406669a4ceae54e573b24ff1d2feabd1d437f2e741f81c323f3289237",
   "knowledge_bundle_sha256": "97b728ce1f93e83d6fc9aa008f1adafa334a34b959430fa1d949add5250c38ba",
   "expected_runtime": {
-    "source_sha256": "62ef885ce13d10b93b9dd82c7634b4bf6b65e808393328c260c7a29fa14561b4",
+    "source_sha256": "ae1c1550a81e7d4437207426360dcfbe9e418bfc3c418a8c4381ae80a2560ef9",
     "contract_version": "interview.v1",
     "evidence_transport_version": "evidence-ids.v1",
     "repair_policy_version": "validation-feedback.v1",

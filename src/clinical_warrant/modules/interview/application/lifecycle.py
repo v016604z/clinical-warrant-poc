@@ -48,9 +48,11 @@ class Lifecycle:
 
     def _call(self, fn, *args):
         last_error = None
+        usage_start = len(self.usage_records)
         for attempt in range(1, (2 if self._managed_attempts else self.config.max_attempts + 1)):
             if not self._managed_attempts and not self.reserve_attempt(fn.__name__, attempt):
-                return AgentTurnOutput(end_reason="budget_exhausted")
+                return AgentTurnOutput(end_reason="budget_exhausted",
+                                       usage_records=tuple(self.usage_records[usage_start:]))
             started = perf_counter()
             try:
                 result = fn(*args)
@@ -64,7 +66,8 @@ class Lifecycle:
                     self.record_usage(UsageRecord(str(uuid4()), fn.__name__, attempt, self.config.model,
                                                   latency_ms=(perf_counter() - started) * 1000,
                                                   error=type(error).__name__))
-        return AgentTurnOutput(end_reason="technical_failure", raw_output=None)
+        return AgentTurnOutput(end_reason="technical_failure", raw_output=None,
+                               usage_records=tuple(self.usage_records[usage_start:]))
 
     def step(self, context: VisibleContext) -> AgentTurnOutput:
         if self._finalized:

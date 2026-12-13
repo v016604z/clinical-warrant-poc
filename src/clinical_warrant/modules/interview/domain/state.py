@@ -134,7 +134,7 @@ class InterviewState:
                                     old.revision + 1, old.inquiries)
             else:
                 if old.current.status is FactStatus.KNOWN and update.status is not FactStatus.KNOWN and not update.correction:
-                    unresolved = FactRevision(FactStatus.UNRESOLVED, {"previous": old.current.value, "candidate_status": update.status.value},
+                    unresolved = FactRevision(FactStatus.UNRESOLVED, None,
                                               (*old.current.sources, *candidate.sources), update.time_text, update.time_precision,
                                               "status conflicts with previously known information")
                     facts[index] = Fact(old.field_key, old.event_id, unresolved, (*old.history, old.current, candidate),
@@ -144,7 +144,7 @@ class InterviewState:
                     facts[index] = Fact(old.field_key, old.event_id, candidate, (*old.history, old.current), old.fact_id,
                                         old.revision + 1, old.inquiries)
                     continue
-                conflict = FactRevision(FactStatus.UNRESOLVED, {"previous": old.current.value, "candidate": update.value},
+                conflict = FactRevision(FactStatus.UNRESOLVED, None,
                                         (*old.current.sources, *candidate.sources), update.time_text,
                                         update.time_precision, "conflicting statements require clarification")
                 facts[index] = Fact(old.field_key, old.event_id, conflict, (*old.history, old.current, candidate), old.fact_id,

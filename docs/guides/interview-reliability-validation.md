@@ -17,8 +17,10 @@
 ## 離線驗收
 
 ```powershell
-.\.venv\Scripts\python.exe -m pytest tests/interview/test_reliability_regressions.py tests/interview/test_fact_status_contract.py tests/interview/test_validation_retry.py -q
-.\.venv\Scripts\python.exe -m pytest tests/interview tests/interview_evaluation tests/test_architecture.py -q
+.\.venv-interview\Scripts\python.exe -m pytest tests/interview/test_reliability_regressions.py tests/interview/test_fact_status_contract.py tests/interview/test_validation_retry.py -q
+.\.venv-interview\Scripts\python.exe -m pytest tests/interview tests/interview_evaluation tests/test_interview_contracts.py tests/test_interview_integration.py tests/test_architecture.py tests/test_package_interview_review.py tests/test_interview_knowledge_bundle_exporter.py -q
+.\.venv-interview\Scripts\python.exe -m pytest tests/interview/test_validation_retry.py -vv -k all_five_archived
+.\.venv-interview\Scripts\python.exe -m pytest tests/test_interview_plan.py -q
 ```
 
 回歸直接讀封存五場失敗的 raw output 與當時可見對話，區分原始輸出非法、新 typed transport 阻止混用，以及 mock 合法修復能繼續三件事。R20 的明確否定修復為同一原句支持的 `known + false`，不猜測藥名或併用結論。來源／時間、六態與回應範圍驗證均維持；公開 `temporal_fields` 的能力及未宣告欄位限制見 [來源契約](../validation/interview-source-contract.md)。
@@ -60,7 +62,7 @@ API 的 `summary` 為 null、`summary_status` 為 failed，交接另標 `kind=pa
 在 repository root 執行以下離線 preflight，先核對新 sidecar 鎖定的公開資料、程式與設定：
 
 ```powershell
-$python = '.\.venv\Scripts\python.exe'
+$python = '.\.venv-interview\Scripts\python.exe'
 @'
 import hashlib, json
 from pathlib import Path
@@ -96,6 +98,10 @@ foreach ($entry in $plan.entries) {
 }
 ```
 
-本次實際離線執行產物：`runtime-data/interview-reliability-five-offline-20261213-27c9be92/`，五個條件均 schedule=1、model_calls=0、completed 且 disclosure_complete=true。原始檔留在 ignored runtime-data，未納入 Git。
+本次實際離線執行產物：`runtime-data/interview-reliability-five-offline-final-20261213/`，使用最終 runtime fingerprint；五個條件均 schedule=1、model_calls=0、completed 且 disclosure_complete=true。原始檔留在 ignored runtime-data，未納入 Git。先前 `...27c9be92/` 是舊 WIP 產物，不代表本次 fingerprint。
+
+## 驗收紀錄
+
+本次離線驗收結果、hash 保護清單及限制列於[訪談可靠性驗收紀錄](../validation/interview-reliability-acceptance.md)。舊歷史計畫要求的 `runtime-data/interview-plan/*/live/ledger.json` 與 run artifacts 不在此 checkout；`tests/test_interview_plan.py` 會因缺少原始且 hash 匹配的歷史檔而失敗。不要以固定腳本實驗輸出代替，也不要略過或放寬正式 hash gate。
 
 後續取得 API 與預算明確授權後，先重跑上述 preflight，再將迴圈中的 `$runMode` 明確改為 `'--live'`，並重新產生 `$stamp`／全新輸出路徑。沿用專案既有的本地環境變數注入方式提供 `OPENAI_API_KEY`，不把憑證寫入 config 或貼入對話。本次沒有執行該 live 命令；實機結果必須另存原始輸出、每次修復、summary／partial handoff、tokens、耗時與成本完整性，不能取代原 24 場分數。

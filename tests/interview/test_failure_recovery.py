@@ -19,7 +19,7 @@ from clinical_warrant.modules.interview.domain.state import InterviewState
 from clinical_warrant.modules.interview.infrastructure.model_agent import ModelInterviewAgent
 from clinical_warrant.modules.interview.infrastructure.sqlite_repository import InterviewRepository
 from clinical_warrant.shared.domain.interview_contracts import (
-    AgentTurnOutput, FactStatus, FactUpdate, Group, Message, RunConfig, SourceRef, VisibleContext,
+    AgentTurnOutput, FactStatus, FactUpdate, Group, Message, RunConfig, SourceRef, UsageRecord, VisibleContext,
 )
 from test_validation_retry import Adapter, archive, failed_stage, output
 
@@ -222,6 +222,120 @@ def test_budget_after_extract_uses_checkpoint_without_another_model_request(tmp_
     session = repo.get_session(sid)
     assert session["end_reason"] == "budget_exhausted" and len(adapter.calls) == 1
     assert session["failure_handoff"]["confirmed_facts"][0]["value"] == "11/10"
+    repo.close()
+
+
+def test_new_user_request_after_failed_turn_rebuilds_finalized_lifecycle_and_keeps_budget(tmp_path):
+    adapter = Adapter(["invalid JSON"] * 3 + [extract_time, output(), output()])
+    client, repo = api(tmp_path, adapter)
+    sid = create(client)
+    assert send(client, repo, sid, "第一次資料暫時無法抽取。", "first").status_code == 502
+    failed = repo.get_session(sid)
+    assert failed["status"] == "active" and failed["engine_calls"] == 3 and failed["engine_rounds"] == 1
+    resumed = send(client, repo, sid, "日期是11/10。", "second")
+    assert resumed.status_code == 200
+    session = repo.get_session(sid)
+    assert session["engine_calls"] == repo.usage_count(sid) == len(adapter.calls) == 6
+    assert session["engine_rounds"] == 2
+    assert session["facts"][0]["value"] == "11/10"
+    assert session["failure_handoff"] is None
+    assert session["end_reason"] is None
+    repo.close()
+
+
+def test_explicit_finish_after_failed_turn_reuses_handoff_without_another_model_call(tmp_path):
+    adapter = Adapter([extract_time, "bad JSON", "bad JSON", "bad JSON"])
+    client, repo = api(tmp_path, adapter)
+    sid = create(client)
+    assert send(client, repo, sid, "日期是11/10。", "message").status_code == 502
+    before = len(adapter.calls)
+    finish_payload = {"client_request_id": "finish", "expected_revision": repo.get_session(sid)["revision"],
+                      "reason": "participant_stop"}
+    result = client.post(f"/api/v1/sessions/{sid}/finish", json=finish_payload)
+    assert result.status_code == 200
+    data = result.json()
+    assert len(adapter.calls) == before == repo.usage_count(sid)
+    assert data["summary"] is None and data["summary_status"] == "failed"
+    assert data["failure_handoff"]["end_reason"] == "participant_stop"
+    assert data["failure_handoff"]["original_failure"]["reason"] == "technical_failure"
+    repo.close()
+    restarted_repo = InterviewRepository(str(tmp_path / "recovery.sqlite3"))
+    restarted, _ = api(tmp_path, adapter, repo=restarted_repo)
+    replay = restarted.post(f"/api/v1/sessions/{sid}/finish", json=finish_payload)
+    assert replay.status_code == 200 and replay.json() == data
+    assert len(adapter.calls) == restarted_repo.usage_count(sid) == before
+    restarted_repo.close()
+
+
+def test_unmanaged_agent_exception_retains_failed_attempt_diagnostics_in_handoff():
+    class BrokenAgent:
+        def respond(self, _context):
+            raise RuntimeError("fixture failure")
+
+        def finalize(self, *_args):
+            raise AssertionError("failed respond must not call finalize")
+
+    lifecycle = Lifecycle(BrokenAgent(), RunConfig("offline-fixture", max_attempts=3))
+    failed = lifecycle.step(initial_context())
+    handoff = lifecycle.finalize(initial_context(), "technical_failure").failure_handoff
+    assert failed.end_reason == "technical_failure"
+    assert handoff["original_failure"]["stage"] == "respond"
+    assert len(handoff["original_failure"]["call_ids"]) == 3
+    assert handoff["original_failure"]["call_ids"] == [record.call_id for record in lifecycle.usage_records]
+    assert all(record.error == "RuntimeError" for record in lifecycle.usage_records)
+
+
+def test_failed_unmanaged_respond_only_returns_usage_from_its_own_invocation():
+    class FailsOnSecondCall:
+        calls = 0
+
+        def respond(self, _context):
+            self.calls += 1
+            if self.calls == 1:
+                return AgentTurnOutput(usage_records=(UsageRecord("prior-call", "respond", 1, "fixture"),))
+            raise RuntimeError("fixture failure")
+
+        def finalize(self, *_args):
+            raise AssertionError("failed respond must not call finalize")
+
+    lifecycle = Lifecycle(FailsOnSecondCall(), RunConfig("offline-fixture", max_attempts=1))
+    lifecycle.step(initial_context())
+    failed = lifecycle.step(initial_context())
+    assert failed.end_reason == "technical_failure"
+    assert all(record.call_id != "prior-call" for record in failed.usage_records)
+    handoff = lifecycle.finalize(initial_context(), "technical_failure").failure_handoff
+    assert handoff["original_failure"]["call_ids"] == [record.call_id for record in failed.usage_records]
+
+
+def test_unmanaged_finalize_exception_retains_stage_attempt_ids():
+    class BrokenFinalize:
+        def respond(self, _context):
+            return AgentTurnOutput()
+
+        def finalize(self, *_args):
+            raise RuntimeError("fixture finalize failure")
+
+    lifecycle = Lifecycle(BrokenFinalize(), RunConfig("offline-fixture", max_attempts=2))
+    lifecycle.step(initial_context())
+    output = lifecycle.finalize(initial_context(), "completed")
+    assert output.failure_handoff["original_failure"]["stage"] == "finalize"
+    assert len(output.failure_handoff["original_failure"]["call_ids"]) == 2
+    assert [record.call_id for record in lifecycle.usage_records] == output.failure_handoff["original_failure"]["call_ids"]
+
+
+def test_unresolved_state_conflict_keeps_candidates_in_history_and_null_current_value(tmp_path):
+    adapter = Adapter([extract_time, output(), output(), extract_time, "bad JSON", "bad JSON", "bad JSON"])
+    client, repo = api(tmp_path, adapter)
+    sid = create(client)
+    assert send(client, repo, sid, "日期是11/10。", "first").status_code == 200
+    assert send(client, repo, sid, "日期是12/12。", "conflict").status_code == 502
+    session = repo.get_session(sid)
+    fact = session["facts"][0]
+    checkpoint_fact = session["verified_checkpoint"]["facts"][0]
+    handoff_fact = session["failure_handoff"]["uncertain_facts"][0]
+    assert fact["status"] == checkpoint_fact["status"] == handoff_fact["status"] == "unresolved"
+    assert fact["value"] is checkpoint_fact["value"] is handoff_fact["value"] is None
+    assert [entry["value"] for entry in handoff_fact["history"][-2:]] == ["11/10", "12/12"]
     repo.close()
 
 

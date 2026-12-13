@@ -10,7 +10,7 @@ from typing import Any
 from clinical_warrant.modules.interview.domain.event_refs import event_id_for_ref
 from clinical_warrant.modules.interview.domain.state import InterviewState
 from clinical_warrant.modules.interview.application.recovery import apply_checkpoint_updates, make_checkpoint, verified_checkpoint
-from clinical_warrant.shared.domain.interview_contracts import FactStatus, Group, Message, RunConfig, SourceRef, SummarySnapshot, VisibleContext, to_dict
+from clinical_warrant.shared.domain.interview_contracts import AgentTurnOutput, FactStatus, Group, Message, RunConfig, SourceRef, SummarySnapshot, VisibleContext, to_dict
 
 
 class InterviewService:
@@ -109,9 +109,17 @@ class InterviewService:
                 event_id = event_id_for_ref(question.event_ref)
                 state = state.record_inquiries(question.target, event_id, turn_id, [question.text])
         session["facts"] = self.serialize_state(state)
+        if checkpoint_committed:
+            # Keep program-generated assistant turns and recorded inquiries in
+            # the verified checkpoint. The user prefix is unchanged, so this
+            # refresh cannot promote an unprocessed user utterance.
+            checkpoint_context = self.context(session)
+            previous = verified_checkpoint(checkpoint_context)
+            session["verified_checkpoint"] = make_checkpoint(checkpoint_context, state, previous)
         if session.get("failure_handoff"):
             session["failure_handoff"] = None
             session["summary_status"], session["summary_error"] = "not_started", None
+            session["end_reason"] = None
         end_reason = lifecycle.should_finalize(output)
         if end_reason:
             if end_reason == "participant_stop":
@@ -123,6 +131,14 @@ class InterviewService:
         if session.get("status") == "finished" and (session.get("summary") or session.get("failure_handoff")):
             return session.get("summary")
         self.mark_unverified_dialogue(session)
+        if session.get("failure_handoff") and session.get("summary_status") == "failed":
+            # An explicit finish after a failed turn is a metadata transition,
+            # not permission to spend another model call on an already handed-off session.
+            handoff = deepcopy(session["failure_handoff"])
+            handoff["end_reason"] = end_reason
+            failure_reason = handoff.get("original_failure", {}).get("reason", "technical_failure")
+            output = AgentTurnOutput(end_reason=failure_reason, failure_handoff=handoff)
+            return self.save_final_summary(session, output, end_reason)
         return self.save_final_summary(session, lifecycle.finalize(self.context(session), end_reason), end_reason)
 
     def mark_unverified_dialogue(self, session):
@@ -138,7 +154,8 @@ class InterviewService:
             session["facts"] = self.restore_state(session).pending_reconfirmation().to_records()
 
     def save_final_summary(self, session: dict[str, Any], output, end_reason: str):
-        failed = output.end_reason in {"budget_exhausted", "technical_failure"}
+        failed = (output.end_reason in {"budget_exhausted", "technical_failure"}
+                  or bool(output.failure_handoff))
         summary_id = str(uuid.uuid4())
         session["summary"] = None if failed else to_dict(SummarySnapshot(summary_id, session["revision"] + 1,
             output.summary_claims, end_reason, self.now()))
@@ -151,7 +168,8 @@ class InterviewService:
 
     def lifecycle(self, session: dict[str, Any]):
         sid = session["session_id"]
-        if sid not in self.lifecycles:
+        existing = self.lifecycles.get(sid)
+        if existing is None or getattr(existing, "_finalized", False):
             pending = {}
             def reserve_attempt(purpose, attempt):
                 current = self.repository.get_session(sid)
