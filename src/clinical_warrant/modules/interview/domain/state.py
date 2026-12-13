@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 from dataclasses import dataclass, field
+import math
 from typing import Any
 
 from clinical_warrant.shared.domain.interview_contracts import FactStatus, FactUpdate, SourceRef
@@ -59,10 +60,16 @@ class InterviewState:
         for update in updates:
             if not update.field_key:
                 raise ValueError("field_key is required")
-            if update.status in {FactStatus.UNKNOWN, FactStatus.DECLINED, FactStatus.NOT_APPLICABLE} and not update.source_refs:
+            if update.status in {FactStatus.UNKNOWN, FactStatus.DECLINED, FactStatus.NOT_APPLICABLE,
+                                 FactStatus.UNRESOLVED} and not update.source_refs:
                 raise ValueError(f"{update.status.value} requires explicit evidence")
             if update.status is FactStatus.KNOWN and (update.value is None or not update.source_refs):
                 raise ValueError("known facts require a value and explicit evidence")
+            if update.status is not FactStatus.KNOWN and update.value is not None:
+                raise ValueError("non-known facts must not contain a value")
+            if (update.value is not None and not isinstance(update.value, (str, int, float, bool))
+                    or isinstance(update.value, float) and not math.isfinite(update.value)):
+                raise ValueError("fact values must be finite JSON scalars")
             candidate = FactRevision(update.status, update.value, tuple(update.source_refs), update.time_text,
                                      update.time_precision, update.reason)
             index = next((i for i, fact in enumerate(facts)

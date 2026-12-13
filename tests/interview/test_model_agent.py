@@ -430,15 +430,14 @@ def test_non_b_summary_keeps_unverified_citation_policy_for_a_and_a_plus():
         assert len(result.summary_claims) == len(SUMMARY_SECTIONS)
 
 
-def test_fact_time_precision_schema_matches_local_enum_and_accepts_null():
+def test_known_fact_time_precision_schema_requires_an_explicit_supported_precision():
     schema = ModelInterviewAgent._fact_schema(context())
     precision_schema = fact_item_branch(schema, has_time_text=True)["properties"]["time_precision"]
     validator = Draft202012Validator(precision_schema)
-    assert precision_schema["enum"] == ["year", "month", "day", "relative", "unknown", "datetime", None]
-    validator.validate(None)
+    assert precision_schema["enum"] == ["year", "month", "day", "relative", "unknown", "datetime"]
     for precision in ("year", "month", "day", "relative", "unknown", "datetime"):
         validator.validate(precision)
-    for precision in ("century", "approximate", ""):
+    for precision in (None, "century", "approximate", ""):
         with pytest.raises(ValidationError):
             validator.validate(precision)
 
@@ -610,9 +609,9 @@ def test_b_extract_prompt_describes_time_transport_without_changing_a_prompts():
     agent = ModelInterviewAgent(Group.B, adapter=adapter, config=RunConfig(model="fake"))
     agent.respond(context())
     prompt = adapter.calls[0]["instructions"]
-    assert "send value as null" in prompt
+    assert "send value=null" in prompt
     assert "source says '11/10'" in prompt
-    assert "local parser derives the stored value" in prompt
+    assert "parser derives the stored value" in prompt
 
 
 @pytest.mark.parametrize("invalid_metadata", [False, True])

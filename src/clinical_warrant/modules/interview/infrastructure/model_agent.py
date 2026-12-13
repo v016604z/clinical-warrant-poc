@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import json
 import hashlib
+import math
 import re
 import uuid
 from dataclasses import replace
@@ -402,6 +403,7 @@ class ModelInterviewAgent:
     def _fact_updates(self, items: Any, context: VisibleContext) -> list[FactUpdate]:
         if not isinstance(items, list):
             raise ValueError("fact_updates must be an array")
+        temporal_fields = self._temporal_fields(context)
         result = []
         for item in items:
             if not isinstance(item, Mapping):
@@ -429,6 +431,10 @@ class ModelInterviewAgent:
                 raise ValueError("non-known facts must not contain a value")
             if value is not None and not isinstance(value, (str, int, float, bool)):
                 raise ValueError("fact values must be JSON scalars")
+            if isinstance(value, float) and not math.isfinite(value):
+                raise ValueError("fact values must be finite JSON scalars")
+            if status is FactStatus.KNOWN and field_key in temporal_fields and time_text is None:
+                raise ValueError("declared temporal fields require literal time evidence when known")
             event_ref = item.get("event_ref")
             event_id = None
             if event_ref is not None:
@@ -447,6 +453,8 @@ class ModelInterviewAgent:
                 if status is FactStatus.KNOWN:
                     if value is not None:
                         raise ValueError("known time facts require null transport value; derive from cited time_text without normalization")
+                    if time_precision is None:
+                        raise ValueError("known time facts require explicit time_precision")
                     value = time_text
             elif time_precision is not None:
                 raise ValueError("time_precision requires time_text")
@@ -459,6 +467,16 @@ class ModelInterviewAgent:
                 time_text=time_text, time_precision=time_precision, reason=reason,
             ))
         return result
+
+    @staticmethod
+    def _temporal_fields(context: VisibleContext | None) -> tuple[str, ...]:
+        """Only public type declarations can classify otherwise open field keys."""
+        values = context.task_policy.get("temporal_fields", []) if context is not None else []
+        if (not isinstance(values, list)
+                or any(not isinstance(value, str) or not value.strip() for value in values)
+                or len(values) != len(set(values))):
+            raise ValueError("task_policy.temporal_fields must be a unique array of non-empty field keys")
+        return tuple(values)
 
     @staticmethod
     def _event_id(event_ref: Any) -> str | None:
@@ -1054,6 +1072,7 @@ class ModelInterviewAgent:
         source_schema = (cls._source_schema() if context is None else
                          (cls._local_source_schema(context, knowledge_bundle) if local_sources else
                           cls._summary_source_schema(context, knowledge_bundle, snapshot)))
+        temporal_fields = cls._temporal_fields(context)
         time_description = (
             'For a KNOWN date/time, copy the exact source substring; if the source says "11/10", '
             'set time_text to "11/10" and send value as null. The local parser derives the stored value '
@@ -1063,7 +1082,6 @@ class ModelInterviewAgent:
             "field_key": {"type": "string"},
             "event_ref": (cls._indexed_event_ref_schema(snapshot) if context is not None and not local_sources
                           else cls._nullable_event_ref_schema()),
-            "status": {"type": "string", "enum": [s.value for s in FactStatus]},
             "source_refs": {"type": "array", "items": source_schema},
             "correction": {"type": "boolean"},
             "time_precision": {"type": ["string", "null"],
@@ -1073,22 +1091,54 @@ class ModelInterviewAgent:
         required = ["field_key", "event_ref", "status", "value", "source_refs", "correction",
                     "time_text", "time_precision", "reason"]
         scalar_value = {"description": (
-            "For non-temporal facts, provide the value using its existing scalar representation. " + time_description
-        ), "anyOf": [{"type": "string"}, {"type": "number"},
-                     {"type": "boolean"}, {"type": "null"}]}
-        generic_fact = {"type": "object", "properties": {
-            **fact_properties, "value": scalar_value,
-            "time_text": {"type": "null", "description": time_description},
-            "time_precision": {"type": "null"},
-        }, "required": required, "additionalProperties": False}
-        temporal_fact = {"type": "object", "properties": {
-            **fact_properties, "value": {"type": "null", "description": time_description},
-            "time_text": ({"anyOf": [cls._time_id_schema(snapshot), cls._span_schema(snapshot)],
-                           "description": time_description + " Select the exact temporal catalogue entry or explicit span."}
-                          if context is not None and not local_sources else
-                          {"type": "string", "minLength": 1, "description": time_description}),
-        }, "required": required, "additionalProperties": False}
-        fact = {"anyOf": [generic_fact, temporal_fact]}
+            "KNOWN non-temporal value; false and 0 are valid known answers. " + time_description
+        ), "anyOf": [{"type": "string"}, {"type": "number"}, {"type": "boolean"}]}
+        if context is not None and not local_sources:
+            time_options = []
+            if snapshot["times"]:
+                time_options.append(cls._time_id_schema(snapshot))
+            if any(source["kind"] == "dialogue" for source in snapshot["sources"]):
+                time_options.append(cls._span_schema(snapshot))
+            time_schema = ({"anyOf": time_options, "description": time_description
+                            + " Select the exact temporal catalogue entry or explicit span."}
+                           if time_options else None)
+        else:
+            time_schema = {"type": "string", "minLength": 1, "description": time_description}
+
+        def branch(statuses: list[str], *, temporal: bool, evidence: bool) -> dict[str, Any]:
+            known = statuses == [FactStatus.KNOWN.value]
+            properties = {
+                **fact_properties,
+                "status": {"type": "string", "enum": statuses},
+                "value": scalar_value if known and not temporal else
+                         {"type": "null", "description": time_description if temporal else
+                          "Non-KNOWN facts must not contain a value; do not infer or promote a status."},
+                "source_refs": {"type": "array", "items": source_schema,
+                                **({"minItems": 1} if evidence else {})},
+                "time_text": time_schema if temporal else {"type": "null", "description": time_description},
+                "time_precision": ({"type": "string", "enum": [
+                    "year", "month", "day", "relative", "unknown", "datetime"]}
+                    if known and temporal else fact_properties["time_precision"] if temporal else {"type": "null"}),
+            }
+            if known and not temporal and temporal_fields:
+                # Provider-supported anyOf expresses status/value dependencies. The
+                # open field vocabulary cannot express this exclusion without `not`;
+                # the local parser always enforces the public type declaration.
+                properties["field_key"] = {"type": "string", "description":
+                    "Non-temporal field only. Declared temporal fields must use literal time transport: "
+                    + ", ".join(temporal_fields)}
+            return {"type": "object", "properties": properties,
+                    "required": required, "additionalProperties": False}
+
+        branches = []
+        for statuses, evidence in (([FactStatus.KNOWN.value], True),
+                                   ([FactStatus.NOT_OBTAINED.value], False),
+                                   ([status.value for status in FactStatus
+                                     if status not in {FactStatus.KNOWN, FactStatus.NOT_OBTAINED}], True)):
+            branches.append(branch(statuses, temporal=False, evidence=evidence))
+            if time_schema is not None:
+                branches.append(branch(statuses, temporal=True, evidence=evidence))
+        fact = {"anyOf": branches}
         return {"type": "object", "properties": {"fact_updates": {"type": "array", "items": fact}},
                 "required": ["fact_updates"], "additionalProperties": False}
 

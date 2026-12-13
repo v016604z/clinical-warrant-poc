@@ -5,6 +5,7 @@ import json
 from pathlib import Path
 
 import pytest
+from jsonschema import Draft202012Validator, ValidationError
 
 from clinical_warrant.modules.interview.infrastructure.model_agent import ModelInterviewAgent
 from clinical_warrant.shared.domain.interview_contracts import Group, Message, RunConfig, VisibleContext
@@ -13,6 +14,7 @@ from clinical_warrant.shared.domain.interview_contracts import Group, Message, R
 ARCHIVE = Path(__file__).resolve().parents[2] / "evaluation-results" / "fixed-script-24" / "run.json"
 R07_SESSION = "a423bb8d-3119-4e2d-a385-f2fd17f70e7b"  # DEV-006 / B / distributed
 R11_SESSION = "08fd50b9-0642-4f85-ac9a-829a64fc5d1a"  # DEV-005 / B / distributed
+R20_SESSION = "a5a144b2-4f2b-4aff-8661-9084cdf8726f"  # DEV-007 / B / distributed
 
 
 def _archived_failed_stage(session_id: str, purpose: str):
@@ -151,3 +153,40 @@ def test_typed_r11_summary_repair_restores_exact_dialogue_source():
     claim = next(item for item in restored if item.claim_id == "date-correction")
     assert claim.source_refs[0].source_id == snapshot["source_by_id"][source["source_id"]]["origin_source_id"]
     assert claim.source_refs[0].quote == source["quote"]
+
+
+def test_archived_r20_status_value_conflict_remains_invalid_after_transport_translation():
+    task, record, raw = _archived_failed_stage(R20_SESSION, "extract")
+    assert task["case_id"] == "DEV-007"
+    assert record["parse_error"] == "non-known facts must not contain a value"
+    row = next(item for item in raw["fact_updates"]
+               if item["field_key"] == "medication_packaging_available")
+    assert row["status"] == "not_applicable"
+    assert row["value"] == "目前沒有藥袋或照片可以提供"
+    assert row["source_refs"] == [{"source_index": 9}]
+    assert row["event_ref"] == {"event_index": 39}
+    ctx = _context(task)
+    assert ctx.messages[-1].sequence == 9
+    assert ctx.messages[-1].text == "目前沒有藥袋或照片可以提供。"
+    agent = _agent()
+    snapshot = agent._catalogue_snapshot(ctx)
+    # Explicitly translate the archival wire indices in the test only. Preserve
+    # the original status/value so the original failure is independently visible.
+    source = snapshot["sources"][9]
+    event = snapshot["events"][39]
+    assert source["quote"] == ctx.messages[-1].text
+    assert event["source_id"] == source["source_id"]
+    translated = {**row, "source_refs": [{"source_id": source["source_id"]}],
+                  "event_ref": {"event_id": event["event_id"]}}
+    payload = {"fact_updates": [translated]}
+    with pytest.raises(ValidationError):
+        Draft202012Validator(agent._fact_schema(ctx, snapshot=snapshot)).validate(payload)
+    with pytest.raises(ValueError, match="non-known facts must not contain a value"):
+        agent._extract_state(payload, ctx, snapshot)
+    repaired = {"fact_updates": [{**translated, "status": "known", "value": False}]}
+    Draft202012Validator(agent._fact_schema(ctx, snapshot=snapshot)).validate(repaired)
+    updates, state = agent._extract_state(repaired, ctx, snapshot)
+    assert updates[0].value is False
+    assert state.facts[0].current.status.value == "known"
+    assert state.facts[0].current.sources[0].quote == ctx.messages[-1].text
+    assert all(item.field_key not in {"medication_name", "drug_interaction_safe"} for item in state.facts)
