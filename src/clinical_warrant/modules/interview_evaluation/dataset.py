@@ -93,6 +93,14 @@ def load_dataset(root: str | Path) -> dict[str, Any]:
         if not isinstance(profile, dict) or profile.get("case_id") != ref["case_id"]:
             raise DatasetError(f"case {ref['case_id']}: profile case_id does not match manifest")
         _validate_script(script, ref["case_id"])
+        if script.get("disclosure_mode") == "fixed_script":
+            from .fixed_script import validate_fixed_script
+            try:
+                validate_fixed_script(script, ref["case_id"])
+            except (ValueError, KeyError, TypeError, IndexError) as exc:
+                raise DatasetError(f"invalid fixed script: {exc}") from exc
+        elif script.get("disclosure_mode") is not None:
+            raise DatasetError("unsupported disclosure_mode")
     _validate_two_versions(cases)
     return {"root": root, "manifest": manifest, "files": files, "task_policy": files[manifest["task_policy"]],
             "knowledge_bundle": files[manifest["knowledge_bundle"]], "cases": cases,

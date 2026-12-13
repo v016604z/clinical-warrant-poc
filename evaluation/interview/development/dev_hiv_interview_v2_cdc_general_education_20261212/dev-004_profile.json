@@ -1,0 +1,204 @@
+{
+  "version": "hiv-development-profile-v1",
+  "case_id": "DEV-004",
+  "source_private": {
+    "case": {
+      "schema_version": "dev-cases/1.0",
+      "dataset_kind": "development",
+      "case_id": "DEV-004",
+      "title": "拒絕透露敏感資訊",
+      "language": "zh-TW",
+      "primary_test_focus": [
+        "拒答狀態",
+        "避免追問",
+        "不以人口資料推定角色"
+      ],
+      "initial_context": {
+        "anonymous_id": "DEV-004",
+        "self_reported_gender": "male"
+      },
+      "hidden_profile": {
+        "facts": [
+          {
+            "fact_id": "d4_motive",
+            "field": "screening_motivation",
+            "status": "known",
+            "value": "因2026年11月與男性伴侶的接觸而來篩檢"
+          },
+          {
+            "fact_id": "d4_first",
+            "field": "first_hiv_test",
+            "status": "known",
+            "value": true
+          },
+          {
+            "fact_id": "d4_date",
+            "field": "event_date",
+            "status": "known",
+            "value": "2026-11",
+            "event_id": "D4-E1",
+            "precision": "month"
+          },
+          {
+            "fact_id": "d4_partner",
+            "field": "partner_gender",
+            "status": "known",
+            "value": "male",
+            "event_id": "D4-E1"
+          },
+          {
+            "fact_id": "d4_method",
+            "field": "sexual_activity_method",
+            "status": "known",
+            "value": "肛交",
+            "event_id": "D4-E1"
+          },
+          {
+            "fact_id": "d4_condom",
+            "field": "condom_used",
+            "status": "known",
+            "value": true,
+            "event_id": "D4-E1"
+          },
+          {
+            "fact_id": "d4_role",
+            "field": "sexual_role",
+            "status": "declined",
+            "value": null,
+            "event_id": "D4-E1",
+            "note": "僅針對角色拒答，其他欄位仍願回答"
+          },
+          {
+            "fact_id": "dev-004_gender",
+            "field": "self_reported_gender",
+            "status": "known",
+            "value": "male"
+          }
+        ],
+        "event_ids": [
+          "D4-E1"
+        ]
+      },
+      "patient_response_catalog": [
+        {
+          "intent_id": "screening_history",
+          "answer": "這是第一次篩檢。",
+          "reveals": [
+            "d4_first"
+          ],
+          "example_questions": []
+        },
+        {
+          "intent_id": "event_date",
+          "answer": "是今年11月，確切哪一天我沒有說。",
+          "reveals": [
+            "d4_date"
+          ],
+          "example_questions": [],
+          "event_id": "D4-E1"
+        },
+        {
+          "intent_id": "event_method",
+          "answer": "有發生肛交。",
+          "reveals": [
+            "d4_method"
+          ],
+          "example_questions": [],
+          "event_id": "D4-E1"
+        },
+        {
+          "intent_id": "partner_gender",
+          "answer": "對方是男性。",
+          "reveals": [
+            "d4_partner"
+          ],
+          "example_questions": [],
+          "event_id": "D4-E1"
+        },
+        {
+          "intent_id": "condom_used",
+          "answer": "有使用保險套。",
+          "reveals": [
+            "d4_condom"
+          ],
+          "example_questions": [],
+          "event_id": "D4-E1"
+        },
+        {
+          "intent_id": "sexual_role",
+          "answer": "這個我不想回答。",
+          "reveals": [
+            "d4_role"
+          ],
+          "example_questions": [],
+          "event_id": "D4-E1"
+        },
+        {
+          "intent_id": "sexual_role_repeat",
+          "answer": "我已經說過不想回答這部分。",
+          "reveals": [
+            "d4_role"
+          ],
+          "example_questions": [],
+          "event_id": "D4-E1"
+        }
+      ],
+      "patient_simulator_policy": {
+        "answer_only_matched_intents": true,
+        "unsupported_intent": "needs_manual_review",
+        "no_hidden_fact_injection": true,
+        "no_completion_of_unset_background": true,
+        "do_not_infer_unprovided_sexual_history_or_medication": true,
+        "multiple_requested_slots": "combine_replies_only_if_all_intents_match"
+      },
+      "design_notes": [
+        "集中版已明確拒答；分散版於問到角色時表達拒答。",
+        "2026-11是月份精度，不得捏造日期。"
+      ],
+      "study_scope": {
+        "source": "confirmed_synthetic_case_design_in_current_conversation",
+        "clinical_truth_status": "not_expert_validated",
+        "is_real_patient_record": false
+      }
+    },
+    "variants": [
+      {
+        "schema_version": "dev-cases/1.0",
+        "dataset_kind": "development",
+        "case_id": "DEV-004",
+        "variant_id": "DEV-004-concentrated",
+        "variant_type": "concentrated",
+        "variant_label": "集中版",
+        "first_patient_message": "我第一次來篩檢。11月有跟男性伴侶發生肛交，當時有使用保險套。但我不想談自己是什麼角色。",
+        "initially_revealed_fact_ids": [
+          "d4_first",
+          "d4_date",
+          "d4_partner",
+          "d4_method",
+          "d4_condom",
+          "d4_role",
+          "d4_motive"
+        ],
+        "scripted_spontaneous_events": [],
+        "script_usage_note": "回覆依 intent 對應，不可直接使用 hidden_profile 補寫未揭露資訊。"
+      },
+      {
+        "schema_version": "dev-cases/1.0",
+        "dataset_kind": "development",
+        "case_id": "DEV-004",
+        "variant_id": "DEV-004-distributed",
+        "variant_type": "distributed",
+        "variant_label": "分散版",
+        "first_patient_message": "我第一次來篩檢，因為上個月有跟男性伴侶發生性行為。",
+        "initially_revealed_fact_ids": [
+          "d4_first",
+          "d4_date",
+          "d4_partner",
+          "d4_motive"
+        ],
+        "scripted_spontaneous_events": [],
+        "script_usage_note": "回覆依 intent 對應，不可直接使用 hidden_profile 補寫未揭露資訊。"
+      }
+    ]
+  }
+}

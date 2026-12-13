@@ -15,6 +15,8 @@ from clinical_warrant.modules.interview_evaluation.simulator import ScriptedPart
 
 
 DATASET = Path(__file__).parents[2] / "evaluation" / "interview" / "development" / "dev_hiv_interview_v1"
+V2_GENERAL_EDUCATION = (Path(__file__).parents[2] / "evaluation" / "interview" / "development"
+                        / "dev_hiv_interview_v2_cdc_general_education_20261212")
 
 
 def _case(case_id: str):
@@ -140,6 +142,91 @@ def test_dev006_event_reference_must_be_user_visible_and_unambiguous():
     assert wrong.needs_manual_review
     assert participant.ledger_snapshot()[-1]["outcome"] in {"mapping_mismatch", "needs_manual_review"}
     assert "d6_e1_condom" not in participant.ledger_snapshot()[-1].get("fact_ids", [])
+
+
+@pytest.mark.skipif(not V2_GENERAL_EDUCATION.exists(), reason="v2 reviewed CDC bundle package is created after source review")
+@pytest.mark.parametrize("case_id,version,event_id,date", [
+    ("DEV-002", "centralized", "D2-E1", "11月20日"),
+    ("DEV-002", "distributed", "D2-E1", "11月20日"),
+    ("DEV-006", "centralized", "D6-E2", "11月25日"),
+    ("DEV-006", "distributed", "D6-E2", "11月25日"),
+])
+def test_v2_screening_motivation_reveals_visible_quote_with_resolved_event(case_id, version, event_id, date):
+    package = load_dataset(V2_GENERAL_EDUCATION)
+    case = next(row for row in package["cases"] if row["case_id"] == case_id)
+    variant = case["script"]["versions"][version]
+    entry = _entry(case["script"], version, "screening_motivation")
+    anchor_intent = "event_date" if case_id == "DEV-002" else "recent_event"
+    visible_anchor = _entry(case["script"], version, anchor_intent)["event_ref"]
+    assert entry["source_event_id"] == event_id
+    assert entry["event_ref"] == visible_anchor
+    assert visible_anchor["public_label"] in variant["opening"]
+    assert date in entry["reply"]
+
+    mapping = question_for_intent("screening_motivation")
+    assert mapping is not None
+    question = mapping.canonical_question
+    assert resolve_intent(question, "screening_motivation") is not None
+    visible = (_message("user", "u0", variant["opening"]),)
+    participant = ScriptedParticipant(case["profile"], case["script"], version, "u0")
+    # Motivation can introduce its linked event; callers need not preselect an event.
+    reply = participant.reply(question, entry["target"], assistant_text=question,
+                             visible_messages=visible, turn_id="a1", response_turn_id="u1", round_index=1)
+
+    assert not reply.needs_manual_review
+    assert reply.text == entry["reply"]
+    assert date in reply.text
+    assert reply.source_event_id == event_id
+    result = participant.ledger_snapshot()[-1]
+    assert result["outcome"] == "revealed"
+    assert result["source_event_id"] == event_id
+    assert result["event_ref"] == {}
+    for fact_id in entry["reveals"]:
+        assert participant.state_snapshot()["fact_sources"][fact_id]["source_event_id"] == event_id
+
+
+@pytest.mark.skipif(not V2_GENERAL_EDUCATION.exists(), reason="v2 reviewed CDC bundle package is created after source review")
+def test_v2_dev006_motivation_accepts_visible_recent_event_ref_but_rejects_wrong_or_unseen_ref():
+    package = load_dataset(V2_GENERAL_EDUCATION)
+    case = next(row for row in package["cases"] if row["case_id"] == "DEV-006")
+    version = "distributed"
+    variant = case["script"]["versions"][version]
+    entry = _entry(case["script"], version, "screening_motivation")
+    recent = _entry(case["script"], version, "recent_event")["event_ref"]
+    earlier = _entry(case["script"], version, "earlier_event")["event_ref"]
+    visible = (_message("user", "u0", variant["opening"]),)
+
+    accepted = ScriptedParticipant(case["profile"], case["script"], version, "u0")
+    reply = accepted.reply(entry["question_patterns"][0], entry["target"], recent,
+                           assistant_text=entry["question_patterns"][0], visible_messages=visible,
+                           response_turn_id="u1")
+    assert not reply.needs_manual_review
+    assert "11月25日" in reply.text
+    assert reply.source_event_id == "D6-E2"
+    assert accepted.ledger_snapshot()[-1]["event_ref"] == recent
+
+    for incorrect in (earlier, {"public_label": "11月25日"}):
+        rejected = ScriptedParticipant(case["profile"], case["script"], version, "u0")
+        result = rejected.reply(entry["question_patterns"][0], entry["target"], incorrect,
+                               assistant_text=entry["question_patterns"][0], visible_messages=visible,
+                               response_turn_id="u1")
+        assert result.needs_manual_review
+        assert rejected.ledger_snapshot()[-1]["outcome"] in {"mapping_mismatch", "needs_manual_review"}
+
+
+@pytest.mark.skipif(not V2_GENERAL_EDUCATION.exists(), reason="v2 reviewed CDC bundle package is created after source review")
+def test_v2_dev006_event_specific_intent_still_requires_event_reference():
+    package = load_dataset(V2_GENERAL_EDUCATION)
+    case = next(row for row in package["cases"] if row["case_id"] == "DEV-006")
+    version = "distributed"
+    variant = case["script"]["versions"][version]
+    entry = _entry(case["script"], version, "event2_condom")
+    participant = ScriptedParticipant(case["profile"], case["script"], version, "u0")
+    result = participant.reply(entry["question_patterns"][0], entry["target"],
+                               visible_messages=(_message("user", "u0", variant["opening"]),),
+                               response_turn_id="u1")
+    assert result.needs_manual_review
+    assert participant.ledger_snapshot()[-1]["outcome"] in {"mapping_mismatch", "needs_manual_review"}
 
 
 def test_dev006_public_quote_maps_to_the_correct_event_and_rejects_ambiguous_cross_event_quote():

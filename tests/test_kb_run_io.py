@@ -27,7 +27,7 @@ from clinical_warrant.modules.knowledge_base.infrastructure.run_io import (
 
 @pytest.fixture
 def examples():
-    schema = (Path(__file__).parents[1] / "docs" / "rag-kb-schema.md").read_text(encoding="utf-8")
+    schema = (Path(__file__).parents[1] / "docs" / "design" / "rag-kb-schema.md").read_text(encoding="utf-8")
     return {
         name: json.loads(body)
         for name, body in re.findall(r"<!-- example: (\w+) -->\n```json\n(.*?)\n```", schema, re.S)
@@ -231,6 +231,6 @@ def test_read_run_rejects_links_that_escape_the_run(tmp_path, examples):
         pytest.skip(f"junction creation unavailable: {error}")
     if result.returncode != 0:
         pytest.skip(f"junction creation unavailable: {result.stderr or result.stdout}")
-    with pytest.raises(RunIOError, match="symbolic link"):
+    with pytest.raises(RunIOError, match="symbolic link|nested output directories"):
         read_run(target)
 

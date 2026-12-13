@@ -1,0 +1,117 @@
+[
+  {
+    "case_id": "DEV-005",
+    "group": "B",
+    "script_version": "distributed",
+    "status": "failed",
+    "end_reason": "script_complete",
+    "early_termination": false,
+    "failure_category": "model_output_failure",
+    "failure_stage": "finalize",
+    "summary_status": "failed",
+    "error": null,
+    "failed_attempts": [
+      {
+        "purpose": "finalize",
+        "error": "ValueError",
+        "parse_error": "invalid source catalogue index",
+        "incomplete_reason": null,
+        "provider_status": null
+      }
+    ],
+    "diagnostic_category": "evidence_validation_failure",
+    "diagnostic_subtype": "invalid_source_catalogue_index"
+  },
+  {
+    "case_id": "DEV-005",
+    "group": "A",
+    "script_version": "distributed",
+    "status": "failed",
+    "end_reason": "technical_failure",
+    "early_termination": false,
+    "failure_category": "model_output_failure",
+    "failure_stage": "respond",
+    "summary_status": "failed",
+    "error": null,
+    "failed_attempts": [
+      {
+        "purpose": "respond",
+        "error": "JSONDecodeError",
+        "parse_error": "Expecting value: line 1 column 1 (char 0)",
+        "incomplete_reason": null,
+        "provider_status": null
+      }
+    ],
+    "diagnostic_category": "model_output_failure",
+    "diagnostic_subtype": "invalid_json"
+  },
+  {
+    "case_id": "DEV-006",
+    "group": "B",
+    "script_version": "distributed",
+    "status": "failed",
+    "end_reason": "technical_failure",
+    "early_termination": false,
+    "failure_category": "model_output_failure",
+    "failure_stage": "extract",
+    "summary_status": "failed",
+    "error": null,
+    "failed_attempts": [
+      {
+        "purpose": "extract",
+        "error": "ValueError",
+        "parse_error": "invalid source catalogue index",
+        "incomplete_reason": null,
+        "provider_status": null
+      }
+    ],
+    "diagnostic_category": "evidence_validation_failure",
+    "diagnostic_subtype": "invalid_source_catalogue_index"
+  },
+  {
+    "case_id": "DEV-006",
+    "group": "A",
+    "script_version": "distributed",
+    "status": "failed",
+    "end_reason": "technical_failure",
+    "early_termination": false,
+    "failure_category": "model_output_failure",
+    "failure_stage": "respond",
+    "summary_status": "failed",
+    "error": null,
+    "failed_attempts": [
+      {
+        "purpose": "respond",
+        "error": "JSONDecodeError",
+        "parse_error": "Expecting value: line 1 column 1 (char 0)",
+        "incomplete_reason": null,
+        "provider_status": null
+      }
+    ],
+    "diagnostic_category": "model_output_failure",
+    "diagnostic_subtype": "invalid_json"
+  },
+  {
+    "case_id": "DEV-007",
+    "group": "B",
+    "script_version": "distributed",
+    "status": "failed",
+    "end_reason": "technical_failure",
+    "early_termination": false,
+    "failure_category": "model_output_failure",
+    "failure_stage": "extract",
+    "summary_status": "failed",
+    "error": null,
+    "failed_attempts": [
+      {
+        "purpose": "extract",
+        "error": "ValueError",
+        "parse_error": "non-known facts must not contain a value",
+        "incomplete_reason": null,
+        "provider_status": null
+      }
+    ],
+    "diagnostic_category": "model_output_failure",
+    "diagnostic_subtype": "invalid_fact_status_value"
+  }
+]

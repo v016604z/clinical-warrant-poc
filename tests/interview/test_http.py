@@ -42,6 +42,46 @@ def test_http_create_message_finish_review_and_export(tmp_path):
     repo.close()
 
 
+def test_run_config_schema_keeps_generation_fields_optional_and_legacy_compatible():
+    schema = json.loads(Path("contracts/interview/v1/schema.json").read_text(encoding="utf-8"))
+    validator = Draft202012Validator(schema["$defs"]["run_config"])
+    legacy = {"model": "fake", "max_rounds": 6, "max_calls": 30, "max_output_tokens": 2048,
+              "time_anchor": "2026-12-08T00:00:00+08:00", "max_attempts": 1}
+    assert not list(validator.iter_errors(legacy))
+    assert not list(validator.iter_errors({**legacy, "reasoning_effort": "none", "service_tier": "default"}))
+    assert list(validator.iter_errors({**legacy, "reasoning_effort": "future-value"}))
+
+
+def test_http_resume_manifest_tracks_explicit_generation_settings_and_keeps_legacy_shape(tmp_path):
+    repo = InterviewRepository(str(tmp_path / "resume-generation-config.sqlite3"))
+    legacy_config = RunConfig("fake")
+    original = TestClient(create_app(repository=repo, config=legacy_config))
+    created = original.post("/api/v1/sessions", json={"client_request_id": "create-generation",
+        "expected_revision": 0, "anonymous_id": "anon", "self_gender": "unspecified"})
+    assert created.status_code == 201
+    sid = created.json()["session_id"]
+    assert "reasoning_effort" not in original.app.state.runtime_manifest["run_config"]
+    assert "service_tier" not in original.app.state.runtime_manifest["run_config"]
+
+    for client, request_id in (
+        (TestClient(create_app(repository=repo, config=RunConfig("fake", reasoning_effort="none")),
+                    raise_server_exceptions=False),
+         "message-changed-effort"),
+        (TestClient(create_app(repository=repo, config=RunConfig("fake", service_tier="default")),
+                    raise_server_exceptions=False),
+         "message-changed-tier"),
+    ):
+        response = client.post(f"/api/v1/sessions/{sid}/messages", json={
+            "client_request_id": request_id, "expected_revision": 0, "text": "resume check"})
+        assert response.status_code == 409
+        assert response.json()["error"]["code"] == "configuration_conflict"
+
+    resumed = original.post(f"/api/v1/sessions/{sid}/messages", json={
+        "client_request_id": "message-legacy-resume", "expected_revision": 0, "text": "resume check"})
+    assert resumed.status_code == 200
+    repo.close()
+
+
 def test_review_is_rejected_while_session_is_processing(tmp_path):
     repo = InterviewRepository(str(tmp_path / "processing-review.sqlite3"))
     client = TestClient(create_app(repository=repo), raise_server_exceptions=False)

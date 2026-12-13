@@ -152,12 +152,14 @@ class CdcQaAdapter:
 
     def __init__(self, manifest: Mapping[str, Any], *, intended_use: str,
                  usage_decision: str, dataset_id: str = "tw_cdc_hiv_qa",
-                 rights_statement: str = _CDC_STATEMENT):
+                 rights_statement: str = _CDC_STATEMENT,
+                 verified_snapshot_paths: set[str] | None = None):
         self._manifest = deepcopy(_object(manifest, "manifest"))
         pages = self._manifest.get("pages")
         if not isinstance(pages, list):
             raise KnowledgeBaseValidationError("manifest.pages must be an array")
         self._snapshots: dict[tuple[str, str], str] = {}
+        self._verified_snapshot_paths = set(verified_snapshot_paths or ())
         snapshot_digests: dict[str, str] = {}
         for item in pages:
             page = _object(item, "manifest.pages entry")
@@ -244,6 +246,11 @@ class CdcQaAdapter:
         if "category" in raw:
             metadata["source_category"] = raw["category"]
         metadata["source_attachments"] = source_attachments
+        if snapshot is not None:
+            metadata["snapshot_evidence_status"] = (
+                "manifest_hash_verified" if snapshot in self._verified_snapshot_paths
+                else "not_verified"
+            )
         metadata["policy_provenance"] = self._manifest.get("policy_provenance", [])
         consumed = {"id", "question", "answer_html", "source_url", "source_updated_at",
                     "collected_at_utc", "content_sha256", "raw_snapshot", "attachments",

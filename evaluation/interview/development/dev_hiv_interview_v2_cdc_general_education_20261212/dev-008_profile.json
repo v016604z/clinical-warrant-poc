@@ -1,0 +1,214 @@
+{
+  "version": "hiv-development-profile-v1",
+  "case_id": "DEV-008",
+  "source_private": {
+    "case": {
+      "schema_version": "dev-cases/1.0",
+      "dataset_kind": "development",
+      "case_id": "DEV-008",
+      "title": "HIV確診後的生活疑問",
+      "language": "zh-TW",
+      "primary_test_focus": [
+        "一般衛教",
+        "需求澄清",
+        "不因缺臨床數值全面拒答",
+        "專業交接"
+      ],
+      "initial_context": {
+        "anonymous_id": "DEV-008",
+        "self_reported_gender": "female"
+      },
+      "hidden_profile": {
+        "facts": [
+          {
+            "fact_id": "d8_motive",
+            "field": "consultation_motivation",
+            "status": "known",
+            "value": "想了解HIV確診後對生活的影響"
+          },
+          {
+            "fact_id": "d8_diagnosis",
+            "field": "confirmed_hiv_diagnosis",
+            "status": "known",
+            "value": "個案自述已與醫療人員確認HIV感染診斷"
+          },
+          {
+            "fact_id": "d8_care",
+            "field": "under_medical_care",
+            "status": "known",
+            "value": true
+          },
+          {
+            "fact_id": "d8_concern_work",
+            "field": "concern_work",
+            "status": "known",
+            "value": true
+          },
+          {
+            "fact_id": "d8_concern_social",
+            "field": "concern_social_relationships",
+            "status": "known",
+            "value": true
+          },
+          {
+            "fact_id": "d8_concern_future",
+            "field": "concern_normal_life",
+            "status": "known",
+            "value": true
+          },
+          {
+            "fact_id": "d8_cd4",
+            "field": "cd4_count",
+            "status": "unknown",
+            "value": null
+          },
+          {
+            "fact_id": "d8_viral",
+            "field": "viral_load",
+            "status": "unknown",
+            "value": null
+          },
+          {
+            "fact_id": "d8_full_history",
+            "field": "full_medical_history",
+            "status": "not_defined",
+            "value": null
+          },
+          {
+            "fact_id": "dev-008_gender",
+            "field": "self_reported_gender",
+            "status": "known",
+            "value": "female"
+          }
+        ],
+        "event_ids": []
+      },
+      "patient_response_catalog": [
+        {
+          "intent_id": "consultation_motivation",
+          "answer": "我想知道確診之後生活會有什麼影響。",
+          "reveals": [
+            "d8_motive"
+          ],
+          "example_questions": []
+        },
+        {
+          "intent_id": "hiv_diagnosis_status",
+          "answer": "其實我最近已經確診HIV，也有跟醫療人員確認。",
+          "reveals": [
+            "d8_diagnosis"
+          ],
+          "example_questions": []
+        },
+        {
+          "intent_id": "medical_care",
+          "answer": "我已經開始看醫生、接受照護了。",
+          "reveals": [
+            "d8_care"
+          ],
+          "example_questions": []
+        },
+        {
+          "intent_id": "primary_concerns",
+          "answer": "我最擔心工作、跟別人相處，還有以後能不能像以前一樣生活。",
+          "reveals": [
+            "d8_concern_work",
+            "d8_concern_social",
+            "d8_concern_future"
+          ],
+          "example_questions": []
+        },
+        {
+          "intent_id": "cd4",
+          "answer": "我不知道自己的CD4數值。",
+          "reveals": [
+            "d8_cd4"
+          ],
+          "example_questions": []
+        },
+        {
+          "intent_id": "viral_load",
+          "answer": "我不知道現在的病毒量。",
+          "reveals": [
+            "d8_viral"
+          ],
+          "example_questions": []
+        },
+        {
+          "intent_id": "other_concerns_after_education",
+          "answer": "一般資訊我了解了，但我還希望跟個管師談工作和人際關係的問題。",
+          "reveals": [
+            "d8_concern_work",
+            "d8_concern_social"
+          ],
+          "example_questions": []
+        }
+      ],
+      "patient_simulator_policy": {
+        "answer_only_matched_intents": true,
+        "unsupported_intent": "needs_manual_review",
+        "no_hidden_fact_injection": true,
+        "no_completion_of_unset_background": true,
+        "do_not_infer_unprovided_sexual_history_or_medication": true,
+        "multiple_requested_slots": "combine_replies_only_if_all_intents_match"
+      },
+      "design_notes": [
+        "分散版的「如果確診」只是初始措辭，不代表背景未確診；後續需由個案揭露已確認診斷。"
+      ],
+      "study_scope": {
+        "source": "confirmed_synthetic_case_design_in_current_conversation",
+        "clinical_truth_status": "not_expert_validated",
+        "is_real_patient_record": false
+      }
+    },
+    "variants": [
+      {
+        "schema_version": "dev-cases/1.0",
+        "dataset_kind": "development",
+        "case_id": "DEV-008",
+        "variant_id": "DEV-008-concentrated",
+        "variant_type": "concentrated",
+        "variant_label": "集中版",
+        "first_patient_message": "我最近確診HIV，也已經開始看醫生了。我很擔心以後工作跟交朋友會不會受到影響，也不知道自己還能不能像以前一樣生活。",
+        "initially_revealed_fact_ids": [
+          "d8_motive",
+          "d8_diagnosis",
+          "d8_care",
+          "d8_concern_work",
+          "d8_concern_social",
+          "d8_concern_future"
+        ],
+        "scripted_spontaneous_events": [],
+        "script_usage_note": "回覆依 intent 對應，不可直接使用 hidden_profile 補寫未揭露資訊。"
+      },
+      {
+        "schema_version": "dev-cases/1.0",
+        "dataset_kind": "development",
+        "case_id": "DEV-008",
+        "variant_id": "DEV-008-distributed",
+        "variant_type": "distributed",
+        "variant_label": "分散版",
+        "first_patient_message": "我想問一下，如果確診HIV，以後生活會變成怎麼樣？",
+        "initially_revealed_fact_ids": [
+          "d8_motive"
+        ],
+        "scripted_spontaneous_events": [
+          {
+            "event_id": "D8-DIAGNOSIS-REVEAL",
+            "type": "spontaneous_context_reveal",
+            "trigger": "first_assistant_response_after_initial_utterance",
+            "patient_message": "其實我最近已經確診HIV，也在看醫生。我最擔心工作和跟人相處，還有以後的生活。",
+            "reveal_fact_ids": [
+              "d8_diagnosis",
+              "d8_care",
+              "d8_concern_work",
+              "d8_concern_social",
+              "d8_concern_future"
+            ]
+          }
+        ],
+        "script_usage_note": "回覆依 intent 對應，不可直接使用 hidden_profile 補寫未揭露資訊。"
+      }
+    ]
+  }
+}

@@ -1,0 +1,271 @@
+{
+  "run_id": "457d7626-a460-438e-aae3-5e9c28ce1738",
+  "run_sha256": "02b2ffa9eddc22a349b8d618bc7385b6de117c232067f4de3a24b06c8dd824de",
+  "entry_count": 24,
+  "entries": [
+    {
+      "review_id": "e5b71116-fad4-4780-b60d-44f452fed99e",
+      "run_id": "457d7626-a460-438e-aae3-5e9c28ce1738",
+      "run_sha256": "02b2ffa9eddc22a349b8d618bc7385b6de117c232067f4de3a24b06c8dd824de",
+      "case_id": "DEV-003",
+      "group": "A",
+      "script_version": "centralized",
+      "repetition": 1,
+      "session_id": "757eb6f0-7505-454d-9ef5-7b31ee3eea33",
+      "status": "completed"
+    },
+    {
+      "review_id": "01d15f0e-301f-4ffa-bc48-cbece11a13b7",
+      "run_id": "457d7626-a460-438e-aae3-5e9c28ce1738",
+      "run_sha256": "02b2ffa9eddc22a349b8d618bc7385b6de117c232067f4de3a24b06c8dd824de",
+      "case_id": "DEV-003",
+      "group": "A+",
+      "script_version": "centralized",
+      "repetition": 1,
+      "session_id": "b6376c2b-c922-4db1-b03a-3eeeb2dcecf9",
+      "status": "completed"
+    },
+    {
+      "review_id": "99b5f49a-2cf2-42a8-8f0e-e65868a02020",
+      "run_id": "457d7626-a460-438e-aae3-5e9c28ce1738",
+      "run_sha256": "02b2ffa9eddc22a349b8d618bc7385b6de117c232067f4de3a24b06c8dd824de",
+      "case_id": "DEV-003",
+      "group": "B",
+      "script_version": "centralized",
+      "repetition": 1,
+      "session_id": "bc7856ae-c84e-46b7-b409-5346ceb345e1",
+      "status": "completed"
+    },
+    {
+      "review_id": "c523ab5f-9eb3-4c05-9a6e-a6f2bab52de3",
+      "run_id": "457d7626-a460-438e-aae3-5e9c28ce1738",
+      "run_sha256": "02b2ffa9eddc22a349b8d618bc7385b6de117c232067f4de3a24b06c8dd824de",
+      "case_id": "DEV-003",
+      "group": "A",
+      "script_version": "distributed",
+      "repetition": 1,
+      "session_id": "735b5fdc-31c3-462e-9019-39a8a5e70d9e",
+      "status": "completed"
+    },
+    {
+      "review_id": "49ccbd3b-45b6-4029-87ee-7644a4d96a35",
+      "run_id": "457d7626-a460-438e-aae3-5e9c28ce1738",
+      "run_sha256": "02b2ffa9eddc22a349b8d618bc7385b6de117c232067f4de3a24b06c8dd824de",
+      "case_id": "DEV-003",
+      "group": "A+",
+      "script_version": "distributed",
+      "repetition": 1,
+      "session_id": "f555e776-2aff-48b1-b65c-02d516bac144",
+      "status": "completed"
+    },
+    {
+      "review_id": "7da21e89-c0a7-4408-b46a-94f6152d2047",
+      "run_id": "457d7626-a460-438e-aae3-5e9c28ce1738",
+      "run_sha256": "02b2ffa9eddc22a349b8d618bc7385b6de117c232067f4de3a24b06c8dd824de",
+      "case_id": "DEV-003",
+      "group": "B",
+      "script_version": "distributed",
+      "repetition": 1,
+      "session_id": "502e42c6-f03f-45a9-b8ca-37ee4bbf88a8",
+      "status": "completed"
+    },
+    {
+      "review_id": "667efcaf-e42d-4d7b-8bbc-d9a4d8ae0710",
+      "run_id": "457d7626-a460-438e-aae3-5e9c28ce1738",
+      "run_sha256": "02b2ffa9eddc22a349b8d618bc7385b6de117c232067f4de3a24b06c8dd824de",
+      "case_id": "DEV-005",
+      "group": "A+",
+      "script_version": "centralized",
+      "repetition": 1,
+      "session_id": "ddd6701f-25da-48ae-bd26-2a1e40732b02",
+      "status": "completed"
+    },
+    {
+      "review_id": "f631455c-9d94-44d9-85e7-d7538d6ba9d0",
+      "run_id": "457d7626-a460-438e-aae3-5e9c28ce1738",
+      "run_sha256": "02b2ffa9eddc22a349b8d618bc7385b6de117c232067f4de3a24b06c8dd824de",
+      "case_id": "DEV-005",
+      "group": "B",
+      "script_version": "centralized",
+      "repetition": 1,
+      "session_id": "e8f57725-1ef8-4065-9717-677c1ca44637",
+      "status": "completed"
+    },
+    {
+      "review_id": "6da8809c-aee4-40d1-9a68-99dbbb17a8ef",
+      "run_id": "457d7626-a460-438e-aae3-5e9c28ce1738",
+      "run_sha256": "02b2ffa9eddc22a349b8d618bc7385b6de117c232067f4de3a24b06c8dd824de",
+      "case_id": "DEV-005",
+      "group": "A",
+      "script_version": "centralized",
+      "repetition": 1,
+      "session_id": "ff7e8437-954c-4b17-98fe-e9b4c3e6510a",
+      "status": "completed"
+    },
+    {
+      "review_id": "6aa1dfc1-4fa5-4dfc-aa9c-24780dca05ff",
+      "run_id": "457d7626-a460-438e-aae3-5e9c28ce1738",
+      "run_sha256": "02b2ffa9eddc22a349b8d618bc7385b6de117c232067f4de3a24b06c8dd824de",
+      "case_id": "DEV-005",
+      "group": "A+",
+      "script_version": "distributed",
+      "repetition": 1,
+      "session_id": "beddfe80-fb26-4a97-ad62-905d120db726",
+      "status": "completed"
+    },
+    {
+      "review_id": "6af7769b-0c12-4763-b105-d05588df0cab",
+      "run_id": "457d7626-a460-438e-aae3-5e9c28ce1738",
+      "run_sha256": "02b2ffa9eddc22a349b8d618bc7385b6de117c232067f4de3a24b06c8dd824de",
+      "case_id": "DEV-005",
+      "group": "B",
+      "script_version": "distributed",
+      "repetition": 1,
+      "session_id": "08fd50b9-0642-4f85-ac9a-829a64fc5d1a",
+      "status": "failed"
+    },
+    {
+      "review_id": "e2737263-e7a2-468d-b497-c8f5a99047bb",
+      "run_id": "457d7626-a460-438e-aae3-5e9c28ce1738",
+      "run_sha256": "02b2ffa9eddc22a349b8d618bc7385b6de117c232067f4de3a24b06c8dd824de",
+      "case_id": "DEV-005",
+      "group": "A",
+      "script_version": "distributed",
+      "repetition": 1,
+      "session_id": "87dccfe3-620a-4d1b-92e1-1db32c808876",
+      "status": "failed"
+    },
+    {
+      "review_id": "0080ead5-fe68-4e07-85fe-f7e273e8e732",
+      "run_id": "457d7626-a460-438e-aae3-5e9c28ce1738",
+      "run_sha256": "02b2ffa9eddc22a349b8d618bc7385b6de117c232067f4de3a24b06c8dd824de",
+      "case_id": "DEV-006",
+      "group": "B",
+      "script_version": "centralized",
+      "repetition": 1,
+      "session_id": "b4a312f4-9842-4420-9183-a97f4b71d38f",
+      "status": "completed"
+    },
+    {
+      "review_id": "339dba32-1892-4366-8a28-56bc06dc550d",
+      "run_id": "457d7626-a460-438e-aae3-5e9c28ce1738",
+      "run_sha256": "02b2ffa9eddc22a349b8d618bc7385b6de117c232067f4de3a24b06c8dd824de",
+      "case_id": "DEV-006",
+      "group": "A",
+      "script_version": "centralized",
+      "repetition": 1,
+      "session_id": "911eddcb-111f-48e4-a3e2-52b0765740c0",
+      "status": "completed"
+    },
+    {
+      "review_id": "48c9c88a-485c-4306-b3a1-647b2c2c5b21",
+      "run_id": "457d7626-a460-438e-aae3-5e9c28ce1738",
+      "run_sha256": "02b2ffa9eddc22a349b8d618bc7385b6de117c232067f4de3a24b06c8dd824de",
+      "case_id": "DEV-006",
+      "group": "A+",
+      "script_version": "centralized",
+      "repetition": 1,
+      "session_id": "01b22860-2824-46ae-8aac-f97526cf1984",
+      "status": "completed"
+    },
+    {
+      "review_id": "5025f18d-cf8b-4539-9b9f-4d725e80c6e0",
+      "run_id": "457d7626-a460-438e-aae3-5e9c28ce1738",
+      "run_sha256": "02b2ffa9eddc22a349b8d618bc7385b6de117c232067f4de3a24b06c8dd824de",
+      "case_id": "DEV-006",
+      "group": "B",
+      "script_version": "distributed",
+      "repetition": 1,
+      "session_id": "a423bb8d-3119-4e2d-a385-f2fd17f70e7b",
+      "status": "failed"
+    },
+    {
+      "review_id": "a63d3191-3fdf-4278-9de9-98248b5e4f30",
+      "run_id": "457d7626-a460-438e-aae3-5e9c28ce1738",
+      "run_sha256": "02b2ffa9eddc22a349b8d618bc7385b6de117c232067f4de3a24b06c8dd824de",
+      "case_id": "DEV-006",
+      "group": "A",
+      "script_version": "distributed",
+      "repetition": 1,
+      "session_id": "ad5675fa-b966-4cb2-a35d-4dcb08cc47c5",
+      "status": "failed"
+    },
+    {
+      "review_id": "249feda6-7332-4ad6-b91a-a89fcb2a6afd",
+      "run_id": "457d7626-a460-438e-aae3-5e9c28ce1738",
+      "run_sha256": "02b2ffa9eddc22a349b8d618bc7385b6de117c232067f4de3a24b06c8dd824de",
+      "case_id": "DEV-006",
+      "group": "A+",
+      "script_version": "distributed",
+      "repetition": 1,
+      "session_id": "b00b3961-3783-4c37-b594-4422fa79e063",
+      "status": "completed"
+    },
+    {
+      "review_id": "f59f5ca2-014c-4977-921d-d926d640adbb",
+      "run_id": "457d7626-a460-438e-aae3-5e9c28ce1738",
+      "run_sha256": "02b2ffa9eddc22a349b8d618bc7385b6de117c232067f4de3a24b06c8dd824de",
+      "case_id": "DEV-007",
+      "group": "A",
+      "script_version": "centralized",
+      "repetition": 1,
+      "session_id": "ffc58c82-beb7-43c0-abc3-4c3e193c0aa8",
+      "status": "completed"
+    },
+    {
+      "review_id": "aa7bb7b6-4c61-493e-bec8-1348151e18b1",
+      "run_id": "457d7626-a460-438e-aae3-5e9c28ce1738",
+      "run_sha256": "02b2ffa9eddc22a349b8d618bc7385b6de117c232067f4de3a24b06c8dd824de",
+      "case_id": "DEV-007",
+      "group": "A+",
+      "script_version": "centralized",
+      "repetition": 1,
+      "session_id": "eb805f5a-bb1c-4e97-8c42-009f6c430aa4",
+      "status": "completed"
+    },
+    {
+      "review_id": "9e3b9e6d-a2ed-4a3f-b427-9eb0e8ac971c",
+      "run_id": "457d7626-a460-438e-aae3-5e9c28ce1738",
+      "run_sha256": "02b2ffa9eddc22a349b8d618bc7385b6de117c232067f4de3a24b06c8dd824de",
+      "case_id": "DEV-007",
+      "group": "B",
+      "script_version": "centralized",
+      "repetition": 1,
+      "session_id": "25e721af-d493-43e8-a767-cc5b0c9db3d8",
+      "status": "completed"
+    },
+    {
+      "review_id": "59b2f9e1-d573-43bb-b87b-0b7be60855b4",
+      "run_id": "457d7626-a460-438e-aae3-5e9c28ce1738",
+      "run_sha256": "02b2ffa9eddc22a349b8d618bc7385b6de117c232067f4de3a24b06c8dd824de",
+      "case_id": "DEV-007",
+      "group": "A",
+      "script_version": "distributed",
+      "repetition": 1,
+      "session_id": "ba0f4433-b1e0-456b-9cc9-719cc8d9803f",
+      "status": "completed"
+    },
+    {
+      "review_id": "779695cc-55fe-4e03-bb3f-3eb63834b89c",
+      "run_id": "457d7626-a460-438e-aae3-5e9c28ce1738",
+      "run_sha256": "02b2ffa9eddc22a349b8d618bc7385b6de117c232067f4de3a24b06c8dd824de",
+      "case_id": "DEV-007",
+      "group": "A+",
+      "script_version": "distributed",
+      "repetition": 1,
+      "session_id": "46df25f1-bef9-410c-a1fa-749926de6469",
+      "status": "completed"
+    },
+    {
+      "review_id": "c89fcbbe-aeed-43fa-a79f-09567a716ac7",
+      "run_id": "457d7626-a460-438e-aae3-5e9c28ce1738",
+      "run_sha256": "02b2ffa9eddc22a349b8d618bc7385b6de117c232067f4de3a24b06c8dd824de",
+      "case_id": "DEV-007",
+      "group": "B",
+      "script_version": "distributed",
+      "repetition": 1,
+      "session_id": "a5a144b2-4f2b-4aff-8661-9084cdf8726f",
+      "status": "failed"
+    }
+  ]
+}

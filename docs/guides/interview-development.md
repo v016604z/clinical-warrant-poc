@@ -1,5 +1,7 @@
 # Development 訪談整合驗收
 
+八案的完整背景、集中／分散開場、模擬答覆及評閱參考，請見[案例閱讀手冊](interview-casebook.md)。
+
 `evaluation/interview/development/dev_hiv_interview_v1/` 是八個 development 個案、每案集中／分散兩種揭露版本的離線整合資料包。它只用來檢查匯入、模擬病人、三組 lifecycle、run 紀錄與人工評閱管線；結果不是論文最終效果、醫療效能或臨床建議。
 
 所有三組均使用同一個離線 `VisibleContextFakeAgent`。它只能讀 lifecycle 傳來的可見訊息、公開 task policy 和公開 knowledge bundle，不讀 hidden profile、病人回答 catalog、reference 或 simulator ledger。資料包沒有已審核衛教來源，fake agent 會明示未提供衛教來源並提出由個管師接續；它不會產生 HIV 醫療內容。

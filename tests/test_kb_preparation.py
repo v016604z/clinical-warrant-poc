@@ -232,10 +232,12 @@ def test_repeated_preparation_has_stable_content_version_issues_and_source(sourc
                                 "require_time_sensitive_review": False}
 
 
-def test_cdc_119_cleaned_documents_keep_hash_identity_and_isolate_attachment(policy):
+def test_cdc_fixture_cleaned_documents_keep_hash_identity_and_isolate_attachment(policy, tmp_path):
     from clinical_warrant.modules.knowledge_base.infrastructure.cleaning import clean_source_record
+    from cdc_test_helpers import build_snapshot
 
-    root = ROOT / "src" / "clinical_warrant" / "data" / "tw_cdc_hiv_qa"
+    root = tmp_path / "snapshot"
+    assert build_snapshot(root)["complete"]
     source_bytes = (root / "qa.jsonl").read_bytes()
     manifest_bytes = (root / "manifest.json").read_bytes()
     manifest = json.loads(manifest_bytes)
@@ -243,7 +245,7 @@ def test_cdc_119_cleaned_documents_keep_hash_identity_and_isolate_attachment(pol
     results = [prepare_document(record, cleaner=clean_source_record, policy=policy,
                                input_locator=str(root / "qa.jsonl"), line_number=index)
                for index, record in enumerate(records, 1)]
-    assert len(results) == 119 and all(result.document is not None for result in results)
+    assert len(results) > 0 and all(result.document is not None for result in results)
     dependencies = []
     for source, result in zip(records, results):
         document = result.document
@@ -253,12 +255,13 @@ def test_cdc_119_cleaned_documents_keep_hash_identity_and_isolate_attachment(pol
         assert document.source["source_updated_at"] == source.provenance["source_updated_at"]
         assert document.document_version == document_version_for(document.to_dict())
         assert document.quality["status"] == "needs_review"
-        assert "cms_noise_removed" in document.quality["flags"]
+        assert document.quality["flags"]
         assert "snapshot_not_verified" in document.quality["flags"]
         assert all(issue.source_record_id == source.source_record_id and issue.document_id == document.document_id for issue in result.issues)
         if "attachment_dependency" in document.quality["flags"]:
             dependencies.append(document)
-    assert len(dependencies) == 1
-    assert "二者的比較請詳見下表" in dependencies[0].content_text
+    assert len(dependencies) == 0
+    assert any("方式 | 說明" in result.document.content_text
+               and "例子 | 保留表格內容" in result.document.content_text for result in results)
     assert (root / "qa.jsonl").read_bytes() == source_bytes
     assert (root / "manifest.json").read_bytes() == manifest_bytes

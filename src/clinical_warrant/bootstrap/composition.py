@@ -205,7 +205,7 @@ def _kb_build_impl(args, source: Path, output: Path, source_root: Path | None,
     if args.adapter == "cdc_qa":
         manifest_path = source_root / "manifest.json"
         manifest = _parse_json_object(add_evidence(manifest_path, "source_manifest"), "CDC manifest")
-        adapter = CdcQaAdapter(manifest, intended_use=args.intended_use, usage_decision=args.usage_decision)
+        verified_snapshots: set[str] = set()
         for entry, role, expected_digest in _cdc_evidence_paths(manifest):
             snapshot_path = (source_root / urlsplit(entry).path).resolve()
             if snapshot_path != source_root and not snapshot_path.is_relative_to(source_root):
@@ -214,6 +214,12 @@ def _kb_build_impl(args, source: Path, output: Path, source_root: Path | None,
             actual_digest = hashlib.sha256(snapshot_bytes).hexdigest()
             if actual_digest != expected_digest:
                 raise ValueError(f"CDC source evidence hash mismatch: {entry}")
+            if role == "source_snapshot":
+                verified_snapshots.add(entry)
+        adapter = CdcQaAdapter(
+            manifest, intended_use=args.intended_use, usage_decision=args.usage_decision,
+            verified_snapshot_paths=verified_snapshots,
+        )
         source_root_value = str(source_root)
     else:
         rights = _read_config(args.rights_config, "rights", add_evidence)

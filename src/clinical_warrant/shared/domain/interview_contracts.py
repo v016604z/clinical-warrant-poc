@@ -165,6 +165,18 @@ class UsageRecord:
     raw_output: str | None = None
     parse_error: str | None = None
     cost: float | None = None
+    reasoning_tokens: int | None = None
+    output_text_length: int | None = None
+    output_text_prefix_category: str | None = None
+    output_type_counts: Mapping[str, int] | None = None
+    provider_error_type: str | None = None
+    provider_status: int | None = None
+    provider_code: str | None = None
+    provider_param: str | None = None
+    provider_request_id: str | None = None
+    response_status: str | None = None
+    incomplete_reason: str | None = None
+    provider_schema_error: str | None = None
 
 
 @dataclass(frozen=True)
@@ -209,6 +221,8 @@ class RunConfig:
     max_output_tokens: int = 2048
     time_anchor: str = "2026-12-08T00:00:00+08:00"
     max_attempts: int = 1
+    reasoning_effort: str | None = None
+    service_tier: str | None = None
 
     def __post_init__(self) -> None:
         if not isinstance(self.model, str) or not self.model.strip() or not isinstance(self.time_anchor, str) or not self.time_anchor.strip():
@@ -223,6 +237,13 @@ class RunConfig:
             value = getattr(self, name)
             if isinstance(value, bool) or not isinstance(value, int) or value < 1:
                 raise ValueError(f"{name} must be a positive integer")
+        if self.reasoning_effort is not None and (
+            not isinstance(self.reasoning_effort, str)
+            or self.reasoning_effort not in {"none", "low", "medium", "high", "xhigh", "max"}
+        ):
+            raise ValueError("reasoning_effort must be one of none, low, medium, high, xhigh, max")
+        if self.service_tier is not None and (not isinstance(self.service_tier, str) or self.service_tier != "default"):
+            raise ValueError("service_tier must be default when explicitly configured")
 
 
 @dataclass(frozen=True)

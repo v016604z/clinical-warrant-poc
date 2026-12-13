@@ -41,7 +41,7 @@ STRATEGIES = {
     ),
 }
 
-PROMPT_VERSION = "interview-prompts.v1"
+PROMPT_VERSION = "interview-prompts.v4"
 B_INSTRUCTIONS = (
     "只可依外部 task_policy/knowledge_bundle 的 required_fields、rules、exceptions、allowed_uses 與版本作答。"
     "無可支持的公開來源時，不得產生衛教主張；可同輪說明、補問及交接。handoff item 本身不代表結束。"
@@ -50,7 +50,10 @@ B_EXTRACT_PROMPT = (
     "從完整可見對話抽取所有明確提供的資訊，不限上一輪欄位。輸出六態 FactUpdate；保留 unknown、declined、"
     "not_applicable、unresolved、correction 及原始時間文字/精度。每個已知/未知/拒答/不適用值都需精確來源 quote。"
     "以公開 event_ref={turn_id,quote}區分事件，後續更正/補充同一事件沿用首次公開錨點，禁止產生隱藏 event UUID。"
-    "time_text逐字引用來源，value不得把月份補成日期；未有日期正規化規格時保留原字串。來源只需可驗原句，不代表語意支持已驗。"
+    "For a KNOWN date/time fact, copy the exact source substring to time_text and send value as null. "
+    "The local parser derives the stored value from validated time_text. Example: source says '11/10' -> "
+    "time_text='11/10', value=null; do not add a year, convert to ISO, or translate. "
+    "For non-temporal facts, keep the existing scalar value behavior."
 )
 B_GENERATE_PROMPT = (
     "依抽取候選與外部規則逐項完成：個案資訊充分性、規則適用性（true/false/unknown與例外）、回應範圍。"
@@ -61,14 +64,30 @@ B_CONTROL_PROMPT = (
     "輸出控制：逐項檢查候選回覆及主張是否有可用且版本相符的來源、前提和允許用途；刪除未支持的衛教內容，"
     "不改寫成臨床建議。保留合宜的說明、補問、交接；只有明確終止條件才 end_request。"
 )
-SUMMARY_PROMPT = "產生摘要，七個 section 各一項；無資料時寫明未提供，不得推論。"
+SUMMARY_PROMPT = (
+    "輸出 summary_claims 物件，且只包含 basic_data、main_needs、known_facts、education、"
+    "information_status、handoff、end_reason 七個鍵。每個鍵的值都是 claim 陣列，最多一項；"
+    "沒有可支持的內容時使用空陣列。每個 claim 只包含 claim_id、text、source_refs，不要輸出 section。"
+    "不得推論，引用來源須符合可見資料。"
+)
+
+
+B_SUMMARY_SOURCE_PROMPT = (
+    "For initial_metadata citations, source_id must exactly match one field name in the visible metadata source catalogue below; "
+    "version must exactly match that catalogue's version, and quote must be an exact substring of that field's visible value. "
+    "Never use the metadata version as source_id unless it is itself listed as a field name. "
+    "Do not cite fields omitted from the catalogue or infer source fields. If there are no listed metadata fields, do not cite initial_metadata. "
+    "Dialogue citations must use a visible message turn_id and an exact quote from that message. "
+    "Knowledge citations must use a visible knowledge source id and version with an exact quote."
+)
 
 
 def prompt_digest(group: Group) -> str:
     """Stable digest for the strategy prompt text recorded by an experiment."""
     prompts = [STRATEGIES[group].instructions, SUMMARY_PROMPT]
     if group is Group.B:
-        prompts.extend([B_INSTRUCTIONS, B_EXTRACT_PROMPT, B_GENERATE_PROMPT, B_CONTROL_PROMPT])
+        prompts.extend([B_INSTRUCTIONS, B_EXTRACT_PROMPT, B_GENERATE_PROMPT, B_CONTROL_PROMPT,
+                        B_SUMMARY_SOURCE_PROMPT])
     content = f"{PROMPT_VERSION}\n" + "\n".join(prompts)
     return hashlib.sha256(content.encode("utf-8")).hexdigest()
 

@@ -1,0 +1,145 @@
+{
+  "protocol_version": "interview-plan-v1",
+  "dataset_path": "evaluation/interview/development/dev_hiv_interview_v2_cdc_general_education_20261212",
+  "dataset_manifest_sha256": "f92399a8aa8917ebf1fd9dba1d2a42c1b40cb8af2f4712f206c73680596b1bfa",
+  "knowledge_bundle_path": "knowledge_bundle.json",
+  "knowledge_bundle_sha256": "97b728ce1f93e83d6fc9aa008f1adafa334a34b959430fa1d949add5250c38ba",
+  "source_files": {
+    "pyproject.toml": "64bedc4b39bf25fa1917ad9ae74d2663fef3c56d3465577f0c51978d184fed76",
+    "scripts/run_interview_experiment.py": "3806472d4c3740c93b511868e86e64c8eeb858a0502191065c2a48c97b50b978",
+    "scripts/run_interview_plan.py": "d3f6de01b5cdbed62cb30dfcc31dfb14c7f80ddae9893d7140ea8c84b7f4dd69",
+    "scripts/dev005_live_safety.py": "615dd51fc842aefe90f6f64df6b497875947105b6d0f102651f36b2f3a85f351",
+    "src/clinical_warrant/bootstrap/interview.py": "c85632e97c0f3bbf7492b998e48fcc6bb670524bc76078011f54f070950d72e1",
+    "src/clinical_warrant/bootstrap/__init__.py": "ac6749fc56c86a9a3a6b3bb7d829fc126bbcef14d09a5fe5d620efa9cc16ce94",
+    "src/clinical_warrant/modules/context_intake/__init__.py": "5f1921ac1dc6cbf91a006a58982a0cb21b571b57e7b61b44bfb7df7262b74b95",
+    "src/clinical_warrant/modules/context_intake/infrastructure/__init__.py": "a1246205b9e2a82569df31d5342109f45c36ae40948563f600146f5b8fa49f71",
+    "src/clinical_warrant/modules/context_intake/infrastructure/openai_adapter.py": "fd7ad747c0334bee7930c38ae3d8e8a2799b42ed04cc57cb30168276079cac15",
+    "src/clinical_warrant/modules/interview/__init__.py": "1997ed42894c6914c923283d229b5573db256c21f593a9d91e908d918e5c27f6",
+    "src/clinical_warrant/modules/interview/application/agents.py": "9402dbc41696b55274ed360b0fcc30b3e7133e1b9127b97da1eae70c5eb5cd9d",
+    "src/clinical_warrant/modules/interview/application/lifecycle.py": "4b114b26f70f14fcfcc64328431e4a57bb3d857897544896965b5988de9fb782",
+    "src/clinical_warrant/modules/interview/domain/policy.py": "40bf728c5de07874deea5b0032e377e805f17caa5cc9bd27d466a16bb17d6772",
+    "src/clinical_warrant/modules/interview/domain/event_refs.py": "d44af041c4b90d3fe6862d1839f176821030dc79653279c52347510931a660a7",
+    "src/clinical_warrant/modules/interview/domain/state.py": "cb0d353d7f3179578d8b64f6939e6142923ebdcfb53ee096d889e34f72a10242",
+    "src/clinical_warrant/modules/interview/infrastructure/model_agent.py": "04cb8ad33b5b519d2163977f01db6bce1cc902a7a361e009818804aa4b367729",
+    "src/clinical_warrant/modules/interview_evaluation/__init__.py": "5db43c14f7c7c0fe0cfd7e15f2f00aa10571f275878240fd7c721135edf505e2",
+    "src/clinical_warrant/modules/interview_evaluation/dataset.py": "48ed99a0bcdba3f102f8e9647a071ae0bf32e998803d69fc7f988dbf59684bb2",
+    "src/clinical_warrant/modules/interview_evaluation/intent_mapping.py": "ca68c7980854fde0b781705dd4afae168abaf6f6fcee486847ba314cb0e1eca7",
+    "src/clinical_warrant/modules/interview_evaluation/runner.py": "3a909391fc86d6207bed3f21c38106f2e158e5331894b72b99cbcb274b315705",
+    "src/clinical_warrant/modules/interview_evaluation/simulator.py": "2ab7b13032669c7e4a11563314e58b26df1042370b06799ae73fc0d51529e7da",
+    "src/clinical_warrant/modules/interview_evaluation/summary.py": "900306f9ea351220c8d385c1da6f48cf7d581ee3a7c5ce199bea42d356ca842a",
+    "src/clinical_warrant/shared/domain/interview_contracts.py": "49408e09c9222619acf1378447396f9c0da84503f999fb591f121ebe5c2adf81",
+    "src/clinical_warrant/shared/domain/__init__.py": "ea9949fa754dda374f1e1dfd9304c75344e77dd81074b116d2f8c39c72bad10a"
+  },
+  "source_fingerprint_sha256": "c144f4b9c5d29693e1b8cc5818dfddf97ece220a009adf9a562a74bbadafd432",
+  "official_base_url": "https://api.openai.com/v1",
+  "config_by_stage": {
+    "pilot": {
+      "model": "gpt-6-luna",
+      "max_rounds": 12,
+      "max_calls": 40,
+      "max_output_tokens": 4096,
+      "time_anchor": "2026-12-08T00:00:00+08:00",
+      "max_attempts": 1,
+      "reasoning_effort": "none",
+      "service_tier": "default",
+      "repetitions": 1,
+      "max_attempt_cost": 0.01,
+      "input_cost_per_1k": 0.0001,
+      "output_cost_per_1k": 0.0005,
+      "total_calls_budget": 240,
+      "total_cost_budget": 1.0
+    },
+    "formal": {
+      "model": "gpt-6-luna",
+      "max_rounds": 12,
+      "max_calls": 40,
+      "max_output_tokens": 4096,
+      "time_anchor": "2026-12-08T00:00:00+08:00",
+      "max_attempts": 1,
+      "reasoning_effort": "none",
+      "service_tier": "default",
+      "repetitions": 1,
+      "max_attempt_cost": 0.01,
+      "input_cost_per_1k": 0.0001,
+      "output_cost_per_1k": 0.0005,
+      "total_calls_budget": 1920,
+      "total_cost_budget": 4.0
+    }
+  },
+  "config_sha256_by_stage": {
+    "pilot": "5608980a42a3e9282e0e12093bb4f50f4ca5baee4aa05dd7c3c5c383cbaabd80",
+    "formal": "347c2a0b15c50bea623256edf4ba4502276e350ac28316d0041f586030897ccb"
+  },
+  "cases_by_stage": {
+    "pilot": [
+      "DEV-005"
+    ],
+    "formal": [
+      "DEV-001",
+      "DEV-002",
+      "DEV-003",
+      "DEV-004",
+      "DEV-005",
+      "DEV-006",
+      "DEV-007",
+      "DEV-008"
+    ]
+  },
+  "total_logical_call_cap": 2160,
+  "estimated_cost_stop_threshold": 5.0,
+  "pilot_gate": {
+    "expected_sessions": 6,
+    "required_status": "completed",
+    "required_summary_status": "succeeded",
+    "forbidden_end_reasons": [
+      "technical_failure",
+      "budget_exhausted"
+    ],
+    "allow_round_limit": true
+  },
+  "approved_carryforward": {
+    "prior_plan_path": "evaluation/interview/plans/history/gpt-6-luna-v2-plan-58d1bcf4.json",
+    "prior_plan_sha256": "58d1bcf4aba4d71edd7bd3f8e4794a118ca662c12555c60421e99b883fa209f0",
+    "prior_source_fingerprint_sha256": "ffc7fc7958943665582b83dbe6e573d8a8649fa4c620ca12802a0cd15835be98",
+    "prior_runtime_directory": "runtime-data/interview-plan/58d1bcf4aba4d71e/live",
+    "prior_ledger_path": "runtime-data/interview-plan/58d1bcf4aba4d71e/live/ledger.json",
+    "prior_ledger_sha256": "3b6d52f829ff13fd89f16c824e04ef6aeb63850b6b5be3626f183abecc28d6a6",
+    "execution_mode": "live",
+    "attempts": [
+      {
+        "attempt_id": "1797068301-1f7f664705",
+        "stage": "pilot",
+        "status": "failed",
+        "artifact_path": "runs/run-pilot-1797068301-1f7f664705.json",
+        "artifact_sha256": "39c8cac3b20eada635cd43eaa08390a957883123b042703b391301d22eb27231",
+        "calls_reserved": 0,
+        "budget_charge": 0.0,
+        "known_cost_subtotal": 0.0,
+        "cost_complete": true,
+        "config_sha256": "5608980a42a3e9282e0e12093bb4f50f4ca5baee4aa05dd7c3c5c383cbaabd80",
+        "plan_config_sha256": "5608980a42a3e9282e0e12093bb4f50f4ca5baee4aa05dd7c3c5c383cbaabd80",
+        "dataset_manifest_sha256": "f92399a8aa8917ebf1fd9dba1d2a42c1b40cb8af2f4712f206c73680596b1bfa",
+        "bundle_sha256": "97b728ce1f93e83d6fc9aa008f1adafa334a34b959430fa1d949add5250c38ba"
+      },
+      {
+        "attempt_id": "1797068627-831a60d5f5",
+        "stage": "pilot",
+        "status": "failed",
+        "artifact_path": "runs/run-pilot-1797068627-831a60d5f5.json",
+        "artifact_sha256": "03e2120f0ee20f7d6d4570d8aca03b82367a86f53afe086bf062e0810ab793b0",
+        "calls_reserved": 34,
+        "budget_charge": 0.03957200000000001,
+        "known_cost_subtotal": 0.039571999999999996,
+        "cost_complete": true,
+        "config_sha256": "5608980a42a3e9282e0e12093bb4f50f4ca5baee4aa05dd7c3c5c383cbaabd80",
+        "plan_config_sha256": "5608980a42a3e9282e0e12093bb4f50f4ca5baee4aa05dd7c3c5c383cbaabd80",
+        "dataset_manifest_sha256": "f92399a8aa8917ebf1fd9dba1d2a42c1b40cb8af2f4712f206c73680596b1bfa",
+        "bundle_sha256": "97b728ce1f93e83d6fc9aa008f1adafa334a34b959430fa1d949add5250c38ba"
+      }
+    ],
+    "totals": {
+      "calls_reserved": 34,
+      "budget_charge": 0.03957200000000001
+    }
+  }
+}

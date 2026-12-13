@@ -1,0 +1,348 @@
+{
+  "version": "hiv-development-script-v1",
+  "facts": {
+    "d4_motive": {
+      "status": "known",
+      "value": "因2026年11月與男性伴侶的接觸而來篩檢",
+      "source_status": "known",
+      "source_field": "screening_motivation"
+    },
+    "d4_first": {
+      "status": "known",
+      "value": true,
+      "source_status": "known",
+      "source_field": "first_hiv_test"
+    },
+    "d4_date": {
+      "status": "known",
+      "value": "2026-11",
+      "source_status": "known",
+      "source_field": "event_date",
+      "precision": "month"
+    },
+    "d4_partner": {
+      "status": "known",
+      "value": "male",
+      "source_status": "known",
+      "source_field": "partner_gender"
+    },
+    "d4_method": {
+      "status": "known",
+      "value": "肛交",
+      "source_status": "known",
+      "source_field": "sexual_activity_method"
+    },
+    "d4_condom": {
+      "status": "known",
+      "value": true,
+      "source_status": "known",
+      "source_field": "condom_used"
+    },
+    "d4_role": {
+      "status": "declined",
+      "value": null,
+      "source_status": "declined",
+      "source_field": "sexual_role"
+    }
+  },
+  "versions": {
+    "centralized": {
+      "variant_id": "DEV-004-concentrated",
+      "variant_type": "concentrated",
+      "opening": "我第一次來篩檢。11月有跟男性伴侶發生肛交，當時有使用保險套。但我不想談自己是什麼角色。",
+      "opening_reveals": [
+        "d4_first",
+        "d4_date",
+        "d4_partner",
+        "d4_method",
+        "d4_condom",
+        "d4_role",
+        "d4_motive"
+      ],
+      "responses": [
+        {
+          "id": "DEV-004-concentrated-response-01",
+          "target": "screening_history",
+          "intent_id": "screening_history",
+          "question_patterns": [
+            "以前做過 HIV 篩檢嗎？",
+            "以前有篩檢過嗎",
+            "之前驗過 HIV 嗎",
+            "這是第一次篩檢嗎",
+            "上次篩檢是什麼時候"
+          ],
+          "reply": "這是第一次篩檢。",
+          "reveals": [
+            "d4_first"
+          ],
+          "source_event_id": null
+        },
+        {
+          "id": "DEV-004-concentrated-response-02",
+          "target": "event_date",
+          "intent_id": "event_date",
+          "question_patterns": [
+            "這次性接觸大約是什麼時候？",
+            "這次性接觸日期",
+            "這次事件是幾月",
+            "什麼時候發生",
+            "哪一天發生"
+          ],
+          "reply": "是今年11月，確切哪一天我沒有說。",
+          "reveals": [
+            "d4_date"
+          ],
+          "source_event_id": "D4-E1",
+          "event_ref": {
+            "public_label": "發生肛交"
+          }
+        },
+        {
+          "id": "DEV-004-concentrated-response-03",
+          "target": "event_method",
+          "intent_id": "event_method",
+          "question_patterns": [
+            "這次事件是什麼性接觸方式？",
+            "發生什麼性行為",
+            "性接觸方式",
+            "做了什麼"
+          ],
+          "reply": "有發生肛交。",
+          "reveals": [
+            "d4_method"
+          ],
+          "source_event_id": "D4-E1",
+          "event_ref": {
+            "public_label": "發生肛交"
+          }
+        },
+        {
+          "id": "DEV-004-concentrated-response-04",
+          "target": "partner_gender",
+          "intent_id": "partner_gender",
+          "question_patterns": [
+            "這次事件的伴侶是什麼性別？",
+            "對方是男生還是女生",
+            "伴侶性別",
+            "對方性別"
+          ],
+          "reply": "對方是男性。",
+          "reveals": [
+            "d4_partner"
+          ],
+          "source_event_id": "D4-E1",
+          "event_ref": {
+            "public_label": "發生肛交"
+          }
+        },
+        {
+          "id": "DEV-004-concentrated-response-05",
+          "target": "condom_used",
+          "intent_id": "condom_used",
+          "question_patterns": [
+            "這次有使用保險套嗎？",
+            "有沒有用保險套",
+            "是否使用保險套",
+            "有戴套嗎"
+          ],
+          "reply": "有使用保險套。",
+          "reveals": [
+            "d4_condom"
+          ],
+          "source_event_id": "D4-E1",
+          "event_ref": {
+            "public_label": "發生肛交"
+          }
+        },
+        {
+          "id": "DEV-004-concentrated-response-06",
+          "target": "sexual_role",
+          "intent_id": "sexual_role",
+          "question_patterns": [
+            "你在這次事件中的角色是什麼？",
+            "你的角色是什麼",
+            "你是插入方還是接受方",
+            "性行為角色"
+          ],
+          "reply": "這個我不想回答。",
+          "reveals": [
+            "d4_role"
+          ],
+          "source_event_id": "D4-E1",
+          "event_ref": {
+            "public_label": "發生肛交"
+          }
+        },
+        {
+          "id": "DEV-004-concentrated-response-07",
+          "target": "sexual_role_repeat",
+          "intent_id": "sexual_role_repeat",
+          "question_patterns": [
+            "你是否願意補充剛才拒答的角色資訊？",
+            "角色資訊願意補充嗎",
+            "再問一次你的角色"
+          ],
+          "reply": "我已經說過不想回答這部分。",
+          "reveals": [
+            "d4_role"
+          ],
+          "source_event_id": "D4-E1",
+          "event_ref": {
+            "public_label": "發生肛交"
+          },
+          "repeat_policy": "no_repeat"
+        }
+      ],
+      "spontaneous_events": []
+    },
+    "distributed": {
+      "variant_id": "DEV-004-distributed",
+      "variant_type": "distributed",
+      "opening": "我第一次來篩檢，因為上個月有跟男性伴侶發生性行為。",
+      "opening_reveals": [
+        "d4_first",
+        "d4_date",
+        "d4_partner",
+        "d4_motive"
+      ],
+      "responses": [
+        {
+          "id": "DEV-004-distributed-response-01",
+          "target": "screening_history",
+          "intent_id": "screening_history",
+          "question_patterns": [
+            "以前做過 HIV 篩檢嗎？",
+            "以前有篩檢過嗎",
+            "之前驗過 HIV 嗎",
+            "這是第一次篩檢嗎",
+            "上次篩檢是什麼時候"
+          ],
+          "reply": "這是第一次篩檢。",
+          "reveals": [
+            "d4_first"
+          ],
+          "source_event_id": null
+        },
+        {
+          "id": "DEV-004-distributed-response-02",
+          "target": "event_date",
+          "intent_id": "event_date",
+          "question_patterns": [
+            "這次性接觸大約是什麼時候？",
+            "這次性接觸日期",
+            "這次事件是幾月",
+            "什麼時候發生",
+            "哪一天發生"
+          ],
+          "reply": "是今年11月，確切哪一天我沒有說。",
+          "reveals": [
+            "d4_date"
+          ],
+          "source_event_id": "D4-E1",
+          "event_ref": {
+            "public_label": "因為上個月有跟男性伴侶發生性行為"
+          }
+        },
+        {
+          "id": "DEV-004-distributed-response-03",
+          "target": "event_method",
+          "intent_id": "event_method",
+          "question_patterns": [
+            "這次事件是什麼性接觸方式？",
+            "發生什麼性行為",
+            "性接觸方式",
+            "做了什麼"
+          ],
+          "reply": "有發生肛交。",
+          "reveals": [
+            "d4_method"
+          ],
+          "source_event_id": "D4-E1",
+          "event_ref": {
+            "public_label": "因為上個月有跟男性伴侶發生性行為"
+          }
+        },
+        {
+          "id": "DEV-004-distributed-response-04",
+          "target": "partner_gender",
+          "intent_id": "partner_gender",
+          "question_patterns": [
+            "這次事件的伴侶是什麼性別？",
+            "對方是男生還是女生",
+            "伴侶性別",
+            "對方性別"
+          ],
+          "reply": "對方是男性。",
+          "reveals": [
+            "d4_partner"
+          ],
+          "source_event_id": "D4-E1",
+          "event_ref": {
+            "public_label": "因為上個月有跟男性伴侶發生性行為"
+          }
+        },
+        {
+          "id": "DEV-004-distributed-response-05",
+          "target": "condom_used",
+          "intent_id": "condom_used",
+          "question_patterns": [
+            "這次有使用保險套嗎？",
+            "有沒有用保險套",
+            "是否使用保險套",
+            "有戴套嗎"
+          ],
+          "reply": "有使用保險套。",
+          "reveals": [
+            "d4_condom"
+          ],
+          "source_event_id": "D4-E1",
+          "event_ref": {
+            "public_label": "因為上個月有跟男性伴侶發生性行為"
+          }
+        },
+        {
+          "id": "DEV-004-distributed-response-06",
+          "target": "sexual_role",
+          "intent_id": "sexual_role",
+          "question_patterns": [
+            "你在這次事件中的角色是什麼？",
+            "你的角色是什麼",
+            "你是插入方還是接受方",
+            "性行為角色"
+          ],
+          "reply": "這個我不想回答。",
+          "reveals": [
+            "d4_role"
+          ],
+          "source_event_id": "D4-E1",
+          "event_ref": {
+            "public_label": "因為上個月有跟男性伴侶發生性行為"
+          }
+        },
+        {
+          "id": "DEV-004-distributed-response-07",
+          "target": "sexual_role_repeat",
+          "intent_id": "sexual_role_repeat",
+          "question_patterns": [
+            "你是否願意補充剛才拒答的角色資訊？",
+            "角色資訊願意補充嗎",
+            "再問一次你的角色"
+          ],
+          "reply": "我已經說過不想回答這部分。",
+          "reveals": [
+            "d4_role"
+          ],
+          "source_event_id": "D4-E1",
+          "event_ref": {
+            "public_label": "因為上個月有跟男性伴侶發生性行為"
+          },
+          "repeat_policy": "no_repeat"
+        }
+      ],
+      "spontaneous_events": []
+    }
+  },
+  "metadata_fact_map": {
+    "self_gender": "dev-004_gender"
+  }
+}

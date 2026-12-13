@@ -324,6 +324,93 @@
             "null"
           ],
           "minimum": 0
+        },
+        "reasoning_tokens": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0
+        },
+        "output_text_length": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0
+        },
+        "output_text_prefix_category": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "enum": [
+            "empty",
+            "json_object",
+            "json_array",
+            "markdown_fence",
+            "other",
+            null
+          ]
+        },
+        "provider_error_type": {
+          "type": ["string", "null"],
+          "pattern": "^[A-Za-z][A-Za-z0-9]{0,63}$"
+        },
+        "provider_status": {
+          "type": ["integer", "null"],
+          "minimum": 100,
+          "maximum": 599
+        },
+        "provider_code": {
+          "type": ["string", "null"],
+          "enum": ["authentication_error", "billing_hard_limit_reached", "context_length_exceeded", "insufficient_quota", "internal_error", "invalid_api_key", "invalid_request_error", "invalid_json_schema", "model_not_found", "permission_denied", "rate_limit_exceeded", "request_timeout", "server_error", "service_unavailable", null]
+        },
+        "provider_param": {
+          "type": ["string", "null"],
+          "maxLength": 80,
+          "pattern": "^(model|input|store|max_output_tokens|text|reasoning|service_tier|instructions|response_format)([.\\[][A-Za-z0-9_.\\[\\]-]*)?$"
+        },
+        "provider_request_id": {
+          "type": ["string", "null"],
+          "pattern": "^req_[A-Za-z0-9_-]{1,64}$"
+        },
+        "response_status": {
+          "type": ["string", "null"],
+          "enum": ["completed", "incomplete", "failed", "in_progress", "cancelled", "queued", null]
+        },
+        "incomplete_reason": {
+          "type": ["string", "null"],
+          "enum": ["content_filter", "max_output_tokens", null]
+        },
+        "provider_schema_error": {
+          "type": ["string", "null"],
+          "maxLength": 768,
+          "pattern": "^(schema_validation_error|newline_in_string_constant)(;path=[A-Za-z0-9_.]+)?$"
+        },
+        "output_type_counts": {
+          "type": [
+            "object",
+            "null"
+          ],
+          "properties": {
+            "message": { "type": "integer", "minimum": 0 },
+            "reasoning": { "type": "integer", "minimum": 0 },
+            "function_call": { "type": "integer", "minimum": 0 },
+            "function_call_output": { "type": "integer", "minimum": 0 },
+            "web_search_call": { "type": "integer", "minimum": 0 },
+            "file_search_call": { "type": "integer", "minimum": 0 },
+            "computer_call": { "type": "integer", "minimum": 0 },
+            "image_generation_call": { "type": "integer", "minimum": 0 },
+            "code_interpreter_call": { "type": "integer", "minimum": 0 },
+            "mcp_call": { "type": "integer", "minimum": 0 },
+            "refusal": { "type": "integer", "minimum": 0 },
+            "output_text": { "type": "integer", "minimum": 0 },
+            "input_text": { "type": "integer", "minimum": 0 },
+            "summary_text": { "type": "integer", "minimum": 0 },
+            "unknown_bucket": { "type": "integer", "minimum": 0 }
+          },
+          "additionalProperties": false
         }
       },
       "required": [
@@ -849,6 +936,14 @@
         "max_attempts": {
           "type": "integer",
           "minimum": 1
+        },
+        "reasoning_effort": {
+          "type": ["string", "null"],
+          "enum": ["none", "low", "medium", "high", "xhigh", "max", null]
+        },
+        "service_tier": {
+          "type": ["string", "null"],
+          "enum": ["default", null]
         }
       },
       "required": [

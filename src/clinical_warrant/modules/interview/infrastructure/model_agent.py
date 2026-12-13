@@ -2,16 +2,20 @@
 from __future__ import annotations
 
 import json
+import re
 import uuid
 from dataclasses import replace
 from collections.abc import Callable, Mapping
 from typing import Any
+from jsonschema import Draft202012Validator
 
+from clinical_warrant.modules.context_intake.infrastructure.openai_adapter import safe_provider_param
 from clinical_warrant.modules.interview.application.agents import (
     B_CONTROL_PROMPT,
     B_EXTRACT_PROMPT,
     B_GENERATE_PROMPT,
     B_INSTRUCTIONS,
+    B_SUMMARY_SOURCE_PROMPT,
     PROMPT_VERSION,
     STRATEGIES,
     SUMMARY_PROMPT,
@@ -108,7 +112,7 @@ class ModelInterviewAgent:
 
         extractor_input = self._visible_input(context)
         extracted, extract_raw, reason, budget = self._request(
-            "extract", self._fact_schema(), self._b_extract_instructions(context), extractor_input,
+            "extract", self._fact_schema(context, self.knowledge_bundle), self._b_extract_instructions(context), extractor_input,
             parser=lambda value: self._extract_state(value, context),
         )
         if reason:
@@ -122,7 +126,7 @@ class ModelInterviewAgent:
              "topic_hint": topic_hint, "state": to_dict(state)}, ensure_ascii=False, separators=(",", ":")
         )
         generated, pre_control, reason, budget = self._request(
-            "generate", self._output_schema(), self._b_generate_instructions(context), generation_input
+            "generate", self._output_schema(indexed_events=True), self._b_generate_instructions(context), generation_input
         )
         if reason:
             failed = self._failed(pre_control, reason, budget)
@@ -134,7 +138,7 @@ class ModelInterviewAgent:
              "candidate_output": generated, "state": to_dict(state)}, ensure_ascii=False, separators=(",", ":")
         )
         controlled, raw, reason, budget = self._request(
-            "control", self._output_schema(), self._b_control_instructions(context), control_input,
+            "control", self._output_schema(indexed_events=True), self._b_control_instructions(context), control_input,
             parser=lambda value: self._output(value, None, context),
         )
         if reason:
@@ -198,8 +202,11 @@ class ModelInterviewAgent:
         if end_reason not in {reason.value for reason in EndReason}:
             raise ValueError("unsupported end_reason")
         prompt = self._instructions(context) + "\n\n" + SUMMARY_PROMPT
+        if self.group is Group.B:
+            prompt += "\n\n" + B_SUMMARY_SOURCE_PROMPT + self._source_index_instructions() + "\nVisible metadata source catalogue: " + self._metadata_source_catalogue(context)
         result, raw, reason, budget = self._request(
-            "finalize", self._summary_schema(), prompt,
+            "finalize", self._summary_schema(context if self.group is Group.B else None,
+                                             self.knowledge_bundle), prompt,
             json.dumps({"visible_context": json.loads(self._visible_input(context)), "end_reason": end_reason},
                        ensure_ascii=False, separators=(",", ":")),
             parser=lambda value: self._summary_claims(value, context),
@@ -236,6 +243,9 @@ class ModelInterviewAgent:
                     parse_error = str(error)[:240]
             after = self.metadata_provider() if self.metadata_provider else None
             metadata = after if after is not before else None
+            usage_error = error_type
+            if error_type == "OpenAIAdapterError" and metadata is not None:
+                usage_error = self._safe_adapter_error(metadata)
             record = UsageRecord(
                 call_id=str(uuid.uuid4()), purpose=purpose, attempt=attempt,
                 model=self._string(metadata, "response_model") or self._string(metadata, "model") or self.config.model,
@@ -244,7 +254,22 @@ class ModelInterviewAgent:
                 total_tokens=self._integer(metadata, "total_tokens"),
                 latency_ms=self._number(metadata, "latency_ms"),
                 response_id=getattr(metadata, "response_id", None) if isinstance(getattr(metadata, "response_id", None), str) else None,
-                error=error_type, raw_output=attempt_raw if isinstance(attempt_raw, str) else None, parse_error=parse_error,
+                reasoning_tokens=self._nonnegative_integer(metadata, "reasoning_tokens"),
+                output_text_length=self._nonnegative_integer(metadata, "output_text_length"),
+                output_text_prefix_category=self._allowed(metadata, "output_text_prefix_category", {
+                    "empty", "json_object", "json_array", "markdown_fence", "other"}),
+                output_type_counts=self._safe_output_type_counts(metadata),
+                provider_error_type=self._string(metadata, "provider_error_type"),
+                provider_status=self._integer(metadata, "provider_status"),
+                provider_code=self._string(metadata, "provider_code"),
+                provider_param=self._string(metadata, "provider_param"),
+                provider_request_id=self._string(metadata, "provider_request_id"),
+                response_status=self._allowed(metadata, "response_status", {
+                    "completed", "incomplete", "failed", "in_progress", "cancelled", "queued"}),
+                incomplete_reason=self._allowed(metadata, "incomplete_reason", {
+                    "content_filter", "max_output_tokens"}),
+                provider_schema_error=self._string(metadata, "provider_schema_error"),
+                error=usage_error, raw_output=attempt_raw if isinstance(attempt_raw, str) else None, parse_error=parse_error,
             )
             self._records.append(record)
             self._record(record)
@@ -265,8 +290,8 @@ class ModelInterviewAgent:
             if not isinstance(value["fact_updates"], list):
                 raise ValueError("fact_updates must be an array")
         elif purpose == "finalize":
-            if not isinstance(value["summary_claims"], list):
-                raise ValueError("summary_claims must be an array")
+            if not isinstance(value["summary_claims"], dict):
+                raise ValueError("summary_claims must be an object")
         else:
             for name in ("patient_message",):
                 if not isinstance(value[name], str):
@@ -287,6 +312,9 @@ class ModelInterviewAgent:
 
     def _output(self, value: Mapping[str, Any], raw: str | None,
                 context: VisibleContext | None = None) -> AgentTurnOutput:
+        if self.group is Group.B and context is not None:
+            value = {**value, **{key: [{**item, "event_ref": self._restore_event_ref(item.get("event_ref"), context)}
+                                     for item in value[key]] for key in ("question_units", "education_claims")}}
         questions_list = []
         for item in value["question_units"]:
             if not isinstance(item.get("text"), str) or not item["text"].strip():
@@ -311,15 +339,42 @@ class ModelInterviewAgent:
         )
 
     def _extract_state(self, value: Mapping[str, Any], context: VisibleContext):
-        updates = self._fact_updates(value.get("fact_updates", []), context)
+        items = self._restore_source_items(value.get("fact_updates", []), context)
+        updates = self._fact_updates(items, context)
+        source_validator = Draft202012Validator(self._local_source_schema(context, self.knowledge_bundle))
+        for item in items:
+            for ref in item.get("source_refs", []):
+                source_validator.validate(ref)
         return updates, InterviewState(context.session_id).apply(updates)
 
     def _summary_claims(self, value: Mapping[str, Any], context: VisibleContext) -> tuple[SummaryClaim, ...]:
-        claims = tuple(self._summary_claim(item, context, strict_sources=self.group is Group.B)
-                       for item in value["summary_claims"])
-        required = {"basic_data", "main_needs", "known_facts", "education", "information_status", "handoff", "end_reason"}
-        if {claim.section for claim in claims} != required or len(claims) != len(required):
-            raise ValueError("summary must include each fixed section exactly once")
+        sections = ("basic_data", "main_needs", "known_facts", "education", "information_status", "handoff", "end_reason")
+        transported = value.get("summary_claims")
+        if not isinstance(transported, Mapping) or set(transported) != set(sections):
+            raise ValueError("summary must contain exactly the fixed section keys")
+        if self.group is Group.B:
+            transported = {section: self._restore_source_items(items, context)
+                           for section, items in transported.items()}
+        claims_list = []
+        for section in sections:
+            items = transported[section]
+            if not isinstance(items, list) or len(items) > 1:
+                raise ValueError("each summary section must contain at most one claim")
+            for item in items:
+                if not isinstance(item, Mapping) or "section" in item:
+                    raise ValueError("summary claim must not supply its section")
+                claims_list.append(self._summary_claim({**item, "section": section}, context,
+                                                       strict_sources=self.group is Group.B))
+        claims = tuple(claims_list)
+        if self.group is Group.B:
+            source_validator = Draft202012Validator(self._local_source_schema(context, self.knowledge_bundle))
+            for items in transported.values():
+                for item in items:
+                    for ref in item.get("source_refs", []):
+                        source_validator.validate(ref)
+        if self.group is Group.B and any(not claim.source_refs for claim in claims
+                                         if claim.section != "end_reason"):
+            raise ValueError("B summary claims require explicit visible evidence")
         return claims
 
     def _fact_updates(self, items: Any, context: VisibleContext) -> list[FactUpdate]:
@@ -343,7 +398,10 @@ class ModelInterviewAgent:
                 raise ValueError("correction must be a boolean")
             if status in {FactStatus.UNKNOWN, FactStatus.DECLINED, FactStatus.NOT_APPLICABLE, FactStatus.UNRESOLVED} and not sources:
                 raise ValueError(f"{status.value} requires explicit evidence")
-            if status is FactStatus.KNOWN and (value is None or not sources):
+            time_text = item.get("time_text")
+            if status is FactStatus.KNOWN and not sources:
+                raise ValueError("known facts require a value and explicit evidence")
+            if status is FactStatus.KNOWN and value is None and time_text is None:
                 raise ValueError("known facts require a value and explicit evidence")
             if status is not FactStatus.KNOWN and value is not None:
                 raise ValueError("non-known facts must not contain a value")
@@ -354,7 +412,6 @@ class ModelInterviewAgent:
             if event_ref is not None:
                 self._validate_event_ref(event_ref, context)
                 event_id = self._event_id(event_ref)
-            time_text = item.get("time_text")
             time_precision = item.get("time_precision")
             if time_precision is not None and not isinstance(time_precision, str):
                 raise ValueError("time_precision must be a string or null")
@@ -365,8 +422,10 @@ class ModelInterviewAgent:
                     raise ValueError("time_text must be a non-empty source substring")
                 if not any(ref.kind == "dialogue" and time_text in ref.quote for ref in sources):
                     raise ValueError("time_text must be an exact substring of cited dialogue evidence")
-                if status is FactStatus.KNOWN and value != time_text:
-                    raise ValueError("time value must preserve the cited source text without normalization")
+                if status is FactStatus.KNOWN:
+                    if value is not None:
+                        raise ValueError("known time facts require null transport value; derive from cited time_text without normalization")
+                    value = time_text
             elif time_precision is not None:
                 raise ValueError("time_precision requires time_text")
             reason = item.get("reason")
@@ -396,23 +455,28 @@ class ModelInterviewAgent:
             if source is None or ref.quote not in source.text:
                 raise ValueError("dialogue source quote must be an exact substring of its cited turn")
         elif ref.kind == "initial_metadata":
-            if ref.source_id not in context.initial_metadata:
+            visible_metadata = self._clean(context.initial_metadata)
+            if (not isinstance(visible_metadata, Mapping)
+                    or ref.source_id not in {"anonymous_id", "self_gender"}
+                    or ref.source_id not in visible_metadata):
                 raise ValueError("initial_metadata source field is not visible")
-            actual = self._text(context.initial_metadata[ref.source_id])
+            actual = self._text(visible_metadata[ref.source_id])
             if ref.quote not in actual:
                 raise ValueError("initial_metadata quote must be present in its cited field")
-            version = context.initial_metadata.get("version", "initial.v1")
+            version = visible_metadata.get("version", "initial.v1")
             if not ref.version or ref.version != str(version):
                 raise ValueError("initial_metadata version mismatch")
-        else:
+        elif ref.kind == "reference":
             if not ref.version:
                 raise ValueError("reference source version is required")
             if not self._reference_quote_exists(ref, context):
                 raise ValueError("reference source id/version/quote is not in the visible knowledge bundle")
+        else:
+            raise ValueError("unsupported source kind")
         return ref
 
     def _reference_quote_exists(self, ref: SourceRef, context: VisibleContext) -> bool:
-        bundle = self.knowledge_bundle or context.knowledge_bundle
+        bundle = self._clean(self.knowledge_bundle if self.knowledge_bundle is not None else context.knowledge_bundle)
         for source in self._reference_items(bundle):
             source_id = source.get("id", source.get("source_id", source.get("rule_id")))
             version = source.get("version", source.get("source_version", source.get("rule_version")))
@@ -615,13 +679,159 @@ class ModelInterviewAgent:
         return instructions + f"\nPrompt version: {self.prompt_version}; digest: {self.prompts_digest}."
 
     def _b_extract_instructions(self, context: VisibleContext) -> str:
-        return B_EXTRACT_PROMPT
+        return B_EXTRACT_PROMPT + self._source_index_instructions() + (
+            "\nTransport time rule: when time_text is null, time_precision MUST be null. "
+            "For a temporal fact select a dialogue source_index whose quote contains time_text literally; "
+            "copy the characters exactly, including original date separators and spacing. "
+            "Do not use a metadata/reference index as the only evidence for time_text."
+        ) + self._indexed_evidence_instructions()
+
+    @staticmethod
+    def _source_index_instructions() -> str:
+        return ("\nSource-reference transport: each source_refs item is ONLY {source_index: integer}. "
+                "Select the index of the matching entry in visible_context.source_catalogue "
+                "(or source_catalogue at the extract input root). The local decoder restores that entry's "
+                "exact kind, source_id, complete quote and version; never invent an index. "
+                "All existing evidence and source-pair validation remains mandatory.")
+
+    @classmethod
+    def _source_catalogue(cls, context: VisibleContext,
+                          knowledge_bundle: Mapping[str, Any] | None = None) -> list[dict[str, Any]]:
+        catalogue = [{"kind": "dialogue", "source_id": m.turn_id, "quote": m.text, "version": None}
+                     for m in context.messages if isinstance(m.text, str) and m.text]
+        metadata = cls._clean(context.initial_metadata)
+        for field in ("anonymous_id", "self_gender"):
+            if isinstance(metadata.get(field), str) and metadata[field]:
+                catalogue.append({"kind": "initial_metadata", "source_id": field, "quote": metadata[field],
+                                  "version": str(metadata.get("version", "initial.v1"))})
+        bundle = cls._clean(knowledge_bundle if knowledge_bundle is not None else context.knowledge_bundle)
+        for source in cls._reference_items(bundle):
+            source_id = source.get("id", source.get("source_id", source.get("rule_id")))
+            version = source.get("version", source.get("source_version", source.get("rule_version")))
+            text = " ".join(str(source.get(key, "")) for key in ("text", "content", "statement", "excerpt", "template")).strip()
+            if isinstance(source_id, str) and source_id and isinstance(version, str) and version and text:
+                catalogue.append({"kind": "reference", "source_id": source_id, "quote": text, "version": version})
+        return catalogue
+
+    def _restore_source_items(self, items: Any, context: VisibleContext) -> Any:
+        if not isinstance(items, list):
+            return items
+        catalogue = self._source_catalogue(context, self.knowledge_bundle)
+        restored = []
+        for item in items:
+            if not isinstance(item, Mapping) or not isinstance(item.get("source_refs"), list):
+                restored.append(item)
+                continue
+            refs = []
+            for ref in item["source_refs"]:
+                if isinstance(ref, Mapping) and "source_index" in ref:
+                    index = ref["source_index"]
+                    if set(ref) != {"source_index"} or type(index) is not int or not 0 <= index < len(catalogue):
+                        raise ValueError("invalid source catalogue index")
+                    refs.append(dict(catalogue[index]))
+                else:
+                    # Retain strict validation of historical full SourceRef records.
+                    refs.append(ref)
+            restored.append({**item, "source_refs": refs})
+            if "event_ref" in item:
+                restored[-1]["event_ref"] = self._restore_event_ref(item["event_ref"], context)
+            if isinstance(item.get("time_text"), Mapping):
+                text, turn_id = self._restore_time_ref(item["time_text"], context)
+                if not any(isinstance(ref, Mapping) and ref.get("kind") == "dialogue"
+                           and ref.get("source_id") == turn_id and text in ref.get("quote", "") for ref in refs):
+                    raise ValueError("indexed time evidence must match selected dialogue source")
+                restored[-1]["time_text"] = text
+        return restored
+
+    @staticmethod
+    def _indexed_evidence_instructions() -> str:
+        return ("\nEvidence transport: event_ref is null or {event_index: integer} selected from event_catalogue. "
+                "Reuse the same earliest public anchor for corrections to the SAME event; do not merge separate events. "
+                "For time_text select {time_index: integer} from time_catalogue, and cite that entry's source_index "
+                "in source_refs. The local decoder copies the exact source characters without normalization. "
+                "If the required exact substring is absent from either catalogue, use an explicit span "
+                "{source_index: integer, start: integer, end: integer}, with zero-based Python Unicode character "
+                "offsets and exclusive end, from a visible dialogue source. No invented indices or guessed evidence. "
+                "For time_text=null keep time_precision=null; temporal transport requires value=null. "
+                "The catalogues enumerate text only; they do not determine which event or fact is true.")
+
+    @classmethod
+    def _evidence_catalogues(cls, context: VisibleContext) -> tuple[list[dict[str, Any]], list[dict[str, Any]]]:
+        events, times = [], []
+        time_pattern = re.compile(
+            r"\d{4}-\d{1,2}-\d{1,2}(?:[ T]\d{1,2}:\d{2}(?::\d{2})?)?"
+            r"|\d{1,4}\s*[/\-]\s*\d{1,2}(?:\s*[/\-]\s*\d{1,2})?"
+            r"|(?:\d{2,4}\s*年\s*)?\d{1,2}\s*月(?:\s*\d{1,2}\s*[日號号])?"
+            r"|\d{2,4}\s*年|(?:上午|下午|晚上|凌晨)?\s*\d{1,2}(?::\d{2}|點(?:\d{1,2}分)?)"
+            r"|(?:約|大約)?[\d一二兩三四五六七八九十幾]+\s*(?:小時|分鐘|天|週|星期|個月|年)(?:前|後)?"
+            r"|昨天|今天|明天|前天|後天|剛剛|上週|本週|下週|上個月|這個月|下個月")
+        dialogue_index = 0
+        for message in context.messages:
+            if not isinstance(message.text, str) or not message.text:
+                continue
+            text = message.text
+            spans = [(0, len(text))]
+            spans.extend((m.start(), m.end()) for m in re.finditer(r"[^。！？!?；;，,\n]+[。！？!?；;，,]?", text))
+            seen = set()
+            for start, end in spans:
+                part = text[start:end]
+                left = len(part) - len(part.lstrip())
+                right = len(part.rstrip())
+                start, end = start + left, start + right
+                if start >= end or (start, end) in seen:
+                    continue
+                seen.add((start, end))
+                events.append({"event_index": len(events), "source_index": dialogue_index,
+                               "turn_id": message.turn_id, "quote": text[start:end], "start": start, "end": end})
+            for match in time_pattern.finditer(text):
+                times.append({"time_index": len(times), "source_index": dialogue_index,
+                              "turn_id": message.turn_id, "text": match.group(),
+                              "start": match.start(), "end": match.end()})
+            dialogue_index += 1
+        return events, times
+
+    def _dialogue_span(self, value: Mapping[str, Any], context: VisibleContext) -> tuple[str, str]:
+        if set(value) != {"source_index", "start", "end"}:
+            raise ValueError("invalid evidence span")
+        index, start, end = (value[key] for key in ("source_index", "start", "end"))
+        catalogue = self._source_catalogue(context, self.knowledge_bundle)
+        if (any(type(v) is not int for v in (index, start, end)) or not 0 <= index < len(catalogue)
+                or catalogue[index]["kind"] != "dialogue"
+                or not 0 <= start < end <= len(catalogue[index]["quote"])):
+            raise ValueError("invalid evidence span")
+        source = catalogue[index]
+        return source["quote"][start:end], source["source_id"]
+
+    def _restore_event_ref(self, value: Any, context: VisibleContext) -> Any:
+        if not isinstance(value, Mapping):
+            return value
+        if "event_index" in value:
+            catalogue, _ = self._evidence_catalogues(context)
+            index = value["event_index"]
+            if set(value) != {"event_index"} or type(index) is not int or not 0 <= index < len(catalogue):
+                raise ValueError("invalid event catalogue index")
+            source = catalogue[index]
+            return {"turn_id": source["turn_id"], "quote": source["quote"]}
+        if "source_index" in value or "start" in value or "end" in value:
+            quote, turn_id = self._dialogue_span(value, context)
+            return {"turn_id": turn_id, "quote": quote}
+        return value
+
+    def _restore_time_ref(self, value: Mapping[str, Any], context: VisibleContext) -> tuple[str, str]:
+        if "time_index" in value:
+            _, catalogue = self._evidence_catalogues(context)
+            index = value["time_index"]
+            if set(value) != {"time_index"} or type(index) is not int or not 0 <= index < len(catalogue):
+                raise ValueError("invalid time catalogue index")
+            source = catalogue[index]
+            return source["text"], source["turn_id"]
+        return self._dialogue_span(value, context)
 
     def _b_generate_instructions(self, context: VisibleContext) -> str:
-        return self._instructions(context) + "\n" + B_GENERATE_PROMPT
+        return self._instructions(context) + "\n" + B_GENERATE_PROMPT + self._indexed_evidence_instructions()
 
     def _b_control_instructions(self, context: VisibleContext) -> str:
-        return self._instructions(context) + "\n" + B_CONTROL_PROMPT
+        return self._instructions(context) + "\n" + B_CONTROL_PROMPT + self._indexed_evidence_instructions()
 
     def _visible_input(self, context: VisibleContext) -> str:
         policy = self._clean(context.task_policy)
@@ -635,6 +845,10 @@ class ModelInterviewAgent:
             "knowledge_bundle": bundle,
             "time_anchor": context.time_anchor,
         }
+        if self.group is Group.B:
+            payload["source_catalogue"] = [dict(source_index=index, **ref) for index, ref in enumerate(
+                self._source_catalogue(context, self.knowledge_bundle))]
+            payload["event_catalogue"], payload["time_catalogue"] = self._evidence_catalogues(context)
         return json.dumps(payload, ensure_ascii=False, separators=(",", ":"))
 
     @classmethod
@@ -666,6 +880,27 @@ class ModelInterviewAgent:
         return value if isinstance(value, int) and not isinstance(value, bool) else None
 
     @staticmethod
+    def _nonnegative_integer(metadata: Any, name: str) -> int | None:
+        value = getattr(metadata, name, None)
+        return value if isinstance(value, int) and not isinstance(value, bool) and value >= 0 else None
+
+    @staticmethod
+    def _allowed(metadata: Any, name: str, allowed: set[str]) -> str | None:
+        value = getattr(metadata, name, None)
+        return value if isinstance(value, str) and value in allowed else None
+
+    @staticmethod
+    def _safe_output_type_counts(metadata: Any) -> dict[str, int] | None:
+        counts = getattr(metadata, "output_type_counts", None)
+        if not isinstance(counts, Mapping):
+            return None
+        allowed = {"message", "reasoning", "function_call", "function_call_output", "web_search_call",
+                   "file_search_call", "computer_call", "image_generation_call", "code_interpreter_call",
+                   "mcp_call", "refusal", "output_text", "input_text", "summary_text", "unknown_bucket"}
+        return {key: value for key, value in counts.items()
+                if key in allowed and type(value) is int and value >= 0}
+
+    @staticmethod
     def _string(metadata: Any, name: str) -> str | None:
         value = getattr(metadata, name, None)
         return value if isinstance(value, str) and value else None
@@ -676,6 +911,37 @@ class ModelInterviewAgent:
         return float(value) if isinstance(value, (int, float)) and not isinstance(value, bool) else None
 
     @staticmethod
+    def _safe_adapter_error(metadata: Any) -> str:
+        """Copy only adapter diagnostics that satisfy the local safe-field contract."""
+        fields = []
+        provider_type = getattr(metadata, "provider_error_type", None)
+        if isinstance(provider_type, str) and re.fullmatch(r"[A-Za-z][A-Za-z0-9]{0,63}", provider_type):
+            fields.append(f"provider={provider_type}")
+        status = getattr(metadata, "provider_status", None)
+        if isinstance(status, int) and not isinstance(status, bool) and 100 <= status <= 599:
+            fields.append(f"status={status}")
+        code = getattr(metadata, "provider_code", None)
+        if isinstance(code, str) and code in {"authentication_error", "billing_hard_limit_reached", "context_length_exceeded",
+                    "insufficient_quota", "internal_error", "invalid_api_key", "invalid_request_error",
+                    "model_not_found", "permission_denied", "rate_limit_exceeded", "request_timeout",
+                    "server_error", "service_unavailable", "invalid_json_schema"}:
+            fields.append(f"code={code}")
+        param = getattr(metadata, "provider_param", None)
+        safe_param = safe_provider_param(param)
+        if safe_param is not None:
+            fields.append(f"param={safe_param}")
+        request_id = getattr(metadata, "provider_request_id", None)
+        if isinstance(request_id, str) and re.fullmatch(r"req_[A-Za-z0-9_-]{1,64}", request_id):
+            fields.append(f"request_id={request_id}")
+        response_status = getattr(metadata, "response_status", None)
+        if isinstance(response_status, str) and response_status in {"completed", "incomplete", "failed", "in_progress", "cancelled", "queued"}:
+            fields.append(f"response_status={response_status}")
+        reason = getattr(metadata, "incomplete_reason", None)
+        if isinstance(reason, str) and reason in {"content_filter", "max_output_tokens"}:
+            fields.append(f"incomplete_reason={reason}")
+        return "OpenAIAdapterError" + (f" ({', '.join(fields)})" if fields else "")
+
+    @staticmethod
     def _source_schema() -> dict[str, Any]:
         return {"type": "object", "properties": {
             "kind": {"type": "string", "enum": ["dialogue", "initial_metadata", "reference"]},
@@ -684,53 +950,201 @@ class ModelInterviewAgent:
         }, "required": ["kind", "source_id", "quote", "version"], "additionalProperties": False}
 
     @classmethod
-    def _fact_schema(cls) -> dict[str, Any]:
-        fact = {"type": "object", "properties": {
+    def _fact_schema(cls, context: VisibleContext | None = None,
+                     knowledge_bundle: Mapping[str, Any] | None = None, *,
+                     local_sources: bool = False) -> dict[str, Any]:
+        source_schema = (cls._source_schema() if context is None else
+                         (cls._local_source_schema(context, knowledge_bundle) if local_sources else
+                          cls._summary_source_schema(context, knowledge_bundle)))
+        time_description = (
+            'For a KNOWN date/time, copy the exact source substring; if the source says "11/10", '
+            'set time_text to "11/10" and send value as null. The local parser derives the stored value '
+            'from validated time_text; do not add a year, convert to ISO, or translate.'
+        )
+        fact_properties = {
             "field_key": {"type": "string"},
-            "event_ref": cls._nullable_event_ref_schema(),
+            "event_ref": (cls._indexed_event_ref_schema() if context is not None and not local_sources
+                          else cls._nullable_event_ref_schema()),
             "status": {"type": "string", "enum": [s.value for s in FactStatus]},
-            "value": {"anyOf": [{"type": "string"}, {"type": "number"},
-                                 {"type": "boolean"}, {"type": "null"}]},
-            "source_refs": {"type": "array", "items": cls._source_schema()},
-            "correction": {"type": "boolean"}, "time_text": {"type": ["string", "null"]},
-            "time_precision": {"type": ["string", "null"]}, "reason": {"type": ["string", "null"]},
-        }, "required": ["field_key", "event_ref", "status", "value", "source_refs", "correction", "time_text", "time_precision", "reason"], "additionalProperties": False}
+            "source_refs": {"type": "array", "items": source_schema},
+            "correction": {"type": "boolean"},
+            "time_precision": {"type": ["string", "null"],
+                               "enum": ["year", "month", "day", "relative", "unknown", "datetime", None]},
+            "reason": {"type": ["string", "null"]},
+        }
+        required = ["field_key", "event_ref", "status", "value", "source_refs", "correction",
+                    "time_text", "time_precision", "reason"]
+        scalar_value = {"description": (
+            "For non-temporal facts, provide the value using its existing scalar representation. " + time_description
+        ), "anyOf": [{"type": "string"}, {"type": "number"},
+                     {"type": "boolean"}, {"type": "null"}]}
+        generic_fact = {"type": "object", "properties": {
+            **fact_properties, "value": scalar_value,
+            "time_text": {"type": "null", "description": time_description},
+            "time_precision": {"type": "null"},
+        }, "required": required, "additionalProperties": False}
+        temporal_fact = {"type": "object", "properties": {
+            **fact_properties, "value": {"type": "null", "description": time_description},
+            "time_text": ({"anyOf": [cls._index_schema("time_index"), cls._span_schema()],
+                           "description": time_description + " Select the exact temporal catalogue entry or explicit span."}
+                          if context is not None and not local_sources else
+                          {"type": "string", "minLength": 1, "description": time_description}),
+        }, "required": required, "additionalProperties": False}
+        fact = {"anyOf": [generic_fact, temporal_fact]}
         return {"type": "object", "properties": {"fact_updates": {"type": "array", "items": fact}},
                 "required": ["fact_updates"], "additionalProperties": False}
 
     @classmethod
-    def _output_schema(cls) -> dict[str, Any]:
+    def _output_schema(cls, *, indexed_events: bool = False) -> dict[str, Any]:
         question = {"type": "object", "properties": {
-            "text": {"type": "string"}, "target": {"type": "string"},
-            "event_ref": cls._nullable_event_ref_schema(),
+            "text": {"type": "string", "maxLength": 240}, "target": {"type": "string", "maxLength": 256},
+            "event_ref": cls._indexed_event_ref_schema() if indexed_events else cls._nullable_public_event_ref_schema(),
         }, "required": ["text", "target", "event_ref"], "additionalProperties": False}
         claim = {"type": "object", "properties": {
-            "claim_id": {"type": "string"}, "text": {"type": "string"},
-            "source_refs": {"type": "array", "items": cls._source_schema()},
-            "conditions": {"type": "array", "items": {"type": "string"}},
-            "rule_id": {"type": ["string", "null"]},
-            "rule_version": {"type": ["string", "null"]},
-            "event_ref": cls._nullable_event_ref_schema(),
+            "claim_id": {"type": "string", "maxLength": 128}, "text": {"type": "string", "maxLength": 240},
+            "source_refs": {"type": "array", "items": cls._public_source_schema()},
+            "conditions": {"type": "array", "items": {"type": "string", "maxLength": 256}},
+            "rule_id": {"type": ["string", "null"], "maxLength": 128},
+            "rule_version": {"type": ["string", "null"], "maxLength": 128},
+            "event_ref": cls._indexed_event_ref_schema() if indexed_events else cls._nullable_public_event_ref_schema(),
         }, "required": ["claim_id", "text", "source_refs", "conditions", "rule_id", "rule_version", "event_ref"], "additionalProperties": False}
         handoff = {"type": "object", "properties": {
-            "item_id": {"type": "string"}, "text": {"type": "string"}, "reason": {"type": "string"},
-            "source_refs": {"type": "array", "items": cls._source_schema()},
+            "item_id": {"type": "string", "maxLength": 128}, "text": {"type": "string", "maxLength": 240},
+            "reason": {"type": "string", "maxLength": 256},
+            "source_refs": {"type": "array", "items": cls._public_source_schema()},
         }, "required": ["item_id", "text", "reason", "source_refs"], "additionalProperties": False}
-        return {"type": "object", "properties": {
-            "patient_message": {"type": "string"}, "question_units": {"type": "array", "items": question},
-            "education_claims": {"type": "array", "items": claim}, "handoff_items": {"type": "array", "items": handoff},
-            "end_request": {"type": "boolean"}, "end_reason": {"type": ["string", "null"]},
+        return {"type": "object", "description": "Keep public text concise and limited to the current turn; preserve exact cited source wording.", "properties": {
+            "patient_message": {"type": "string", "maxLength": 600},
+            "question_units": {"type": "array", "maxItems": 12, "items": question},
+            "education_claims": {"type": "array", "maxItems": 12, "items": claim},
+            "handoff_items": {"type": "array", "maxItems": 12, "items": handoff},
+            "end_request": {"type": "boolean"}, "end_reason": {"type": ["string", "null"],
+                "enum": [*(reason.value for reason in EndReason), None]},
         }, "required": ["patient_message", "question_units", "education_claims", "handoff_items", "end_request", "end_reason"], "additionalProperties": False}
 
     @classmethod
-    def _summary_schema(cls) -> dict[str, Any]:
+    def _summary_schema(cls, context: VisibleContext | None = None,
+                        knowledge_bundle: Mapping[str, Any] | None = None, *,
+                        local_sources: bool = False) -> dict[str, Any]:
+        sections = ["basic_data", "main_needs", "known_facts", "education", "information_status", "handoff", "end_reason"]
+        source_schema = ((cls._local_source_schema(context, knowledge_bundle) if local_sources else
+                          cls._summary_source_schema(context, knowledge_bundle))
+                         if context is not None else cls._source_schema())
         claim = {"type": "object", "properties": {
             "claim_id": {"type": "string"},
-            "section": {"type": "string", "enum": ["basic_data", "main_needs", "known_facts", "education", "information_status", "handoff", "end_reason"]},
-            "text": {"type": "string"}, "source_refs": {"type": "array", "items": cls._source_schema()},
-        }, "required": ["claim_id", "section", "text", "source_refs"], "additionalProperties": False}
-        return {"type": "object", "properties": {"summary_claims": {"type": "array", "items": claim}},
+            "text": {"type": "string"},
+            "source_refs": {"type": "array", "items": source_schema},
+        }, "required": ["claim_id", "text", "source_refs"], "additionalProperties": False}
+        properties = {
+            section: {"type": "array", "maxItems": 1, "items": {
+                **claim,
+                **({} if context is None or section == "end_reason" else {
+                    "properties": {**claim["properties"],
+                                   "source_refs": {"type": "array", "minItems": 1,
+                                                   "items": source_schema}}
+                }),
+            }}
+            for section in sections
+        }
+        return {"type": "object", "properties": {"summary_claims": {
+                    "type": "object",
+                    "description": "Exactly the seven fixed section keys; each value has zero or one claim.",
+                    "properties": properties, "required": sections,
+                    "additionalProperties": False}},
                 "required": ["summary_claims"], "additionalProperties": False}
+
+    @classmethod
+    def _summary_source_schema(cls, context: VisibleContext,
+                               knowledge_bundle: Mapping[str, Any] | None = None) -> dict[str, Any]:
+        # Never embed dialogue literals (including newlines) in provider enums.
+        # The original catalogue schema remains mandatory in local validation.
+        return {"type": "object", "properties": {"source_index": {
+            "type": "integer", "minimum": 0,
+            "description": "Select one existing source_index from the visible source_catalogue; no invented indices."}},
+            "required": ["source_index"], "additionalProperties": False}
+
+    @classmethod
+    def _local_source_schema(cls, context: VisibleContext,
+                               knowledge_bundle: Mapping[str, Any] | None = None) -> dict[str, Any]:
+        """Constrain B summary source IDs and versions to the visible source catalogue."""
+        branches = []
+
+        def source_branch(kind: str, source_id: str, version: str | None,
+                          exact_quote: str | None = None) -> dict[str, Any]:
+            return {"type": "object", "properties": {
+                "kind": {"type": "string", "enum": [kind]},
+                "source_id": {"type": "string", "enum": [source_id]},
+                "quote": ({"type": "string", "enum": [exact_quote]} if exact_quote is not None
+                          else {"type": "string"}),
+                "version": {"type": "string", "enum": [version]} if version is not None else {"type": "null"},
+            }, "required": ["kind", "source_id", "quote", "version"], "additionalProperties": False}
+
+        branches.extend(source_branch("dialogue", message.turn_id, None, message.text)
+                        for message in context.messages)
+
+        metadata = cls._clean(context.initial_metadata)
+        if isinstance(metadata, Mapping):
+            metadata_version = str(metadata.get("version", "initial.v1"))
+            # These are the only public initial metadata fields in the
+            # interview runner. The metadata version labels references; it is
+            # not itself a fact source.
+            branches.extend(source_branch("initial_metadata", key, metadata_version, metadata[key])
+                            for key in ("anonymous_id", "self_gender")
+                            if isinstance(metadata.get(key), str) and metadata[key])
+
+        bundle = cls._clean(knowledge_bundle if knowledge_bundle is not None else context.knowledge_bundle)
+        for source in cls._reference_items(bundle):
+            source_id = source.get("id", source.get("source_id", source.get("rule_id")))
+            version = source.get("version", source.get("source_version", source.get("rule_version")))
+            if isinstance(source_id, str) and source_id and isinstance(version, str) and version:
+                branches.append(source_branch("reference", source_id, version))
+
+        # A valid schema needs at least one anyOf branch. This sentinel is not a
+        # supported source kind and is rejected by the existing semantic guard.
+        if not branches:
+            branches.append(source_branch("__no_visible_source__", "__no_visible_source__", None))
+        return {"anyOf": branches}
+
+    @classmethod
+    def _public_source_schema(cls) -> dict[str, Any]:
+        """Bound public output identifiers while preserving exact source quotes."""
+        return {"type": "object", "properties": {
+            "kind": {"type": "string", "enum": ["dialogue", "initial_metadata", "reference"]},
+            "source_id": {"type": "string", "maxLength": 128}, "quote": {"type": "string"},
+            "version": {"type": ["string", "null"]},
+        }, "required": ["kind", "source_id", "quote", "version"], "additionalProperties": False}
+
+    @staticmethod
+    def _index_schema(field: str) -> dict[str, Any]:
+        return {"type": "object", "properties": {field: {"type": "integer", "minimum": 0}},
+                "required": [field], "additionalProperties": False}
+
+    @staticmethod
+    def _span_schema() -> dict[str, Any]:
+        return {"type": "object", "properties": {key: {"type": "integer", "minimum": 0}
+                for key in ("source_index", "start", "end")},
+                "required": ["source_index", "start", "end"], "additionalProperties": False}
+
+    @classmethod
+    def _indexed_event_ref_schema(cls) -> dict[str, Any]:
+        return {"anyOf": [cls._index_schema("event_index"), cls._span_schema(), {"type": "null"}]}
+
+    @staticmethod
+    def _nullable_public_event_ref_schema() -> dict[str, Any]:
+        event_ref = {"type": "object", "properties": {
+            "turn_id": {"type": "string", "maxLength": 128}, "quote": {"type": "string"}},
+            "required": ["turn_id", "quote"], "additionalProperties": False}
+        return {"anyOf": [event_ref, {"type": "null"}]}
+
+    @classmethod
+    def _metadata_source_catalogue(cls, context: VisibleContext) -> str:
+        metadata = cls._clean(context.initial_metadata)
+        if not isinstance(metadata, Mapping):
+            metadata = {}
+        return json.dumps({"fields": [key for key in ("anonymous_id", "self_gender")
+                                       if isinstance(metadata.get(key), str) and metadata[key]],
+                           "version": str(metadata.get("version", "initial.v1"))},
+                          ensure_ascii=False, separators=(",", ":"))
 
     @staticmethod
     def _nullable_event_ref_schema() -> dict[str, Any]:

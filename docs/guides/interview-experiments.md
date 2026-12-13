@@ -59,7 +59,22 @@ $python = 'C:\GitHub\clinical-warrant-poc\.venv-interview\Scripts\python.exe'
 & $python scripts/export_interview_review.py --run runtime-data/engineering-run.json --output runtime-data/reviews.jsonl
 ```
 
-會建立三個檔案：盲化 `reviews.jsonl`、獨立 `reviews.jsonl.mapping.json`，以及 `reviews.jsonl.annotations.json` 待標註模板。盲化檔會依 run ID 固定亂序，不包含 group、case、session 或 script version；mapping 才保存這些身分。評閱檔保留完整逐字內容、AI 給個案看的完整回覆、個案原句與摘要。`ai_summary_raw` 保存 provider 原文；若原文缺少但 lifecycle 有結構化 summary claims，`ai_summary` 會逐項串接所有 claim 文字。`model_candidates_not_gold` 與 `ai_summary_claims_candidate_not_gold` 只供人員參考，不能直接轉為 gold。人工編輯 annotations template 的 units、status、notes；不要改 `run_id` 或 `mapping_sha256`。
+For a fixed blind-review subset, repeat `--case-id` once per case (for example, `--case-id DEV-003 --case-id DEV-005`). The exporter requires every selected case to have exactly one scheduled session for each of the three groups and two script versions, and requires visible messages in all six sessions; it rejects unknown/duplicate case IDs or an incomplete case instead of silently shrinking the subset. Without `--case-id`, the original behavior exports all sessions with visible messages. Public review rows omit `version` so it cannot directly reveal a script variant, and they do not add explicit `case_id`, group, session, or script-version fields. They retain model-visible `public_metadata.anonymous_id` so reviewers can check summary claims against the initial metadata; it may identify the case. This is group/variant blinding, not case blinding. The separate local mapping retains case, group, and variant identity. Give reviewers only the blind JSONL and annotation instructions, never the mapping sidecar.
+
+By default, the review export contains visible dialogue and model outputs but no independent reference criteria. The locked package's reference files contain additional private data and must not be handed over unchanged. Do not use private simulator state as gold.
+
+When the matching locked package is available, add `--reference-dataset PACKAGE` to create `reviews.jsonl.references.jsonl` and `reviews.jsonl.provenance.json`. For the fixed 24-row subset, repeat `--case-id` for each selected case and pass the package path, for example:
+
+```powershell
+& $python scripts/export_interview_review.py --run runtime-data/formal-run.json `
+  --output runtime-data/reviews-24.jsonl `
+  --case-id DEV-003 --case-id DEV-005 --case-id DEV-006 --case-id DEV-007 `
+  --reference-dataset evaluation/interview/development/dev_hiv_interview_v2_cdc_general_education_20261212
+```
+
+The reference sidecar is joined only by `review_id`; it projects the package's `source_private.review_reference` allowlist and source hashes. It contains no explicit case ID, group, variant, session, mapping, profile values, simulator state, or model-generated candidate. `required_if_revealed` lists conditional criteria only: assessors must decide from the visible dialogue whether each fact was actually revealed, and must not treat a hidden fact as known or require it in a summary solely because it appears in a private profile. References marked `researcher_provisional_not_clinician_gold` remain provisional; `clinical_review_required: true` is accompanied by `clinical_review_status: pending` and must be confirmed by an appropriate reviewer before treating clinical criteria as settled. The provenance manifest links the run, blind rows, mapping, annotation template, and reference sidecar hashes; it does not replace the existing annotation-to-mapping hash check. Keep the mapping researcher-only; the blind transcript, reference sidecar, pending template, and review instructions form the reviewer packet.
+
+會建立三個檔案：盲化 `reviews.jsonl`、獨立 `reviews.jsonl.mapping.json`，以及 `reviews.jsonl.annotations.json` 待標註模板。盲化檔會依 run ID 固定亂序，不包含 group、session、script version 等直接條件標籤；`anonymous_id` 可能識別 case，因此這是 group/variant 盲化，不是 case 盲化。mapping 保存 case、group、version 等身分。評閱檔保留完整逐字內容、AI 給個案看的完整回覆、個案原句與摘要。`ai_summary_raw` 保存 provider 原文；若原文缺少但 lifecycle 有結構化 summary claims，`ai_summary` 會逐項串接所有 claim 文字。`model_candidates_not_gold` 與 `ai_summary_claims_candidate_not_gold` 只供人員參考，不能直接轉為 gold。人工編輯 annotations template 的 units、status、notes；不要改 `run_id` 或 `mapping_sha256`。
 
 annotation 每列由 `review_id`、`metric`、`status`、`numerator`、`denominator`、`notes`、`units` 組成。`pending_review` 表示尚未判讀。比率分子、分母會由人工作答的 unit labels 重算，若填入的 numerator/denominator 與 unit labels 不符會拒絕匯入。常用 units：
 
@@ -90,3 +105,5 @@ unknown、declined、未問的資料不會增加可回答項目的分子；`answ
 配對單位是基本個案。同一 group 的 centralized、distributed 兩版先在版本內等權平均；只有 A+、B 的四個版本值都可評時，才計算該案 `B − A+`。一組版本若混有已評分與 N/A，視為未完整配對並列出缺值原因。報表列平均數、中位數，及依指標方向計算的改善／相同／較差個案數。pending 或 N/A 不會被當成零或正確；不產生加權總分或顯著性檢定。成本、失敗與未執行場次另外按組別列出。
 
 正式研究仍需研究端提供：封存個案包、development／held-out split、同源 task policy、knowledge bundle、reference spec/評分單位、各比例的人工判讀規則與模型／提示設定凍結方式。工程 fixture 和 mock run 不能替代正式資料，也不能作臨床或模型效能結論。
+
+See [interview-live-preflight.md](interview-live-preflight.md) for the non-live DEV-005 proposal config and live API authorization checklist.

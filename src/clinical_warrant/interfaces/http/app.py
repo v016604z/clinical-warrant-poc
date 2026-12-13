@@ -77,7 +77,11 @@ def create_app(*, mode: str = "mock", repository: InterviewRepository | None = N
         "mode": mode,
         "run_config": {"model": active_config.model, "max_rounds": active_config.max_rounds,
             "max_calls": active_config.max_calls, "max_output_tokens": active_config.max_output_tokens,
-            "time_anchor": active_config.time_anchor, "max_attempts": active_config.max_attempts},
+            "time_anchor": active_config.time_anchor, "max_attempts": active_config.max_attempts,
+            **({"reasoning_effort": active_config.reasoning_effort}
+               if active_config.reasoning_effort is not None else {}),
+            **({"service_tier": active_config.service_tier}
+               if active_config.service_tier is not None else {})},
         "task_policy_sha256": _sha256_json(task_policy or {}),
         "knowledge_bundle_sha256": _sha256_json(knowledge_bundle or {}),
         "prompt_version": PROMPT_VERSION,

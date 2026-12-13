@@ -8,7 +8,6 @@ from clinical_warrant.interfaces.cli import main
 
 
 ROOT = Path(__file__).parents[1]
-CDC_ROOT = ROOT / "src" / "clinical_warrant" / "data" / "tw_cdc_hiv_qa"
 AS_OF = "2026-11-22"
 STALE_AFTER_DAYS = "10000"
 CHUNK_FILES = (
@@ -60,10 +59,13 @@ def _create_generic(tmp_path: Path, capsys, *, name: str, dataset_id: str, recor
 
 
 def _build_cdc(tmp_path: Path, capsys) -> Path:
+    from cdc_test_helpers import build_snapshot
+    source_root = tmp_path / "cdc-source"
+    assert build_snapshot(source_root)["complete"]
     output = tmp_path / "cdc-run"
     _call_cli([
-        "kb", "build", "--adapter", "cdc_qa", "--source-root", str(CDC_ROOT),
-        "--input", str(CDC_ROOT / "qa.jsonl"), "--output-dir", str(output),
+        "kb", "build", "--adapter", "cdc_qa", "--source-root", str(source_root),
+        "--input", str(source_root / "qa.jsonl"), "--output-dir", str(output),
         "--intended-use", "simulated_pipeline_test_only", "--usage-decision", "allowed",
         "--as-of", AS_OF, "--stale-after-days", STALE_AFTER_DAYS,
     ], capsys)
@@ -79,11 +81,11 @@ def _validate_run(path: Path, capsys) -> None:
     assert result == {"dataset": str(path.resolve()), "valid": True}
 
 
-def test_cdc_and_project_authored_generic_merge_with_rights_quarantine(tmp_path, capsys):
+def test_cdc_fixture_and_project_authored_generic_merge_with_rights_quarantine(tmp_path, capsys):
     cdc_run = _build_cdc(tmp_path, capsys)
     cdc_report = json.loads((cdc_run / "quality_report.json").read_text(encoding="utf-8"))
     assert (cdc_report["input_count"], cdc_report["document_count"], cdc_report["ready_count"],
-            cdc_report["needs_review_count"], cdc_report["chunk_count"]) == (119, 119, 118, 1, 118)
+            cdc_report["needs_review_count"], cdc_report["chunk_count"]) == (11, 11, 10, 1, 10)
     generic_run = _create_generic(
         tmp_path, capsys, name="project", dataset_id="project_articles", record_id="manual-1",
         locator="fixture:project/manual-1", title="Project fixture", text="A project-authored answer.",
@@ -105,25 +107,25 @@ def test_cdc_and_project_authored_generic_merge_with_rights_quarantine(tmp_path,
     _validate_run(merged, capsys)
 
     report = json.loads((merged / "quality_report.json").read_text(encoding="utf-8"))
-    assert report["input_count"] == report["input_document_count"] == 121
-    assert report["input_chunk_count"] == 119
-    assert report["input_ready_count"] == 119
+    assert report["input_count"] == report["input_document_count"] == 13
+    assert report["input_chunk_count"] == 11
+    assert report["input_ready_count"] == 11
     assert report["input_needs_review_count"] == 2
     assert report["input_excluded_count"] == 0
-    assert report["document_count"] == report["ready_count"] == 119
+    assert report["document_count"] == report["ready_count"] == 11
     assert report["needs_review_count"] == report["excluded_count"] == 0
     assert report["rejected_count"] == report["duplicate_count"] == 0
     assert report["upstream_duplicate_count"] == 0
-    assert report["chunk_count"] == 119
+    assert report["chunk_count"] == 11
     assert report["quarantine_count"] == 2
     assert report["quarantine_reasons"] == {"needs_review": 1, "rights_not_approved": 1}
-    assert report["source_counts"] == {"project_articles": 1, "tw_cdc_hiv_qa": 118}
+    assert report["source_counts"] == {"project_articles": 1, "tw_cdc_hiv_qa": 10}
     assert report["attachment_dependency_count"] == 0
 
     documents = _read_jsonl(merged / "documents.jsonl")
     chunks = _read_jsonl(merged / "chunks.jsonl")
     quarantined = report["quarantined_documents"]
-    assert len(documents) == len(chunks) == 119
+    assert len(documents) == len(chunks) == 11
     assert {doc["source"]["dataset_id"] for doc in documents} == {"project_articles", "tw_cdc_hiv_qa"}
     assert all(doc["quality"]["status"] == "ready" for doc in documents)
     assert all(doc["source"]["rights"]["usage_decision"] == "allowed" for doc in documents)

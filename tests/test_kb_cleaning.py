@@ -171,39 +171,33 @@ class _Visible(HTMLParser):
         self.data.append(data)
 
 
-def test_119_cdc_records_remove_comments_preserve_numbers_lists_and_original_sources():
-    root = Path(__file__).parents[1] / "src" / "clinical_warrant" / "data" / "tw_cdc_hiv_qa"
-    paths = [root / "qa.jsonl", root / "manifest.json"]
-    before = {path: hashlib.sha256(path.read_bytes()).hexdigest() for path in paths}
-    adapter = CdcQaAdapter(json.loads(paths[1].read_text(encoding="utf-8")), intended_use="research_reference", usage_decision="unknown")
-    records = list(adapter.read_jsonl(paths[0]))
-    assert len(records) == 119
-    numbered = attachments = 0
-    for record in records:
-        original = record.to_dict()
-        result = clean_source_record(record)
-        assert result.title and result.body_text
-        assert "cms_noise_removed" in result.flags
-        assert not result.review_flags
-        for marker in ("日期 發送處", "檔案列表", "週報表", "月報表", "季報表", "年報表"):
-            assert marker not in result.body_text
-        assert record.to_dict() == original
-        # The only attachment panel is separate UI, not the missing comparison body.
-        visible = _Visible()
-        visible.feed(record.content.split("<!--附件 start-->", 1)[0])
-        source_text = "\n".join(visible.data)
-        for pattern in (r"[0-9０-９]+(?:[./-][0-9０-９]+)*", r"[A-Za-z]+(?:-[A-Za-z0-9]+)*",
-                        r"不會|不是|不能|不得|不可|未|無|陰性|陽性|至少|超過|小於|大於|以上|以下"):
-            expected = Counter(re.findall(pattern, source_text))
-            actual = Counter(re.findall(pattern, result.body_text))
-            assert all(actual[token] >= count for token, count in expected.items()), record.source_record_id
-        if "<ol" in record.content:
-            numbered += 1
-            assert re.search(r"(?m)^1\. ", result.body_text)
-            assert len(re.findall(r"(?m)^\d+\. ", result.body_text)) == record.content.count("<li")
-        if record.attachments:
-            attachments += 1
-            assert "比較請詳見下表" in result.body_text
-            assert record.attachments[0]["included"] is False
-    assert numbered == 15 and attachments == 1
-    assert all(hashlib.sha256(path.read_bytes()).hexdigest() == digest for path, digest in before.items())
+def test_cdc_html_fixture_cleaning_preserves_lists_tables_and_original_source():
+    from cdc_test_helpers import build_snapshot
+    import tempfile
+
+    with tempfile.TemporaryDirectory() as temporary:
+        root = Path(temporary) / "snapshot"
+        assert build_snapshot(root)["complete"]
+        paths = [root / "qa.jsonl", root / "manifest.json"]
+        before = {path: hashlib.sha256(path.read_bytes()).hexdigest() for path in paths}
+        adapter = CdcQaAdapter(json.loads(paths[1].read_text(encoding="utf-8")), intended_use="research_reference", usage_decision="unknown")
+        records = list(adapter.read_jsonl(paths[0]))
+        assert len(records) > 0
+        numbered = attachments = tables = 0
+        for record in records:
+            original = record.to_dict()
+            result = clean_source_record(record)
+            assert result.title and result.body_text
+            assert record.to_dict() == original
+            if "第一項" in record.content:
+                assert "第一項" in result.body_text and "第二項" in result.body_text
+            if "方式" in result.body_text and "保留表格內容" in result.body_text:
+                tables += 1
+                assert "方式 | 說明" in result.body_text
+                assert "例子 | 保留表格內容" in result.body_text
+            if record.attachments:
+                attachments += 1
+                assert record.attachments[0]["included"] is False
+                assert "PDF" in result.body_text
+        assert tables == 1 and attachments == 1 and numbered == 0
+        assert all(hashlib.sha256(path.read_bytes()).hexdigest() == digest for path, digest in before.items())

@@ -183,11 +183,14 @@ def test_factory_failure_keeps_elapsed_unknown_calls_and_can_be_reviewed(tmp_pat
     run = run_experiment(PACKAGE, run_path, config=config, lifecycle_factory=failed_factory,
                          dry_run=True, case_id="DEV-001")
     assert run["status"] == "failed"
-    assert all(task["status"] == "failed" and task["elapsed_ms"] >= 0 for task in run["schedule"])
-    assert all(task["logical_calls"] is None and task["model_calls"] is None for task in run["schedule"])
+    assert run["schedule"][0]["status"] == "failed" and run["schedule"][0]["elapsed_ms"] >= 0
+    assert all(task["status"] == "skipped_engineering_error" for task in run["schedule"][1:])
+    assert run["schedule"][0]["logical_calls"] is None and run["schedule"][0]["model_calls"] is None
+    assert all(task["logical_calls"] == task["model_calls"] == 0 for task in run["schedule"][1:])
     review_path, mapping_path, annotation_path = export_reviews(run_path, tmp_path / "failed-review.jsonl")
     report = score_experiment(run_path, mapping_path, annotation_path)
-    assert all(item["run_status"] == "failed" for item in report["per_session"])
+    assert report["per_session"][0]["run_status"] == "failed"
+    assert all(item["run_status"] == "skipped_engineering_error" for item in report["per_session"][1:])
     report_json, report_markdown = write_report(report, tmp_path / "failed-report.json")
     assert report_json.exists() and report_markdown.exists()
 
@@ -212,5 +215,7 @@ def test_private_public_data_rejected_before_agent_call(tmp_path, monkeypatch, p
                          lifecycle_factory=build_interview_lifecycle, dry_run=True,
                          case_id="DEV-001", agent=NeverCalledAgent())
     assert run["status"] == "failed"
-    assert all("private field" in task["error"] for task in run["schedule"])
-    assert all(task["model_calls"] is None and task["logical_calls"] is None for task in run["schedule"])
+    assert "private field" in run["schedule"][0]["error"]
+    assert all(task["status"] == "skipped_engineering_error" for task in run["schedule"][1:])
+    assert run["schedule"][0]["logical_calls"] is None and run["schedule"][0]["model_calls"] is None
+    assert all(task["logical_calls"] == task["model_calls"] == 0 for task in run["schedule"][1:])

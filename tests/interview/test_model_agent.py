@@ -1,11 +1,14 @@
 import json
+from dataclasses import replace
 from types import SimpleNamespace
 
 import pytest
+from jsonschema import Draft202012Validator, ValidationError
 
 from clinical_warrant.modules.interview.application.agents import MockInterviewAgent, PROMPT_VERSION, prompt_digest
+from clinical_warrant.modules.context_intake.infrastructure.openai_adapter import OpenAIResponsesAdapter
 from clinical_warrant.modules.interview.infrastructure.model_agent import ModelInterviewAgent, validate_strict_schema
-from clinical_warrant.shared.domain.interview_contracts import Group, Message, RunConfig, VisibleContext
+from clinical_warrant.shared.domain.interview_contracts import EndReason, Group, Message, RunConfig, VisibleContext
 
 
 class FakeAdapter:
@@ -45,12 +48,31 @@ def output_json(**overrides):
     return json.dumps(value, ensure_ascii=False)
 
 
+SUMMARY_SECTIONS = ("basic_data", "main_needs", "known_facts", "education",
+                    "information_status", "handoff", "end_reason")
+
+
+def summary_payload(rows):
+    sections = {section: [] for section in SUMMARY_SECTIONS}
+    for row in rows:
+        item = dict(row)
+        section = item.pop("section")
+        sections[section].append(item)
+    return {"summary_claims": sections}
+
+
 def fact_json(*, status="known", value="相機", source_refs=None, event_ref=None):
     return json.dumps({"fact_updates": [{
         "field_key": "item", "event_ref": event_ref, "status": status, "value": value,
         "source_refs": source_refs or [], "correction": False, "time_text": None,
         "time_precision": None, "reason": None,
     }]}, ensure_ascii=False)
+
+
+def fact_item_branch(schema, *, has_time_text):
+    item = schema["properties"]["fact_updates"]["items"]
+    return next(branch for branch in item["anyOf"]
+                if (branch["properties"]["time_text"].get("type") != "null") is has_time_text)
 
 
 def test_a_and_a_plus_keep_original_response_and_skip_b_extraction():
@@ -72,17 +94,525 @@ def test_a_and_a_plus_keep_original_response_and_skip_b_extraction():
         assert len(agent.prompts_digest) == 64 == len(prompt_digest(group))
 
 
+def test_model_agent_usage_record_keeps_safe_adapter_diagnostics_and_tokens():
+    class APIError(Exception):
+        pass
+
+    class APIStatusError(APIError):
+        status_code = 429
+        code = "insufficient_quota"
+        param = "text.format.schema"
+        request_id = "req_test123"
+
+        def __init__(self):
+            super().__init__("SECRET_SENTINEL response body and Authorization header")
+
+    class Responses:
+        def create(self, **_kwargs):
+            raise APIStatusError()
+
+    metadata = []
+    adapter = OpenAIResponsesAdapter(
+        client=SimpleNamespace(responses=Responses()), on_response=metadata.append,
+    )
+    result = ModelInterviewAgent(
+        Group.A, adapter=adapter, config=RunConfig(model="fake"),
+        metadata_provider=lambda: metadata[-1] if metadata else None,
+    ).respond(context())
+
+    assert len(result.usage_records) == 1
+    record = result.usage_records[0]
+    assert record.error == "OpenAIAdapterError (provider=APIStatusError, status=429, code=insufficient_quota, param=text.format.schema, request_id=req_test123)"
+    assert record.provider_error_type == "APIStatusError"
+    assert record.provider_status == 429
+    assert record.provider_code == "insufficient_quota"
+    assert record.provider_param == "text.format.schema"
+    assert record.provider_request_id == "req_test123"
+    assert "SECRET_SENTINEL" not in record.error
+    assert record.input_tokens is None and record.output_tokens is None
+
+
+def test_generic_adapter_exception_remains_type_only():
+    class FailingAdapter:
+        def create_structured_response(self, **_kwargs):
+            raise ValueError("SECRET_SENTINEL do not record")
+
+    result = ModelInterviewAgent(Group.A, adapter=FailingAdapter(), config=RunConfig(model="fake")).respond(context())
+    assert len(result.usage_records) == 1
+    assert result.usage_records[0].error == "ValueError"
+    assert "SECRET_SENTINEL" not in result.usage_records[0].error
+
+
+def test_model_agent_usage_record_keeps_incomplete_response_usage():
+    response = SimpleNamespace(
+        output_text="", status="incomplete", incomplete_details=SimpleNamespace(reason="max_output_tokens"),
+        usage=SimpleNamespace(input_tokens=13, output_tokens=4, total_tokens=17),
+        model="fake", id="resp-incomplete",
+    )
+
+    class Responses:
+        def create(self, **_kwargs):
+            return response
+
+    metadata = []
+    adapter = OpenAIResponsesAdapter(
+        client=SimpleNamespace(responses=Responses()), on_response=metadata.append,
+    )
+    result = ModelInterviewAgent(
+        Group.A, adapter=adapter, config=RunConfig(model="fake"),
+        metadata_provider=lambda: metadata[-1] if metadata else None,
+    ).respond(context())
+
+    record = result.usage_records[0]
+    assert record.error == "OpenAIAdapterError (response_status=incomplete, incomplete_reason=max_output_tokens)"
+    assert (record.input_tokens, record.output_tokens, record.total_tokens) == (13, 4, 17)
+    assert record.response_status == "incomplete"
+    assert record.incomplete_reason == "max_output_tokens"
+
+
 def test_a_summary_does_not_apply_b_source_semantic_validation():
     sections = ["basic_data", "main_needs", "known_facts", "education", "information_status", "handoff", "end_reason"]
-    raw = json.dumps({"summary_claims": [{
+    raw = json.dumps(summary_payload([{
         "claim_id": f"c-{section}", "section": section, "text": "原始模型摘要。",
         "source_refs": [{"kind": "dialogue", "source_id": "model-claimed-id", "quote": "不是實際原句", "version": None}],
-    } for section in sections]}, ensure_ascii=False)
+    } for section in sections]), ensure_ascii=False)
     agent = ModelInterviewAgent(Group.A, adapter=FakeAdapter([raw]), config=RunConfig(model="fake"))
     result = agent.finalize(context(), "participant_stop")
     assert result.raw_output == raw
     assert result.end_reason == "participant_stop"
     assert len(result.summary_claims) == 7
+
+
+def test_b_summary_schema_pairs_visible_metadata_field_version_and_quote():
+    sections = ["basic_data", "main_needs", "known_facts", "education", "information_status", "handoff", "end_reason"]
+    bundle = {"sources": [{"id": "guide-1", "version": "guide-v1", "text": "Public guidance excerpt."}],
+              "reference_labels": {"private-sentinel": "never send"}}
+    ctx = context(bundle=bundle)
+    rows = [{"claim_id": f"c-{section}", "section": section, "text": "summary", "source_refs": []}
+            for section in sections]
+    rows[0]["source_refs"] = [{"kind": "initial_metadata", "source_id": "anonymous_id",
+                                "quote": "anon-1", "version": "meta-v1"}]
+    rows[1]["source_refs"] = [{"kind": "dialogue", "source_id": "turn-1",
+                                "quote": ctx.messages[0].text, "version": None}]
+    rows[2]["source_refs"] = [{"kind": "reference", "source_id": "guide-1",
+                                "quote": "guidance excerpt", "version": "guide-v1"}]
+    for index in (3, 4, 5):
+        rows[index]["source_refs"] = [{"kind": "dialogue", "source_id": "turn-1",
+                                       "quote": ctx.messages[0].text, "version": None}]
+    raw = json.dumps(summary_payload(rows), ensure_ascii=False)
+    adapter = FakeAdapter([raw])
+    agent = ModelInterviewAgent(Group.B, adapter=adapter, config=RunConfig(model="fake"))
+    result = agent.finalize(ctx, "participant_stop")
+
+    schema = adapter.calls[0]["schema"]
+    Draft202012Validator.check_schema(schema)
+    indexed = json.loads(raw)
+    catalogue_refs = agent._source_catalogue(ctx)
+    for items in indexed["summary_claims"].values():
+        for claim in items:
+            claim["source_refs"] = [{"source_index": next(i for i, entry in enumerate(catalogue_refs)
+                if entry["kind"] == ref["kind"] and entry["source_id"] == ref["source_id"]
+                and entry["version"] == ref["version"])} for ref in claim["source_refs"]]
+    Draft202012Validator(schema).validate(indexed)
+    assert len(agent._summary_claims(indexed, ctx)) == 7
+    assert result.end_reason == "participant_stop"
+    assert len(result.summary_claims) == 7
+    assert "private-sentinel" not in adapter.calls[0]["instructions"]
+    assert "never send" not in adapter.calls[0]["input"]
+    wrong_id = json.loads(raw)
+    wrong_id["summary_claims"]["basic_data"][0]["source_refs"][0]["source_id"] = "meta-v1"
+    with pytest.raises(ValueError, match="source field is not visible"):
+        agent._summary_claims(wrong_id, ctx)
+    catalogue = json.loads(adapter.calls[0]["instructions"].split("Visible metadata source catalogue: ", 1)[-1])
+    assert "meta-v1" not in catalogue["fields"]
+
+
+def test_b_fact_schema_limits_sources_to_public_visible_catalogue():
+    ctx = context(bundle={"sources": [{"id": "guide-1", "version": "guide-v1",
+                                       "text": "Public guidance excerpt."}],
+                           "hidden_profile": {"secret": "never send"}})
+    adapter = FakeAdapter([fact_json()])
+    ModelInterviewAgent(Group.B, adapter=adapter, config=RunConfig(model="fake"),
+                        knowledge_bundle=ctx.knowledge_bundle).respond(ctx)
+    schema = adapter.calls[0]["schema"]
+    Draft202012Validator.check_schema(schema)
+    ref_schema = ModelInterviewAgent._local_source_schema(ctx)
+    valid = {"kind": "initial_metadata", "source_id": "anonymous_id", "quote": "anon-1", "version": "meta-v1"}
+    Draft202012Validator(ref_schema).validate(valid)
+    for invalid in (
+        {**valid, "source_id": "hidden_profile"},
+        {**valid, "source_id": "version"},
+        {"kind": "reference", "source_id": "guide-1", "quote": "Public guidance excerpt.", "version": "wrong-v"},
+        {"kind": "dialogue", "source_id": "invented-turn", "quote": "text", "version": None},
+    ):
+        with pytest.raises(ValidationError):
+            Draft202012Validator(ref_schema).validate(invalid)
+    assert "hidden_profile" not in json.dumps(ref_schema)
+
+
+def test_b_local_metadata_source_allowlist_rejects_version_key():
+    agent = ModelInterviewAgent(Group.B, adapter=FakeAdapter([]), config=RunConfig(model="fake"))
+    with pytest.raises(ValueError, match="initial_metadata source field is not visible"):
+        agent._source_ref({"kind": "initial_metadata", "source_id": "version",
+                           "quote": "meta-v1", "version": "meta-v1"}, context())
+    for source_id, quote in (("anonymous_id", "anon-1"),
+                             ("self_gender", context().initial_metadata["self_gender"])):
+        assert agent._source_ref({"kind": "initial_metadata", "source_id": source_id,
+                                  "quote": quote, "version": "meta-v1"}, context()).source_id == source_id
+
+
+def test_b_summary_provider_schema_requires_refs_except_end_reason():
+    ctx = context()
+    schema = ModelInterviewAgent._summary_schema(ctx)
+    Draft202012Validator.check_schema(schema)
+    item_schema = schema["properties"]["summary_claims"]["properties"]["basic_data"]["items"]
+    empty_citation = {"claim_id": "c", "text": "summary", "source_refs": []}
+    with pytest.raises(ValidationError):
+        Draft202012Validator(item_schema).validate(empty_citation)
+    end_reason_schema = schema["properties"]["summary_claims"]["properties"]["end_reason"]["items"]
+    Draft202012Validator(end_reason_schema).validate(empty_citation)
+
+
+def test_non_b_summary_schema_does_not_add_b_citation_minimum():
+    schema = ModelInterviewAgent._summary_schema()
+    item_schema = schema["properties"]["summary_claims"]["properties"]["basic_data"]["items"]
+    Draft202012Validator(item_schema).validate({"claim_id": "c", "text": "summary", "source_refs": []})
+
+
+def test_summary_fixed_section_wire_schema_projects_to_existing_claim_dtos():
+    schema = ModelInterviewAgent._summary_schema()
+    section_schema = schema["properties"]["summary_claims"]
+    assert tuple(section_schema["required"]) == SUMMARY_SECTIONS
+    assert set(section_schema["properties"]) == set(SUMMARY_SECTIONS)
+    for group in (Group.A, Group.A_PLUS, Group.B):
+        group_schema = ModelInterviewAgent._summary_schema(context() if group is Group.B else None)
+        group_sections = group_schema["properties"]["summary_claims"]
+        assert tuple(group_sections["required"]) == SUMMARY_SECTIONS
+        assert set(group_sections["properties"]) == set(SUMMARY_SECTIONS)
+    validator = Draft202012Validator(schema)
+    rows = [{"claim_id": f"c-{section}", "section": section, "text": f"text-{section}",
+             "source_refs": []} for section in SUMMARY_SECTIONS]
+    payload = summary_payload(rows)
+    validator.validate(payload)
+    agent = ModelInterviewAgent(Group.A, adapter=FakeAdapter([]), config=RunConfig(model="fake"))
+    projected = agent._summary_claims(payload, context())
+    assert tuple(claim.section for claim in projected) == SUMMARY_SECTIONS
+    assert tuple(claim.claim_id for claim in projected) == tuple(f"c-{s}" for s in SUMMARY_SECTIONS)
+
+    for invalid in (
+        {"summary_claims": {key: value for key, value in payload["summary_claims"].items()
+                             if key != "handoff"}},
+        {"summary_claims": {**payload["summary_claims"], "unexpected": []}},
+    ):
+        with pytest.raises(ValidationError):
+            validator.validate(invalid)
+        with pytest.raises(ValueError, match="exactly the fixed section keys"):
+            agent._summary_claims(invalid, context())
+
+    duplicate = json.loads(json.dumps(payload))
+    duplicate["summary_claims"]["basic_data"].append(duplicate["summary_claims"]["basic_data"][0])
+    with pytest.raises(ValidationError):
+        validator.validate(duplicate)
+    with pytest.raises(ValueError, match="at most one claim"):
+        agent._summary_claims(duplicate, context())
+
+    empty_unknown = json.loads(json.dumps(payload))
+    empty_unknown["summary_claims"]["known_facts"] = []
+    validator.validate(empty_unknown)
+    assert not any(c.section == "known_facts" for c in agent._summary_claims(empty_unknown, context()))
+
+
+def test_non_b_summary_keeps_unverified_citation_policy_for_a_and_a_plus():
+    raw = json.dumps(summary_payload([{
+        "claim_id": f"c-{section}", "section": section, "text": "summary",
+        "source_refs": [{"kind": "dialogue", "source_id": "model-claimed-id",
+                         "quote": "unverified quote", "version": None}],
+    } for section in SUMMARY_SECTIONS]), ensure_ascii=False)
+    for group in (Group.A, Group.A_PLUS):
+        result = ModelInterviewAgent(group, adapter=FakeAdapter([raw]),
+                                     config=RunConfig(model="fake")).finalize(context(), "participant_stop")
+        assert result.end_reason == "participant_stop"
+        assert len(result.summary_claims) == len(SUMMARY_SECTIONS)
+
+
+def test_fact_time_precision_schema_matches_local_enum_and_accepts_null():
+    schema = ModelInterviewAgent._fact_schema(context())
+    precision_schema = fact_item_branch(schema, has_time_text=True)["properties"]["time_precision"]
+    validator = Draft202012Validator(precision_schema)
+    assert precision_schema["enum"] == ["year", "month", "day", "relative", "unknown", "datetime", None]
+    validator.validate(None)
+    for precision in ("year", "month", "day", "relative", "unknown", "datetime"):
+        validator.validate(precision)
+    for precision in ("century", "approximate", ""):
+        with pytest.raises(ValidationError):
+            validator.validate(precision)
+
+
+def test_public_output_schema_has_shared_conservative_bounds_and_keeps_quotes_exact():
+    schema = ModelInterviewAgent._output_schema()
+    Draft202012Validator.check_schema(schema)
+    validator = Draft202012Validator(schema)
+    value = json.loads(output_json(patient_message="x" * 600,
+                        question_units=[{"text": "q" * 240, "target": "t" * 256,
+                                         "event_ref": {"turn_id": "t" * 128, "quote": "source"}}]))
+    value["education_claims"] = [{"claim_id": "c" * 128, "text": "e" * 240,
+                                  "source_refs": [{"kind": "dialogue", "source_id": "d" * 128,
+                                                  "quote": "q" * 10000, "version": None}],
+                                  "conditions": ["c" * 256], "rule_id": None,
+                                  "rule_version": None, "event_ref": None}]
+    value["handoff_items"] = [{"item_id": "h" * 128, "text": "h" * 240,
+                               "reason": "r" * 256, "source_refs": []}]
+    validator.validate(value)
+    assert schema["properties"]["patient_message"]["maxLength"] == 600
+    for field in ("question_units", "education_claims", "handoff_items"):
+        assert schema["properties"][field]["maxItems"] == 12
+    invalid = json.loads(json.dumps(value))
+    invalid["patient_message"] += "x"
+    with pytest.raises(ValidationError):
+        validator.validate(invalid)
+    invalid = json.loads(json.dumps(value))
+    invalid["question_units"] *= 13
+    with pytest.raises(ValidationError):
+        validator.validate(invalid)
+    invalid = json.loads(json.dumps(value))
+    invalid["education_claims"][0]["text"] += "x"
+    with pytest.raises(ValidationError):
+        validator.validate(invalid)
+    invalid = json.loads(json.dumps(value))
+    invalid["education_claims"][0]["conditions"][0] += "x"
+    with pytest.raises(ValidationError):
+        validator.validate(invalid)
+    invalid_mutations = (
+        lambda item: item["question_units"][0].update(target="t" * 257),
+        lambda item: item["question_units"][0]["event_ref"].update(turn_id="t" * 129),
+        lambda item: item["education_claims"][0].update(claim_id="c" * 129),
+        lambda item: item["education_claims"][0]["source_refs"][0].update(source_id="d" * 129),
+        lambda item: item["education_claims"][0].update(rule_id="r" * 129),
+        lambda item: item["handoff_items"][0].update(item_id="h" * 129),
+        lambda item: item["handoff_items"][0].update(reason="r" * 257),
+    )
+    for mutate in invalid_mutations:
+        invalid = json.loads(json.dumps(value))
+        mutate(invalid)
+        with pytest.raises(ValidationError):
+            validator.validate(invalid)
+    summary = ModelInterviewAgent._summary_schema()["properties"]["summary_claims"]["properties"]["basic_data"]
+    assert summary["maxItems"] == 1
+    assert "maxLength" not in summary["items"]["properties"]["source_refs"]["items"]["properties"]["quote"]
+
+
+def test_public_output_schema_restricts_end_reason_to_supported_values_and_null():
+    schema = ModelInterviewAgent._output_schema()
+    validator = Draft202012Validator(schema)
+    value = json.loads(output_json())
+    assert schema["properties"]["end_reason"]["enum"] == [reason.value for reason in EndReason] + [None]
+    validator.validate(value)  # end_reason=None stays valid
+    for reason in EndReason:
+        validator.validate({**value, "end_reason": reason.value})
+    with pytest.raises(ValidationError):
+        validator.validate({**value, "end_reason": "unsupported_reason"})
+
+
+def test_b_metadata_source_schema_allows_only_exact_nonempty_visible_values():
+    ctx = context()
+    fact_schema = ModelInterviewAgent._fact_schema(ctx, local_sources=True)
+    refs_schema = fact_item_branch(fact_schema, has_time_text=False)["properties"]["source_refs"]["items"]
+    branches = refs_schema["anyOf"]
+    metadata_branches = [branch for branch in branches
+                         if branch["properties"]["kind"].get("enum") == ["initial_metadata"]]
+    anonymous_branch = next(branch for branch in metadata_branches
+                            if branch["properties"]["source_id"].get("enum") == ["anonymous_id"])
+    assert anonymous_branch["properties"]["quote"]["enum"] == ["anon-1"]
+    assert anonymous_branch["properties"]["version"]["enum"] == ["meta-v1"]
+    Draft202012Validator(refs_schema).validate({"kind": "initial_metadata", "source_id": "anonymous_id",
+                                                "quote": "anon-1", "version": "meta-v1"})
+    for quote in ("anon", "translated-identifier", "meta-v1"):
+        with pytest.raises(ValidationError):
+            Draft202012Validator(refs_schema).validate({"kind": "initial_metadata", "source_id": "anonymous_id",
+                                                        "quote": quote, "version": "meta-v1"})
+    summary_schema = ModelInterviewAgent._summary_schema(ctx, local_sources=True)
+    summary_refs = summary_schema["properties"]["summary_claims"]["properties"]["basic_data"]["items"]["properties"]["source_refs"]["items"]
+    assert summary_refs == refs_schema
+
+    empty_metadata = replace(ctx, initial_metadata={"anonymous_id": "", "self_gender": None,
+                                                     "version": "meta-v1", "other": "not public"})
+    empty_refs_schema = ModelInterviewAgent._local_source_schema(empty_metadata)
+    assert not any(branch["properties"]["kind"].get("enum") == ["initial_metadata"]
+                   for branch in empty_refs_schema["anyOf"])
+
+
+def test_b_fact_schema_time_descriptions_preserve_literal_date_text():
+    schema = ModelInterviewAgent._fact_schema(context())
+    fact = fact_item_branch(schema, has_time_text=True)["properties"]
+    assert 'source says "11/10"' in fact["time_text"]["description"]
+    assert 'time_text to "11/10"' in fact["time_text"]["description"]
+    assert "send value as null" in fact["value"]["description"]
+    assert "do not add a year" in fact["time_text"]["description"]
+
+
+def test_b_fact_time_transport_projects_only_validated_time_text_and_preserves_generic_states():
+    ctx = context(messages=(Message("turn-time", "session-1", 1, "user", "日期是11/10", 1,
+                                    "2026-12-08T00:00:00+08:00"),))
+    source_ref = {"kind": "dialogue", "source_id": "turn-time", "quote": "日期是11/10", "version": None}
+    schema = ModelInterviewAgent._fact_schema(ctx)
+    local_schema = ModelInterviewAgent._fact_schema(ctx, local_sources=True)
+    fact_item = local_schema["properties"]["fact_updates"]["items"]
+    generic_branch = fact_item_branch(local_schema, has_time_text=False)
+    temporal_branch = fact_item_branch(local_schema, has_time_text=True)
+    generic = {"field_key": "item", "event_ref": None, "status": "known", "value": "相機",
+               "source_refs": [source_ref], "correction": False, "time_text": None,
+               "time_precision": None, "reason": None}
+    temporal = {**generic, "field_key": "date", "value": None, "time_text": "11/10",
+                "time_precision": "month"}
+    Draft202012Validator(generic_branch).validate(generic)
+    Draft202012Validator(temporal_branch).validate(temporal)
+    Draft202012Validator(fact_item).validate(temporal)
+    with pytest.raises(ValidationError):
+        Draft202012Validator(fact_item).validate({**temporal, "value": "2026-11-10"})
+    with pytest.raises(ValidationError):
+        Draft202012Validator(fact_item).validate({**temporal, "time_text": ""})
+
+    source_schema = ModelInterviewAgent._local_source_schema(ctx)
+    Draft202012Validator(source_schema).validate(source_ref)
+    with pytest.raises(ValidationError):
+        Draft202012Validator(source_schema).validate({**source_ref, "quote": "11/10"})
+    with pytest.raises(ValidationError):
+        Draft202012Validator(source_schema).validate({**source_ref, "source_id": "other-turn"})
+
+    raw_time = json.dumps({"fact_updates": [temporal]}, ensure_ascii=False)
+    valid_adapter = FakeAdapter([raw_time, output_json(), output_json()])
+    valid_result = ModelInterviewAgent(Group.B, adapter=valid_adapter,
+                                       config=RunConfig(model="fake")).respond(ctx)
+    assert valid_result.fact_updates[0].value == "11/10"
+    assert valid_adapter.calls[0]["schema"] == schema
+    assert valid_result.usage_records[0].raw_output == raw_time
+
+    for bad_value in ("2026-11-10", "11/10"):
+        bad_fact = {**temporal, "value": bad_value}
+        result = ModelInterviewAgent(Group.B, adapter=FakeAdapter([
+            json.dumps({"fact_updates": [bad_fact]}, ensure_ascii=False)]),
+            config=RunConfig(model="fake")).respond(ctx)
+        assert result.end_reason == "technical_failure"
+        assert "require null transport value" in result.usage_records[0].parse_error
+
+    no_source_text = {**temporal, "time_text": "12/10"}
+    result = ModelInterviewAgent(Group.B, adapter=FakeAdapter([
+        json.dumps({"fact_updates": [no_source_text]}, ensure_ascii=False)]),
+        config=RunConfig(model="fake")).respond(ctx)
+    assert result.end_reason == "technical_failure"
+    assert "exact substring" in result.usage_records[0].parse_error
+
+    unknown = {**generic, "status": "unknown", "value": None}
+    unknown_result = ModelInterviewAgent(Group.B, adapter=FakeAdapter([
+        json.dumps({"fact_updates": [unknown]}, ensure_ascii=False), output_json(), output_json()]),
+        config=RunConfig(model="fake")).respond(ctx)
+    assert unknown_result.fact_updates[0].value is None
+    assert unknown_result.fact_updates[0].status.value == "unknown"
+
+
+def test_b_extract_prompt_describes_time_transport_without_changing_a_prompts():
+    adapter = FakeAdapter([json.dumps({"fact_updates": []}), output_json(), output_json()])
+    agent = ModelInterviewAgent(Group.B, adapter=adapter, config=RunConfig(model="fake"))
+    agent.respond(context())
+    prompt = adapter.calls[0]["instructions"]
+    assert "send value as null" in prompt
+    assert "source says '11/10'" in prompt
+    assert "local parser derives the stored value" in prompt
+
+
+@pytest.mark.parametrize("invalid_metadata", [False, True])
+def test_model_agent_transfers_only_safe_output_shape_metadata(invalid_metadata):
+    response_metadata = []
+    fields = ({"reasoning_tokens": -1, "output_text_length": True,
+               "output_text_prefix_category": "raw provider prefix", "output_type_counts": {
+                   "message": 2, "vendor_private_type": 3, "reasoning": True, "refusal": -1}}
+              if invalid_metadata else
+              {"reasoning_tokens": 5, "output_text_length": 128, "output_text_prefix_category": "json_object",
+               "output_type_counts": {"message": 1, "reasoning": 2}})
+
+    class MetadataAdapter:
+        def create_structured_response(self, **_kwargs):
+            response_metadata.append(SimpleNamespace(
+                input_tokens=10, output_tokens=4, total_tokens=14, latency_ms=3,
+                model="fake", response_id="resp-shape",
+                reasoning_tokens=fields["reasoning_tokens"], output_text_length=fields["output_text_length"],
+                output_text_prefix_category=fields["output_text_prefix_category"],
+                output_type_counts=fields["output_type_counts"],
+            ))
+            return "not JSON"
+
+    result = ModelInterviewAgent(
+        Group.A, adapter=MetadataAdapter(), config=RunConfig(model="fake"),
+        metadata_provider=lambda: response_metadata[-1] if response_metadata else None,
+    ).respond(context())
+    record = result.usage_records[0]
+    assert record.error == "JSONDecodeError"
+    if invalid_metadata:
+        assert record.reasoning_tokens is None
+        assert record.output_text_length is None
+        assert record.output_text_prefix_category is None
+        assert record.output_type_counts == {"message": 2}
+    else:
+        assert (record.reasoning_tokens, record.output_text_length,
+                record.output_text_prefix_category) == (5, 128, "json_object")
+        assert record.output_type_counts == {"message": 1, "reasoning": 2}
+
+
+def test_all_groups_use_bounded_public_output_schema_for_response_phase():
+    for group, outputs in ((Group.A, [output_json()]), (Group.A_PLUS, [output_json()]),
+                           (Group.B, [json.dumps({"fact_updates": []}), output_json(), output_json()])):
+        adapter = FakeAdapter(outputs)
+        ModelInterviewAgent(group, adapter=adapter, config=RunConfig(model="fake")).respond(context())
+        public_calls = [call for call in adapter.calls if call["schema_name"] in {
+            "interview_respond", "interview_generate", "interview_control"}]
+        assert public_calls
+        assert all(call["schema"] == ModelInterviewAgent._output_schema(indexed_events=group is Group.B)
+                   for call in public_calls)
+
+
+def test_b_summary_strict_validator_rejects_hidden_metadata_even_if_schema_is_bypassed():
+    sections = ["basic_data", "main_needs", "known_facts", "education", "information_status", "handoff", "end_reason"]
+    raw = json.dumps(summary_payload([{
+        "claim_id": f"c-{section}", "section": section, "text": "summary",
+        "source_refs": ([{"kind": "initial_metadata", "source_id": "hidden_profile",
+                          "quote": "do-not-send", "version": "meta-v1"}] if section == "basic_data" else []),
+    } for section in sections]), ensure_ascii=False)
+    agent = ModelInterviewAgent(Group.B, adapter=FakeAdapter([raw]), config=RunConfig(model="fake"))
+    result = agent.finalize(context(), "participant_stop")
+    assert result.end_reason == "technical_failure"
+    assert result.summary_claims == ()
+    assert result.usage_records[0].parse_error == "initial_metadata source field is not visible"
+
+
+def test_b_summary_rejects_unknown_source_kind_even_with_valid_knowledge_reference():
+    sections = ["basic_data", "main_needs", "known_facts", "education", "information_status", "handoff", "end_reason"]
+    bundle = {"sources": [{"id": "guide-1", "version": "guide-v1", "text": "Public guidance excerpt."}]}
+    ctx = context(bundle=bundle)
+    rows = [{"claim_id": f"c-{section}", "section": section, "text": "summary",
+             "source_refs": [{"kind": "dialogue", "source_id": "turn-1",
+                              "quote": ctx.messages[0].text, "version": None}]}
+            for section in sections]
+    rows[0]["source_refs"] = [{"kind": "bogus", "source_id": "guide-1",
+                                "quote": "Public guidance excerpt.", "version": "guide-v1"}]
+    raw = json.dumps(summary_payload(rows), ensure_ascii=False)
+    result = ModelInterviewAgent(Group.B, adapter=FakeAdapter([raw]), config=RunConfig(model="fake"),
+                                 knowledge_bundle=bundle).finalize(ctx, "participant_stop")
+    assert result.end_reason == "technical_failure"
+    assert result.summary_claims == ()
+    assert result.usage_records[0].parse_error == "unsupported source kind"
+
+
+def test_b_summary_rejects_source_free_claims():
+    sections = ["basic_data", "main_needs", "known_facts", "education", "information_status", "handoff", "end_reason"]
+    raw = json.dumps(summary_payload([{
+        "claim_id": f"c-{section}", "section": section, "text": "model assertion without evidence",
+        "source_refs": [],
+    } for section in sections]), ensure_ascii=False)
+    result = ModelInterviewAgent(Group.B, adapter=FakeAdapter([raw]),
+                                 config=RunConfig(model="fake")).finalize(context(), "participant_stop")
+    assert result.end_reason == "technical_failure"
+    assert result.summary_claims == ()
+    assert result.usage_records[0].parse_error == "B summary claims require explicit visible evidence"
 
 
 def test_b_checks_quote_unknown_evidence_and_event_source_match_before_generation():
@@ -108,6 +638,9 @@ def test_b_rebuilds_visible_reply_from_supported_sources_and_strips_private_cont
               "hidden_profile": {"secret": "never send"}}
     extracted = fact_json(source_refs=[{"kind": "dialogue", "source_id": "turn-1", "quote": "我借相機", "version": None}],
                           event_ref={"turn_id": "turn-1", "quote": "我借相機"})
+    parsed_extract = json.loads(extracted)
+    parsed_extract["fact_updates"][0]["source_refs"][0]["quote"] = context().messages[0].text
+    extracted = json.dumps(parsed_extract, ensure_ascii=False)
     claim = {"claim_id": "c1", "text": "Approved text for users.",
              "source_refs": [{"kind": "reference", "source_id": "public-1", "quote": "Approved text for users.", "version": "v1"}],
              "conditions": [], "rule_id": None, "rule_version": None, "event_ref": None}
@@ -161,6 +694,9 @@ def test_b_rule_evaluation_blocks_missing_same_event_fact_and_records_diagnostic
          "source_refs": [{"kind": "dialogue", "source_id": "turn-1", "quote": "我借相機", "version": None}],
          "correction": False, "time_text": None, "time_precision": None, "reason": None},
     ]
+    for update in updates:
+        for ref in update["source_refs"]:
+            ref["quote"] = next(m.text for m in messages if m.turn_id == ref["source_id"])
     extract = json.dumps({"fact_updates": updates}, ensure_ascii=False)
     template = "僅在條件完整時套用外部範本。"
     rule = {"id": "rule-1", "version": "v3", "required_fields": ["item", "date"],
@@ -201,6 +737,8 @@ def test_b_rule_does_not_mix_two_events_and_unknown_exception_fails_closed():
          "source_refs": [{"kind": "dialogue", "source_id": "turn-1", "quote": "我借相機", "version": None}],
          "correction": False, "time_text": None, "time_precision": None, "reason": None},
     ]
+    updates[0]["value"] = None
+    updates[0]["source_refs"][0]["quote"] = messages[1].text
     template = "外部範本。"
     bundle = {"rules": [{"id": "rule-2", "version": "v1", "required_fields": ["date"],
                          "premises": [{"field_key": "active", "operator": "equals", "value": True}],
@@ -209,6 +747,9 @@ def test_b_rule_does_not_mix_two_events_and_unknown_exception_fails_closed():
     claim = {"claim_id": "c2", "text": template,
              "source_refs": [{"kind": "reference", "source_id": "rule-2", "quote": template, "version": "v1"}],
              "conditions": [], "rule_id": "rule-2", "rule_version": "v1", "event_ref": event_one}
+    for update in updates:
+        for ref in update["source_refs"]:
+            ref["quote"] = next(m.text for m in messages if m.turn_id == ref["source_id"])
     raw = json.dumps({"fact_updates": updates}, ensure_ascii=False)
     draft = output_json(education_claims=[claim])
     result = ModelInterviewAgent(Group.B, adapter=FakeAdapter([raw, draft, draft]),
@@ -235,6 +776,9 @@ def test_b_keeps_public_event_anchor_for_later_correction_and_rejects_invented_d
          "source_refs": [{"kind": "dialogue", "source_id": "turn-2", "quote": "更正日期為3月", "version": None}],
          "correction": True, "time_text": "3月", "time_precision": "month", "reason": None},
     ]
+    for update, message in zip(corrections, messages):
+        update["value"] = None
+        update["source_refs"][0]["quote"] = message.text
     extraction = json.dumps({"fact_updates": corrections}, ensure_ascii=False)
     draft = output_json()
     adapter = FakeAdapter([extraction, draft, draft])
@@ -288,13 +832,13 @@ def test_response_and_summary_shape_failures_are_observable_and_retryable():
     assert result.usage_records[0].raw_output == invalid and result.usage_records[0].parse_error
 
     sections = ["basic_data", "main_needs", "known_facts", "education", "information_status", "handoff", "end_reason"]
-    invalid_summary = json.dumps({"summary_claims": [{
+    invalid_summary = json.dumps(summary_payload([{
         "claim_id": f"c-{section}", "section": section, "text": "summary",
         "source_refs": [{"kind": "dialogue", "source_id": 8, "quote": "text", "version": None}],
-    } for section in sections]}, ensure_ascii=False)
-    valid_summary = json.dumps({"summary_claims": [{
+    } for section in sections]), ensure_ascii=False)
+    valid_summary = json.dumps(summary_payload([{
         "claim_id": f"c-{section}", "section": section, "text": "summary", "source_refs": []
-    } for section in sections]}, ensure_ascii=False)
+    } for section in sections]), ensure_ascii=False)
     agent = ModelInterviewAgent(Group.A, adapter=FakeAdapter([invalid_summary, valid_summary]),
                                 config=RunConfig(model="fake", max_attempts=2))
     result = agent.finalize(context(), "participant_stop")
@@ -345,3 +889,144 @@ def test_b_source_claim_cannot_truncate_negation_or_separate_limitations():
     assert ModelInterviewAgent._claim_text_supported(source["text"], ref, source)
     assert not ModelInterviewAgent._claim_text_supported("適用。", ref, source)
     assert not ModelInterviewAgent._claim_text_supported("僅在條件 X 成立時適用。", ref, source)
+
+
+def test_b_fixed_provider_schema_keeps_original_catalogue_constraints_local():
+    message = Message("multiline-turn", "session-1", 2, "assistant", "line one\nline two", 1,
+                      "2026-12-08T00:00:01+08:00")
+    ctx = context(messages=(*context().messages, message))
+    wire = ModelInterviewAgent._fact_schema(ctx)
+    assert wire == ModelInterviewAgent._fact_schema(context())
+    assert ModelInterviewAgent._summary_schema(ctx) == ModelInterviewAgent._summary_schema(context())
+    assert "line one" not in json.dumps(wire)
+    validate_strict_schema(wire)
+    source = {"kind": "dialogue", "source_id": message.turn_id, "quote": message.text, "version": None}
+    valid = json.loads(fact_json(source_refs=[source]))
+    agent = ModelInterviewAgent(Group.B, adapter=FakeAdapter([]), config=RunConfig(model="fake"))
+    updates, _ = agent._extract_state(valid, ctx)
+    assert updates[0].source_refs[0].quote == message.text
+    invalid_refs = [dict(source, quote="line one"), dict(source, source_id="turn-1"),
+                    dict(source, version="invented"), dict(source, unexpected="hidden")]
+    for invalid in invalid_refs:
+        payload = json.loads(fact_json(source_refs=[invalid]))
+        with pytest.raises((ValueError, ValidationError)):
+            agent._extract_state(payload, ctx)
+        raw = json.dumps(payload)
+        result = ModelInterviewAgent(Group.B, adapter=FakeAdapter([raw]),
+                                     config=RunConfig(model="fake")).respond(ctx)
+        assert result.end_reason == "technical_failure" and not result.fact_updates
+        assert result.raw_output == raw
+
+
+def test_indexed_sources_restore_exact_evidence_and_temporal_transport_without_mutation():
+    message = Message("turn-index", "session-1", 1, "user", "Date: 11/10\nExact evidence", 1,
+                      "2026-12-08T00:00:00+08:00")
+    ctx = context(messages=(message,))
+    payload = json.loads(fact_json(source_refs=[{"source_index": 0}]))
+    item = payload["fact_updates"][0]
+    item.update(field_key="date", value=None, time_text={"time_index": 0}, time_precision="month")
+    raw = json.dumps(payload)
+    adapter = FakeAdapter([raw, output_json(), output_json()])
+    result = ModelInterviewAgent(Group.B, adapter=adapter, config=RunConfig(model="fake")).respond(ctx)
+    assert len(result.fact_updates) == 1
+    fact = result.fact_updates[0]
+    assert fact.value == fact.time_text == "11/10"
+    assert fact.source_refs[0].quote == message.text and fact.source_refs[0].source_id == message.turn_id
+    assert fact.source_refs[0].version is None and fact.time_precision == "month"
+    assert payload["fact_updates"][0]["source_refs"] == [{"source_index": 0}]
+    assert json.loads(adapter.calls[0]["input"])["source_catalogue"][0]["quote"] == message.text
+    Draft202012Validator(adapter.calls[0]["schema"]).validate(payload)
+    inconsistent = json.loads(raw)
+    inconsistent["fact_updates"][0].update(value="value", time_text=None, time_precision="month")
+    with pytest.raises(ValidationError):
+        Draft202012Validator(adapter.calls[0]["schema"]).validate(inconsistent)
+    wrong_evidence = json.loads(raw)
+    wrong_evidence["fact_updates"][0]["source_refs"] = [{"source_index": 1}]
+    agent = ModelInterviewAgent(Group.B, adapter=FakeAdapter([]), config=RunConfig(model="fake"))
+    with pytest.raises(ValueError, match="indexed time evidence must match selected dialogue source"):
+        agent._extract_state(wrong_evidence, ctx)
+
+
+@pytest.mark.parametrize("index", [-1, 999, True, "0", 0.5, None])
+def test_invalid_source_indices_fail_closed_without_inventing_evidence(index):
+    payload = json.loads(fact_json(source_refs=[{"source_index": index}]))
+    raw = json.dumps(payload)
+    result = ModelInterviewAgent(Group.B, adapter=FakeAdapter([raw]), config=RunConfig(model="fake")).respond(context())
+    assert result.end_reason == "technical_failure" and not result.fact_updates
+    assert result.usage_records[0].parse_error == "invalid source catalogue index"
+    assert result.raw_output == raw
+
+
+def test_indexed_reference_rejects_mixed_payload_and_keeps_full_catalogue_pairing():
+    agent = ModelInterviewAgent(Group.B, adapter=FakeAdapter([]), config=RunConfig(model="fake"))
+    payload = json.loads(fact_json(source_refs=[{"source_index": 0, "quote": "invented"}]))
+    with pytest.raises(ValueError, match="invalid source catalogue index"):
+        agent._extract_state(payload, context())
+
+
+def test_event_and_time_catalogues_preserve_separate_events_and_later_correction():
+    first = Message("events-turn", "session-1", 1, "user", "First event 11/10; second event 11/12", 1,
+                    "2026-12-08T00:00:00+08:00")
+    second = Message("correction-turn", "session-1", 2, "user", "First event correction 11/13", 2,
+                     "2026-12-08T00:00:01+08:00")
+    ctx = context(messages=(first, second))
+    agent = ModelInterviewAgent(Group.B, adapter=FakeAdapter([]), config=RunConfig(model="fake"))
+    events, times = agent._evidence_catalogues(ctx)
+    first_anchor = next(e["event_index"] for e in events if e["quote"] == "First event 11/10;")
+    second_anchor = next(e["event_index"] for e in events if e["quote"] == "second event 11/12")
+    old_events, _ = agent._evidence_catalogues(context(messages=(first,)))
+    assert events[:len(old_events)] == old_events
+    rows = []
+    for text, source_index, anchor, correction in [("11/10", 0, first_anchor, False),
+                                                  ("11/12", 0, second_anchor, False),
+                                                  ("11/13", 1, first_anchor, True)]:
+        item = json.loads(fact_json(source_refs=[{"source_index": source_index}]))["fact_updates"][0]
+        item.update(field_key="date", value=None, time_text={"time_index": next(
+            t["time_index"] for t in times if t["text"] == text)}, time_precision="month",
+            event_ref={"event_index": anchor}, correction=correction)
+        rows.append(item)
+    payload = {"fact_updates": rows}
+    Draft202012Validator(agent._fact_schema(ctx)).validate(payload)
+    facts, _ = agent._extract_state(payload, ctx)
+    assert facts[0].event_id == facts[2].event_id != facts[1].event_id
+    assert [f.value for f in facts] == ["11/10", "11/12", "11/13"]
+    assert facts[2].source_refs[0].source_id == second.turn_id
+    public = json.loads(output_json(question_units=[{"text": "Clarify", "target": "date",
+                                                     "event_ref": {"event_index": first_anchor}}]))
+    Draft202012Validator(agent._output_schema(indexed_events=True)).validate(public)
+    question = agent._output(public, None, ctx).question_units[0]
+    assert question.event_ref == {"turn_id": first.turn_id, "quote": "First event 11/10;"}
+
+
+@pytest.mark.parametrize("kind", ["event", "time"])
+@pytest.mark.parametrize("index", [-1, 999999, True, "0", None])
+def test_invalid_event_and_time_indices_are_rejected(kind, index):
+    agent = ModelInterviewAgent(Group.B, adapter=FakeAdapter([]), config=RunConfig(model="fake"))
+    if kind == "event":
+        with pytest.raises(ValueError, match="invalid event catalogue index"):
+            agent._restore_event_ref({"event_index": index}, context())
+    else:
+        with pytest.raises(ValueError, match="invalid time catalogue index"):
+            agent._restore_time_ref({"time_index": index}, context())
+
+
+def test_explicit_unicode_spans_preserve_literal_text_and_reject_wrong_source_pairing():
+    message = Message("span-turn", "session-1", 1, "user", "emoji \U0001f642 ????", 1,
+                      "2026-12-08T00:00:00+08:00")
+    ctx = context(messages=(message,))
+    agent = ModelInterviewAgent(Group.B, adapter=FakeAdapter([]), config=RunConfig(model="fake"))
+    start = message.text.index("??")
+    span = {"source_index": 0, "start": start, "end": start + 2}
+    assert agent._restore_time_ref(span, ctx) == ("??", message.turn_id)
+    assert agent._restore_event_ref(span, ctx) == {"turn_id": message.turn_id, "quote": "??"}
+    for invalid in [dict(span, end=999), dict(span, start=True), dict(span, end=start),
+                    dict(span, source_index=1), dict(span, quote="invented")]:
+        with pytest.raises(ValueError, match="invalid evidence span"):
+            agent._restore_time_ref(invalid, ctx)
+    events, _ = agent._evidence_catalogues(ctx)
+    with pytest.raises(ValueError):
+        agent._restore_event_ref({"event_index": events[0]["event_index"], "quote": "invented"}, ctx)
+    item = json.loads(fact_json(source_refs=[{"source_index": 1}]))["fact_updates"][0]
+    item.update(value=None, time_text=span, time_precision="relative")
+    with pytest.raises(ValueError, match="must match selected dialogue source"):
+        agent._extract_state({"fact_updates": [item]}, ctx)

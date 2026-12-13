@@ -16,7 +16,7 @@ from clinical_warrant.modules.knowledge_base.domain.contracts import (
 
 @pytest.fixture
 def example():
-    text = (Path(__file__).parents[1] / "docs" / "rag-kb-schema.md").read_text(encoding="utf-8")
+    text = (Path(__file__).parents[1] / "docs" / "design" / "rag-kb-schema.md").read_text(encoding="utf-8")
     return json.loads(re.search(r"<!-- example: document -->\n```json\n(.*?)\n```", text, re.S).group(1))
 
 

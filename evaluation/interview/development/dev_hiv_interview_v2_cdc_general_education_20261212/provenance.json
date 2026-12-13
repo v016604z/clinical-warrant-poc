@@ -1,0 +1,38 @@
+{
+  "version": "hiv-development-provenance-v1",
+  "source_dataset_id": "clinical-warrant-hiv-interview-development-v1",
+  "source_dataset_kind": "development",
+  "source_clinical_gold_status": "researcher_provisional_not_clinician_gold",
+  "source_manifest_version": "1.0.0",
+  "source_path": "C:\\GitHub\\clinical-warrant-poc\\data\\incoming\\dev_hiv_interview_cases_v1",
+  "source_schema": "dev-cases/1.0",
+  "mapping_version": "hiv-development-v1-to-interview-package-v1",
+  "source_files": {
+    "README.md": {
+      "path": "C:\\GitHub\\clinical-warrant-poc\\data\\incoming\\dev_hiv_interview_cases_v1\\README.md",
+      "sha256": "f8ea7b3bd10f20ca5e109eb2f1286c63522c930d1dbbb47e32cbdaa6441426f3"
+    },
+    "manifest.json": {
+      "path": "C:\\GitHub\\clinical-warrant-poc\\data\\incoming\\dev_hiv_interview_cases_v1\\manifest.json",
+      "sha256": "b5d1997ef6ca6f39d88e95235b17c3ea221d8dcc2c0982c56b62ae900ea4356b"
+    },
+    "validate.py": {
+      "path": "C:\\GitHub\\clinical-warrant-poc\\data\\incoming\\dev_hiv_interview_cases_v1\\validate.py",
+      "sha256": "f214eeeafdc2635a6a957c3bcb015d9d2666c8dec393261d65efe3d68240c678"
+    },
+    "cases.jsonl": {
+      "path": "C:\\GitHub\\clinical-warrant-poc\\data\\incoming\\dev_hiv_interview_cases_v1\\cases.jsonl",
+      "sha256": "2bfa3465432fb151d2ba1cf55bc9804fff3f0cbb74db740632847f4784b90808"
+    },
+    "variants.jsonl": {
+      "path": "C:\\GitHub\\clinical-warrant-poc\\data\\incoming\\dev_hiv_interview_cases_v1\\variants.jsonl",
+      "sha256": "5e1889668469015533191809aaa29607024e640918f8dc519f0220b07673b652"
+    },
+    "review_references.jsonl": {
+      "path": "C:\\GitHub\\clinical-warrant-poc\\data\\incoming\\dev_hiv_interview_cases_v1\\review_references.jsonl",
+      "sha256": "eeab71f463f38c45fa059accb2f8ff1c3f3ef8b40803f983321bf0cd290f0dbb"
+    }
+  },
+  "time_anchor": "2026-12-08T00:00:00+08:00",
+  "time_anchor_policy": "engineering anchor only; no case date inference"
+}

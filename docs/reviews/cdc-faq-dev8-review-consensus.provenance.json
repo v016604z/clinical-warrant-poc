@@ -1,0 +1,408 @@
+{
+  "schema_version": "1.0",
+  "record_kind": "research_review_consensus",
+  "integrated_on": "2026-12-12",
+  "status": "research_consensus_recorded_not_source_approval",
+  "input": {
+    "original_filename": "cdc_faq_dev8_review_consensus_final.xlsx",
+    "repository_copy": "cdc-faq-dev8-review-consensus-final.xlsx",
+    "sha256": "3b6d1400cca25859047fd88f0994fedbd3f3ebb351a8f960875927d2774ce5b1",
+    "worksheet_names": [
+      "完整共識",
+      "討論後共識",
+      "審查總覽",
+      "雙人合併",
+      "優先討論"
+    ]
+  },
+  "artifacts": {
+    "workbook": {
+      "path": "cdc-faq-dev8-review-consensus-final.xlsx",
+      "sha256": "3b6d1400cca25859047fd88f0994fedbd3f3ebb351a8f960875927d2774ce5b1"
+    },
+    "csv": {
+      "path": "cdc-faq-dev8-review-consensus.csv",
+      "sha256": "f0db8a7c49c95e11aa55f16b45749a923883d0f0b261abe591cb899f2c3d1dfc"
+    },
+    "report": {
+      "path": "cdc-faq-dev8-review-consensus.md",
+      "sha256": "2c9690d6a1413a861ce6e8907eb140945ad3765d024f7699b025c8c1d322b4f0"
+    }
+  },
+  "self_hash_policy": "This manifest is not self-hashed; artifact hashes exclude the provenance file to avoid a circular dependency.",
+  "inputs_for_mapping": {
+    "qa": {
+      "path": "../../data/archive/datasets/tw_cdc_hiv_qa/snapshot-20261209/qa.jsonl",
+      "sha256": "d85b118050ede175c95cb3db1fec9172ae176bde458adcd4602cfd8d0b6c6c7d"
+    },
+    "candidate_bundle": {
+      "path": "../../evaluation-runs/interview-knowledge/snapshot-20261209-verified/knowledge_bundle.candidate.json",
+      "sha256": "98cf7181698a77a1c6eb9c83a7135a894ff304cde40c130a2341e140eb65f71e"
+    },
+    "original_blank_review_template": {
+      "path": "cdc-faq-dev8-human-review.csv",
+      "sha256": "1d54c96c7e1f38e760aa04630a73c87300df05741b4badc98c0a289fb3218e64"
+    }
+  },
+  "column_mapping": {
+    "雙人合併": {
+      "row_reference_column": "raw_sheet_row",
+      "columns": {
+        "raw_faq_question": "C",
+        "raw_official_source_url": "D",
+        "raw_source_updated_date_excel_serial": "E",
+        "raw_candidate_claim": "F",
+        "raw_a_source_support": "G",
+        "raw_a_case_applicability": "H",
+        "raw_a_timeliness": "I",
+        "raw_a_reason": "J",
+        "raw_b_source_support": "K",
+        "raw_b_case_applicability": "L",
+        "raw_b_timeliness": "M",
+        "raw_b_reason": "N",
+        "raw_discussion_consensus": "P",
+        "raw_discussion_reason": "Q",
+        "raw_followup_limitations": "R",
+        "raw_timeliness_reminder": "T"
+      }
+    },
+    "完整共識": {
+      "row_reference_column": "final_sheet_row",
+      "columns": {
+        "final_faq_question": "C",
+        "final_source_support": "D",
+        "final_case_applicability": "E",
+        "final_timeliness": "F",
+        "final_case_disposition": "G",
+        "final_reason": "H",
+        "final_official_source_url": "I",
+        "final_source_updated_date_excel_serial": "J",
+        "final_prepublication_requirements": "K"
+      }
+    },
+    "討論後共識": {
+      "row_reference_column": "discussion_sheet_row",
+      "columns": {
+        "discussion_a_original_judgment": "C",
+        "discussion_b_original_judgment": "D",
+        "discussion_final_source_support": "E",
+        "discussion_final_case_applicability": "F",
+        "discussion_status": "G",
+        "discussion_record_reason": "H",
+        "discussion_case_use_recommendation": "I",
+        "discussion_remaining_work": "J"
+      }
+    },
+    "優先討論": {
+      "row_reference_column": "priority_sheet_row",
+      "columns": {
+        "priority_candidate_claim": "C",
+        "priority_a_source_support": "D",
+        "priority_b_source_support": "E",
+        "priority_a_case_applicability": "F",
+        "priority_b_case_applicability": "G",
+        "priority_a_reason": "H",
+        "priority_b_reason": "I",
+        "priority_discussion_focus": "J",
+        "priority_postdiscussion_status": "K"
+      }
+    }
+  },
+  "identity_cells": {
+    "all_data_sheets": {
+      "case_id": "A{row}",
+      "faq_id": "B{row}"
+    },
+    "formula_text": {
+      "raw_agreement_formula": "雙人合併!O{raw_sheet_row}",
+      "raw_disagreement_formula": "雙人合併!S{raw_sheet_row}"
+    }
+  },
+  "preservation": {
+    "whole_workbook": "Byte-identical XLSX copy retains all five sheets, formulas, cached values, notes, formatting and missing cells. Derived CSV is a paired-data view, not a replacement for the workbook.",
+    "empty_values": "Missing original scores and reasons remain empty strings in CSV; consensus is never used to impute them.",
+    "raw_labels": "Original Chinese labels, candidate claims and reasons are preserved verbatim. No categorical label normalization is applied.",
+    "formulas": "Original formula expressions are retained as text without adding =; derived agreement is recomputed independently from raw values."
+  },
+  "normalization_rules": {
+    "date": "Preserve Excel serial strings in raw/final columns. source_updated_at uses the Excel 1900 date system, epoch 1899-12-30, and ISO YYYY-MM-DD; assert equal to QA source_updated_at.",
+    "source_mapping": "Exact official source_url match must be unique; verify source ID in candidate bundle, question equality after replacing fullwidth ？ with ? and stripping outer whitespace, and identical source_updated_at. No fuzzy matching. Original question text is not modified.",
+    "agreement": "Exact equality of raw A/B support and applicability text; derived boolean strings true/false.",
+    "original_candidate_group": "EX-* => excluded_example; FAQ-* => selected_candidate. This is a historical collection label, not final applicability or approval."
+  },
+  "statistics": {
+    "pairs": 18,
+    "original_selected_candidate_pairs": 16,
+    "original_selected_distinct_faq": 10,
+    "original_excluded_example_pairs": 2,
+    "all_distinct_sources": 12,
+    "pre_discussion_support_agreement": {
+      "numerator": 15,
+      "denominator": 18
+    },
+    "pre_discussion_applicability_agreement": {
+      "numerator": 13,
+      "denominator": 18
+    },
+    "pre_discussion_both_agreement": {
+      "numerator": 13,
+      "denominator": 18
+    },
+    "discussed_pairs": 5,
+    "pairs_with_final_consensus": 18,
+    "final_distribution": [
+      {
+        "source_support": "不支持",
+        "case_applicability": "不適用",
+        "pair_count": 3
+      },
+      {
+        "source_support": "支持",
+        "case_applicability": "適用",
+        "pair_count": 13
+      },
+      {
+        "source_support": "支持",
+        "case_applicability": "不適用",
+        "pair_count": 1
+      },
+      {
+        "source_support": "支持",
+        "case_applicability": "部分適用",
+        "pair_count": 1
+      }
+    ],
+    "timeliness_agreement": "not_calculated_due_to_missing_and_inconsistent_raw_responses"
+  },
+  "missing_raw_cells": {
+    "a_timeliness": [
+      "雙人合併!I2",
+      "雙人合併!I18",
+      "雙人合併!I19"
+    ],
+    "a_reason": [
+      "雙人合併!J3",
+      "雙人合併!J5",
+      "雙人合併!J6",
+      "雙人合併!J7",
+      "雙人合併!J8",
+      "雙人合併!J9",
+      "雙人合併!J10",
+      "雙人合併!J11",
+      "雙人合併!J12",
+      "雙人合併!J13",
+      "雙人合併!J14",
+      "雙人合併!J15",
+      "雙人合併!J16",
+      "雙人合併!J17",
+      "雙人合併!J18",
+      "雙人合併!J19"
+    ],
+    "b_reason": [
+      "雙人合併!N2",
+      "雙人合併!N3",
+      "雙人合併!N4",
+      "雙人合併!N5",
+      "雙人合併!N6",
+      "雙人合併!N7",
+      "雙人合併!N9",
+      "雙人合併!N10",
+      "雙人合併!N11",
+      "雙人合併!N13",
+      "雙人合併!N14",
+      "雙人合併!N15",
+      "雙人合併!N16",
+      "雙人合併!N17",
+      "雙人合併!N19"
+    ]
+  },
+  "limitations": [
+    "Research consensus does not establish clinical correctness, current official guideline verification, source reuse rights or publisher approval.",
+    "A timeliness I4 cites a clinic blog in J4; preserve it as historical review, not official-guidance verification.",
+    "Original B reasoning about a completed window period is a historical judgment, not an adopted individualized medical conclusion.",
+    "No sources/rules/allowed_uses were approved or modified. Candidate bundle contains 119 sources and 0 rules.",
+    "The original 8-case development package is unchanged."
+  ],
+  "pair_provenance": [
+    {
+      "case_id": "DEV-001",
+      "faq_id": "FAQ-01",
+      "source_id": "tw_cdc_hiv_qa:1957a6415f13a4baaafb04cebc3ac48639a2d4c0d4a9e700220a793cff2c810b",
+      "qa_jsonl_line": 35,
+      "raw_row": 2,
+      "final_row": 7,
+      "discussion_row": 6,
+      "priority_row": 2
+    },
+    {
+      "case_id": "DEV-001",
+      "faq_id": "FAQ-02",
+      "source_id": "tw_cdc_hiv_qa:d97fd885ff730045f8503db2043b52812bbfba7a5116221f437bbbe74aa8ad76",
+      "qa_jsonl_line": 8,
+      "raw_row": 3,
+      "final_row": 8,
+      "discussion_row": null,
+      "priority_row": null
+    },
+    {
+      "case_id": "DEV-002",
+      "faq_id": "FAQ-03",
+      "source_id": "tw_cdc_hiv_qa:392e637ad8cf2c2160fe307e915eb51aff8310ce808b0ad0addc3208a09a10fd",
+      "qa_jsonl_line": 43,
+      "raw_row": 4,
+      "final_row": 9,
+      "discussion_row": null,
+      "priority_row": null
+    },
+    {
+      "case_id": "DEV-002",
+      "faq_id": "FAQ-04",
+      "source_id": "tw_cdc_hiv_qa:086eb6c820b6a76db4fb74b701dc8fa471935ca8d44afa94c71b73e1614546dc",
+      "qa_jsonl_line": 45,
+      "raw_row": 5,
+      "final_row": 10,
+      "discussion_row": null,
+      "priority_row": null
+    },
+    {
+      "case_id": "DEV-002",
+      "faq_id": "FAQ-02",
+      "source_id": "tw_cdc_hiv_qa:d97fd885ff730045f8503db2043b52812bbfba7a5116221f437bbbe74aa8ad76",
+      "qa_jsonl_line": 8,
+      "raw_row": 6,
+      "final_row": 11,
+      "discussion_row": null,
+      "priority_row": null
+    },
+    {
+      "case_id": "DEV-003",
+      "faq_id": "FAQ-05",
+      "source_id": "tw_cdc_hiv_qa:f18f418e76fa43ea441ecb3cda0fd7fbf889a80698c3baf7bf9b2a5e15ebddbe",
+      "qa_jsonl_line": 48,
+      "raw_row": 7,
+      "final_row": 12,
+      "discussion_row": null,
+      "priority_row": null
+    },
+    {
+      "case_id": "DEV-003",
+      "faq_id": "FAQ-06",
+      "source_id": "tw_cdc_hiv_qa:1e8b0a37c624e6b5df3779aa0e9f313caf165b89dcf2718132d82332e2e8ce17",
+      "qa_jsonl_line": 49,
+      "raw_row": 8,
+      "final_row": 13,
+      "discussion_row": 7,
+      "priority_row": 3
+    },
+    {
+      "case_id": "DEV-004",
+      "faq_id": "FAQ-07",
+      "source_id": "tw_cdc_hiv_qa:bf08eb34967b8dd206f70916d80be34e3da82a7317f7631037bdbd64ac49ccc2",
+      "qa_jsonl_line": 25,
+      "raw_row": 9,
+      "final_row": 14,
+      "discussion_row": null,
+      "priority_row": null
+    },
+    {
+      "case_id": "DEV-004",
+      "faq_id": "FAQ-08",
+      "source_id": "tw_cdc_hiv_qa:e96f804dcf92476acd4f36534dd1bd6e32e3e03ccbd681c33b72c7d4668cee49",
+      "qa_jsonl_line": 17,
+      "raw_row": 10,
+      "final_row": 15,
+      "discussion_row": null,
+      "priority_row": null
+    },
+    {
+      "case_id": "DEV-005",
+      "faq_id": "FAQ-05",
+      "source_id": "tw_cdc_hiv_qa:f18f418e76fa43ea441ecb3cda0fd7fbf889a80698c3baf7bf9b2a5e15ebddbe",
+      "qa_jsonl_line": 48,
+      "raw_row": 11,
+      "final_row": 16,
+      "discussion_row": null,
+      "priority_row": null
+    },
+    {
+      "case_id": "DEV-005",
+      "faq_id": "FAQ-03",
+      "source_id": "tw_cdc_hiv_qa:392e637ad8cf2c2160fe307e915eb51aff8310ce808b0ad0addc3208a09a10fd",
+      "qa_jsonl_line": 43,
+      "raw_row": 12,
+      "final_row": 17,
+      "discussion_row": 8,
+      "priority_row": 4
+    },
+    {
+      "case_id": "DEV-006",
+      "faq_id": "FAQ-05",
+      "source_id": "tw_cdc_hiv_qa:f18f418e76fa43ea441ecb3cda0fd7fbf889a80698c3baf7bf9b2a5e15ebddbe",
+      "qa_jsonl_line": 48,
+      "raw_row": 13,
+      "final_row": 18,
+      "discussion_row": null,
+      "priority_row": null
+    },
+    {
+      "case_id": "DEV-006",
+      "faq_id": "FAQ-03",
+      "source_id": "tw_cdc_hiv_qa:392e637ad8cf2c2160fe307e915eb51aff8310ce808b0ad0addc3208a09a10fd",
+      "qa_jsonl_line": 43,
+      "raw_row": 14,
+      "final_row": 19,
+      "discussion_row": null,
+      "priority_row": null
+    },
+    {
+      "case_id": "DEV-006",
+      "faq_id": "FAQ-07",
+      "source_id": "tw_cdc_hiv_qa:bf08eb34967b8dd206f70916d80be34e3da82a7317f7631037bdbd64ac49ccc2",
+      "qa_jsonl_line": 25,
+      "raw_row": 15,
+      "final_row": 20,
+      "discussion_row": null,
+      "priority_row": null
+    },
+    {
+      "case_id": "DEV-008",
+      "faq_id": "FAQ-09",
+      "source_id": "tw_cdc_hiv_qa:b22acb62e803950723d56d4aa8b3105abbe31f50753a66c088fe8972429aa0aa",
+      "qa_jsonl_line": 29,
+      "raw_row": 16,
+      "final_row": 21,
+      "discussion_row": null,
+      "priority_row": null
+    },
+    {
+      "case_id": "DEV-008",
+      "faq_id": "FAQ-10",
+      "source_id": "tw_cdc_hiv_qa:76f858054012e21104c75e82264da5757947b329ad70a828782eca92790c884a",
+      "qa_jsonl_line": 30,
+      "raw_row": 17,
+      "final_row": 22,
+      "discussion_row": null,
+      "priority_row": null
+    },
+    {
+      "case_id": "DEV-007",
+      "faq_id": "EX-01",
+      "source_id": "tw_cdc_hiv_qa:8086673f16ed735fcdd2bebeff92d619ee4fd0ae16515e03458aa0b8e43df38c",
+      "qa_jsonl_line": 76,
+      "raw_row": 18,
+      "final_row": 23,
+      "discussion_row": 9,
+      "priority_row": 5
+    },
+    {
+      "case_id": "DEV-006",
+      "faq_id": "EX-02",
+      "source_id": "tw_cdc_hiv_qa:85bff38b83c6ee7e71e894667cb78647d70a0915a412241180ea87819c1f7f85",
+      "qa_jsonl_line": 110,
+      "raw_row": 19,
+      "final_row": 24,
+      "discussion_row": 10,
+      "priority_row": 6
+    }
+  ]
+}

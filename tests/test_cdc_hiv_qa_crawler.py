@@ -218,3 +218,44 @@ def test_existing_snapshot_requires_explicit_resume_or_new_path(tmp_path: Path) 
     crawler.collect(output, client=FakeClient())
     with pytest.raises(crawler.CrawlError, match="already exists"):
         crawler.collect(output, client=FakeClient())
+
+
+def test_cli_preserves_crawl_only_command(monkeypatch, tmp_path: Path, capsys) -> None:
+    manifest = {"complete": True, "qa_count": 7}
+    monkeypatch.setattr(crawler, "collect", lambda output, resume=False: manifest)
+    assert crawler.main(["--output-dir", str(tmp_path / "snapshot")]) == 0
+    assert json.loads(capsys.readouterr().out)["qa_count"] == 7
+
+
+def test_cli_requires_downstream_output_paths_with_build_kb(tmp_path: Path) -> None:
+    with pytest.raises(SystemExit) as error:
+        crawler.main(["--output-dir", str(tmp_path / "snapshot"), "--build-kb"])
+    assert error.value.code == 2
+
+
+def test_cli_stops_before_kb_when_crawl_is_incomplete(monkeypatch, tmp_path: Path, capsys) -> None:
+    manifest = {"complete": False, "qa_count": 3, "errors": [{"url": "fixture", "error": "offline"}]}
+    monkeypatch.setattr(crawler, "collect", lambda output, resume=False: manifest)
+    assert crawler.main(["--output-dir", str(tmp_path / "snapshot"), "--build-kb",
+                         "--kb-output", str(tmp_path / "kb"),
+                         "--bundle-output", str(tmp_path / "bundle")]) == 1
+    result = json.loads(capsys.readouterr().err)
+    assert result["stage"] == "crawl"
+    assert result["status"] == "failed"
+    assert result["errors"] == manifest["errors"]
+
+
+def test_cli_preflights_existing_and_nested_outputs_before_collection(monkeypatch, tmp_path: Path, capsys) -> None:
+    monkeypatch.setattr(crawler, "collect", lambda *args, **kwargs: pytest.fail("collect should not run"))
+    snapshot = tmp_path / "snapshot"
+    existing_kb = tmp_path / "existing-kb"
+    existing_kb.mkdir()
+    assert crawler.main(["--output-dir", str(snapshot), "--build-kb",
+                         "--kb-output", str(existing_kb),
+                         "--bundle-output", str(tmp_path / "bundle")]) == 1
+    assert "stage=preflight" in capsys.readouterr().err
+
+    assert crawler.main(["--output-dir", str(snapshot), "--build-kb",
+                         "--kb-output", str(snapshot / "kb"),
+                         "--bundle-output", str(tmp_path / "bundle")]) == 1
+    assert "must be distinct and non-nested" in capsys.readouterr().err

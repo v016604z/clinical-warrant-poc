@@ -15,7 +15,8 @@ def build_interview_lifecycle(group: Group, *, mode: str = "mock", config: RunCo
         from clinical_warrant.modules.interview.infrastructure.model_agent import ModelInterviewAgent
         metadata = []
         adapter = OpenAIResponsesAdapter(model=config.model, max_retries=0,
-            max_output_tokens=config.max_output_tokens, on_response=metadata.append)
+            max_output_tokens=config.max_output_tokens, reasoning_effort=config.reasoning_effort,
+            service_tier=config.service_tier, on_response=metadata.append)
         active_agent = ModelInterviewAgent(group, adapter=adapter, config=config,
             metadata_provider=lambda: metadata[-1] if metadata else None, knowledge_bundle=knowledge_bundle)
     else:

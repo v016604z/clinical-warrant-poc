@@ -1,0 +1,14 @@
+{
+  "model": "gpt-6-luna",
+  "max_rounds": 12,
+  "max_calls": 40,
+  "max_output_tokens": 2048,
+  "time_anchor": "2026-12-08T00:00:00+08:00",
+  "max_attempts": 1,
+  "repetitions": 1,
+  "total_calls_budget": 240,
+  "total_cost_budget": 1.0,
+  "max_attempt_cost": 0.01,
+  "input_cost_per_1k": 0.0001,
+  "output_cost_per_1k": 0.0005
+}
