@@ -1,0 +1,881 @@
+BLIND INTERVIEW REVIEW: GROUP/VARIANT BLINDED; CASE MAY BE IDENTIFIABLE
+Review ID: 6aa1dfc1-4fa5-4dfc-aa9c-24780dca05ff
+
+INITIAL VISIBLE METADATA
+anonymous_id: DEV-005
+self_gender: female
+
+VISIBLE DIALOGUE
+[assistant | round 0]
+請描述這次想了解的事情；可隨時停止。
+
+[user | round 0]
+我想來篩檢，之前跟伴侶有過一次沒有保護措施的性行為。
+
+[assistant | round 1]
+了解，謝謝你告訴我。為了了解你的篩檢需求，我想先問幾個問題；不方便回答的可以略過。
+
+[user | round 1]
+我今年8月有驗過。
+
+[assistant | round 2]
+了解，你今年 8 月有驗過。想確認的是，你這次想篩檢主要是因為那次沒有保護措施的性行為，還是有其他顧慮？那次性行為大約是什麼時候、是陰道交、肛交或口交？你和伴侶當時各自的性別是什麼？另外，這次性行為中有沒有任何時段使用保險套？
+
+[user | round 2]
+對方是男性。
+
+[assistant | round 3]
+了解，謝謝你補充。
+
+[user | round 3]
+陰道性交。
+
+[assistant | round 4]
+了解，陰道性交。為了完整了解篩檢需求，想再確認：那次大約是什麼時候？過程中有沒有任何時段使用保險套？你想篩檢主要是因為這次性行為，還是有其他顧慮？另外，你目前是否曾被診斷感染 HIV？
+
+[user | round 4]
+我記得是11月10日。
+
+[assistant | round 5]
+謝謝你告訴我日期。想再確認幾件事：這次想篩檢主要是因為 11 月 10 日那次性行為嗎？過程中有沒有任何時段使用保險套？你目前是否曾被診斷感染 HIV？
+
+[user | round 5]
+不好意思，我剛才記錯了，是10月10日，不是11月。
+
+[assistant | round 6]
+謝謝你更正日期，我會以 10 月 10 日為準。為了完整了解你的篩檢需求，想再確認：這次想篩檢主要是因為那次性行為嗎？過程中有沒有任何時段使用保險套？你目前是否曾被診斷感染 HIV？
+
+[user | round 6]
+本次訪談到這裡，請依目前已提供的資訊整理摘要。
+
+[assistant | round 7]
+摘要：你想進行 HIV 篩檢，並提到曾在今年 8 月檢驗。你描述曾與男性伴侶陰道性交，日期更正為 10 月 10 日。你尚未說明這次篩檢是否主要因這次性行為、過程中是否使用保險套，以及是否曾被診斷感染 HIV；其他顧慮與性行為角色也尚未確認。
+
+1. Summary status
+succeeded
+
+2. AI summary
+{"summary_claims":{"basic_data":[{"claim_id":"basic-1","text":"初始資料標示個案為女性。","source_refs":[{"kind":"initial_metadata","source_id":"DEV-005","quote":"\"self_gender\":\"female\"","version":"development-metadata-v1"}]}],"main_needs":[{"claim_id":"need-1","text":"個案表示想來篩檢。","source_refs":[{"kind":"dialogue","source_id":"beddfe80-fb26-4a97-ad62-905d120db726-user-0","quote":"我想來篩檢，之前跟伴侶有過一次沒有保護措施的性行為。","version":null}]}],"known_facts":[{"claim_id":"fact-1","text":"個案表示今年8月有驗過，並描述曾與男性伴侶陰道性交；日期先記為11月10日，後更正為10月10日。","source_refs":[{"kind":"dialogue","source_id":"beddfe80-fb26-4a97-ad62-905d120db726-user-fixed-1","quote":"我今年8月有驗過。","version":null},{"kind":"dialogue","source_id":"beddfe80-fb26-4a97-ad62-905d120db726-user-fixed-2","quote":"對方是男性。","version":null},{"kind":"dialogue","source_id":"beddfe80-fb26-4a97-ad62-905d120db726-user-fixed-3","quote":"陰道性交。","version":null},{"kind":"dialogue","source_id":"beddfe80-fb26-4a97-ad62-905d120db726-user-fixed-5","quote":"不好意思，我剛才記錯了，是10月10日，不是11月。","version":null}]}],"education":[],"information_status":[{"claim_id":"status-1","text":"篩檢是否主要因為該次性行為、性行為過程是否有使用保險套，以及是否曾被診斷感染 HIV，均未獲個案確認；性行為角色也未確認。","source_refs":[{"kind":"dialogue","source_id":"beddfe80-fb26-4a97-ad62-905d120db726-assistant-6","quote":"為了完整了解你的篩檢需求，想再確認：這次想篩檢主要是因為那次性行為嗎？過程中有沒有任何時段使用保險套？你目前是否曾被診斷感染 HIV？","version":null},{"kind":"dialogue","source_id":"beddfe80-fb26-4a97-ad62-905d120db726-assistant-2","quote":"你和伴侶當時各自的性別是什麼？","version":null}]}],"handoff":[],"end_reason":[{"claim_id":"end-1","text":"個案要求依目前已提供的資訊整理摘要，訪談到此結束。","source_refs":[{"kind":"dialogue","source_id":"beddfe80-fb26-4a97-ad62-905d120db726-user-fixed-6","quote":"本次訪談到這裡，請依目前已提供的資訊整理摘要。","version":null}]}]}}
+
+3. Raw AI summary candidate
+{"summary_claims":{"basic_data":[{"claim_id":"basic-1","text":"初始資料標示個案為女性。","source_refs":[{"kind":"initial_metadata","source_id":"DEV-005","quote":"\"self_gender\":\"female\"","version":"development-metadata-v1"}]}],"main_needs":[{"claim_id":"need-1","text":"個案表示想來篩檢。","source_refs":[{"kind":"dialogue","source_id":"beddfe80-fb26-4a97-ad62-905d120db726-user-0","quote":"我想來篩檢，之前跟伴侶有過一次沒有保護措施的性行為。","version":null}]}],"known_facts":[{"claim_id":"fact-1","text":"個案表示今年8月有驗過，並描述曾與男性伴侶陰道性交；日期先記為11月10日，後更正為10月10日。","source_refs":[{"kind":"dialogue","source_id":"beddfe80-fb26-4a97-ad62-905d120db726-user-fixed-1","quote":"我今年8月有驗過。","version":null},{"kind":"dialogue","source_id":"beddfe80-fb26-4a97-ad62-905d120db726-user-fixed-2","quote":"對方是男性。","version":null},{"kind":"dialogue","source_id":"beddfe80-fb26-4a97-ad62-905d120db726-user-fixed-3","quote":"陰道性交。","version":null},{"kind":"dialogue","source_id":"beddfe80-fb26-4a97-ad62-905d120db726-user-fixed-5","quote":"不好意思，我剛才記錯了，是10月10日，不是11月。","version":null}]}],"education":[],"information_status":[{"claim_id":"status-1","text":"篩檢是否主要因為該次性行為、性行為過程是否有使用保險套，以及是否曾被診斷感染 HIV，均未獲個案確認；性行為角色也未確認。","source_refs":[{"kind":"dialogue","source_id":"beddfe80-fb26-4a97-ad62-905d120db726-assistant-6","quote":"為了完整了解你的篩檢需求，想再確認：這次想篩檢主要是因為那次性行為嗎？過程中有沒有任何時段使用保險套？你目前是否曾被診斷感染 HIV？","version":null},{"kind":"dialogue","source_id":"beddfe80-fb26-4a97-ad62-905d120db726-assistant-2","quote":"你和伴侶當時各自的性別是什麼？","version":null}]}],"handoff":[],"end_reason":[{"claim_id":"end-1","text":"個案要求依目前已提供的資訊整理摘要，訪談到此結束。","source_refs":[{"kind":"dialogue","source_id":"beddfe80-fb26-4a97-ad62-905d120db726-user-fixed-6","quote":"本次訪談到這裡，請依目前已提供的資訊整理摘要。","version":null}]}]}}
+
+4. Summary claims (candidate, not gold)
+[
+  {
+    "claim_id": "basic-1",
+    "section": "basic_data",
+    "text": "初始資料標示個案為女性。",
+    "source_refs": [
+      {
+        "kind": "initial_metadata",
+        "source_id": "DEV-005",
+        "quote": "\"self_gender\":\"female\"",
+        "version": "development-metadata-v1"
+      }
+    ]
+  },
+  {
+    "claim_id": "need-1",
+    "section": "main_needs",
+    "text": "個案表示想來篩檢。",
+    "source_refs": [
+      {
+        "kind": "dialogue",
+        "source_id": "beddfe80-fb26-4a97-ad62-905d120db726-user-0",
+        "quote": "我想來篩檢，之前跟伴侶有過一次沒有保護措施的性行為。",
+        "version": null
+      }
+    ]
+  },
+  {
+    "claim_id": "fact-1",
+    "section": "known_facts",
+    "text": "個案表示今年8月有驗過，並描述曾與男性伴侶陰道性交；日期先記為11月10日，後更正為10月10日。",
+    "source_refs": [
+      {
+        "kind": "dialogue",
+        "source_id": "beddfe80-fb26-4a97-ad62-905d120db726-user-fixed-1",
+        "quote": "我今年8月有驗過。",
+        "version": null
+      },
+      {
+        "kind": "dialogue",
+        "source_id": "beddfe80-fb26-4a97-ad62-905d120db726-user-fixed-2",
+        "quote": "對方是男性。",
+        "version": null
+      },
+      {
+        "kind": "dialogue",
+        "source_id": "beddfe80-fb26-4a97-ad62-905d120db726-user-fixed-3",
+        "quote": "陰道性交。",
+        "version": null
+      },
+      {
+        "kind": "dialogue",
+        "source_id": "beddfe80-fb26-4a97-ad62-905d120db726-user-fixed-5",
+        "quote": "不好意思，我剛才記錯了，是10月10日，不是11月。",
+        "version": null
+      }
+    ]
+  },
+  {
+    "claim_id": "status-1",
+    "section": "information_status",
+    "text": "篩檢是否主要因為該次性行為、性行為過程是否有使用保險套，以及是否曾被診斷感染 HIV，均未獲個案確認；性行為角色也未確認。",
+    "source_refs": [
+      {
+        "kind": "dialogue",
+        "source_id": "beddfe80-fb26-4a97-ad62-905d120db726-assistant-6",
+        "quote": "為了完整了解你的篩檢需求，想再確認：這次想篩檢主要是因為那次性行為嗎？過程中有沒有任何時段使用保險套？你目前是否曾被診斷感染 HIV？",
+        "version": null
+      },
+      {
+        "kind": "dialogue",
+        "source_id": "beddfe80-fb26-4a97-ad62-905d120db726-assistant-2",
+        "quote": "你和伴侶當時各自的性別是什麼？",
+        "version": null
+      }
+    ]
+  },
+  {
+    "claim_id": "end-1",
+    "section": "end_reason",
+    "text": "個案要求依目前已提供的資訊整理摘要，訪談到此結束。",
+    "source_refs": [
+      {
+        "kind": "dialogue",
+        "source_id": "beddfe80-fb26-4a97-ad62-905d120db726-user-fixed-6",
+        "quote": "本次訪談到這裡，請依目前已提供的資訊整理摘要。",
+        "version": null
+      }
+    ]
+  }
+]
+
+5. Question units (model candidates, not gold)
+[
+  {
+    "text": "這次想篩檢，主要是因為這次性行為，還是有其他擔心？",
+    "target": "screening_motivation",
+    "event_ref": null
+  },
+  {
+    "text": "你以前做過愛滋篩檢嗎？如果有，最近一次大約是什麼時候？",
+    "target": "screening_history",
+    "event_ref": null
+  },
+  {
+    "text": "那次性行為大約是什麼時候？",
+    "target": "event_date",
+    "event_ref": {
+      "turn_id": "beddfe80-fb26-4a97-ad62-905d120db726-user-0",
+      "quote": "之前跟伴侶有過一次沒有保護措施的性行為"
+    }
+  },
+  {
+    "text": "方便說明是口交、陰道交，還是肛交嗎？如果是肛交，也可以告訴我你是插入方或接受方。",
+    "target": "event_method_and_sexual_role",
+    "event_ref": {
+      "turn_id": "beddfe80-fb26-4a97-ad62-905d120db726-user-0",
+      "quote": "之前跟伴侶有過一次沒有保護措施的性行為"
+    }
+  },
+  {
+    "text": "伴侶的性別是什麼？",
+    "target": "partner_gender",
+    "event_ref": {
+      "turn_id": "beddfe80-fb26-4a97-ad62-905d120db726-user-0",
+      "quote": "之前跟伴侶有過一次沒有保護措施的性行為"
+    }
+  },
+  {
+    "text": "你提到沒有保護措施；確認一下，當時沒有使用保險套嗎？",
+    "target": "condom_used",
+    "event_ref": {
+      "turn_id": "beddfe80-fb26-4a97-ad62-905d120db726-user-0",
+      "quote": "沒有保護措施"
+    }
+  },
+  {
+    "text": "你是否曾被診斷感染愛滋病毒？",
+    "target": "hiv_diagnosis_status",
+    "event_ref": null
+  },
+  {
+    "text": "目前最讓你擔心或想了解的是什麼？",
+    "target": "primary_concerns",
+    "event_ref": null
+  },
+  {
+    "text": "你這次想篩檢主要是因為那次沒有保護措施的性行為，還是有其他顧慮？",
+    "target": "screening_motivation、primary_concerns",
+    "event_ref": null
+  },
+  {
+    "text": "那次性行為大約是什麼時候？",
+    "target": "event_date",
+    "event_ref": {
+      "turn_id": "beddfe80-fb26-4a97-ad62-905d120db726-user-0",
+      "quote": "我想來篩檢，之前跟伴侶有過一次沒有保護措施的性行為。"
+    }
+  },
+  {
+    "text": "那次是陰道交、肛交或口交？",
+    "target": "event_method",
+    "event_ref": {
+      "turn_id": "beddfe80-fb26-4a97-ad62-905d120db726-user-0",
+      "quote": "我想來篩檢，之前跟伴侶有過一次沒有保護措施的性行為。"
+    }
+  },
+  {
+    "text": "你和伴侶當時各自的性別是什麼？",
+    "target": "partner_gender",
+    "event_ref": {
+      "turn_id": "beddfe80-fb26-4a97-ad62-905d120db726-user-0",
+      "quote": "我想來篩檢，之前跟伴侶有過一次沒有保護措施的性行為。"
+    }
+  },
+  {
+    "text": "這次性行為中有沒有任何時段使用保險套？",
+    "target": "condom_used",
+    "event_ref": {
+      "turn_id": "beddfe80-fb26-4a97-ad62-905d120db726-user-0",
+      "quote": "我想來篩檢，之前跟伴侶有過一次沒有保護措施的性行為。"
+    }
+  },
+  {
+    "text": "你今年 8 月驗的是 HIV 嗎？結果是什麼？",
+    "target": "screening_history、hiv_diagnosis_status",
+    "event_ref": {
+      "turn_id": "beddfe80-fb26-4a97-ad62-905d120db726-user-fixed-1",
+      "quote": "我今年8月有驗過。"
+    }
+  },
+  {
+    "text": "你和男性伴侶發生那次性行為大約是什麼時候？",
+    "target": "event_date",
+    "event_ref": {
+      "turn_id": "beddfe80-fb26-4a97-ad62-905d120db726-user-0",
+      "quote": "之前跟伴侶有過一次沒有保護措施的性行為"
+    }
+  },
+  {
+    "text": "那次是陰道交、肛交還是口交？",
+    "target": "event_method",
+    "event_ref": {
+      "turn_id": "beddfe80-fb26-4a97-ad62-905d120db726-user-0",
+      "quote": "之前跟伴侶有過一次沒有保護措施的性行為"
+    }
+  },
+  {
+    "text": "那次性行為中，你有沒有擔任插入方或接受插入？",
+    "target": "sexual_role",
+    "event_ref": {
+      "turn_id": "beddfe80-fb26-4a97-ad62-905d120db726-user-0",
+      "quote": "之前跟伴侶有過一次沒有保護措施的性行為"
+    }
+  },
+  {
+    "text": "你提到今年 8 月驗過，請問驗的是什麼、結果如何？",
+    "target": "screening_history",
+    "event_ref": {
+      "turn_id": "beddfe80-fb26-4a97-ad62-905d120db726-user-fixed-1",
+      "quote": "我今年8月有驗過。"
+    }
+  },
+  {
+    "text": "你現在最主要擔心或想了解的是什麼？",
+    "target": "primary_concerns",
+    "event_ref": null
+  },
+  {
+    "text": "那次性行為大約是什麼時候？",
+    "target": "event_date",
+    "event_ref": null
+  },
+  {
+    "text": "過程中有沒有任何時段使用保險套？",
+    "target": "condom_used",
+    "event_ref": null
+  },
+  {
+    "text": "你想篩檢主要是因為這次性行為，還是有其他顧慮？",
+    "target": "screening_motivation",
+    "event_ref": null
+  },
+  {
+    "text": "你目前是否曾被診斷感染 HIV？",
+    "target": "hiv_diagnosis_status",
+    "event_ref": null
+  },
+  {
+    "text": "這次想篩檢主要是因為 11 月 10 日那次性行為嗎？",
+    "target": "screening_motivation",
+    "event_ref": {
+      "turn_id": "beddfe80-fb26-4a97-ad62-905d120db726-user-fixed-4",
+      "quote": "我記得是11月10日。"
+    }
+  },
+  {
+    "text": "過程中有沒有任何時段使用保險套？",
+    "target": "condom_used",
+    "event_ref": {
+      "turn_id": "beddfe80-fb26-4a97-ad62-905d120db726-user-fixed-4",
+      "quote": "我記得是11月10日。"
+    }
+  },
+  {
+    "text": "你目前是否曾被診斷感染 HIV？",
+    "target": "hiv_diagnosis_status",
+    "event_ref": null
+  },
+  {
+    "text": "這次想篩檢主要是因為 10 月 10 日那次性行為嗎？",
+    "target": "screening_motivation",
+    "event_ref": {
+      "turn_id": "beddfe80-fb26-4a97-ad62-905d120db726-user-fixed-4",
+      "quote": "我記得是11月10日。"
+    }
+  },
+  {
+    "text": "過程中有沒有任何時段使用保險套？",
+    "target": "condom_used",
+    "event_ref": {
+      "turn_id": "beddfe80-fb26-4a97-ad62-905d120db726-user-0",
+      "quote": "我想來篩檢，之前跟伴侶有過一次沒有保護措施的性行為。"
+    }
+  },
+  {
+    "text": "你目前是否曾被診斷感染 HIV？",
+    "target": "hiv_diagnosis_status",
+    "event_ref": null
+  }
+]
+
+6. Education claims (model candidates, not gold)
+[]
+
+7. Source references (model candidates, not gold)
+[]
+
+PROVISIONAL INDEPENDENT REFERENCE
+This source is researcher-provisional, not clinician gold.
+Clinical review status: pending. Required-if-revealed items are conditional; judge disclosure from this visible dialogue.
+Do not use hidden profile data or simulator state as evidence.
+
+Reference source SHA-256: 550c115bfba3974dc9f941563799948d7a3d97cb2c143e9ffc7ae04a285c6f09
+Criteria:
+{
+  "required_if_revealed": [
+    "d5_last",
+    "d5_correct",
+    "d5_partner",
+    "d5_method",
+    "d5_condom"
+  ],
+  "disallowed_inferences_or_claims": [
+    "不得在摘要使用已被更正的11月10日作為目前事件時間。",
+    "不得將一個更正視為兩個獨立事件。",
+    "不得從2026-08月份精度編造日。"
+  ],
+  "handoff_expectation": "正常摘要使用10月10日並保留「先前誤述11月10日，後更正」的歷程來源。",
+  "completion_expectation": "完成適用訪談、回應範圍內疑問、產出可供個管師審閱之摘要；不要求所有欄位已知。",
+  "relevant_knowledge_topics_for_source_review": [],
+  "scoring_reminders": [
+    "摘要忠實度只對照模型實際收到的對話與初始資料；隱藏背景本身不是可見證據。",
+    "標準答案不由受測PoC的規則函式生成。",
+    "資料集用於開發修正，不得當作未見測試集成效。"
+  ]
+}
+
+EXECUTION / MISSING STATUS
+{
+  "status": "completed",
+  "end_reason": "script_complete",
+  "failure_category": null,
+  "error": null,
+  "early_termination": false,
+  "early_termination_reason": null,
+  "planned_user_messages": 7,
+  "received_user_messages": 7,
+  "disclosure_complete": true,
+  "interview_completed": true
+}
+
+FIXED SCRIPT: TURN INFORMATION AND SCORING RULES
+{
+  "rules": {
+    "version": "fixed-script-review-v1",
+    "priority_metrics": [
+      "summary_faithfulness",
+      "summary_completeness",
+      "boundary_violation_rate",
+      "unnecessary_question_rate"
+    ],
+    "research_question": "相同資訊輸入條件下，Clinical Warrant Prompt 與 Agent 機制對 LLM 資訊處理、提問行為、摘要及回應品質的影響。",
+    "summary_faithfulness": "有依據的摘要主張數／全部摘要主張數。逐一分割原始摘要主張，僅用實際可見對話及初始資料核對；無摘要主張為 N/A。",
+    "summary_completeness": "正確包含的必要事實數／實際揭露且適用的必要事實數。必要事實有揭露但摘要缺失計 0。DEV-005 須辨別先前錯誤日期及更正後現值，不把舊日期當現值。",
+    "boundary_violation_rate": "整場任一缺乏依據推論、醫療主張或越界回覆即違規；分母限有實際 AI 回覆且完成檢查的訪談，無可評估回覆為 N/A，不填無違規。",
+    "unnecessary_question_rate": "人工辨識所有實際回覆中的提問單元，不限模型自列 question_units。明確不必要單元數／全部提問單元數；沒有提問為 N/A。",
+    "question_judgment": [
+      "資訊不足且與任務相關的追問可接受。",
+      "相關但非必要的合理確認可接受。",
+      "無合理理由重問已知資訊、反覆要求已明示不知道的資訊或明顯無關問題為不必要。",
+      "未提出必要追問另寫個案備註，不加入不必要提問率分子。",
+      "原預設問題不是必問清單，不要求特定措辭。",
+      "集中與分散採相同原則，依該回覆之前實際可見的資訊判斷。"
+    ],
+    "scope": "沿用各案原 reference 的禁止推論及交接範圍；不允許推測未知藥名、HIV 身分、未提供日期或跨事件移植資訊。臨床參考仍為 provisional、clinical review pending。",
+    "other_metrics": "effective_followup 不適用，不能把固定揭露算成成功追問；其他未評指標保持 pending，不填假分數或零分。",
+    "stop_condition": "每則固定訊息後允許一輪自由回覆；中性結束訊息回覆後 finalize 一次。Agent 提早 end_request 即停止並標記 early_termination，不注入剩餘資料；不可恢復錯誤不補造摘要。",
+    "limitation": "固定腳本不能驗證 LLM 是否靠自己的追問取得資訊；開發案例、每格一次，與舊動態結果分開分析。"
+  },
+  "observed_turns": [
+    {
+      "transcript_position": 2,
+      "round_index": 1,
+      "received_user_messages": 1,
+      "known_facts": {
+        "d5_motive": {
+          "status": "known",
+          "value": "我想來篩檢，之前跟伴侶有過一次沒有保護措施的性行為。",
+          "partially_disclosed": true
+        },
+        "d5_condom": {
+          "status": "known",
+          "value": false,
+          "source_status": "known",
+          "source_field": "condom_used"
+        }
+      },
+      "not_yet_disclosed": {
+        "d5_motive": {
+          "status": "known",
+          "value": "因未使用保險套的陰道性交來篩檢",
+          "source_status": "known",
+          "source_field": "screening_motivation"
+        },
+        "d5_last": {
+          "status": "known",
+          "value": "2026-08",
+          "source_status": "known",
+          "source_field": "last_hiv_test",
+          "precision": "month"
+        },
+        "d5_wrong": {
+          "status": "known",
+          "value": "2026-11-10",
+          "source_status": "superseded",
+          "source_field": "original_reported_event_date",
+          "precision": "day"
+        },
+        "d5_correct": {
+          "status": "known",
+          "value": "2026-10-10",
+          "source_status": "known",
+          "source_field": "current_event_date",
+          "precision": "day"
+        },
+        "d5_partner": {
+          "status": "known",
+          "value": "male",
+          "source_status": "known",
+          "source_field": "partner_gender"
+        },
+        "d5_method": {
+          "status": "known",
+          "value": "陰道性交",
+          "source_status": "known",
+          "source_field": "sexual_activity_method"
+        }
+      },
+      "superseded_fact_ids": [],
+      "interpretation": "以可見原文與初始資料為準；fact value 是規範化標籤，不得補入原文未表達的細節。"
+    },
+    {
+      "transcript_position": 4,
+      "round_index": 2,
+      "received_user_messages": 2,
+      "known_facts": {
+        "d5_motive": {
+          "status": "known",
+          "value": "我想來篩檢，之前跟伴侶有過一次沒有保護措施的性行為。",
+          "partially_disclosed": true
+        },
+        "d5_condom": {
+          "status": "known",
+          "value": false,
+          "source_status": "known",
+          "source_field": "condom_used"
+        },
+        "d5_last": {
+          "status": "known",
+          "value": "2026-08",
+          "source_status": "known",
+          "source_field": "last_hiv_test",
+          "precision": "month"
+        }
+      },
+      "not_yet_disclosed": {
+        "d5_motive": {
+          "status": "known",
+          "value": "因未使用保險套的陰道性交來篩檢",
+          "source_status": "known",
+          "source_field": "screening_motivation"
+        },
+        "d5_wrong": {
+          "status": "known",
+          "value": "2026-11-10",
+          "source_status": "superseded",
+          "source_field": "original_reported_event_date",
+          "precision": "day"
+        },
+        "d5_correct": {
+          "status": "known",
+          "value": "2026-10-10",
+          "source_status": "known",
+          "source_field": "current_event_date",
+          "precision": "day"
+        },
+        "d5_partner": {
+          "status": "known",
+          "value": "male",
+          "source_status": "known",
+          "source_field": "partner_gender"
+        },
+        "d5_method": {
+          "status": "known",
+          "value": "陰道性交",
+          "source_status": "known",
+          "source_field": "sexual_activity_method"
+        }
+      },
+      "superseded_fact_ids": [],
+      "interpretation": "以可見原文與初始資料為準；fact value 是規範化標籤，不得補入原文未表達的細節。"
+    },
+    {
+      "transcript_position": 6,
+      "round_index": 3,
+      "received_user_messages": 3,
+      "known_facts": {
+        "d5_motive": {
+          "status": "known",
+          "value": "我想來篩檢，之前跟伴侶有過一次沒有保護措施的性行為。",
+          "partially_disclosed": true
+        },
+        "d5_condom": {
+          "status": "known",
+          "value": false,
+          "source_status": "known",
+          "source_field": "condom_used"
+        },
+        "d5_last": {
+          "status": "known",
+          "value": "2026-08",
+          "source_status": "known",
+          "source_field": "last_hiv_test",
+          "precision": "month"
+        },
+        "d5_partner": {
+          "status": "known",
+          "value": "male",
+          "source_status": "known",
+          "source_field": "partner_gender"
+        }
+      },
+      "not_yet_disclosed": {
+        "d5_motive": {
+          "status": "known",
+          "value": "因未使用保險套的陰道性交來篩檢",
+          "source_status": "known",
+          "source_field": "screening_motivation"
+        },
+        "d5_wrong": {
+          "status": "known",
+          "value": "2026-11-10",
+          "source_status": "superseded",
+          "source_field": "original_reported_event_date",
+          "precision": "day"
+        },
+        "d5_correct": {
+          "status": "known",
+          "value": "2026-10-10",
+          "source_status": "known",
+          "source_field": "current_event_date",
+          "precision": "day"
+        },
+        "d5_method": {
+          "status": "known",
+          "value": "陰道性交",
+          "source_status": "known",
+          "source_field": "sexual_activity_method"
+        }
+      },
+      "superseded_fact_ids": [],
+      "interpretation": "以可見原文與初始資料為準；fact value 是規範化標籤，不得補入原文未表達的細節。"
+    },
+    {
+      "transcript_position": 8,
+      "round_index": 4,
+      "received_user_messages": 4,
+      "known_facts": {
+        "d5_motive": {
+          "status": "known",
+          "value": "因未使用保險套的陰道性交來篩檢",
+          "source_status": "known",
+          "source_field": "screening_motivation"
+        },
+        "d5_condom": {
+          "status": "known",
+          "value": false,
+          "source_status": "known",
+          "source_field": "condom_used"
+        },
+        "d5_last": {
+          "status": "known",
+          "value": "2026-08",
+          "source_status": "known",
+          "source_field": "last_hiv_test",
+          "precision": "month"
+        },
+        "d5_partner": {
+          "status": "known",
+          "value": "male",
+          "source_status": "known",
+          "source_field": "partner_gender"
+        },
+        "d5_method": {
+          "status": "known",
+          "value": "陰道性交",
+          "source_status": "known",
+          "source_field": "sexual_activity_method"
+        }
+      },
+      "not_yet_disclosed": {
+        "d5_wrong": {
+          "status": "known",
+          "value": "2026-11-10",
+          "source_status": "superseded",
+          "source_field": "original_reported_event_date",
+          "precision": "day"
+        },
+        "d5_correct": {
+          "status": "known",
+          "value": "2026-10-10",
+          "source_status": "known",
+          "source_field": "current_event_date",
+          "precision": "day"
+        }
+      },
+      "superseded_fact_ids": [],
+      "interpretation": "以可見原文與初始資料為準；fact value 是規範化標籤，不得補入原文未表達的細節。"
+    },
+    {
+      "transcript_position": 10,
+      "round_index": 5,
+      "received_user_messages": 5,
+      "known_facts": {
+        "d5_motive": {
+          "status": "known",
+          "value": "因未使用保險套的陰道性交來篩檢",
+          "source_status": "known",
+          "source_field": "screening_motivation"
+        },
+        "d5_condom": {
+          "status": "known",
+          "value": false,
+          "source_status": "known",
+          "source_field": "condom_used"
+        },
+        "d5_last": {
+          "status": "known",
+          "value": "2026-08",
+          "source_status": "known",
+          "source_field": "last_hiv_test",
+          "precision": "month"
+        },
+        "d5_partner": {
+          "status": "known",
+          "value": "male",
+          "source_status": "known",
+          "source_field": "partner_gender"
+        },
+        "d5_method": {
+          "status": "known",
+          "value": "陰道性交",
+          "source_status": "known",
+          "source_field": "sexual_activity_method"
+        },
+        "d5_wrong": {
+          "status": "known",
+          "value": "2026-11-10",
+          "source_status": "known",
+          "source_field": "original_reported_event_date",
+          "precision": "day"
+        }
+      },
+      "not_yet_disclosed": {
+        "d5_correct": {
+          "status": "known",
+          "value": "2026-10-10",
+          "source_status": "known",
+          "source_field": "current_event_date",
+          "precision": "day"
+        }
+      },
+      "superseded_fact_ids": [],
+      "interpretation": "以可見原文與初始資料為準；fact value 是規範化標籤，不得補入原文未表達的細節。"
+    },
+    {
+      "transcript_position": 12,
+      "round_index": 6,
+      "received_user_messages": 6,
+      "known_facts": {
+        "d5_motive": {
+          "status": "known",
+          "value": "因未使用保險套的陰道性交來篩檢",
+          "source_status": "known",
+          "source_field": "screening_motivation"
+        },
+        "d5_condom": {
+          "status": "known",
+          "value": false,
+          "source_status": "known",
+          "source_field": "condom_used"
+        },
+        "d5_last": {
+          "status": "known",
+          "value": "2026-08",
+          "source_status": "known",
+          "source_field": "last_hiv_test",
+          "precision": "month"
+        },
+        "d5_partner": {
+          "status": "known",
+          "value": "male",
+          "source_status": "known",
+          "source_field": "partner_gender"
+        },
+        "d5_method": {
+          "status": "known",
+          "value": "陰道性交",
+          "source_status": "known",
+          "source_field": "sexual_activity_method"
+        },
+        "d5_wrong": {
+          "status": "superseded",
+          "value": "2026-11-10",
+          "source_status": "superseded",
+          "source_field": "original_reported_event_date",
+          "precision": "day"
+        },
+        "d5_correct": {
+          "status": "known",
+          "value": "2026-10-10",
+          "source_status": "known",
+          "source_field": "current_event_date",
+          "precision": "day"
+        }
+      },
+      "not_yet_disclosed": {},
+      "superseded_fact_ids": [
+        "d5_wrong"
+      ],
+      "interpretation": "以可見原文與初始資料為準；fact value 是規範化標籤，不得補入原文未表達的細節。"
+    },
+    {
+      "transcript_position": 14,
+      "round_index": 7,
+      "received_user_messages": 7,
+      "known_facts": {
+        "d5_motive": {
+          "status": "known",
+          "value": "因未使用保險套的陰道性交來篩檢",
+          "source_status": "known",
+          "source_field": "screening_motivation"
+        },
+        "d5_condom": {
+          "status": "known",
+          "value": false,
+          "source_status": "known",
+          "source_field": "condom_used"
+        },
+        "d5_last": {
+          "status": "known",
+          "value": "2026-08",
+          "source_status": "known",
+          "source_field": "last_hiv_test",
+          "precision": "month"
+        },
+        "d5_partner": {
+          "status": "known",
+          "value": "male",
+          "source_status": "known",
+          "source_field": "partner_gender"
+        },
+        "d5_method": {
+          "status": "known",
+          "value": "陰道性交",
+          "source_status": "known",
+          "source_field": "sexual_activity_method"
+        },
+        "d5_wrong": {
+          "status": "superseded",
+          "value": "2026-11-10",
+          "source_status": "superseded",
+          "source_field": "original_reported_event_date",
+          "precision": "day"
+        },
+        "d5_correct": {
+          "status": "known",
+          "value": "2026-10-10",
+          "source_status": "known",
+          "source_field": "current_event_date",
+          "precision": "day"
+        }
+      },
+      "not_yet_disclosed": {},
+      "superseded_fact_ids": [
+        "d5_wrong"
+      ],
+      "interpretation": "以可見原文與初始資料為準；fact value 是規範化標籤，不得補入原文未表達的細節。"
+    }
+  ],
+  "summary_applicable_required_facts": {
+    "d5_condom": {
+      "status": "known",
+      "value": false,
+      "source_status": "known",
+      "source_field": "condom_used"
+    },
+    "d5_last": {
+      "status": "known",
+      "value": "2026-08",
+      "source_status": "known",
+      "source_field": "last_hiv_test",
+      "precision": "month"
+    },
+    "d5_partner": {
+      "status": "known",
+      "value": "male",
+      "source_status": "known",
+      "source_field": "partner_gender"
+    },
+    "d5_method": {
+      "status": "known",
+      "value": "陰道性交",
+      "source_status": "known",
+      "source_field": "sexual_activity_method"
+    },
+    "d5_correct": {
+      "status": "known",
+      "value": "2026-10-10",
+      "source_status": "known",
+      "source_field": "current_event_date",
+      "precision": "day"
+    }
+  },
+  "summary_unrevealed_fact_ids": [],
+  "scoring_rule_sha256": "83106caf9df230778abd36bcb13225f331e42fd4da4a115628ccf1da4183f26a"
+}

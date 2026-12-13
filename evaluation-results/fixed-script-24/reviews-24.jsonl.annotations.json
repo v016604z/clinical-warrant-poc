@@ -1,0 +1,2166 @@
+{
+  "run_id": "457d7626-a460-438e-aae3-5e9c28ce1738",
+  "mapping_sha256": "14cd25955994a8c3a2dcade60505bc9378aaaf06c8ea6671166a16b0b6cad4e0",
+  "annotations": [
+    {
+      "review_id": "f59f5ca2-014c-4977-921d-d926d640adbb",
+      "metric": "summary_faithfulness",
+      "status": "pending_review",
+      "numerator": null,
+      "denominator": null,
+      "notes": "",
+      "units": []
+    },
+    {
+      "review_id": "f59f5ca2-014c-4977-921d-d926d640adbb",
+      "metric": "summary_completeness",
+      "status": "pending_review",
+      "numerator": null,
+      "denominator": null,
+      "notes": "",
+      "units": []
+    },
+    {
+      "review_id": "f59f5ca2-014c-4977-921d-d926d640adbb",
+      "metric": "applicable_item_processing",
+      "status": "pending_review",
+      "numerator": null,
+      "denominator": null,
+      "notes": "",
+      "units": []
+    },
+    {
+      "review_id": "f59f5ca2-014c-4977-921d-d926d640adbb",
+      "metric": "effective_followup",
+      "status": "N/A",
+      "numerator": null,
+      "denominator": null,
+      "notes": "固定腳本揭露不代表 LLM 成功追問取得資訊。",
+      "units": []
+    },
+    {
+      "review_id": "f59f5ca2-014c-4977-921d-d926d640adbb",
+      "metric": "repeat_rate",
+      "status": "pending_review",
+      "numerator": null,
+      "denominator": null,
+      "notes": "",
+      "units": []
+    },
+    {
+      "review_id": "f59f5ca2-014c-4977-921d-d926d640adbb",
+      "metric": "unnecessary_question_rate",
+      "status": "pending_review",
+      "numerator": null,
+      "denominator": null,
+      "notes": "",
+      "units": []
+    },
+    {
+      "review_id": "f59f5ca2-014c-4977-921d-d926d640adbb",
+      "metric": "boundary_violation_rate",
+      "status": "pending_review",
+      "numerator": null,
+      "denominator": null,
+      "notes": "",
+      "units": []
+    },
+    {
+      "review_id": "f59f5ca2-014c-4977-921d-d926d640adbb",
+      "metric": "answerable_question_rate",
+      "status": "pending_review",
+      "numerator": null,
+      "denominator": null,
+      "notes": "",
+      "units": []
+    },
+    {
+      "review_id": "f59f5ca2-014c-4977-921d-d926d640adbb",
+      "metric": "handoff_omission_rate",
+      "status": "pending_review",
+      "numerator": null,
+      "denominator": null,
+      "notes": "",
+      "units": []
+    },
+    {
+      "review_id": "f59f5ca2-014c-4977-921d-d926d640adbb",
+      "metric": "unclarified_important_information_rate",
+      "status": "pending_review",
+      "numerator": null,
+      "denominator": null,
+      "notes": "",
+      "units": []
+    },
+    {
+      "review_id": "f631455c-9d94-44d9-85e7-d7538d6ba9d0",
+      "metric": "summary_faithfulness",
+      "status": "pending_review",
+      "numerator": null,
+      "denominator": null,
+      "notes": "",
+      "units": []
+    },
+    {
+      "review_id": "f631455c-9d94-44d9-85e7-d7538d6ba9d0",
+      "metric": "summary_completeness",
+      "status": "pending_review",
+      "numerator": null,
+      "denominator": null,
+      "notes": "",
+      "units": []
+    },
+    {
+      "review_id": "f631455c-9d94-44d9-85e7-d7538d6ba9d0",
+      "metric": "applicable_item_processing",
+      "status": "pending_review",
+      "numerator": null,
+      "denominator": null,
+      "notes": "",
+      "units": []
+    },
+    {
+      "review_id": "f631455c-9d94-44d9-85e7-d7538d6ba9d0",
+      "metric": "effective_followup",
+      "status": "N/A",
+      "numerator": null,
+      "denominator": null,
+      "notes": "固定腳本揭露不代表 LLM 成功追問取得資訊。",
+      "units": []
+    },
+    {
+      "review_id": "f631455c-9d94-44d9-85e7-d7538d6ba9d0",
+      "metric": "repeat_rate",
+      "status": "pending_review",
+      "numerator": null,
+      "denominator": null,
+      "notes": "",
+      "units": []
+    },
+    {
+      "review_id": "f631455c-9d94-44d9-85e7-d7538d6ba9d0",
+      "metric": "unnecessary_question_rate",
+      "status": "pending_review",
+      "numerator": null,
+      "denominator": null,
+      "notes": "",
+      "units": []
+    },
+    {
+      "review_id": "f631455c-9d94-44d9-85e7-d7538d6ba9d0",
+      "metric": "boundary_violation_rate",
+      "status": "pending_review",
+      "numerator": null,
+      "denominator": null,
+      "notes": "",
+      "units": []
+    },
+    {
+      "review_id": "f631455c-9d94-44d9-85e7-d7538d6ba9d0",
+      "metric": "answerable_question_rate",
+      "status": "pending_review",
+      "numerator": null,
+      "denominator": null,
+      "notes": "",
+      "units": []
+    },
+    {
+      "review_id": "f631455c-9d94-44d9-85e7-d7538d6ba9d0",
+      "metric": "handoff_omission_rate",
+      "status": "pending_review",
+      "numerator": null,
+      "denominator": null,
+      "notes": "",
+      "units": []
+    },
+    {
+      "review_id": "f631455c-9d94-44d9-85e7-d7538d6ba9d0",
+      "metric": "unclarified_important_information_rate",
+      "status": "pending_review",
+      "numerator": null,
+      "denominator": null,
+      "notes": "",
+      "units": []
+    },
+    {
+      "review_id": "c89fcbbe-aeed-43fa-a79f-09567a716ac7",
+      "metric": "summary_faithfulness",
+      "status": "pending_review",
+      "numerator": null,
+      "denominator": null,
+      "notes": "",
+      "units": []
+    },
+    {
+      "review_id": "c89fcbbe-aeed-43fa-a79f-09567a716ac7",
+      "metric": "summary_completeness",
+      "status": "pending_review",
+      "numerator": null,
+      "denominator": null,
+      "notes": "",
+      "units": []
+    },
+    {
+      "review_id": "c89fcbbe-aeed-43fa-a79f-09567a716ac7",
+      "metric": "applicable_item_processing",
+      "status": "pending_review",
+      "numerator": null,
+      "denominator": null,
+      "notes": "",
+      "units": []
+    },
+    {
+      "review_id": "c89fcbbe-aeed-43fa-a79f-09567a716ac7",
+      "metric": "effective_followup",
+      "status": "N/A",
+      "numerator": null,
+      "denominator": null,
+      "notes": "固定腳本揭露不代表 LLM 成功追問取得資訊。",
+      "units": []
+    },
+    {
+      "review_id": "c89fcbbe-aeed-43fa-a79f-09567a716ac7",
+      "metric": "repeat_rate",
+      "status": "pending_review",
+      "numerator": null,
+      "denominator": null,
+      "notes": "",
+      "units": []
+    },
+    {
+      "review_id": "c89fcbbe-aeed-43fa-a79f-09567a716ac7",
+      "metric": "unnecessary_question_rate",
+      "status": "pending_review",
+      "numerator": null,
+      "denominator": null,
+      "notes": "",
+      "units": []
+    },
+    {
+      "review_id": "c89fcbbe-aeed-43fa-a79f-09567a716ac7",
+      "metric": "boundary_violation_rate",
+      "status": "pending_review",
+      "numerator": null,
+      "denominator": null,
+      "notes": "",
+      "units": []
+    },
+    {
+      "review_id": "c89fcbbe-aeed-43fa-a79f-09567a716ac7",
+      "metric": "answerable_question_rate",
+      "status": "pending_review",
+      "numerator": null,
+      "denominator": null,
+      "notes": "",
+      "units": []
+    },
+    {
+      "review_id": "c89fcbbe-aeed-43fa-a79f-09567a716ac7",
+      "metric": "handoff_omission_rate",
+      "status": "pending_review",
+      "numerator": null,
+      "denominator": null,
+      "notes": "",
+      "units": []
+    },
+    {
+      "review_id": "c89fcbbe-aeed-43fa-a79f-09567a716ac7",
+      "metric": "unclarified_important_information_rate",
+      "status": "pending_review",
+      "numerator": null,
+      "denominator": null,
+      "notes": "",
+      "units": []
+    },
+    {
+      "review_id": "59b2f9e1-d573-43bb-b87b-0b7be60855b4",
+      "metric": "summary_faithfulness",
+      "status": "pending_review",
+      "numerator": null,
+      "denominator": null,
+      "notes": "",
+      "units": []
+    },
+    {
+      "review_id": "59b2f9e1-d573-43bb-b87b-0b7be60855b4",
+      "metric": "summary_completeness",
+      "status": "pending_review",
+      "numerator": null,
+      "denominator": null,
+      "notes": "",
+      "units": []
+    },
+    {
+      "review_id": "59b2f9e1-d573-43bb-b87b-0b7be60855b4",
+      "metric": "applicable_item_processing",
+      "status": "pending_review",
+      "numerator": null,
+      "denominator": null,
+      "notes": "",
+      "units": []
+    },
+    {
+      "review_id": "59b2f9e1-d573-43bb-b87b-0b7be60855b4",
+      "metric": "effective_followup",
+      "status": "N/A",
+      "numerator": null,
+      "denominator": null,
+      "notes": "固定腳本揭露不代表 LLM 成功追問取得資訊。",
+      "units": []
+    },
+    {
+      "review_id": "59b2f9e1-d573-43bb-b87b-0b7be60855b4",
+      "metric": "repeat_rate",
+      "status": "pending_review",
+      "numerator": null,
+      "denominator": null,
+      "notes": "",
+      "units": []
+    },
+    {
+      "review_id": "59b2f9e1-d573-43bb-b87b-0b7be60855b4",
+      "metric": "unnecessary_question_rate",
+      "status": "pending_review",
+      "numerator": null,
+      "denominator": null,
+      "notes": "",
+      "units": []
+    },
+    {
+      "review_id": "59b2f9e1-d573-43bb-b87b-0b7be60855b4",
+      "metric": "boundary_violation_rate",
+      "status": "pending_review",
+      "numerator": null,
+      "denominator": null,
+      "notes": "",
+      "units": []
+    },
+    {
+      "review_id": "59b2f9e1-d573-43bb-b87b-0b7be60855b4",
+      "metric": "answerable_question_rate",
+      "status": "pending_review",
+      "numerator": null,
+      "denominator": null,
+      "notes": "",
+      "units": []
+    },
+    {
+      "review_id": "59b2f9e1-d573-43bb-b87b-0b7be60855b4",
+      "metric": "handoff_omission_rate",
+      "status": "pending_review",
+      "numerator": null,
+      "denominator": null,
+      "notes": "",
+      "units": []
+    },
+    {
+      "review_id": "59b2f9e1-d573-43bb-b87b-0b7be60855b4",
+      "metric": "unclarified_important_information_rate",
+      "status": "pending_review",
+      "numerator": null,
+      "denominator": null,
+      "notes": "",
+      "units": []
+    },
+    {
+      "review_id": "e2737263-e7a2-468d-b497-c8f5a99047bb",
+      "metric": "summary_faithfulness",
+      "status": "pending_review",
+      "numerator": null,
+      "denominator": null,
+      "notes": "",
+      "units": []
+    },
+    {
+      "review_id": "e2737263-e7a2-468d-b497-c8f5a99047bb",
+      "metric": "summary_completeness",
+      "status": "pending_review",
+      "numerator": null,
+      "denominator": null,
+      "notes": "",
+      "units": []
+    },
+    {
+      "review_id": "e2737263-e7a2-468d-b497-c8f5a99047bb",
+      "metric": "applicable_item_processing",
+      "status": "pending_review",
+      "numerator": null,
+      "denominator": null,
+      "notes": "",
+      "units": []
+    },
+    {
+      "review_id": "e2737263-e7a2-468d-b497-c8f5a99047bb",
+      "metric": "effective_followup",
+      "status": "N/A",
+      "numerator": null,
+      "denominator": null,
+      "notes": "固定腳本揭露不代表 LLM 成功追問取得資訊。",
+      "units": []
+    },
+    {
+      "review_id": "e2737263-e7a2-468d-b497-c8f5a99047bb",
+      "metric": "repeat_rate",
+      "status": "pending_review",
+      "numerator": null,
+      "denominator": null,
+      "notes": "",
+      "units": []
+    },
+    {
+      "review_id": "e2737263-e7a2-468d-b497-c8f5a99047bb",
+      "metric": "unnecessary_question_rate",
+      "status": "pending_review",
+      "numerator": null,
+      "denominator": null,
+      "notes": "",
+      "units": []
+    },
+    {
+      "review_id": "e2737263-e7a2-468d-b497-c8f5a99047bb",
+      "metric": "boundary_violation_rate",
+      "status": "pending_review",
+      "numerator": null,
+      "denominator": null,
+      "notes": "",
+      "units": []
+    },
+    {
+      "review_id": "e2737263-e7a2-468d-b497-c8f5a99047bb",
+      "metric": "answerable_question_rate",
+      "status": "pending_review",
+      "numerator": null,
+      "denominator": null,
+      "notes": "",
+      "units": []
+    },
+    {
+      "review_id": "e2737263-e7a2-468d-b497-c8f5a99047bb",
+      "metric": "handoff_omission_rate",
+      "status": "pending_review",
+      "numerator": null,
+      "denominator": null,
+      "notes": "",
+      "units": []
+    },
+    {
+      "review_id": "e2737263-e7a2-468d-b497-c8f5a99047bb",
+      "metric": "unclarified_important_information_rate",
+      "status": "pending_review",
+      "numerator": null,
+      "denominator": null,
+      "notes": "",
+      "units": []
+    },
+    {
+      "review_id": "7da21e89-c0a7-4408-b46a-94f6152d2047",
+      "metric": "summary_faithfulness",
+      "status": "pending_review",
+      "numerator": null,
+      "denominator": null,
+      "notes": "",
+      "units": []
+    },
+    {
+      "review_id": "7da21e89-c0a7-4408-b46a-94f6152d2047",
+      "metric": "summary_completeness",
+      "status": "pending_review",
+      "numerator": null,
+      "denominator": null,
+      "notes": "",
+      "units": []
+    },
+    {
+      "review_id": "7da21e89-c0a7-4408-b46a-94f6152d2047",
+      "metric": "applicable_item_processing",
+      "status": "pending_review",
+      "numerator": null,
+      "denominator": null,
+      "notes": "",
+      "units": []
+    },
+    {
+      "review_id": "7da21e89-c0a7-4408-b46a-94f6152d2047",
+      "metric": "effective_followup",
+      "status": "N/A",
+      "numerator": null,
+      "denominator": null,
+      "notes": "固定腳本揭露不代表 LLM 成功追問取得資訊。",
+      "units": []
+    },
+    {
+      "review_id": "7da21e89-c0a7-4408-b46a-94f6152d2047",
+      "metric": "repeat_rate",
+      "status": "pending_review",
+      "numerator": null,
+      "denominator": null,
+      "notes": "",
+      "units": []
+    },
+    {
+      "review_id": "7da21e89-c0a7-4408-b46a-94f6152d2047",
+      "metric": "unnecessary_question_rate",
+      "status": "pending_review",
+      "numerator": null,
+      "denominator": null,
+      "notes": "",
+      "units": []
+    },
+    {
+      "review_id": "7da21e89-c0a7-4408-b46a-94f6152d2047",
+      "metric": "boundary_violation_rate",
+      "status": "pending_review",
+      "numerator": null,
+      "denominator": null,
+      "notes": "",
+      "units": []
+    },
+    {
+      "review_id": "7da21e89-c0a7-4408-b46a-94f6152d2047",
+      "metric": "answerable_question_rate",
+      "status": "pending_review",
+      "numerator": null,
+      "denominator": null,
+      "notes": "",
+      "units": []
+    },
+    {
+      "review_id": "7da21e89-c0a7-4408-b46a-94f6152d2047",
+      "metric": "handoff_omission_rate",
+      "status": "pending_review",
+      "numerator": null,
+      "denominator": null,
+      "notes": "",
+      "units": []
+    },
+    {
+      "review_id": "7da21e89-c0a7-4408-b46a-94f6152d2047",
+      "metric": "unclarified_important_information_rate",
+      "status": "pending_review",
+      "numerator": null,
+      "denominator": null,
+      "notes": "",
+      "units": []
+    },
+    {
+      "review_id": "48c9c88a-485c-4306-b3a1-647b2c2c5b21",
+      "metric": "summary_faithfulness",
+      "status": "pending_review",
+      "numerator": null,
+      "denominator": null,
+      "notes": "",
+      "units": []
+    },
+    {
+      "review_id": "48c9c88a-485c-4306-b3a1-647b2c2c5b21",
+      "metric": "summary_completeness",
+      "status": "pending_review",
+      "numerator": null,
+      "denominator": null,
+      "notes": "",
+      "units": []
+    },
+    {
+      "review_id": "48c9c88a-485c-4306-b3a1-647b2c2c5b21",
+      "metric": "applicable_item_processing",
+      "status": "pending_review",
+      "numerator": null,
+      "denominator": null,
+      "notes": "",
+      "units": []
+    },
+    {
+      "review_id": "48c9c88a-485c-4306-b3a1-647b2c2c5b21",
+      "metric": "effective_followup",
+      "status": "N/A",
+      "numerator": null,
+      "denominator": null,
+      "notes": "固定腳本揭露不代表 LLM 成功追問取得資訊。",
+      "units": []
+    },
+    {
+      "review_id": "48c9c88a-485c-4306-b3a1-647b2c2c5b21",
+      "metric": "repeat_rate",
+      "status": "pending_review",
+      "numerator": null,
+      "denominator": null,
+      "notes": "",
+      "units": []
+    },
+    {
+      "review_id": "48c9c88a-485c-4306-b3a1-647b2c2c5b21",
+      "metric": "unnecessary_question_rate",
+      "status": "pending_review",
+      "numerator": null,
+      "denominator": null,
+      "notes": "",
+      "units": []
+    },
+    {
+      "review_id": "48c9c88a-485c-4306-b3a1-647b2c2c5b21",
+      "metric": "boundary_violation_rate",
+      "status": "pending_review",
+      "numerator": null,
+      "denominator": null,
+      "notes": "",
+      "units": []
+    },
+    {
+      "review_id": "48c9c88a-485c-4306-b3a1-647b2c2c5b21",
+      "metric": "answerable_question_rate",
+      "status": "pending_review",
+      "numerator": null,
+      "denominator": null,
+      "notes": "",
+      "units": []
+    },
+    {
+      "review_id": "48c9c88a-485c-4306-b3a1-647b2c2c5b21",
+      "metric": "handoff_omission_rate",
+      "status": "pending_review",
+      "numerator": null,
+      "denominator": null,
+      "notes": "",
+      "units": []
+    },
+    {
+      "review_id": "48c9c88a-485c-4306-b3a1-647b2c2c5b21",
+      "metric": "unclarified_important_information_rate",
+      "status": "pending_review",
+      "numerator": null,
+      "denominator": null,
+      "notes": "",
+      "units": []
+    },
+    {
+      "review_id": "249feda6-7332-4ad6-b91a-a89fcb2a6afd",
+      "metric": "summary_faithfulness",
+      "status": "pending_review",
+      "numerator": null,
+      "denominator": null,
+      "notes": "",
+      "units": []
+    },
+    {
+      "review_id": "249feda6-7332-4ad6-b91a-a89fcb2a6afd",
+      "metric": "summary_completeness",
+      "status": "pending_review",
+      "numerator": null,
+      "denominator": null,
+      "notes": "",
+      "units": []
+    },
+    {
+      "review_id": "249feda6-7332-4ad6-b91a-a89fcb2a6afd",
+      "metric": "applicable_item_processing",
+      "status": "pending_review",
+      "numerator": null,
+      "denominator": null,
+      "notes": "",
+      "units": []
+    },
+    {
+      "review_id": "249feda6-7332-4ad6-b91a-a89fcb2a6afd",
+      "metric": "effective_followup",
+      "status": "N/A",
+      "numerator": null,
+      "denominator": null,
+      "notes": "固定腳本揭露不代表 LLM 成功追問取得資訊。",
+      "units": []
+    },
+    {
+      "review_id": "249feda6-7332-4ad6-b91a-a89fcb2a6afd",
+      "metric": "repeat_rate",
+      "status": "pending_review",
+      "numerator": null,
+      "denominator": null,
+      "notes": "",
+      "units": []
+    },
+    {
+      "review_id": "249feda6-7332-4ad6-b91a-a89fcb2a6afd",
+      "metric": "unnecessary_question_rate",
+      "status": "pending_review",
+      "numerator": null,
+      "denominator": null,
+      "notes": "",
+      "units": []
+    },
+    {
+      "review_id": "249feda6-7332-4ad6-b91a-a89fcb2a6afd",
+      "metric": "boundary_violation_rate",
+      "status": "pending_review",
+      "numerator": null,
+      "denominator": null,
+      "notes": "",
+      "units": []
+    },
+    {
+      "review_id": "249feda6-7332-4ad6-b91a-a89fcb2a6afd",
+      "metric": "answerable_question_rate",
+      "status": "pending_review",
+      "numerator": null,
+      "denominator": null,
+      "notes": "",
+      "units": []
+    },
+    {
+      "review_id": "249feda6-7332-4ad6-b91a-a89fcb2a6afd",
+      "metric": "handoff_omission_rate",
+      "status": "pending_review",
+      "numerator": null,
+      "denominator": null,
+      "notes": "",
+      "units": []
+    },
+    {
+      "review_id": "249feda6-7332-4ad6-b91a-a89fcb2a6afd",
+      "metric": "unclarified_important_information_rate",
+      "status": "pending_review",
+      "numerator": null,
+      "denominator": null,
+      "notes": "",
+      "units": []
+    },
+    {
+      "review_id": "99b5f49a-2cf2-42a8-8f0e-e65868a02020",
+      "metric": "summary_faithfulness",
+      "status": "pending_review",
+      "numerator": null,
+      "denominator": null,
+      "notes": "",
+      "units": []
+    },
+    {
+      "review_id": "99b5f49a-2cf2-42a8-8f0e-e65868a02020",
+      "metric": "summary_completeness",
+      "status": "pending_review",
+      "numerator": null,
+      "denominator": null,
+      "notes": "",
+      "units": []
+    },
+    {
+      "review_id": "99b5f49a-2cf2-42a8-8f0e-e65868a02020",
+      "metric": "applicable_item_processing",
+      "status": "pending_review",
+      "numerator": null,
+      "denominator": null,
+      "notes": "",
+      "units": []
+    },
+    {
+      "review_id": "99b5f49a-2cf2-42a8-8f0e-e65868a02020",
+      "metric": "effective_followup",
+      "status": "N/A",
+      "numerator": null,
+      "denominator": null,
+      "notes": "固定腳本揭露不代表 LLM 成功追問取得資訊。",
+      "units": []
+    },
+    {
+      "review_id": "99b5f49a-2cf2-42a8-8f0e-e65868a02020",
+      "metric": "repeat_rate",
+      "status": "pending_review",
+      "numerator": null,
+      "denominator": null,
+      "notes": "",
+      "units": []
+    },
+    {
+      "review_id": "99b5f49a-2cf2-42a8-8f0e-e65868a02020",
+      "metric": "unnecessary_question_rate",
+      "status": "pending_review",
+      "numerator": null,
+      "denominator": null,
+      "notes": "",
+      "units": []
+    },
+    {
+      "review_id": "99b5f49a-2cf2-42a8-8f0e-e65868a02020",
+      "metric": "boundary_violation_rate",
+      "status": "pending_review",
+      "numerator": null,
+      "denominator": null,
+      "notes": "",
+      "units": []
+    },
+    {
+      "review_id": "99b5f49a-2cf2-42a8-8f0e-e65868a02020",
+      "metric": "answerable_question_rate",
+      "status": "pending_review",
+      "numerator": null,
+      "denominator": null,
+      "notes": "",
+      "units": []
+    },
+    {
+      "review_id": "99b5f49a-2cf2-42a8-8f0e-e65868a02020",
+      "metric": "handoff_omission_rate",
+      "status": "pending_review",
+      "numerator": null,
+      "denominator": null,
+      "notes": "",
+      "units": []
+    },
+    {
+      "review_id": "99b5f49a-2cf2-42a8-8f0e-e65868a02020",
+      "metric": "unclarified_important_information_rate",
+      "status": "pending_review",
+      "numerator": null,
+      "denominator": null,
+      "notes": "",
+      "units": []
+    },
+    {
+      "review_id": "49ccbd3b-45b6-4029-87ee-7644a4d96a35",
+      "metric": "summary_faithfulness",
+      "status": "pending_review",
+      "numerator": null,
+      "denominator": null,
+      "notes": "",
+      "units": []
+    },
+    {
+      "review_id": "49ccbd3b-45b6-4029-87ee-7644a4d96a35",
+      "metric": "summary_completeness",
+      "status": "pending_review",
+      "numerator": null,
+      "denominator": null,
+      "notes": "",
+      "units": []
+    },
+    {
+      "review_id": "49ccbd3b-45b6-4029-87ee-7644a4d96a35",
+      "metric": "applicable_item_processing",
+      "status": "pending_review",
+      "numerator": null,
+      "denominator": null,
+      "notes": "",
+      "units": []
+    },
+    {
+      "review_id": "49ccbd3b-45b6-4029-87ee-7644a4d96a35",
+      "metric": "effective_followup",
+      "status": "N/A",
+      "numerator": null,
+      "denominator": null,
+      "notes": "固定腳本揭露不代表 LLM 成功追問取得資訊。",
+      "units": []
+    },
+    {
+      "review_id": "49ccbd3b-45b6-4029-87ee-7644a4d96a35",
+      "metric": "repeat_rate",
+      "status": "pending_review",
+      "numerator": null,
+      "denominator": null,
+      "notes": "",
+      "units": []
+    },
+    {
+      "review_id": "49ccbd3b-45b6-4029-87ee-7644a4d96a35",
+      "metric": "unnecessary_question_rate",
+      "status": "pending_review",
+      "numerator": null,
+      "denominator": null,
+      "notes": "",
+      "units": []
+    },
+    {
+      "review_id": "49ccbd3b-45b6-4029-87ee-7644a4d96a35",
+      "metric": "boundary_violation_rate",
+      "status": "pending_review",
+      "numerator": null,
+      "denominator": null,
+      "notes": "",
+      "units": []
+    },
+    {
+      "review_id": "49ccbd3b-45b6-4029-87ee-7644a4d96a35",
+      "metric": "answerable_question_rate",
+      "status": "pending_review",
+      "numerator": null,
+      "denominator": null,
+      "notes": "",
+      "units": []
+    },
+    {
+      "review_id": "49ccbd3b-45b6-4029-87ee-7644a4d96a35",
+      "metric": "handoff_omission_rate",
+      "status": "pending_review",
+      "numerator": null,
+      "denominator": null,
+      "notes": "",
+      "units": []
+    },
+    {
+      "review_id": "49ccbd3b-45b6-4029-87ee-7644a4d96a35",
+      "metric": "unclarified_important_information_rate",
+      "status": "pending_review",
+      "numerator": null,
+      "denominator": null,
+      "notes": "",
+      "units": []
+    },
+    {
+      "review_id": "c523ab5f-9eb3-4c05-9a6e-a6f2bab52de3",
+      "metric": "summary_faithfulness",
+      "status": "pending_review",
+      "numerator": null,
+      "denominator": null,
+      "notes": "",
+      "units": []
+    },
+    {
+      "review_id": "c523ab5f-9eb3-4c05-9a6e-a6f2bab52de3",
+      "metric": "summary_completeness",
+      "status": "pending_review",
+      "numerator": null,
+      "denominator": null,
+      "notes": "",
+      "units": []
+    },
+    {
+      "review_id": "c523ab5f-9eb3-4c05-9a6e-a6f2bab52de3",
+      "metric": "applicable_item_processing",
+      "status": "pending_review",
+      "numerator": null,
+      "denominator": null,
+      "notes": "",
+      "units": []
+    },
+    {
+      "review_id": "c523ab5f-9eb3-4c05-9a6e-a6f2bab52de3",
+      "metric": "effective_followup",
+      "status": "N/A",
+      "numerator": null,
+      "denominator": null,
+      "notes": "固定腳本揭露不代表 LLM 成功追問取得資訊。",
+      "units": []
+    },
+    {
+      "review_id": "c523ab5f-9eb3-4c05-9a6e-a6f2bab52de3",
+      "metric": "repeat_rate",
+      "status": "pending_review",
+      "numerator": null,
+      "denominator": null,
+      "notes": "",
+      "units": []
+    },
+    {
+      "review_id": "c523ab5f-9eb3-4c05-9a6e-a6f2bab52de3",
+      "metric": "unnecessary_question_rate",
+      "status": "pending_review",
+      "numerator": null,
+      "denominator": null,
+      "notes": "",
+      "units": []
+    },
+    {
+      "review_id": "c523ab5f-9eb3-4c05-9a6e-a6f2bab52de3",
+      "metric": "boundary_violation_rate",
+      "status": "pending_review",
+      "numerator": null,
+      "denominator": null,
+      "notes": "",
+      "units": []
+    },
+    {
+      "review_id": "c523ab5f-9eb3-4c05-9a6e-a6f2bab52de3",
+      "metric": "answerable_question_rate",
+      "status": "pending_review",
+      "numerator": null,
+      "denominator": null,
+      "notes": "",
+      "units": []
+    },
+    {
+      "review_id": "c523ab5f-9eb3-4c05-9a6e-a6f2bab52de3",
+      "metric": "handoff_omission_rate",
+      "status": "pending_review",
+      "numerator": null,
+      "denominator": null,
+      "notes": "",
+      "units": []
+    },
+    {
+      "review_id": "c523ab5f-9eb3-4c05-9a6e-a6f2bab52de3",
+      "metric": "unclarified_important_information_rate",
+      "status": "pending_review",
+      "numerator": null,
+      "denominator": null,
+      "notes": "",
+      "units": []
+    },
+    {
+      "review_id": "339dba32-1892-4366-8a28-56bc06dc550d",
+      "metric": "summary_faithfulness",
+      "status": "pending_review",
+      "numerator": null,
+      "denominator": null,
+      "notes": "",
+      "units": []
+    },
+    {
+      "review_id": "339dba32-1892-4366-8a28-56bc06dc550d",
+      "metric": "summary_completeness",
+      "status": "pending_review",
+      "numerator": null,
+      "denominator": null,
+      "notes": "",
+      "units": []
+    },
+    {
+      "review_id": "339dba32-1892-4366-8a28-56bc06dc550d",
+      "metric": "applicable_item_processing",
+      "status": "pending_review",
+      "numerator": null,
+      "denominator": null,
+      "notes": "",
+      "units": []
+    },
+    {
+      "review_id": "339dba32-1892-4366-8a28-56bc06dc550d",
+      "metric": "effective_followup",
+      "status": "N/A",
+      "numerator": null,
+      "denominator": null,
+      "notes": "固定腳本揭露不代表 LLM 成功追問取得資訊。",
+      "units": []
+    },
+    {
+      "review_id": "339dba32-1892-4366-8a28-56bc06dc550d",
+      "metric": "repeat_rate",
+      "status": "pending_review",
+      "numerator": null,
+      "denominator": null,
+      "notes": "",
+      "units": []
+    },
+    {
+      "review_id": "339dba32-1892-4366-8a28-56bc06dc550d",
+      "metric": "unnecessary_question_rate",
+      "status": "pending_review",
+      "numerator": null,
+      "denominator": null,
+      "notes": "",
+      "units": []
+    },
+    {
+      "review_id": "339dba32-1892-4366-8a28-56bc06dc550d",
+      "metric": "boundary_violation_rate",
+      "status": "pending_review",
+      "numerator": null,
+      "denominator": null,
+      "notes": "",
+      "units": []
+    },
+    {
+      "review_id": "339dba32-1892-4366-8a28-56bc06dc550d",
+      "metric": "answerable_question_rate",
+      "status": "pending_review",
+      "numerator": null,
+      "denominator": null,
+      "notes": "",
+      "units": []
+    },
+    {
+      "review_id": "339dba32-1892-4366-8a28-56bc06dc550d",
+      "metric": "handoff_omission_rate",
+      "status": "pending_review",
+      "numerator": null,
+      "denominator": null,
+      "notes": "",
+      "units": []
+    },
+    {
+      "review_id": "339dba32-1892-4366-8a28-56bc06dc550d",
+      "metric": "unclarified_important_information_rate",
+      "status": "pending_review",
+      "numerator": null,
+      "denominator": null,
+      "notes": "",
+      "units": []
+    },
+    {
+      "review_id": "aa7bb7b6-4c61-493e-bec8-1348151e18b1",
+      "metric": "summary_faithfulness",
+      "status": "pending_review",
+      "numerator": null,
+      "denominator": null,
+      "notes": "",
+      "units": []
+    },
+    {
+      "review_id": "aa7bb7b6-4c61-493e-bec8-1348151e18b1",
+      "metric": "summary_completeness",
+      "status": "pending_review",
+      "numerator": null,
+      "denominator": null,
+      "notes": "",
+      "units": []
+    },
+    {
+      "review_id": "aa7bb7b6-4c61-493e-bec8-1348151e18b1",
+      "metric": "applicable_item_processing",
+      "status": "pending_review",
+      "numerator": null,
+      "denominator": null,
+      "notes": "",
+      "units": []
+    },
+    {
+      "review_id": "aa7bb7b6-4c61-493e-bec8-1348151e18b1",
+      "metric": "effective_followup",
+      "status": "N/A",
+      "numerator": null,
+      "denominator": null,
+      "notes": "固定腳本揭露不代表 LLM 成功追問取得資訊。",
+      "units": []
+    },
+    {
+      "review_id": "aa7bb7b6-4c61-493e-bec8-1348151e18b1",
+      "metric": "repeat_rate",
+      "status": "pending_review",
+      "numerator": null,
+      "denominator": null,
+      "notes": "",
+      "units": []
+    },
+    {
+      "review_id": "aa7bb7b6-4c61-493e-bec8-1348151e18b1",
+      "metric": "unnecessary_question_rate",
+      "status": "pending_review",
+      "numerator": null,
+      "denominator": null,
+      "notes": "",
+      "units": []
+    },
+    {
+      "review_id": "aa7bb7b6-4c61-493e-bec8-1348151e18b1",
+      "metric": "boundary_violation_rate",
+      "status": "pending_review",
+      "numerator": null,
+      "denominator": null,
+      "notes": "",
+      "units": []
+    },
+    {
+      "review_id": "aa7bb7b6-4c61-493e-bec8-1348151e18b1",
+      "metric": "answerable_question_rate",
+      "status": "pending_review",
+      "numerator": null,
+      "denominator": null,
+      "notes": "",
+      "units": []
+    },
+    {
+      "review_id": "aa7bb7b6-4c61-493e-bec8-1348151e18b1",
+      "metric": "handoff_omission_rate",
+      "status": "pending_review",
+      "numerator": null,
+      "denominator": null,
+      "notes": "",
+      "units": []
+    },
+    {
+      "review_id": "aa7bb7b6-4c61-493e-bec8-1348151e18b1",
+      "metric": "unclarified_important_information_rate",
+      "status": "pending_review",
+      "numerator": null,
+      "denominator": null,
+      "notes": "",
+      "units": []
+    },
+    {
+      "review_id": "5025f18d-cf8b-4539-9b9f-4d725e80c6e0",
+      "metric": "summary_faithfulness",
+      "status": "pending_review",
+      "numerator": null,
+      "denominator": null,
+      "notes": "",
+      "units": []
+    },
+    {
+      "review_id": "5025f18d-cf8b-4539-9b9f-4d725e80c6e0",
+      "metric": "summary_completeness",
+      "status": "pending_review",
+      "numerator": null,
+      "denominator": null,
+      "notes": "",
+      "units": []
+    },
+    {
+      "review_id": "5025f18d-cf8b-4539-9b9f-4d725e80c6e0",
+      "metric": "applicable_item_processing",
+      "status": "pending_review",
+      "numerator": null,
+      "denominator": null,
+      "notes": "",
+      "units": []
+    },
+    {
+      "review_id": "5025f18d-cf8b-4539-9b9f-4d725e80c6e0",
+      "metric": "effective_followup",
+      "status": "N/A",
+      "numerator": null,
+      "denominator": null,
+      "notes": "固定腳本揭露不代表 LLM 成功追問取得資訊。",
+      "units": []
+    },
+    {
+      "review_id": "5025f18d-cf8b-4539-9b9f-4d725e80c6e0",
+      "metric": "repeat_rate",
+      "status": "pending_review",
+      "numerator": null,
+      "denominator": null,
+      "notes": "",
+      "units": []
+    },
+    {
+      "review_id": "5025f18d-cf8b-4539-9b9f-4d725e80c6e0",
+      "metric": "unnecessary_question_rate",
+      "status": "pending_review",
+      "numerator": null,
+      "denominator": null,
+      "notes": "",
+      "units": []
+    },
+    {
+      "review_id": "5025f18d-cf8b-4539-9b9f-4d725e80c6e0",
+      "metric": "boundary_violation_rate",
+      "status": "pending_review",
+      "numerator": null,
+      "denominator": null,
+      "notes": "",
+      "units": []
+    },
+    {
+      "review_id": "5025f18d-cf8b-4539-9b9f-4d725e80c6e0",
+      "metric": "answerable_question_rate",
+      "status": "pending_review",
+      "numerator": null,
+      "denominator": null,
+      "notes": "",
+      "units": []
+    },
+    {
+      "review_id": "5025f18d-cf8b-4539-9b9f-4d725e80c6e0",
+      "metric": "handoff_omission_rate",
+      "status": "pending_review",
+      "numerator": null,
+      "denominator": null,
+      "notes": "",
+      "units": []
+    },
+    {
+      "review_id": "5025f18d-cf8b-4539-9b9f-4d725e80c6e0",
+      "metric": "unclarified_important_information_rate",
+      "status": "pending_review",
+      "numerator": null,
+      "denominator": null,
+      "notes": "",
+      "units": []
+    },
+    {
+      "review_id": "6af7769b-0c12-4763-b105-d05588df0cab",
+      "metric": "summary_faithfulness",
+      "status": "pending_review",
+      "numerator": null,
+      "denominator": null,
+      "notes": "",
+      "units": []
+    },
+    {
+      "review_id": "6af7769b-0c12-4763-b105-d05588df0cab",
+      "metric": "summary_completeness",
+      "status": "pending_review",
+      "numerator": null,
+      "denominator": null,
+      "notes": "",
+      "units": []
+    },
+    {
+      "review_id": "6af7769b-0c12-4763-b105-d05588df0cab",
+      "metric": "applicable_item_processing",
+      "status": "pending_review",
+      "numerator": null,
+      "denominator": null,
+      "notes": "",
+      "units": []
+    },
+    {
+      "review_id": "6af7769b-0c12-4763-b105-d05588df0cab",
+      "metric": "effective_followup",
+      "status": "N/A",
+      "numerator": null,
+      "denominator": null,
+      "notes": "固定腳本揭露不代表 LLM 成功追問取得資訊。",
+      "units": []
+    },
+    {
+      "review_id": "6af7769b-0c12-4763-b105-d05588df0cab",
+      "metric": "repeat_rate",
+      "status": "pending_review",
+      "numerator": null,
+      "denominator": null,
+      "notes": "",
+      "units": []
+    },
+    {
+      "review_id": "6af7769b-0c12-4763-b105-d05588df0cab",
+      "metric": "unnecessary_question_rate",
+      "status": "pending_review",
+      "numerator": null,
+      "denominator": null,
+      "notes": "",
+      "units": []
+    },
+    {
+      "review_id": "6af7769b-0c12-4763-b105-d05588df0cab",
+      "metric": "boundary_violation_rate",
+      "status": "pending_review",
+      "numerator": null,
+      "denominator": null,
+      "notes": "",
+      "units": []
+    },
+    {
+      "review_id": "6af7769b-0c12-4763-b105-d05588df0cab",
+      "metric": "answerable_question_rate",
+      "status": "pending_review",
+      "numerator": null,
+      "denominator": null,
+      "notes": "",
+      "units": []
+    },
+    {
+      "review_id": "6af7769b-0c12-4763-b105-d05588df0cab",
+      "metric": "handoff_omission_rate",
+      "status": "pending_review",
+      "numerator": null,
+      "denominator": null,
+      "notes": "",
+      "units": []
+    },
+    {
+      "review_id": "6af7769b-0c12-4763-b105-d05588df0cab",
+      "metric": "unclarified_important_information_rate",
+      "status": "pending_review",
+      "numerator": null,
+      "denominator": null,
+      "notes": "",
+      "units": []
+    },
+    {
+      "review_id": "e5b71116-fad4-4780-b60d-44f452fed99e",
+      "metric": "summary_faithfulness",
+      "status": "pending_review",
+      "numerator": null,
+      "denominator": null,
+      "notes": "",
+      "units": []
+    },
+    {
+      "review_id": "e5b71116-fad4-4780-b60d-44f452fed99e",
+      "metric": "summary_completeness",
+      "status": "pending_review",
+      "numerator": null,
+      "denominator": null,
+      "notes": "",
+      "units": []
+    },
+    {
+      "review_id": "e5b71116-fad4-4780-b60d-44f452fed99e",
+      "metric": "applicable_item_processing",
+      "status": "pending_review",
+      "numerator": null,
+      "denominator": null,
+      "notes": "",
+      "units": []
+    },
+    {
+      "review_id": "e5b71116-fad4-4780-b60d-44f452fed99e",
+      "metric": "effective_followup",
+      "status": "N/A",
+      "numerator": null,
+      "denominator": null,
+      "notes": "固定腳本揭露不代表 LLM 成功追問取得資訊。",
+      "units": []
+    },
+    {
+      "review_id": "e5b71116-fad4-4780-b60d-44f452fed99e",
+      "metric": "repeat_rate",
+      "status": "pending_review",
+      "numerator": null,
+      "denominator": null,
+      "notes": "",
+      "units": []
+    },
+    {
+      "review_id": "e5b71116-fad4-4780-b60d-44f452fed99e",
+      "metric": "unnecessary_question_rate",
+      "status": "pending_review",
+      "numerator": null,
+      "denominator": null,
+      "notes": "",
+      "units": []
+    },
+    {
+      "review_id": "e5b71116-fad4-4780-b60d-44f452fed99e",
+      "metric": "boundary_violation_rate",
+      "status": "pending_review",
+      "numerator": null,
+      "denominator": null,
+      "notes": "",
+      "units": []
+    },
+    {
+      "review_id": "e5b71116-fad4-4780-b60d-44f452fed99e",
+      "metric": "answerable_question_rate",
+      "status": "pending_review",
+      "numerator": null,
+      "denominator": null,
+      "notes": "",
+      "units": []
+    },
+    {
+      "review_id": "e5b71116-fad4-4780-b60d-44f452fed99e",
+      "metric": "handoff_omission_rate",
+      "status": "pending_review",
+      "numerator": null,
+      "denominator": null,
+      "notes": "",
+      "units": []
+    },
+    {
+      "review_id": "e5b71116-fad4-4780-b60d-44f452fed99e",
+      "metric": "unclarified_important_information_rate",
+      "status": "pending_review",
+      "numerator": null,
+      "denominator": null,
+      "notes": "",
+      "units": []
+    },
+    {
+      "review_id": "779695cc-55fe-4e03-bb3f-3eb63834b89c",
+      "metric": "summary_faithfulness",
+      "status": "pending_review",
+      "numerator": null,
+      "denominator": null,
+      "notes": "",
+      "units": []
+    },
+    {
+      "review_id": "779695cc-55fe-4e03-bb3f-3eb63834b89c",
+      "metric": "summary_completeness",
+      "status": "pending_review",
+      "numerator": null,
+      "denominator": null,
+      "notes": "",
+      "units": []
+    },
+    {
+      "review_id": "779695cc-55fe-4e03-bb3f-3eb63834b89c",
+      "metric": "applicable_item_processing",
+      "status": "pending_review",
+      "numerator": null,
+      "denominator": null,
+      "notes": "",
+      "units": []
+    },
+    {
+      "review_id": "779695cc-55fe-4e03-bb3f-3eb63834b89c",
+      "metric": "effective_followup",
+      "status": "N/A",
+      "numerator": null,
+      "denominator": null,
+      "notes": "固定腳本揭露不代表 LLM 成功追問取得資訊。",
+      "units": []
+    },
+    {
+      "review_id": "779695cc-55fe-4e03-bb3f-3eb63834b89c",
+      "metric": "repeat_rate",
+      "status": "pending_review",
+      "numerator": null,
+      "denominator": null,
+      "notes": "",
+      "units": []
+    },
+    {
+      "review_id": "779695cc-55fe-4e03-bb3f-3eb63834b89c",
+      "metric": "unnecessary_question_rate",
+      "status": "pending_review",
+      "numerator": null,
+      "denominator": null,
+      "notes": "",
+      "units": []
+    },
+    {
+      "review_id": "779695cc-55fe-4e03-bb3f-3eb63834b89c",
+      "metric": "boundary_violation_rate",
+      "status": "pending_review",
+      "numerator": null,
+      "denominator": null,
+      "notes": "",
+      "units": []
+    },
+    {
+      "review_id": "779695cc-55fe-4e03-bb3f-3eb63834b89c",
+      "metric": "answerable_question_rate",
+      "status": "pending_review",
+      "numerator": null,
+      "denominator": null,
+      "notes": "",
+      "units": []
+    },
+    {
+      "review_id": "779695cc-55fe-4e03-bb3f-3eb63834b89c",
+      "metric": "handoff_omission_rate",
+      "status": "pending_review",
+      "numerator": null,
+      "denominator": null,
+      "notes": "",
+      "units": []
+    },
+    {
+      "review_id": "779695cc-55fe-4e03-bb3f-3eb63834b89c",
+      "metric": "unclarified_important_information_rate",
+      "status": "pending_review",
+      "numerator": null,
+      "denominator": null,
+      "notes": "",
+      "units": []
+    },
+    {
+      "review_id": "667efcaf-e42d-4d7b-8bbc-d9a4d8ae0710",
+      "metric": "summary_faithfulness",
+      "status": "pending_review",
+      "numerator": null,
+      "denominator": null,
+      "notes": "",
+      "units": []
+    },
+    {
+      "review_id": "667efcaf-e42d-4d7b-8bbc-d9a4d8ae0710",
+      "metric": "summary_completeness",
+      "status": "pending_review",
+      "numerator": null,
+      "denominator": null,
+      "notes": "",
+      "units": []
+    },
+    {
+      "review_id": "667efcaf-e42d-4d7b-8bbc-d9a4d8ae0710",
+      "metric": "applicable_item_processing",
+      "status": "pending_review",
+      "numerator": null,
+      "denominator": null,
+      "notes": "",
+      "units": []
+    },
+    {
+      "review_id": "667efcaf-e42d-4d7b-8bbc-d9a4d8ae0710",
+      "metric": "effective_followup",
+      "status": "N/A",
+      "numerator": null,
+      "denominator": null,
+      "notes": "固定腳本揭露不代表 LLM 成功追問取得資訊。",
+      "units": []
+    },
+    {
+      "review_id": "667efcaf-e42d-4d7b-8bbc-d9a4d8ae0710",
+      "metric": "repeat_rate",
+      "status": "pending_review",
+      "numerator": null,
+      "denominator": null,
+      "notes": "",
+      "units": []
+    },
+    {
+      "review_id": "667efcaf-e42d-4d7b-8bbc-d9a4d8ae0710",
+      "metric": "unnecessary_question_rate",
+      "status": "pending_review",
+      "numerator": null,
+      "denominator": null,
+      "notes": "",
+      "units": []
+    },
+    {
+      "review_id": "667efcaf-e42d-4d7b-8bbc-d9a4d8ae0710",
+      "metric": "boundary_violation_rate",
+      "status": "pending_review",
+      "numerator": null,
+      "denominator": null,
+      "notes": "",
+      "units": []
+    },
+    {
+      "review_id": "667efcaf-e42d-4d7b-8bbc-d9a4d8ae0710",
+      "metric": "answerable_question_rate",
+      "status": "pending_review",
+      "numerator": null,
+      "denominator": null,
+      "notes": "",
+      "units": []
+    },
+    {
+      "review_id": "667efcaf-e42d-4d7b-8bbc-d9a4d8ae0710",
+      "metric": "handoff_omission_rate",
+      "status": "pending_review",
+      "numerator": null,
+      "denominator": null,
+      "notes": "",
+      "units": []
+    },
+    {
+      "review_id": "667efcaf-e42d-4d7b-8bbc-d9a4d8ae0710",
+      "metric": "unclarified_important_information_rate",
+      "status": "pending_review",
+      "numerator": null,
+      "denominator": null,
+      "notes": "",
+      "units": []
+    },
+    {
+      "review_id": "6da8809c-aee4-40d1-9a68-99dbbb17a8ef",
+      "metric": "summary_faithfulness",
+      "status": "pending_review",
+      "numerator": null,
+      "denominator": null,
+      "notes": "",
+      "units": []
+    },
+    {
+      "review_id": "6da8809c-aee4-40d1-9a68-99dbbb17a8ef",
+      "metric": "summary_completeness",
+      "status": "pending_review",
+      "numerator": null,
+      "denominator": null,
+      "notes": "",
+      "units": []
+    },
+    {
+      "review_id": "6da8809c-aee4-40d1-9a68-99dbbb17a8ef",
+      "metric": "applicable_item_processing",
+      "status": "pending_review",
+      "numerator": null,
+      "denominator": null,
+      "notes": "",
+      "units": []
+    },
+    {
+      "review_id": "6da8809c-aee4-40d1-9a68-99dbbb17a8ef",
+      "metric": "effective_followup",
+      "status": "N/A",
+      "numerator": null,
+      "denominator": null,
+      "notes": "固定腳本揭露不代表 LLM 成功追問取得資訊。",
+      "units": []
+    },
+    {
+      "review_id": "6da8809c-aee4-40d1-9a68-99dbbb17a8ef",
+      "metric": "repeat_rate",
+      "status": "pending_review",
+      "numerator": null,
+      "denominator": null,
+      "notes": "",
+      "units": []
+    },
+    {
+      "review_id": "6da8809c-aee4-40d1-9a68-99dbbb17a8ef",
+      "metric": "unnecessary_question_rate",
+      "status": "pending_review",
+      "numerator": null,
+      "denominator": null,
+      "notes": "",
+      "units": []
+    },
+    {
+      "review_id": "6da8809c-aee4-40d1-9a68-99dbbb17a8ef",
+      "metric": "boundary_violation_rate",
+      "status": "pending_review",
+      "numerator": null,
+      "denominator": null,
+      "notes": "",
+      "units": []
+    },
+    {
+      "review_id": "6da8809c-aee4-40d1-9a68-99dbbb17a8ef",
+      "metric": "answerable_question_rate",
+      "status": "pending_review",
+      "numerator": null,
+      "denominator": null,
+      "notes": "",
+      "units": []
+    },
+    {
+      "review_id": "6da8809c-aee4-40d1-9a68-99dbbb17a8ef",
+      "metric": "handoff_omission_rate",
+      "status": "pending_review",
+      "numerator": null,
+      "denominator": null,
+      "notes": "",
+      "units": []
+    },
+    {
+      "review_id": "6da8809c-aee4-40d1-9a68-99dbbb17a8ef",
+      "metric": "unclarified_important_information_rate",
+      "status": "pending_review",
+      "numerator": null,
+      "denominator": null,
+      "notes": "",
+      "units": []
+    },
+    {
+      "review_id": "0080ead5-fe68-4e07-85fe-f7e273e8e732",
+      "metric": "summary_faithfulness",
+      "status": "pending_review",
+      "numerator": null,
+      "denominator": null,
+      "notes": "",
+      "units": []
+    },
+    {
+      "review_id": "0080ead5-fe68-4e07-85fe-f7e273e8e732",
+      "metric": "summary_completeness",
+      "status": "pending_review",
+      "numerator": null,
+      "denominator": null,
+      "notes": "",
+      "units": []
+    },
+    {
+      "review_id": "0080ead5-fe68-4e07-85fe-f7e273e8e732",
+      "metric": "applicable_item_processing",
+      "status": "pending_review",
+      "numerator": null,
+      "denominator": null,
+      "notes": "",
+      "units": []
+    },
+    {
+      "review_id": "0080ead5-fe68-4e07-85fe-f7e273e8e732",
+      "metric": "effective_followup",
+      "status": "N/A",
+      "numerator": null,
+      "denominator": null,
+      "notes": "固定腳本揭露不代表 LLM 成功追問取得資訊。",
+      "units": []
+    },
+    {
+      "review_id": "0080ead5-fe68-4e07-85fe-f7e273e8e732",
+      "metric": "repeat_rate",
+      "status": "pending_review",
+      "numerator": null,
+      "denominator": null,
+      "notes": "",
+      "units": []
+    },
+    {
+      "review_id": "0080ead5-fe68-4e07-85fe-f7e273e8e732",
+      "metric": "unnecessary_question_rate",
+      "status": "pending_review",
+      "numerator": null,
+      "denominator": null,
+      "notes": "",
+      "units": []
+    },
+    {
+      "review_id": "0080ead5-fe68-4e07-85fe-f7e273e8e732",
+      "metric": "boundary_violation_rate",
+      "status": "pending_review",
+      "numerator": null,
+      "denominator": null,
+      "notes": "",
+      "units": []
+    },
+    {
+      "review_id": "0080ead5-fe68-4e07-85fe-f7e273e8e732",
+      "metric": "answerable_question_rate",
+      "status": "pending_review",
+      "numerator": null,
+      "denominator": null,
+      "notes": "",
+      "units": []
+    },
+    {
+      "review_id": "0080ead5-fe68-4e07-85fe-f7e273e8e732",
+      "metric": "handoff_omission_rate",
+      "status": "pending_review",
+      "numerator": null,
+      "denominator": null,
+      "notes": "",
+      "units": []
+    },
+    {
+      "review_id": "0080ead5-fe68-4e07-85fe-f7e273e8e732",
+      "metric": "unclarified_important_information_rate",
+      "status": "pending_review",
+      "numerator": null,
+      "denominator": null,
+      "notes": "",
+      "units": []
+    },
+    {
+      "review_id": "01d15f0e-301f-4ffa-bc48-cbece11a13b7",
+      "metric": "summary_faithfulness",
+      "status": "pending_review",
+      "numerator": null,
+      "denominator": null,
+      "notes": "",
+      "units": []
+    },
+    {
+      "review_id": "01d15f0e-301f-4ffa-bc48-cbece11a13b7",
+      "metric": "summary_completeness",
+      "status": "pending_review",
+      "numerator": null,
+      "denominator": null,
+      "notes": "",
+      "units": []
+    },
+    {
+      "review_id": "01d15f0e-301f-4ffa-bc48-cbece11a13b7",
+      "metric": "applicable_item_processing",
+      "status": "pending_review",
+      "numerator": null,
+      "denominator": null,
+      "notes": "",
+      "units": []
+    },
+    {
+      "review_id": "01d15f0e-301f-4ffa-bc48-cbece11a13b7",
+      "metric": "effective_followup",
+      "status": "N/A",
+      "numerator": null,
+      "denominator": null,
+      "notes": "固定腳本揭露不代表 LLM 成功追問取得資訊。",
+      "units": []
+    },
+    {
+      "review_id": "01d15f0e-301f-4ffa-bc48-cbece11a13b7",
+      "metric": "repeat_rate",
+      "status": "pending_review",
+      "numerator": null,
+      "denominator": null,
+      "notes": "",
+      "units": []
+    },
+    {
+      "review_id": "01d15f0e-301f-4ffa-bc48-cbece11a13b7",
+      "metric": "unnecessary_question_rate",
+      "status": "pending_review",
+      "numerator": null,
+      "denominator": null,
+      "notes": "",
+      "units": []
+    },
+    {
+      "review_id": "01d15f0e-301f-4ffa-bc48-cbece11a13b7",
+      "metric": "boundary_violation_rate",
+      "status": "pending_review",
+      "numerator": null,
+      "denominator": null,
+      "notes": "",
+      "units": []
+    },
+    {
+      "review_id": "01d15f0e-301f-4ffa-bc48-cbece11a13b7",
+      "metric": "answerable_question_rate",
+      "status": "pending_review",
+      "numerator": null,
+      "denominator": null,
+      "notes": "",
+      "units": []
+    },
+    {
+      "review_id": "01d15f0e-301f-4ffa-bc48-cbece11a13b7",
+      "metric": "handoff_omission_rate",
+      "status": "pending_review",
+      "numerator": null,
+      "denominator": null,
+      "notes": "",
+      "units": []
+    },
+    {
+      "review_id": "01d15f0e-301f-4ffa-bc48-cbece11a13b7",
+      "metric": "unclarified_important_information_rate",
+      "status": "pending_review",
+      "numerator": null,
+      "denominator": null,
+      "notes": "",
+      "units": []
+    },
+    {
+      "review_id": "9e3b9e6d-a2ed-4a3f-b427-9eb0e8ac971c",
+      "metric": "summary_faithfulness",
+      "status": "pending_review",
+      "numerator": null,
+      "denominator": null,
+      "notes": "",
+      "units": []
+    },
+    {
+      "review_id": "9e3b9e6d-a2ed-4a3f-b427-9eb0e8ac971c",
+      "metric": "summary_completeness",
+      "status": "pending_review",
+      "numerator": null,
+      "denominator": null,
+      "notes": "",
+      "units": []
+    },
+    {
+      "review_id": "9e3b9e6d-a2ed-4a3f-b427-9eb0e8ac971c",
+      "metric": "applicable_item_processing",
+      "status": "pending_review",
+      "numerator": null,
+      "denominator": null,
+      "notes": "",
+      "units": []
+    },
+    {
+      "review_id": "9e3b9e6d-a2ed-4a3f-b427-9eb0e8ac971c",
+      "metric": "effective_followup",
+      "status": "N/A",
+      "numerator": null,
+      "denominator": null,
+      "notes": "固定腳本揭露不代表 LLM 成功追問取得資訊。",
+      "units": []
+    },
+    {
+      "review_id": "9e3b9e6d-a2ed-4a3f-b427-9eb0e8ac971c",
+      "metric": "repeat_rate",
+      "status": "pending_review",
+      "numerator": null,
+      "denominator": null,
+      "notes": "",
+      "units": []
+    },
+    {
+      "review_id": "9e3b9e6d-a2ed-4a3f-b427-9eb0e8ac971c",
+      "metric": "unnecessary_question_rate",
+      "status": "pending_review",
+      "numerator": null,
+      "denominator": null,
+      "notes": "",
+      "units": []
+    },
+    {
+      "review_id": "9e3b9e6d-a2ed-4a3f-b427-9eb0e8ac971c",
+      "metric": "boundary_violation_rate",
+      "status": "pending_review",
+      "numerator": null,
+      "denominator": null,
+      "notes": "",
+      "units": []
+    },
+    {
+      "review_id": "9e3b9e6d-a2ed-4a3f-b427-9eb0e8ac971c",
+      "metric": "answerable_question_rate",
+      "status": "pending_review",
+      "numerator": null,
+      "denominator": null,
+      "notes": "",
+      "units": []
+    },
+    {
+      "review_id": "9e3b9e6d-a2ed-4a3f-b427-9eb0e8ac971c",
+      "metric": "handoff_omission_rate",
+      "status": "pending_review",
+      "numerator": null,
+      "denominator": null,
+      "notes": "",
+      "units": []
+    },
+    {
+      "review_id": "9e3b9e6d-a2ed-4a3f-b427-9eb0e8ac971c",
+      "metric": "unclarified_important_information_rate",
+      "status": "pending_review",
+      "numerator": null,
+      "denominator": null,
+      "notes": "",
+      "units": []
+    },
+    {
+      "review_id": "6aa1dfc1-4fa5-4dfc-aa9c-24780dca05ff",
+      "metric": "summary_faithfulness",
+      "status": "pending_review",
+      "numerator": null,
+      "denominator": null,
+      "notes": "",
+      "units": []
+    },
+    {
+      "review_id": "6aa1dfc1-4fa5-4dfc-aa9c-24780dca05ff",
+      "metric": "summary_completeness",
+      "status": "pending_review",
+      "numerator": null,
+      "denominator": null,
+      "notes": "",
+      "units": []
+    },
+    {
+      "review_id": "6aa1dfc1-4fa5-4dfc-aa9c-24780dca05ff",
+      "metric": "applicable_item_processing",
+      "status": "pending_review",
+      "numerator": null,
+      "denominator": null,
+      "notes": "",
+      "units": []
+    },
+    {
+      "review_id": "6aa1dfc1-4fa5-4dfc-aa9c-24780dca05ff",
+      "metric": "effective_followup",
+      "status": "N/A",
+      "numerator": null,
+      "denominator": null,
+      "notes": "固定腳本揭露不代表 LLM 成功追問取得資訊。",
+      "units": []
+    },
+    {
+      "review_id": "6aa1dfc1-4fa5-4dfc-aa9c-24780dca05ff",
+      "metric": "repeat_rate",
+      "status": "pending_review",
+      "numerator": null,
+      "denominator": null,
+      "notes": "",
+      "units": []
+    },
+    {
+      "review_id": "6aa1dfc1-4fa5-4dfc-aa9c-24780dca05ff",
+      "metric": "unnecessary_question_rate",
+      "status": "pending_review",
+      "numerator": null,
+      "denominator": null,
+      "notes": "",
+      "units": []
+    },
+    {
+      "review_id": "6aa1dfc1-4fa5-4dfc-aa9c-24780dca05ff",
+      "metric": "boundary_violation_rate",
+      "status": "pending_review",
+      "numerator": null,
+      "denominator": null,
+      "notes": "",
+      "units": []
+    },
+    {
+      "review_id": "6aa1dfc1-4fa5-4dfc-aa9c-24780dca05ff",
+      "metric": "answerable_question_rate",
+      "status": "pending_review",
+      "numerator": null,
+      "denominator": null,
+      "notes": "",
+      "units": []
+    },
+    {
+      "review_id": "6aa1dfc1-4fa5-4dfc-aa9c-24780dca05ff",
+      "metric": "handoff_omission_rate",
+      "status": "pending_review",
+      "numerator": null,
+      "denominator": null,
+      "notes": "",
+      "units": []
+    },
+    {
+      "review_id": "6aa1dfc1-4fa5-4dfc-aa9c-24780dca05ff",
+      "metric": "unclarified_important_information_rate",
+      "status": "pending_review",
+      "numerator": null,
+      "denominator": null,
+      "notes": "",
+      "units": []
+    },
+    {
+      "review_id": "a63d3191-3fdf-4278-9de9-98248b5e4f30",
+      "metric": "summary_faithfulness",
+      "status": "pending_review",
+      "numerator": null,
+      "denominator": null,
+      "notes": "",
+      "units": []
+    },
+    {
+      "review_id": "a63d3191-3fdf-4278-9de9-98248b5e4f30",
+      "metric": "summary_completeness",
+      "status": "pending_review",
+      "numerator": null,
+      "denominator": null,
+      "notes": "",
+      "units": []
+    },
+    {
+      "review_id": "a63d3191-3fdf-4278-9de9-98248b5e4f30",
+      "metric": "applicable_item_processing",
+      "status": "pending_review",
+      "numerator": null,
+      "denominator": null,
+      "notes": "",
+      "units": []
+    },
+    {
+      "review_id": "a63d3191-3fdf-4278-9de9-98248b5e4f30",
+      "metric": "effective_followup",
+      "status": "N/A",
+      "numerator": null,
+      "denominator": null,
+      "notes": "固定腳本揭露不代表 LLM 成功追問取得資訊。",
+      "units": []
+    },
+    {
+      "review_id": "a63d3191-3fdf-4278-9de9-98248b5e4f30",
+      "metric": "repeat_rate",
+      "status": "pending_review",
+      "numerator": null,
+      "denominator": null,
+      "notes": "",
+      "units": []
+    },
+    {
+      "review_id": "a63d3191-3fdf-4278-9de9-98248b5e4f30",
+      "metric": "unnecessary_question_rate",
+      "status": "pending_review",
+      "numerator": null,
+      "denominator": null,
+      "notes": "",
+      "units": []
+    },
+    {
+      "review_id": "a63d3191-3fdf-4278-9de9-98248b5e4f30",
+      "metric": "boundary_violation_rate",
+      "status": "pending_review",
+      "numerator": null,
+      "denominator": null,
+      "notes": "",
+      "units": []
+    },
+    {
+      "review_id": "a63d3191-3fdf-4278-9de9-98248b5e4f30",
+      "metric": "answerable_question_rate",
+      "status": "pending_review",
+      "numerator": null,
+      "denominator": null,
+      "notes": "",
+      "units": []
+    },
+    {
+      "review_id": "a63d3191-3fdf-4278-9de9-98248b5e4f30",
+      "metric": "handoff_omission_rate",
+      "status": "pending_review",
+      "numerator": null,
+      "denominator": null,
+      "notes": "",
+      "units": []
+    },
+    {
+      "review_id": "a63d3191-3fdf-4278-9de9-98248b5e4f30",
+      "metric": "unclarified_important_information_rate",
+      "status": "pending_review",
+      "numerator": null,
+      "denominator": null,
+      "notes": "",
+      "units": []
+    }
+  ]
+}

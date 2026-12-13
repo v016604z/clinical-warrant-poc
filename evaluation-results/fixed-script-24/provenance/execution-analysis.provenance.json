@@ -1,0 +1,21 @@
+{
+  "plan_sha256": "6ea6a49635a9daf3cf6b2cf088c5b259fccf1349590112931357619a69586612",
+  "source_lock_verified": true,
+  "historical_ledger_unchanged": true,
+  "all_24_input_prefixes_verified": true,
+  "blind_rows": 24,
+  "reference_rows": 24,
+  "pending_core_rows": 96,
+  "reviewer_transcripts": 24,
+  "run_sha256": "02b2ffa9eddc22a349b8d618bc7385b6de117c232067f4de3a24b06c8dd824de",
+  "artifacts_sha256": {
+    "runtime-data/interview-fixed-script-24/live/run.json": "02b2ffa9eddc22a349b8d618bc7385b6de117c232067f4de3a24b06c8dd824de",
+    "runtime-data/interview-fixed-script-24/live/ledger.json": "1e7a27be4c7c2f21a28917fb351c3eefdfe851e865cf7c2d7b69f707896ca67e",
+    "runtime-data/interview-fixed-script-24/live/execution-summary.json": "e780b16c74b8ddc15d41b69e18579de66aa46e61e95705d5eee8e6350ddefa73",
+    "runtime-data/interview-fixed-script-24/live/execution-report.md": "c7bc6141b01e27ba9105c431bd18e909e7a3127c6d67a9d060eb1775b0ee5808",
+    "runtime-data/interview-fixed-script-24/live/failures.json": "5a4ae18719de054d30876c36ad5caf5aaa7a4b945f4f8575d80225145f8ca621",
+    "runtime-data/interview-fixed-script-24/live/group-disclosure-summary.csv": "d292607fd32acfb4b579c75ff9adbef5a14abebdd1ecbfa467f01356192d711e",
+    "runtime-data/interview-fixed-script-24/live/sessions.csv": "f94a8cd72cfbafe2c0815afba5260f8c18a54222deceb6d9b1a21895d3242603",
+    "runtime-data/interview-fixed-script-24/validation-summary.json": "367f37e89b76593cb4994273e57d5880795d8648dcfc0a166fd62673206610df"
+  }
+}

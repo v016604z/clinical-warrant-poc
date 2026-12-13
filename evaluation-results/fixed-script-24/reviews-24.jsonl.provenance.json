@@ -1,0 +1,10 @@
+{
+  "run_sha256": "02b2ffa9eddc22a349b8d618bc7385b6de117c232067f4de3a24b06c8dd824de",
+  "dataset_manifest_sha256": "204bda73fc3b37e3127bd75503eba3d7bfe8ec99b4b23c7360229d900ce0019d",
+  "artifacts": {
+    "reviews-24.jsonl": "2e6a0d320b529c5986140cf302f22381a5ec050efd665ce4d1a8d09eb26e1336",
+    "reviews-24.jsonl.mapping.json": "14cd25955994a8c3a2dcade60505bc9378aaaf06c8ea6671166a16b0b6cad4e0",
+    "reviews-24.jsonl.annotations.json": "775de59d7b53d3a52559f7624cb8353ddad3ad115630163c1c59bb806e59d0a7",
+    "reviews-24.jsonl.references.jsonl": "0c62cbb5bcc8e26bf26caca5aac6d13a4091cea3c4b7fb5f9cfd93bfdd8f8605"
+  }
+}

@@ -1,0 +1,79 @@
+{
+  "run_id": "457d7626-a460-438e-aae3-5e9c28ce1738",
+  "original_sources_unchanged": true,
+  "copied_source_artifacts_verified": 50,
+  "mapping_and_24_sessions_verified": true,
+  "groups": {
+    "A": 8,
+    "A+": 8,
+    "B": 8
+  },
+  "per_group_disclosure": {
+    "centralized": 4,
+    "distributed": 4
+  },
+  "transcript_count": 24,
+  "human_review_metric_entries": 96,
+  "reproduction": {
+    "external_calls": 0,
+    "experiment_reruns": 0,
+    "statistics_identical": true,
+    "comparison_keys": [
+      "validation",
+      "overall_metrics",
+      "group_comparison",
+      "disclosure_comparison",
+      "case_comparison",
+      "B_vs_A_plus",
+      "system_overall",
+      "failures",
+      "reviewer_distribution",
+      "data_issues",
+      "auxiliary_sheet_audit",
+      "formula_cache_audit",
+      "sessions"
+    ],
+    "csv_byte_identical": {
+      "session_results.csv": true,
+      "group_comparison.csv": true,
+      "disclosure_comparison.csv": true,
+      "case_comparison.csv": true
+    }
+  },
+  "xlsx": {
+    "original_source_sha256": "3d37d3b8843e25095f800244fd2de5bcc75fdf1da0ea3d7c77261dbb1f1b00f2",
+    "archive_sha256": "b8546853de33dbc817d2782a2d4a8388e568c2949b04dca7ae2ef8669e797935",
+    "changed_zip_entries": [
+      "docProps/core.xml"
+    ],
+    "unchanged_worksheets": 30,
+    "only_document_author_metadata_removed": true,
+    "human_scores_unchanged": true
+  },
+  "publication_checks": {
+    "files_scanned_before_this_record": 55,
+    "xlsx_xml_parts_scanned": 80,
+    "credential_or_personal_identifier_pattern_findings": [],
+    "original_author_identifiers_absent": true,
+    "credential_files_absent": true,
+    "synthetic_case_provenance": {
+      "DEV-003": {
+        "is_real_patient_record": false,
+        "profile_sha256": "995c0af32c840e6e148009855ad63b26c254bb1c07070a05d54bf9da76ec2ff4"
+      },
+      "DEV-005": {
+        "is_real_patient_record": false,
+        "profile_sha256": "c04cc52fbdde6f223ffeb331c66b8d2d02d75b2136cf56b6e56877c44441db4f"
+      },
+      "DEV-006": {
+        "is_real_patient_record": false,
+        "profile_sha256": "7e9dd5fb7deff56d7cc435fcb8fe32483fb97d09c8ae0ece6a6c298f5ea2b9ed"
+      },
+      "DEV-007": {
+        "is_real_patient_record": false,
+        "profile_sha256": "8469a0aa713962120ccc9f347cb9a39f24e2b5d920b49f29e6569dc063e9a861"
+      }
+    },
+    "note": "Pattern scanning is accompanied by review of the copied study records, pseudonymous reviewers and declared synthetic profiles; no original author identifiers are recorded here."
+  }
+}
