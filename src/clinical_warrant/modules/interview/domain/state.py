@@ -1,11 +1,13 @@
 """Evidence-preserving interview facts. Facts are scoped to a session and event."""
 from __future__ import annotations
 
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 import math
 from typing import Any
 
-from clinical_warrant.shared.domain.interview_contracts import FactStatus, FactUpdate, SourceRef
+from clinical_warrant.shared.domain.interview_contracts import FactStatus, FactUpdate, SourceRef, to_dict
+
+PENDING_RECONFIRMATION_REASON = "New dialogue has not been validated; previous value requires reconfirmation."
 
 
 @dataclass(frozen=True)
@@ -39,6 +41,34 @@ class Fact:
 class InterviewState:
     session_id: str
     facts: tuple[Fact, ...] = ()
+
+    @classmethod
+    def from_records(cls, session_id: str, records) -> "InterviewState":
+        def revision(item):
+            return FactRevision(FactStatus(item["status"]), item.get("value"),
+                tuple(SourceRef(**source) for source in item.get("source_refs", [])),
+                item.get("time_text"), item.get("time_precision"), item.get("reason"))
+        return cls(session_id, tuple(Fact(item["field_key"], item.get("event_id"), revision(item),
+            tuple(revision(entry) for entry in item.get("history", [])), item["fact_id"], item.get("revision", 1),
+            tuple(Inquiry(**entry) for entry in item.get("inquiries", []))) for item in records))
+
+    def to_records(self) -> list[dict[str, Any]]:
+        def revision(item):
+            return {"status": item.status.value, "value": item.value,
+                    "source_refs": [to_dict(source) for source in item.sources],
+                    "time_text": item.time_text, "time_precision": item.time_precision, "reason": item.reason}
+        return [{"fact_id": fact.fact_id, "field_key": fact.field_key, "event_id": fact.event_id,
+                 **revision(fact.current), "revision": fact.revision,
+                 "inquiries": [to_dict(inquiry) for inquiry in fact.inquiries],
+                 "history": [revision(entry) for entry in fact.history]} for fact in self.facts]
+
+    def pending_reconfirmation(self) -> "InterviewState":
+        """Retain the verified old value in history, never as a current known value."""
+        return InterviewState(self.session_id, tuple(
+            replace(fact, current=FactRevision(FactStatus.UNRESOLVED, None, fact.current.sources,
+                    reason=PENDING_RECONFIRMATION_REASON),
+                    history=(*fact.history, fact.current), revision=fact.revision + 1)
+            if fact.current.status is FactStatus.KNOWN else fact for fact in self.facts))
 
     def record_inquiries(self, field_key: str, event_id: str | None, turn_id: str, questions: tuple[str, ...] | list[str]) -> "InterviewState":
         from dataclasses import replace

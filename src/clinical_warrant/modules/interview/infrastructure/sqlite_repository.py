@@ -75,9 +75,20 @@ class InterviewRepository:
     @_serialized
     def save_session(self, session: dict[str, Any], expected_revision: int | None = None) -> None:
         sid, revision = session["session_id"], session["revision"]
-        payload = json.dumps(session, ensure_ascii=False)
         with self.connection:
-            existing = self.connection.execute("SELECT revision FROM sessions WHERE id=?", (sid,)).fetchone()
+            if not self.connection.in_transaction:
+                self.connection.execute("BEGIN IMMEDIATE")
+            existing = self.connection.execute("SELECT revision,payload FROM sessions WHERE id=?", (sid,)).fetchone()
+            if existing is not None:
+                current = json.loads(existing["payload"])
+                self._preserve_stop(session, current)
+                stored_checkpoint = current.get("verified_checkpoint")
+                incoming_checkpoint = session.get("verified_checkpoint")
+                if stored_checkpoint and (incoming_checkpoint is None or
+                        incoming_checkpoint.get("revision", 0) < stored_checkpoint.get("revision", 0)):
+                    session["verified_checkpoint"] = stored_checkpoint
+                    session["facts"] = current.get("facts", [])
+            payload = json.dumps(session, ensure_ascii=False)
             if existing is None:
                 self.connection.execute("INSERT INTO sessions VALUES(?,?,?)", (sid, revision, payload))
             else:
@@ -87,6 +98,53 @@ class InterviewRepository:
             for message in session.get("messages", []):
                 self.connection.execute("INSERT OR IGNORE INTO messages VALUES(?,?,?)", (message["turn_id"], sid, json.dumps(message, ensure_ascii=False)))
             self.connection.execute("INSERT INTO snapshots(session_id,revision,payload) VALUES(?,?,?)", (sid, revision, payload))
+
+    @staticmethod
+    def _preserve_stop(candidate, current):
+        if current.get("stop_requested"):
+            candidate["stop_requested"] = True
+            candidate["stop_operation_id"] = current.get("stop_operation_id") or candidate.get("stop_operation_id")
+            if candidate.get("status") != "finished":
+                candidate["status"] = "stop_requested"
+                if current.get("operation", {}).get("client_request_id") == current.get("stop_operation_id"):
+                    candidate["operation"] = current["operation"]
+
+    @_serialized
+    def update_session(self, session_id: str, expected_revision: int | None, transform) -> dict[str, Any]:
+        """Atomically transform the latest payload, without changing its public revision."""
+        self.connection.execute("BEGIN IMMEDIATE")
+        try:
+            row = self.connection.execute("SELECT revision,payload FROM sessions WHERE id=?", (session_id,)).fetchone()
+            if row is None:
+                raise KeyError(session_id)
+            if expected_revision is not None and row["revision"] != expected_revision:
+                raise RevisionConflict(row["revision"])
+            current = json.loads(row["payload"])
+            candidate = transform(json.loads(row["payload"]))
+            if candidate["session_id"] != session_id or candidate["revision"] != row["revision"]:
+                raise ValueError("atomic session update must preserve identity and public revision")
+            self._preserve_stop(candidate, current)
+            if candidate != current:
+                payload = json.dumps(candidate, ensure_ascii=False)
+                self.connection.execute("UPDATE sessions SET payload=? WHERE id=?", (payload, session_id))
+                self.connection.execute("INSERT INTO snapshots(session_id,revision,payload) VALUES(?,?,?)",
+                                        (session_id, row["revision"], payload))
+            self.connection.commit()
+            return candidate
+        except Exception:
+            self.connection.rollback()
+            raise
+
+    def mark_stop(self, session_id: str, request_id: str):
+        was_processing = False
+        def transform(current):
+            nonlocal was_processing
+            was_processing = current.get("status") in {"processing", "stop_requested"}
+            if current.get("status") != "finished":
+                current.update(stop_requested=True, status="stop_requested", stop_operation_id=request_id,
+                    operation={"client_request_id": request_id, "status": "processing", "attempts": 0})
+            return current
+        return self.update_session(session_id, None, transform), was_processing
 
     @_serialized
     def create_session(self, session: dict[str, Any], request_id: str, digest: str) -> None:
@@ -192,12 +250,16 @@ class InterviewRepository:
                                         (json.dumps(payload, ensure_ascii=False), session_id))
 
     @_serialized
-    def reserve_attempt(self, session_id: str, purpose: str, attempt: int, model: str) -> int:
+    def reserve_attempt(self, session_id: str, purpose: str, attempt: int, model: str) -> int | None:
         with self.connection:
+            if not self.connection.in_transaction:
+                self.connection.execute("BEGIN IMMEDIATE")
             row = self.connection.execute("SELECT payload FROM sessions WHERE id=?", (session_id,)).fetchone()
             if row is None:
                 raise KeyError(session_id)
             session = json.loads(row[0])
+            if session.get("stop_requested"):
+                return None  # Stop and reservation share this atomic acceptance point.
             session["engine_calls"] = session.get("engine_calls", 0) + 1
             self.connection.execute("UPDATE sessions SET payload=? WHERE id=?",
                                     (json.dumps(session, ensure_ascii=False), session_id))

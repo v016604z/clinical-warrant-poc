@@ -565,6 +565,16 @@
           "items": {
             "type": "object"
           }
+        },
+        "failure_handoff": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/failure_handoff"
+            },
+            {
+              "type": "null"
+            }
+          ]
         }
       },
       "required": [
@@ -934,6 +944,16 @@
             "string",
             "null"
           ]
+        },
+        "failure_handoff": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/failure_handoff"
+            },
+            {
+              "type": "null"
+            }
+          ]
         }
       },
       "required": [
@@ -1296,6 +1316,141 @@
         "revision",
         "inquiries",
         "history"
+      ],
+      "additionalProperties": false
+    },
+    "failure_handoff": {
+      "type": "object",
+      "properties": {
+        "handoff_id": {
+          "type": "string"
+        },
+        "kind": {
+          "const": "partial_handoff"
+        },
+        "status": {
+          "const": "requires_human"
+        },
+        "session_id": {
+          "type": "string"
+        },
+        "message": {
+          "type": "string"
+        },
+        "checkpoint_id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "checkpoint_revision": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 1
+        },
+        "confirmed_facts": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/fact_record"
+          }
+        },
+        "uncertain_facts": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/fact_record"
+          }
+        },
+        "pending_reconfirmation": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/fact_record"
+          }
+        },
+        "unprocessed_utterances": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/message"
+          }
+        },
+        "dialogue": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/message"
+          }
+        },
+        "end_reason": {
+          "$ref": "#/$defs/end_reason"
+        },
+        "original_failure": {
+          "type": "object",
+          "properties": {
+            "reason": {
+              "$ref": "#/$defs/end_reason"
+            },
+            "stage": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "attempt": {
+              "type": [
+                "integer",
+                "null"
+              ],
+              "minimum": 1
+            },
+            "call_ids": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "validation_codes": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          },
+          "required": [
+            "reason",
+            "stage",
+            "attempt",
+            "call_ids",
+            "validation_codes"
+          ],
+          "additionalProperties": false
+        },
+        "needs_human": {
+          "const": true
+        },
+        "recovery_method": {
+          "enum": [
+            "verified_checkpoint",
+            "raw_dialogue_only"
+          ]
+        }
+      },
+      "required": [
+        "handoff_id",
+        "kind",
+        "status",
+        "session_id",
+        "message",
+        "checkpoint_id",
+        "checkpoint_revision",
+        "confirmed_facts",
+        "uncertain_facts",
+        "pending_reconfirmation",
+        "unprocessed_utterances",
+        "dialogue",
+        "end_reason",
+        "original_failure",
+        "needs_human",
+        "recovery_method"
       ],
       "additionalProperties": false
     },

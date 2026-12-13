@@ -5,8 +5,10 @@ from typing import Any
 from collections.abc import Callable
 from time import perf_counter
 from uuid import uuid4
+from dataclasses import replace
 
 from clinical_warrant.shared.domain.interview_contracts import AgentTurnOutput, RunConfig, UsageRecord, VisibleContext
+from clinical_warrant.modules.interview.application.recovery import build_failure_handoff, HUMAN_CONTINUATION_MESSAGE
 
 
 class Lifecycle:
@@ -38,6 +40,11 @@ class Lifecycle:
         self.usage_records.append(record)
         if self.cost_recorder:
             self.cost_recorder(record)
+
+    def bind_checkpoint(self, recorder) -> None:
+        binder = getattr(self.agent, "bind_checkpoint", None)
+        if callable(binder):
+            binder(recorder)
 
     def _call(self, fn, *args):
         last_error = None
@@ -83,8 +90,17 @@ class Lifecycle:
         if self._finalized:
             return self.finalize_output or AgentTurnOutput(end_reason=end_reason)
         self._finalized = True
-        if self.calls_used >= self.max_calls:
-            self.finalize_output = AgentTurnOutput(end_reason="budget_exhausted")
-            return self.finalize_output
-        self.finalize_output = self._call(self.agent.finalize, context, end_reason)
+        previous = self.last_step_output
+        if previous and previous.end_reason in {"technical_failure", "budget_exhausted"}:
+            result = previous
+        elif end_reason in {"technical_failure", "budget_exhausted"}:
+            result = AgentTurnOutput(end_reason=end_reason)
+        elif self.calls_used >= self.max_calls:
+            result = AgentTurnOutput(end_reason="budget_exhausted")
+        else:
+            result = self._call(self.agent.finalize, context, end_reason)
+        if result.end_reason in {"technical_failure", "budget_exhausted"}:
+            result = replace(result, summary_claims=(), patient_message=HUMAN_CONTINUATION_MESSAGE,
+                             failure_handoff=build_failure_handoff(context, end_reason, result))
+        self.finalize_output = result
         return self.finalize_output

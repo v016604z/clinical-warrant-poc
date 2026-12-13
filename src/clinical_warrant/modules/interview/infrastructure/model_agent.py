@@ -28,6 +28,9 @@ from clinical_warrant.modules.interview.application.agents import (
 from clinical_warrant.modules.interview.domain.policy import RuleEvaluation, evaluate_rule
 from clinical_warrant.modules.interview.domain.event_refs import event_id_for_ref
 from clinical_warrant.modules.interview.domain.state import InterviewState
+from clinical_warrant.modules.interview.application.recovery import (
+    HUMAN_CONTINUATION_MESSAGE, apply_checkpoint_updates, has_unverified_user, state_from_context,
+)
 from clinical_warrant.shared.domain.interview_contracts import (
     AgentTurnOutput,
     EndReason,
@@ -118,7 +121,7 @@ class ModelInterviewAgent:
         self._reserve: Callable[[str, int], bool] = lambda _purpose, _attempt: True
         self._record: Callable[[UsageRecord], None] = lambda _record: None
         self._records: list[UsageRecord] = []
-        self._active_state: InterviewState | None = None
+        self._checkpoint: Callable | None = None
 
     @property
     def prompt_version(self) -> str:
@@ -131,6 +134,9 @@ class ModelInterviewAgent:
     def bind_runtime(self, reserve: Callable[[str, int], bool], record: Callable[[UsageRecord], None]) -> None:
         self._reserve, self._record = reserve, record
 
+    def bind_checkpoint(self, callback: Callable) -> None:
+        self._checkpoint = callback
+
     def respond(self, context: VisibleContext) -> AgentTurnOutput:
         self._records = []
         if self.group is not Group.B:
@@ -142,6 +148,7 @@ class ModelInterviewAgent:
                 return self._failed(raw, reason, budget)
             return replace(parsed, raw_output=raw, usage_records=tuple(self._records))
 
+        state_from_context(context)  # Reject a mismatched checkpoint before reserving any API call.
         snapshot = self._catalogue_snapshot(context)
         extractor_input = self._visible_input(context, snapshot)
         extracted, extract_raw, reason, budget = self._request(
@@ -152,7 +159,12 @@ class ModelInterviewAgent:
         if reason:
             return self._failed(extract_raw, reason, budget)
         updates, state = extracted
-        self._active_state = state
+        if self._checkpoint is not None:
+            committed = self._checkpoint(context, tuple(updates))
+            if committed is not None:
+                if committed.session_id != context.session_id:
+                    raise ValueError("committed checkpoint belongs to another session")
+                state = committed
 
         topic_hint = self._topic_hint(context)
         generation_input = json.dumps(
@@ -474,7 +486,8 @@ class ModelInterviewAgent:
         return value
 
     def _failed(self, raw: str | None, reason: str, budget: bool) -> AgentTurnOutput:
-        return AgentTurnOutput(end_reason="budget_exhausted" if budget else "technical_failure",
+        return AgentTurnOutput(patient_message=HUMAN_CONTINUATION_MESSAGE,
+                               end_reason="budget_exhausted" if budget else "technical_failure",
                                usage_records=tuple(self._records), raw_output=raw,
                                pre_control_output=raw if self.group is Group.B else None)
 
@@ -531,7 +544,7 @@ class ModelInterviewAgent:
         for index, item in enumerate(items):
             for ref_index, ref in enumerate(item.get("source_refs", [])):
                 self._assert_catalogue_quote(source_validator, ref, f"fact_updates[{index}].source_refs[{ref_index}]")
-        return updates, InterviewState(context.session_id).apply(updates)
+        return updates, apply_checkpoint_updates(context, state_from_context(context), updates)
 
     def _summary_claims(self, value: Mapping[str, Any], context: VisibleContext,
                         snapshot: Mapping[str, Any] | None = None) -> tuple[SummaryClaim, ...]:
@@ -1237,6 +1250,13 @@ class ModelInterviewAgent:
             payload["source_catalogue"] = list(snapshot["sources"])
             payload["event_catalogue"] = list(snapshot["events"])
             payload["time_catalogue"] = list(snapshot["times"])
+            if context.verified_checkpoint is not None:
+                payload["verified_state"] = {
+                    "checkpoint_id": context.verified_checkpoint.get("checkpoint_id"),
+                    "checkpoint_revision": context.verified_checkpoint.get("revision"),
+                    "facts": state_from_context(context).to_records(),
+                    "pending_reconfirmation": has_unverified_user(context, context.verified_checkpoint),
+                }
         return json.dumps(payload, ensure_ascii=False, separators=(",", ":"))
     @classmethod
     def _clean(cls, value: Any) -> Any:

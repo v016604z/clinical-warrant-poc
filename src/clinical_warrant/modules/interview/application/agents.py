@@ -41,7 +41,7 @@ STRATEGIES = {
     ),
 }
 
-PROMPT_VERSION = "interview-prompts.v6"
+PROMPT_VERSION = "interview-prompts.v7"
 LEGACY_PROMPT_VERSION = "interview-prompts.v4"
 EVIDENCE_TRANSPORT_VERSION = "evidence-ids.v1"
 B_INSTRUCTIONS = (
@@ -64,6 +64,9 @@ B_EXTRACT_PROMPT = (
     "Example: source says '11/10' -> select its TIME_* entry, value=null; do not add a year, convert to ISO, or translate. "
     "Fields declared in public task_policy.temporal_fields must use this temporal transport when known. "
     "Never promote missing, unknown or conflicting information to known merely to complete a field."
+    " verified_state只屬於目前session的已驗證歷史；新個案原句之後，舊值若標待重確認只能作歷史，"
+    "不得當成目前已確認事實。完整抽取本輪仍有明確來源的資訊；未重確認的舊欄位維持待釐清，"
+    "真正矛盾仍需釐清，同事件明確更正才用correction。"
 )
 B_GENERATE_PROMPT = (
     "依抽取候選與外部規則逐項完成：個案資訊充分性、規則適用性（true/false/unknown與例外）、回應範圍。"

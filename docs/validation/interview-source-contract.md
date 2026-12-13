@@ -22,7 +22,7 @@ The field vocabulary remains open: `core_targets` and `required_fields` are not 
 
 Example: if the visible source says `11/10`, select its exact TIME entry (or dialogue span), send `value=null` and the stated precision. The stored KNOWN fact value becomes `11/10`; no year, ISO date, or translation is added. Internal `FactUpdate`/state objects retain that validated literal value, rather than the wire-level null.
 
-## Information states (B prompt version v6)
+## Information states (B prompt version v7)
 
 | Status | Meaning | Transport value |
 | --- | --- | --- |
