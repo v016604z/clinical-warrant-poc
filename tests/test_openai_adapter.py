@@ -12,7 +12,7 @@ from types import ModuleType, SimpleNamespace
 
 import pytest
 
-from clinical_warrant.modules.context_intake.infrastructure.openai_adapter import (
+from clinical_warrant.infrastructure.openai_adapter import (
     OpenAIAdapterError,
     OpenAIResponsesAdapter,
     ProviderRefusalError,

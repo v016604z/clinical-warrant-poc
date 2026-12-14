@@ -8,12 +8,13 @@ import sys
 import time
 from time import perf_counter
 import uuid
+from dataclasses import replace
 from pathlib import Path
 from typing import Any, Callable, Mapping
 
-from clinical_warrant.modules.interview.domain.policy import evaluate_rule
-from clinical_warrant.modules.interview.domain.state import InterviewState
-from clinical_warrant.shared.domain.interview_contracts import Group, Message, RunConfig, UsageRecord, VisibleContext, to_dict
+from clinical_warrant.modules.interview import (InterviewState, apply_checkpoint_updates, build_failure_handoff,
+                                              evaluate_rule, make_checkpoint)
+from clinical_warrant.shared.domain.interview_contracts import AgentTurnOutput, Group, Message, RunConfig, UsageRecord, VisibleContext, to_dict
 from .dataset import load_dataset
 from .simulator import ScriptedParticipant
 from .summary import summary_text
@@ -140,7 +141,8 @@ def _actual_cost(usage: UsageRecord, config: Mapping[str, Any]) -> float | None:
 def run_experiment(dataset_path: str | Path, output_path: str | Path, *, config: Mapping[str, Any],
                    lifecycle_factory: LifecycleFactory | None = None, dry_run: bool = True,
                    version_metadata: Mapping[str, Any] | None = None,
-                   case_id: str | None = None, agent=None,
+                   case_id: str | None = None, group: Group | str | None = None,
+                   script_version: str | None = None, agent=None,
                    provider_error_check: Callable[[dict[str, Any]], dict[str, Any] | None] | None = None) -> dict[str, Any]:
     unknown = set(config) - CONFIG_FIELDS
     if unknown:
@@ -177,19 +179,26 @@ def run_experiment(dataset_path: str | Path, output_path: str | Path, *, config:
     if lifecycle_factory is None:
         raise ValueError("inject the shared interview lifecycle factory for mock or live execution")
     factory = lifecycle_factory
+    selected_group = Group(group) if group is not None else None
 
     schedule = []
     for case_index, case in enumerate(dataset["cases"]):
         versions = tuple(case["script"]["versions"])
         for repetition in range(repetitions):
             for version_index, version in enumerate(versions):
+                if script_version is not None and version != script_version:
+                    continue
                 for group_index in range(len(GROUPS)):
                     group = GROUPS[(group_index + case_index + repetition) % len(GROUPS)]
+                    if selected_group is not None and group is not selected_group:
+                        continue
                     schedule.append({"case_id": case["case_id"], "repetition": repetition + 1, "group": group.value,
                                      "experiment_group": group.value, "script_version": version,
                                      "variant_id": case["script"]["versions"][version].get("variant_id", version),
                                      "session_id": str(uuid.uuid4()), "status": "planned",
                                      "messages": [], "outputs": [], "usage_records": [], "summary_status": "not_started", "error": None})
+    if not schedule:
+        raise ValueError("selection filters do not match any scheduled condition")
     run = {"run_id": str(uuid.uuid4()), "dataset_kind": dataset["manifest"]["dataset_kind"],
            **({"validation_purpose": "development_integration"} if dataset["manifest"]["dataset_kind"] == "development" else {}),
            "status": "running", "dry_run": dry_run,
@@ -199,6 +208,9 @@ def run_experiment(dataset_path: str | Path, output_path: str | Path, *, config:
            "config": {key: value for key, value in config.items() if key in CONFIG_FIELDS}, "schedule": schedule,
            "known_cost_subtotal": 0.0, "cost_complete": True, "budget_charge": 0.0, "total_cost_budget": total_budget,
            "total_calls_budget": total_calls_budget, "calls_reserved": 0}
+    if case_id is not None or selected_group is not None or script_version is not None:
+        run["selection_filter"] = {"case_id": case_id, "group": selected_group.value if selected_group else None,
+                                   "script_version": script_version}
     path = Path(output_path)
     if provider_error_check is not None:
         run["provider_stop_enabled"] = True
@@ -367,18 +379,34 @@ def _run_session(task: dict[str, Any], case: dict[str, Any], dataset: dict[str, 
     if agent is not None:
         lifecycle_kwargs["agent"] = agent
     lifecycle = factory(Group(task["group"]), **lifecycle_kwargs)
+    def commit_verified(context, updates):
+        if context.session_id != sid or tuple(context.messages) != tuple(messages):
+            raise ValueError("checkpoint must match the current isolated runner session")
+        previous = task.get("verified_checkpoint")
+        base = InterviewState.from_records(sid, previous["facts"]) if previous else InterviewState(sid)
+        state = apply_checkpoint_updates(context, base, updates)
+        verified = make_checkpoint(context, state, previous)
+        if verified != previous:
+            task["verified_checkpoint"] = verified
+            checkpoint()
+        return state
+    if callable(getattr(lifecycle, "bind_checkpoint", None)):
+        lifecycle.bind_checkpoint(commit_verified)
     task["round_records"] = []
     end_reason = "round_limit"
+    last_output = None
     for round_index in range(1, run_config.max_rounds + 1):
         if lifecycle.calls_used >= lifecycle.max_calls:
             end_reason = "budget_exhausted"
             break
-        context = VisibleContext(sid, initial_metadata, tuple(messages), policy, knowledge, anchor)
+        context = VisibleContext(sid, initial_metadata, tuple(messages), policy, knowledge, anchor,
+                                 task.get("verified_checkpoint") if task["group"] == Group.B.value else None)
         if fixed:
             task["received_user_messages"] = sum(message.role == "user" for message in messages)
             task["disclosure_complete"] = task["received_user_messages"] == task["planned_user_messages"]
         try:
             output = lifecycle.step(context)
+            last_output = output
         except Exception as exc:
             task["error"], end_reason = f"step {type(exc).__name__}: {exc}", "technical_failure"
             break
@@ -426,6 +454,12 @@ def _run_session(task: dict[str, Any], case: dict[str, Any], dataset: dict[str, 
             task["messages"] = [to_dict(message) for message in messages]
             checkpoint()
         else:
+            # A failed assistant turn is not a disclosure turn. Stop before the
+            # simulator sees it or emits any further participant information.
+            if guard_blocked or output.end_reason in {"technical_failure", "budget_exhausted"}:
+                task["round_records"].append(round_record)
+                end_reason = "budget_exhausted" if guard_blocked else output.end_reason
+                break
             ledger_before = len(participant.ledger_snapshot())
             spontaneous_turn_id = f"{sid}-user-spontaneous-{round_index}"
             spontaneous = participant.on_assistant_turn(output.patient_message, visible_messages=tuple(messages),
@@ -477,11 +511,16 @@ def _run_session(task: dict[str, Any], case: dict[str, Any], dataset: dict[str, 
     if end_reason != "budget_exhausted" and lifecycle.calls_used >= lifecycle.max_calls:
         end_reason = "budget_exhausted"
     task["end_reason"] = end_reason
-    context = VisibleContext(sid, initial_metadata, tuple(messages), policy, knowledge, anchor)
-    if end_reason == "technical_failure":
-        # A failed model step has no candidate summary worth another call.
-        # Preserve its failure record and usage as-is.
-        task["summary_status"] = "failed"
+    context = VisibleContext(sid, initial_metadata, tuple(messages), policy, knowledge, anchor,
+                             task.get("verified_checkpoint") if task["group"] == Group.B.value else None)
+    if end_reason in {"technical_failure", "budget_exhausted"}:
+        # Stop automatic judgment. A failed stage must never trigger another
+        # paid finalize request or send later fixed-script disclosures.
+        failed = last_output if last_output and last_output.end_reason in {"technical_failure", "budget_exhausted"} else AgentTurnOutput(end_reason=end_reason)
+        artifact = build_failure_handoff(context, end_reason, failed)
+        task["failure_handoff"] = artifact
+        task["summary_status"] = "failed_budget" if end_reason == "budget_exhausted" else "failed"
+        task["failure_stage"] = artifact["original_failure"]["stage"]
     elif end_reason != "budget_exhausted" and lifecycle.calls_used < lifecycle.max_calls:
         try:
             output = lifecycle.finalize(context, "completed" if fixed and end_reason == "script_complete" else end_reason)
@@ -490,7 +529,12 @@ def _run_session(task: dict[str, Any], case: dict[str, Any], dataset: dict[str, 
             last_attempt_failed = bool(output.usage_records and
                                        (output.usage_records[-1].error or output.usage_records[-1].parse_error))
             failed = output.end_reason in {"technical_failure", "budget_exhausted"} or last_attempt_failed
-            task["summary_status"] = "succeeded" if summary_text(task["final_output"]).strip() and not failed else "failed"
+            if failed or output.failure_handoff:
+                artifact = output.failure_handoff or build_failure_handoff(context, end_reason, output)
+                task["failure_handoff"] = artifact
+                task["failure_stage"] = artifact["original_failure"]["stage"]
+                task["final_output"] = to_dict(replace(output, summary_claims=(), failure_handoff=artifact))
+            task["summary_status"] = "succeeded" if summary_text(task["final_output"]).strip() and not failed and not output.failure_handoff else "failed"
             checkpoint()
             if guard_blocked:
                 task["summary_status"] = "failed_budget"
@@ -498,6 +542,7 @@ def _run_session(task: dict[str, Any], case: dict[str, Any], dataset: dict[str, 
         except Exception as exc:
             task["summary_status"] = "failed"
             task["error"] = f"finalize {type(exc).__name__}: {exc}"
+            task["failure_handoff"] = build_failure_handoff(context, end_reason, AgentTurnOutput(end_reason="technical_failure"))
     else:
         task["summary_status"] = "failed_budget"
     task["messages"] = [to_dict(message) for message in messages]

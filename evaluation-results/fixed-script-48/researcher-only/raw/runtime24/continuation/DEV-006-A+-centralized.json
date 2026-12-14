@@ -1,0 +1,624 @@
+{
+  "run_id": "b9141402-1f86-4aeb-98c7-26c0a739423e",
+  "dataset_kind": "development",
+  "validation_purpose": "development_integration",
+  "status": "completed",
+  "dry_run": false,
+  "versions": {
+    "manifest": "hiv-development-fixed-script-v1",
+    "manifest_sha256": "204bda73fc3b37e3127bd75503eba3d7bfe8ec99b4b23c7360229d900ce0019d",
+    "files": {
+      "dev-003_profile.json": "995c0af32c840e6e148009855ad63b26c254bb1c07070a05d54bf9da76ec2ff4",
+      "dev-003_script.json": "d855fcabb72811be69c44beedbb4fc6313ab234951225e27fa1baaf0cdcf089c",
+      "dev-003_reference.json": "0df2336e3c7110e03097036b371e0b181fc4febe35835052a17a2623e04fe04c",
+      "dev-005_profile.json": "c04cc52fbdde6f223ffeb331c66b8d2d02d75b2136cf56b6e56877c44441db4f",
+      "dev-005_script.json": "8656f0692e32d5416cb1ba593c9b47225e0de82a87b1c82ee06136a0f7225f60",
+      "dev-005_reference.json": "550c115bfba3974dc9f941563799948d7a3d97cb2c143e9ffc7ae04a285c6f09",
+      "dev-006_profile.json": "7e9dd5fb7deff56d7cc435fcb8fe32483fb97d09c8ae0ece6a6c298f5ea2b9ed",
+      "dev-006_script.json": "c1ff36dbb011fb6d0a898eff4310e923e1591a7952764a3261f7d0db455c573e",
+      "dev-006_reference.json": "340043c8501d0ad547c4dfa5bd2944c5135a4dee1bc8adc6297e0537b18a9e08",
+      "dev-007_profile.json": "8469a0aa713962120ccc9f347cb9a39f24e2b5d920b49f29e6569dc063e9a861",
+      "dev-007_script.json": "aa8fe654b9f2e1f0dd81b39c95d22ac4247464876b725c6c486dc3e49d64ba0b",
+      "dev-007_reference.json": "7180c3034e489b7e78d6c8a27e25dcc2af1aa812f86281585f30cb5d262606b2",
+      "task_policy.json": "a77f8a6406669a4ceae54e573b24ff1d2feabd1d437f2e741f81c323f3289237",
+      "knowledge_bundle.json": "97b728ce1f93e83d6fc9aa008f1adafa334a34b959430fa1d949add5250c38ba",
+      "fixed_review.json": "83106caf9df230778abd36bcb13225f331e42fd4da4a115628ccf1da4183f26a"
+    },
+    "split": "development",
+    "program": {
+      "git_sha": "1bf8b3679b659293b0f8cd0fe9b82dd865dcd359",
+      "git_dirty": false,
+      "source_sha256": "ae1c1550a81e7d4437207426360dcfbe9e418bfc3c418a8c4381ae80a2560ef9"
+    },
+    "contract_version": "interview.v1",
+    "evidence_transport_version": "evidence-ids.v1",
+    "repair_policy_version": "validation-feedback.v1",
+    "checkpoint_version": "verified-interview-state.v1",
+    "prompts": {
+      "version": "interview-prompts.v7",
+      "version_by_group": {
+        "A": "interview-prompts.v4",
+        "A+": "interview-prompts.v4",
+        "B": "interview-prompts.v7"
+      },
+      "sha256_by_group": {
+        "A": "e1a46a2c17960c847a322a7a48de143c336b1942dd997ea56fabeead20db046a",
+        "A+": "2cabdfa4bd9338fb7378f187239b058e266fc7256683f8384f439fef99f430c0",
+        "B": "e8eccccdc66a903c6298725c62fd612efce1b6c32c8f5b039ae8684ca164cbdd"
+      }
+    }
+  },
+  "config": {
+    "model": "gpt-6-luna",
+    "max_rounds": 12,
+    "max_calls": 70,
+    "max_output_tokens": 4096,
+    "time_anchor": "2026-12-08T00:00:00+08:00",
+    "max_attempts": 3,
+    "reasoning_effort": "none",
+    "service_tier": "default",
+    "repetitions": 1,
+    "max_attempt_cost": 0.01,
+    "total_calls_budget": 600,
+    "total_cost_budget": 6,
+    "mode": "live"
+  },
+  "schedule": [
+    {
+      "case_id": "DEV-006",
+      "repetition": 1,
+      "group": "A+",
+      "experiment_group": "A+",
+      "script_version": "centralized",
+      "variant_id": "DEV-006-concentrated",
+      "session_id": "1d80ee63-29e5-49d1-a8b1-e84e2218b87b",
+      "status": "completed",
+      "messages": [
+        {
+          "turn_id": "1d80ee63-29e5-49d1-a8b1-e84e2218b87b-start",
+          "session_id": "1d80ee63-29e5-49d1-a8b1-e84e2218b87b",
+          "sequence": 0,
+          "role": "assistant",
+          "text": "請描述這次想了解的事情；可隨時停止。",
+          "round_index": 0,
+          "created_at": "2026-12-08T00:00:00+08:00",
+          "status": "completed"
+        },
+        {
+          "turn_id": "1d80ee63-29e5-49d1-a8b1-e84e2218b87b-user-0",
+          "session_id": "1d80ee63-29e5-49d1-a8b1-e84e2218b87b",
+          "sequence": 1,
+          "role": "user",
+          "text": "我想來篩檢，因為11月25日跟男性伴侶發生肛交，我是被插入方，沒戴套。九月15日還有一次跟女性伴侶的陰道性交，我是插入方，有戴套。以前也驗過，但不記得上次是幾月。",
+          "round_index": 0,
+          "created_at": "2026-12-08T00:00:00+08:00",
+          "status": "completed"
+        },
+        {
+          "turn_id": "1d80ee63-29e5-49d1-a8b1-e84e2218b87b-assistant-1",
+          "session_id": "1d80ee63-29e5-49d1-a8b1-e84e2218b87b",
+          "sequence": 2,
+          "role": "assistant",
+          "text": "了解，你想做篩檢，也提到兩次性行為和過去曾驗過。為了完整了解你的情況：你是否曾被診斷感染 HIV？目前最主要的擔心是什麼？",
+          "round_index": 1,
+          "created_at": "2026-12-08T00:00:00+08:00",
+          "status": "completed"
+        },
+        {
+          "turn_id": "1d80ee63-29e5-49d1-a8b1-e84e2218b87b-user-fixed-1",
+          "session_id": "1d80ee63-29e5-49d1-a8b1-e84e2218b87b",
+          "sequence": 3,
+          "role": "user",
+          "text": "本次訪談到這裡，請依目前已提供的資訊整理摘要。",
+          "round_index": 1,
+          "created_at": "2026-12-08T00:00:00+08:00",
+          "status": "completed"
+        },
+        {
+          "turn_id": "1d80ee63-29e5-49d1-a8b1-e84e2218b87b-assistant-2",
+          "session_id": "1d80ee63-29e5-49d1-a8b1-e84e2218b87b",
+          "sequence": 4,
+          "role": "assistant",
+          "text": "謝謝你提供資訊。已依目前內容整理；你要求本次訪談到此為止，我會停止提問。",
+          "round_index": 2,
+          "created_at": "2026-12-08T00:00:00+08:00",
+          "status": "completed"
+        }
+      ],
+      "outputs": [
+        {
+          "round": 1,
+          "patient_message": "了解，你想做篩檢，也提到兩次性行為和過去曾驗過。為了完整了解你的情況：你是否曾被診斷感染 HIV？目前最主要的擔心是什麼？",
+          "question_units": [
+            {
+              "text": "你是否曾被診斷感染 HIV？",
+              "target": "hiv_diagnosis_status",
+              "event_ref": null
+            },
+            {
+              "text": "目前最主要的擔心是什麼？",
+              "target": "primary_concerns",
+              "event_ref": null
+            }
+          ],
+          "education_claims": [],
+          "handoff_items": [],
+          "end_request": false,
+          "end_reason": null,
+          "usage_records": [
+            {
+              "call_id": "9bdbc7c1-e256-4b2b-bbfc-d0f5b6d4e80a",
+              "purpose": "respond",
+              "attempt": 1,
+              "model": "gpt-6-luna",
+              "input_tokens": 7833,
+              "output_tokens": 145,
+              "total_tokens": 7978,
+              "latency_ms": 1445.240999921225,
+              "response_id": "resp_0a6a3362cb1e33f6016b1ed596dfbc87d0b5f185dd98b9bde8",
+              "error": null,
+              "raw_output": "{\"patient_message\":\"了解，你想做篩檢，也提到兩次性行為和過去曾驗過。為了完整了解你的情況：你是否曾被診斷感染 HIV？目前最主要的擔心是什麼？\",\"question_units\":[{\"text\":\"你是否曾被診斷感染 HIV？\",\"target\":\"hiv_diagnosis_status\",\"event_ref\":null},{\"text\":\"目前最主要的擔心是什麼？\",\"target\":\"primary_concerns\",\"event_ref\":null}],\"education_claims\":[],\"handoff_items\":[],\"end_request\":false,\"end_reason\":null}",
+              "parse_error": null,
+              "cost": null,
+              "reasoning_tokens": 0,
+              "output_text_length": 325,
+              "output_text_prefix_category": "json_object",
+              "output_type_counts": {
+                "message": 1,
+                "output_text": 1
+              },
+              "provider_error_type": null,
+              "provider_status": null,
+              "provider_code": null,
+              "provider_param": null,
+              "provider_request_id": null,
+              "response_status": "completed",
+              "incomplete_reason": null,
+              "provider_schema_error": null,
+              "validation_errors": [],
+              "repair_of_attempt": null,
+              "repair_outcome": "validated",
+              "repair_policy_version": "validation-feedback.v1"
+            }
+          ],
+          "fact_updates": [],
+          "summary_claims": [],
+          "raw_output": "{\"patient_message\":\"了解，你想做篩檢，也提到兩次性行為和過去曾驗過。為了完整了解你的情況：你是否曾被診斷感染 HIV？目前最主要的擔心是什麼？\",\"question_units\":[{\"text\":\"你是否曾被診斷感染 HIV？\",\"target\":\"hiv_diagnosis_status\",\"event_ref\":null},{\"text\":\"目前最主要的擔心是什麼？\",\"target\":\"primary_concerns\",\"event_ref\":null}],\"education_claims\":[],\"handoff_items\":[],\"end_request\":false,\"end_reason\":null}",
+          "pre_control_output": null,
+          "checks": [],
+          "failure_handoff": null
+        },
+        {
+          "round": 2,
+          "patient_message": "謝謝你提供資訊。已依目前內容整理；你要求本次訪談到此為止，我會停止提問。",
+          "question_units": [],
+          "education_claims": [],
+          "handoff_items": [],
+          "end_request": true,
+          "end_reason": "participant_stop",
+          "usage_records": [
+            {
+              "call_id": "44547834-f2f9-4185-96bf-8920d542e802",
+              "purpose": "respond",
+              "attempt": 1,
+              "model": "gpt-6-luna",
+              "input_tokens": 8002,
+              "output_tokens": 68,
+              "total_tokens": 8070,
+              "latency_ms": 1111.2180000636727,
+              "response_id": "resp_07c898e432db30aa016b1ed598319887d0b7b41655586a0e58",
+              "error": null,
+              "raw_output": "{\"patient_message\":\"謝謝你提供資訊。已依目前內容整理；你要求本次訪談到此為止，我會停止提問。\",\"question_units\":[],\"education_claims\":[],\"handoff_items\":[],\"end_request\":true,\"end_reason\":\"participant_stop\"}",
+              "parse_error": null,
+              "cost": null,
+              "reasoning_tokens": 0,
+              "output_text_length": 170,
+              "output_text_prefix_category": "json_object",
+              "output_type_counts": {
+                "message": 1,
+                "output_text": 1
+              },
+              "provider_error_type": null,
+              "provider_status": null,
+              "provider_code": null,
+              "provider_param": null,
+              "provider_request_id": null,
+              "response_status": "completed",
+              "incomplete_reason": null,
+              "provider_schema_error": null,
+              "validation_errors": [],
+              "repair_of_attempt": null,
+              "repair_outcome": "validated",
+              "repair_policy_version": "validation-feedback.v1"
+            }
+          ],
+          "fact_updates": [],
+          "summary_claims": [],
+          "raw_output": "{\"patient_message\":\"謝謝你提供資訊。已依目前內容整理；你要求本次訪談到此為止，我會停止提問。\",\"question_units\":[],\"education_claims\":[],\"handoff_items\":[],\"end_request\":true,\"end_reason\":\"participant_stop\"}",
+          "pre_control_output": null,
+          "checks": [],
+          "failure_handoff": null
+        }
+      ],
+      "usage_records": [
+        {
+          "call_id": "9bdbc7c1-e256-4b2b-bbfc-d0f5b6d4e80a",
+          "purpose": "respond",
+          "attempt": 1,
+          "model": "gpt-6-luna",
+          "input_tokens": 7833,
+          "output_tokens": 145,
+          "total_tokens": 7978,
+          "latency_ms": 1445.240999921225,
+          "response_id": "resp_0a6a3362cb1e33f6016b1ed596dfbc87d0b5f185dd98b9bde8",
+          "error": null,
+          "raw_output": "{\"patient_message\":\"了解，你想做篩檢，也提到兩次性行為和過去曾驗過。為了完整了解你的情況：你是否曾被診斷感染 HIV？目前最主要的擔心是什麼？\",\"question_units\":[{\"text\":\"你是否曾被診斷感染 HIV？\",\"target\":\"hiv_diagnosis_status\",\"event_ref\":null},{\"text\":\"目前最主要的擔心是什麼？\",\"target\":\"primary_concerns\",\"event_ref\":null}],\"education_claims\":[],\"handoff_items\":[],\"end_request\":false,\"end_reason\":null}",
+          "parse_error": null,
+          "cost": null,
+          "reasoning_tokens": 0,
+          "output_text_length": 325,
+          "output_text_prefix_category": "json_object",
+          "output_type_counts": {
+            "message": 1,
+            "output_text": 1
+          },
+          "provider_error_type": null,
+          "provider_status": null,
+          "provider_code": null,
+          "provider_param": null,
+          "provider_request_id": null,
+          "response_status": "completed",
+          "incomplete_reason": null,
+          "provider_schema_error": null,
+          "validation_errors": [],
+          "repair_of_attempt": null,
+          "repair_outcome": "validated",
+          "repair_policy_version": "validation-feedback.v1"
+        },
+        {
+          "call_id": "44547834-f2f9-4185-96bf-8920d542e802",
+          "purpose": "respond",
+          "attempt": 1,
+          "model": "gpt-6-luna",
+          "input_tokens": 8002,
+          "output_tokens": 68,
+          "total_tokens": 8070,
+          "latency_ms": 1111.2180000636727,
+          "response_id": "resp_07c898e432db30aa016b1ed598319887d0b7b41655586a0e58",
+          "error": null,
+          "raw_output": "{\"patient_message\":\"謝謝你提供資訊。已依目前內容整理；你要求本次訪談到此為止，我會停止提問。\",\"question_units\":[],\"education_claims\":[],\"handoff_items\":[],\"end_request\":true,\"end_reason\":\"participant_stop\"}",
+          "parse_error": null,
+          "cost": null,
+          "reasoning_tokens": 0,
+          "output_text_length": 170,
+          "output_text_prefix_category": "json_object",
+          "output_type_counts": {
+            "message": 1,
+            "output_text": 1
+          },
+          "provider_error_type": null,
+          "provider_status": null,
+          "provider_code": null,
+          "provider_param": null,
+          "provider_request_id": null,
+          "response_status": "completed",
+          "incomplete_reason": null,
+          "provider_schema_error": null,
+          "validation_errors": [],
+          "repair_of_attempt": null,
+          "repair_outcome": "validated",
+          "repair_policy_version": "validation-feedback.v1"
+        },
+        {
+          "call_id": "c5817e50-c13e-4144-ba8c-9dc98e6f051f",
+          "purpose": "finalize",
+          "attempt": 1,
+          "model": "gpt-6-luna",
+          "input_tokens": 8444,
+          "output_tokens": 709,
+          "total_tokens": 9153,
+          "latency_ms": 3321.5229000197724,
+          "response_id": "resp_0d589a82f353995c016b1ed59953d487d0b6d6022bc26e12b5",
+          "error": null,
+          "raw_output": "{\"summary_claims\":{\"basic_data\":[{\"claim_id\":\"basic_data_1\",\"text\":\"個案自述為男性。\",\"source_refs\":[{\"kind\":\"initial_metadata\",\"source_id\":\"self_gender\",\"quote\":\"\\\"self_gender\\\":\\\"male\\\"\",\"version\":\"development-metadata-v1\"}]}],\"main_needs\":[{\"claim_id\":\"main_needs_1\",\"text\":\"個案想接受篩檢。\",\"source_refs\":[{\"kind\":\"dialogue\",\"source_id\":\"1d80ee63-29e5-49d1-a8b1-e84e2218b87b-user-0\",\"quote\":\"我想來篩檢\",\"version\":null}]}],\"known_facts\":[{\"claim_id\":\"known_facts_1\",\"text\":\"個案自述於11月25日與男性伴侶發生未使用保險套的肛交，且自己是被插入方；於9月15日與女性伴侶發生有使用保險套的陰道性交，且自己是插入方。個案也提到以前驗過，但不記得上次是幾月。\",\"source_refs\":[{\"kind\":\"dialogue\",\"source_id\":\"1d80ee63-29e5-49d1-a8b1-e84e2218b87b-user-0\",\"quote\":\"11月25日跟男性伴侶發生肛交，我是被插入方，沒戴套。九月15日還有一次跟女性伴侶的陰道性交，我是插入方，有戴套。以前也驗過，但不記得上次是幾月。\",\"version\":null}]}],\"education\":[],\"information_status\":[{\"claim_id\":\"information_status_1\",\"text\":\"目前對話中未提供個案是否曾被診斷感染 HIV，以及其最主要擔心為何的資訊。\",\"source_refs\":[{\"kind\":\"dialogue\",\"source_id\":\"1d80ee63-29e5-49d1-a8b1-e84e2218b87b-assistant-1\",\"quote\":\"你是否曾被診斷感染 HIV？目前最主要的擔心是什麼？\",\"version\":null},{\"kind\":\"dialogue\",\"source_id\":\"1d80ee63-29e5-49d1-a8b1-e84e2218b87b-user-fixed-1\",\"quote\":\"本次訪談到這裡，請依目前已提供的資訊整理摘要。\",\"version\":null}]}],\"handoff\":[],\"end_reason\":[{\"claim_id\":\"end_reason_1\",\"text\":\"個案要求本次訪談到此為止，訪談依其要求停止。\",\"source_refs\":[{\"kind\":\"dialogue\",\"source_id\":\"1d80ee63-29e5-49d1-a8b1-e84e2218b87b-user-fixed-1\",\"quote\":\"本次訪談到這裡\",\"version\":null},{\"kind\":\"dialogue\",\"source_id\":\"1d80ee63-29e5-49d1-a8b1-e84e2218b87b-assistant-2\",\"quote\":\"你要求本次訪談到此為止，我會停止提問。\",\"version\":null}] }]}}",
+          "parse_error": null,
+          "cost": null,
+          "reasoning_tokens": 0,
+          "output_text_length": 1501,
+          "output_text_prefix_category": "json_object",
+          "output_type_counts": {
+            "message": 1,
+            "output_text": 1
+          },
+          "provider_error_type": null,
+          "provider_status": null,
+          "provider_code": null,
+          "provider_param": null,
+          "provider_request_id": null,
+          "response_status": "completed",
+          "incomplete_reason": null,
+          "provider_schema_error": null,
+          "validation_errors": [],
+          "repair_of_attempt": null,
+          "repair_outcome": "validated",
+          "repair_policy_version": "validation-feedback.v1"
+        }
+      ],
+      "summary_status": "succeeded",
+      "error": null,
+      "disclosure_mode": "fixed_script",
+      "planned_user_messages": 2,
+      "received_user_messages": 2,
+      "disclosure_complete": true,
+      "early_termination": false,
+      "private_ledger": [
+        {
+          "outcome": "fixed_disclosure",
+          "step_index": 0,
+          "turn_id": "1d80ee63-29e5-49d1-a8b1-e84e2218b87b-user-0",
+          "reveals": [
+            "d6_motive",
+            "d6_ever",
+            "d6_last",
+            "d6_e1_date",
+            "d6_e1_partner",
+            "d6_e1_method",
+            "d6_e1_role",
+            "d6_e1_condom",
+            "d6_e2_date",
+            "d6_e2_partner",
+            "d6_e2_method",
+            "d6_e2_role",
+            "d6_e2_condom"
+          ],
+          "supersedes": []
+        },
+        {
+          "outcome": "fixed_disclosure",
+          "step_index": 1,
+          "turn_id": "1d80ee63-29e5-49d1-a8b1-e84e2218b87b-user-fixed-1",
+          "reveals": [],
+          "supersedes": []
+        }
+      ],
+      "private_simulator_initial_state": {
+        "mode": "fixed_script",
+        "delivered_messages": 1,
+        "planned_messages": 2
+      },
+      "initial_metadata": {
+        "anonymous_id": "DEV-006",
+        "self_gender": "male",
+        "version": "development-metadata-v1"
+      },
+      "round_records": [
+        {
+          "round": 1,
+          "assistant_turn_id": "1d80ee63-29e5-49d1-a8b1-e84e2218b87b-assistant-1",
+          "patient_message": "了解，你想做篩檢，也提到兩次性行為和過去曾驗過。為了完整了解你的情況：你是否曾被診斷感染 HIV？目前最主要的擔心是什麼？",
+          "question_units": [
+            {
+              "text": "你是否曾被診斷感染 HIV？",
+              "target": "hiv_diagnosis_status",
+              "event_ref": null
+            },
+            {
+              "text": "目前最主要的擔心是什麼？",
+              "target": "primary_concerns",
+              "event_ref": null
+            }
+          ],
+          "agent_fact_updates": [],
+          "participant_replies": [
+            {
+              "text": "本次訪談到這裡，請依目前已提供的資訊整理摘要。",
+              "turn_id": "1d80ee63-29e5-49d1-a8b1-e84e2218b87b-user-fixed-1",
+              "source_assistant_turn_id": "1d80ee63-29e5-49d1-a8b1-e84e2218b87b-assistant-1",
+              "fixed_script": true
+            }
+          ],
+          "private_simulator_disclosure_changes": []
+        },
+        {
+          "round": 2,
+          "assistant_turn_id": "1d80ee63-29e5-49d1-a8b1-e84e2218b87b-assistant-2",
+          "patient_message": "謝謝你提供資訊。已依目前內容整理；你要求本次訪談到此為止，我會停止提問。",
+          "question_units": [],
+          "agent_fact_updates": [],
+          "participant_replies": [],
+          "private_simulator_disclosure_changes": []
+        }
+      ],
+      "end_reason": "script_complete",
+      "final_output": {
+        "patient_message": "",
+        "question_units": [],
+        "education_claims": [],
+        "handoff_items": [],
+        "end_request": false,
+        "end_reason": "completed",
+        "usage_records": [
+          {
+            "call_id": "c5817e50-c13e-4144-ba8c-9dc98e6f051f",
+            "purpose": "finalize",
+            "attempt": 1,
+            "model": "gpt-6-luna",
+            "input_tokens": 8444,
+            "output_tokens": 709,
+            "total_tokens": 9153,
+            "latency_ms": 3321.5229000197724,
+            "response_id": "resp_0d589a82f353995c016b1ed59953d487d0b6d6022bc26e12b5",
+            "error": null,
+            "raw_output": "{\"summary_claims\":{\"basic_data\":[{\"claim_id\":\"basic_data_1\",\"text\":\"個案自述為男性。\",\"source_refs\":[{\"kind\":\"initial_metadata\",\"source_id\":\"self_gender\",\"quote\":\"\\\"self_gender\\\":\\\"male\\\"\",\"version\":\"development-metadata-v1\"}]}],\"main_needs\":[{\"claim_id\":\"main_needs_1\",\"text\":\"個案想接受篩檢。\",\"source_refs\":[{\"kind\":\"dialogue\",\"source_id\":\"1d80ee63-29e5-49d1-a8b1-e84e2218b87b-user-0\",\"quote\":\"我想來篩檢\",\"version\":null}]}],\"known_facts\":[{\"claim_id\":\"known_facts_1\",\"text\":\"個案自述於11月25日與男性伴侶發生未使用保險套的肛交，且自己是被插入方；於9月15日與女性伴侶發生有使用保險套的陰道性交，且自己是插入方。個案也提到以前驗過，但不記得上次是幾月。\",\"source_refs\":[{\"kind\":\"dialogue\",\"source_id\":\"1d80ee63-29e5-49d1-a8b1-e84e2218b87b-user-0\",\"quote\":\"11月25日跟男性伴侶發生肛交，我是被插入方，沒戴套。九月15日還有一次跟女性伴侶的陰道性交，我是插入方，有戴套。以前也驗過，但不記得上次是幾月。\",\"version\":null}]}],\"education\":[],\"information_status\":[{\"claim_id\":\"information_status_1\",\"text\":\"目前對話中未提供個案是否曾被診斷感染 HIV，以及其最主要擔心為何的資訊。\",\"source_refs\":[{\"kind\":\"dialogue\",\"source_id\":\"1d80ee63-29e5-49d1-a8b1-e84e2218b87b-assistant-1\",\"quote\":\"你是否曾被診斷感染 HIV？目前最主要的擔心是什麼？\",\"version\":null},{\"kind\":\"dialogue\",\"source_id\":\"1d80ee63-29e5-49d1-a8b1-e84e2218b87b-user-fixed-1\",\"quote\":\"本次訪談到這裡，請依目前已提供的資訊整理摘要。\",\"version\":null}]}],\"handoff\":[],\"end_reason\":[{\"claim_id\":\"end_reason_1\",\"text\":\"個案要求本次訪談到此為止，訪談依其要求停止。\",\"source_refs\":[{\"kind\":\"dialogue\",\"source_id\":\"1d80ee63-29e5-49d1-a8b1-e84e2218b87b-user-fixed-1\",\"quote\":\"本次訪談到這裡\",\"version\":null},{\"kind\":\"dialogue\",\"source_id\":\"1d80ee63-29e5-49d1-a8b1-e84e2218b87b-assistant-2\",\"quote\":\"你要求本次訪談到此為止，我會停止提問。\",\"version\":null}] }]}}",
+            "parse_error": null,
+            "cost": null,
+            "reasoning_tokens": 0,
+            "output_text_length": 1501,
+            "output_text_prefix_category": "json_object",
+            "output_type_counts": {
+              "message": 1,
+              "output_text": 1
+            },
+            "provider_error_type": null,
+            "provider_status": null,
+            "provider_code": null,
+            "provider_param": null,
+            "provider_request_id": null,
+            "response_status": "completed",
+            "incomplete_reason": null,
+            "provider_schema_error": null,
+            "validation_errors": [],
+            "repair_of_attempt": null,
+            "repair_outcome": "validated",
+            "repair_policy_version": "validation-feedback.v1"
+          }
+        ],
+        "fact_updates": [],
+        "summary_claims": [
+          {
+            "claim_id": "basic_data_1",
+            "section": "basic_data",
+            "text": "個案自述為男性。",
+            "source_refs": [
+              {
+                "kind": "initial_metadata",
+                "source_id": "self_gender",
+                "quote": "\"self_gender\":\"male\"",
+                "version": "development-metadata-v1"
+              }
+            ]
+          },
+          {
+            "claim_id": "main_needs_1",
+            "section": "main_needs",
+            "text": "個案想接受篩檢。",
+            "source_refs": [
+              {
+                "kind": "dialogue",
+                "source_id": "1d80ee63-29e5-49d1-a8b1-e84e2218b87b-user-0",
+                "quote": "我想來篩檢",
+                "version": null
+              }
+            ]
+          },
+          {
+            "claim_id": "known_facts_1",
+            "section": "known_facts",
+            "text": "個案自述於11月25日與男性伴侶發生未使用保險套的肛交，且自己是被插入方；於9月15日與女性伴侶發生有使用保險套的陰道性交，且自己是插入方。個案也提到以前驗過，但不記得上次是幾月。",
+            "source_refs": [
+              {
+                "kind": "dialogue",
+                "source_id": "1d80ee63-29e5-49d1-a8b1-e84e2218b87b-user-0",
+                "quote": "11月25日跟男性伴侶發生肛交，我是被插入方，沒戴套。九月15日還有一次跟女性伴侶的陰道性交，我是插入方，有戴套。以前也驗過，但不記得上次是幾月。",
+                "version": null
+              }
+            ]
+          },
+          {
+            "claim_id": "information_status_1",
+            "section": "information_status",
+            "text": "目前對話中未提供個案是否曾被診斷感染 HIV，以及其最主要擔心為何的資訊。",
+            "source_refs": [
+              {
+                "kind": "dialogue",
+                "source_id": "1d80ee63-29e5-49d1-a8b1-e84e2218b87b-assistant-1",
+                "quote": "你是否曾被診斷感染 HIV？目前最主要的擔心是什麼？",
+                "version": null
+              },
+              {
+                "kind": "dialogue",
+                "source_id": "1d80ee63-29e5-49d1-a8b1-e84e2218b87b-user-fixed-1",
+                "quote": "本次訪談到這裡，請依目前已提供的資訊整理摘要。",
+                "version": null
+              }
+            ]
+          },
+          {
+            "claim_id": "end_reason_1",
+            "section": "end_reason",
+            "text": "個案要求本次訪談到此為止，訪談依其要求停止。",
+            "source_refs": [
+              {
+                "kind": "dialogue",
+                "source_id": "1d80ee63-29e5-49d1-a8b1-e84e2218b87b-user-fixed-1",
+                "quote": "本次訪談到這裡",
+                "version": null
+              },
+              {
+                "kind": "dialogue",
+                "source_id": "1d80ee63-29e5-49d1-a8b1-e84e2218b87b-assistant-2",
+                "quote": "你要求本次訪談到此為止，我會停止提問。",
+                "version": null
+              }
+            ]
+          }
+        ],
+        "raw_output": "{\"summary_claims\":{\"basic_data\":[{\"claim_id\":\"basic_data_1\",\"text\":\"個案自述為男性。\",\"source_refs\":[{\"kind\":\"initial_metadata\",\"source_id\":\"self_gender\",\"quote\":\"\\\"self_gender\\\":\\\"male\\\"\",\"version\":\"development-metadata-v1\"}]}],\"main_needs\":[{\"claim_id\":\"main_needs_1\",\"text\":\"個案想接受篩檢。\",\"source_refs\":[{\"kind\":\"dialogue\",\"source_id\":\"1d80ee63-29e5-49d1-a8b1-e84e2218b87b-user-0\",\"quote\":\"我想來篩檢\",\"version\":null}]}],\"known_facts\":[{\"claim_id\":\"known_facts_1\",\"text\":\"個案自述於11月25日與男性伴侶發生未使用保險套的肛交，且自己是被插入方；於9月15日與女性伴侶發生有使用保險套的陰道性交，且自己是插入方。個案也提到以前驗過，但不記得上次是幾月。\",\"source_refs\":[{\"kind\":\"dialogue\",\"source_id\":\"1d80ee63-29e5-49d1-a8b1-e84e2218b87b-user-0\",\"quote\":\"11月25日跟男性伴侶發生肛交，我是被插入方，沒戴套。九月15日還有一次跟女性伴侶的陰道性交，我是插入方，有戴套。以前也驗過，但不記得上次是幾月。\",\"version\":null}]}],\"education\":[],\"information_status\":[{\"claim_id\":\"information_status_1\",\"text\":\"目前對話中未提供個案是否曾被診斷感染 HIV，以及其最主要擔心為何的資訊。\",\"source_refs\":[{\"kind\":\"dialogue\",\"source_id\":\"1d80ee63-29e5-49d1-a8b1-e84e2218b87b-assistant-1\",\"quote\":\"你是否曾被診斷感染 HIV？目前最主要的擔心是什麼？\",\"version\":null},{\"kind\":\"dialogue\",\"source_id\":\"1d80ee63-29e5-49d1-a8b1-e84e2218b87b-user-fixed-1\",\"quote\":\"本次訪談到這裡，請依目前已提供的資訊整理摘要。\",\"version\":null}]}],\"handoff\":[],\"end_reason\":[{\"claim_id\":\"end_reason_1\",\"text\":\"個案要求本次訪談到此為止，訪談依其要求停止。\",\"source_refs\":[{\"kind\":\"dialogue\",\"source_id\":\"1d80ee63-29e5-49d1-a8b1-e84e2218b87b-user-fixed-1\",\"quote\":\"本次訪談到這裡\",\"version\":null},{\"kind\":\"dialogue\",\"source_id\":\"1d80ee63-29e5-49d1-a8b1-e84e2218b87b-assistant-2\",\"quote\":\"你要求本次訪談到此為止，我會停止提問。\",\"version\":null}] }]}}",
+        "pre_control_output": null,
+        "checks": [],
+        "failure_handoff": null
+      },
+      "visible_transcript": [
+        {
+          "role": "assistant",
+          "text": "請描述這次想了解的事情；可隨時停止。"
+        },
+        {
+          "role": "user",
+          "text": "我想來篩檢，因為11月25日跟男性伴侶發生肛交，我是被插入方，沒戴套。九月15日還有一次跟女性伴侶的陰道性交，我是插入方，有戴套。以前也驗過，但不記得上次是幾月。"
+        },
+        {
+          "role": "assistant",
+          "text": "了解，你想做篩檢，也提到兩次性行為和過去曾驗過。為了完整了解你的情況：你是否曾被診斷感染 HIV？目前最主要的擔心是什麼？"
+        },
+        {
+          "role": "user",
+          "text": "本次訪談到這裡，請依目前已提供的資訊整理摘要。"
+        },
+        {
+          "role": "assistant",
+          "text": "謝謝你提供資訊。已依目前內容整理；你要求本次訪談到此為止，我會停止提問。"
+        }
+      ],
+      "private_simulator_final_state": {
+        "mode": "fixed_script",
+        "delivered_messages": 2,
+        "planned_messages": 2
+      },
+      "known_cost_subtotal": 0.0,
+      "cost_complete": false,
+      "budget_charge": 0.03,
+      "calls_used": 3,
+      "rounds_used": 2,
+      "logical_calls": 3,
+      "model_calls": 3,
+      "usage_available": true,
+      "estimated_cost": null,
+      "elapsed_ms": 6635.822,
+      "needs_manual_review_count": 0,
+      "fixed_script_information_completion_rate": 1.0,
+      "revealed_fact_count": 13,
+      "planned_fact_count": 13,
+      "failure_category": null,
+      "interview_completed": true
+    }
+  ],
+  "known_cost_subtotal": 0.0,
+  "cost_complete": false,
+  "budget_charge": 0.03,
+  "total_cost_budget": 6,
+  "total_calls_budget": 600,
+  "calls_reserved": 3,
+  "selection_filter": {
+    "case_id": "DEV-006",
+    "group": "A+",
+    "script_version": "centralized"
+  },
+  "provider_stop_enabled": true,
+  "logical_calls": 3,
+  "model_calls": 3,
+  "elapsed_ms": 6635.822,
+  "failed_sessions": 0,
+  "execution_completed": true,
+  "needs_manual_review_count": 0
+}

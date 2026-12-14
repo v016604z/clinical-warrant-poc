@@ -2,7 +2,7 @@
 
 本文件說明如何從衛生福利部疾病管制署（CDC）指定的愛滋主題頁，蒐集公開問答作為研究參考語料。蒐集器只走核准的主題分支，不抓全站；產出的資料不是臨床標準答案，也不可當作臨床 gold label。
 
-目前 checkout 沒有 CDC QA 快照或 manifest。需要資料時可用下列既有 crawler 取得；輸出放在 `data/archive/datasets/`，不屬於 `src/clinical_warrant/data/` 的 runtime package resources。
+目前 checkout 已封存 `data/archive/datasets/tw_cdc_hiv_qa/snapshot-20261209/`，包含原始 HTML、QA 資料與 manifest；此快照不是 runtime package resource。需要更新資料時可依下列範圍使用既有 crawler，將新輸出另存至 `data/archive/datasets/`，不要覆寫已封存快照。
 
 ## 範圍與來源
 

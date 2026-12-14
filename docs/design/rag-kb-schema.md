@@ -6,7 +6,7 @@
 
 產物供 RAG Indexer 使用，保存證據文本及來源；不產生 embeddings、向量索引、醫療決策或 gold labels。CDC FAQ 是公開衛教參考語料，不是患者 query 或經專家審定的答案，清洗通過不表示臨床正確。測試只用公開或虛構資料，不含患者個資。
 
-CDC 蒐集範圍、署名要求、開放宣告與著作權例外沿用[資料蒐集指南](../guides/data-collection.md)。目前 checkout 沒有 CDC QA 快照或 manifest；取得方式見指南。快照的 `reuse_policy_urls`、`attribution`、`policy_provenance` 應作為權利證據，不代表目前網站政策已重新確認。不得把 CDC 全站標為 CC BY 4.0，也不得暗示 CDC 背書。
+CDC 蒐集範圍、署名要求、開放宣告與著作權例外沿用[資料蒐集指南](../guides/data-collection.md)。目前 checkout 含 `data/archive/datasets/tw_cdc_hiv_qa/snapshot-20261209/` 快照及 manifest；快照的 `reuse_policy_urls`、`attribution`、`policy_provenance` 是該快照記錄的權利證據，不代表目前網站政策已重新確認。不得把 CDC 全站標為 CC BY 4.0，也不得暗示 CDC 背書。
 
 每個來源須保留 publisher、署名、使用條件或政策定位，並針對明確的 intended_use 記錄使用判定；不得自行猜測授權。rights.status 只表示依據是否已記錄，不能直接決定允許使用。只有 `status="recorded"`、`usage_decision="allowed"` 且條件已具備，才可能通過權利準入。依據或判定未知時以 `needs_review/rights_unknown` 隔離；`usage_decision="prohibited"` 優先設為 `excluded/rights_prohibited`，不可人工繞過。第三方或另有標示的內容依其條件處理。KB 本身與程式碼的授權不可取代來源內容權利。
 

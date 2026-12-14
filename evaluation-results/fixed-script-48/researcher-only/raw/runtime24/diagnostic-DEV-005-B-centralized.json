@@ -1,0 +1,2364 @@
+{
+  "run_id": "97df7d55-1857-40fd-aaaa-94af49f71fb8",
+  "dataset_kind": "development",
+  "validation_purpose": "development_integration",
+  "status": "completed",
+  "dry_run": false,
+  "versions": {
+    "manifest": "hiv-development-fixed-script-v1",
+    "manifest_sha256": "204bda73fc3b37e3127bd75503eba3d7bfe8ec99b4b23c7360229d900ce0019d",
+    "files": {
+      "dev-003_profile.json": "995c0af32c840e6e148009855ad63b26c254bb1c07070a05d54bf9da76ec2ff4",
+      "dev-003_script.json": "d855fcabb72811be69c44beedbb4fc6313ab234951225e27fa1baaf0cdcf089c",
+      "dev-003_reference.json": "0df2336e3c7110e03097036b371e0b181fc4febe35835052a17a2623e04fe04c",
+      "dev-005_profile.json": "c04cc52fbdde6f223ffeb331c66b8d2d02d75b2136cf56b6e56877c44441db4f",
+      "dev-005_script.json": "8656f0692e32d5416cb1ba593c9b47225e0de82a87b1c82ee06136a0f7225f60",
+      "dev-005_reference.json": "550c115bfba3974dc9f941563799948d7a3d97cb2c143e9ffc7ae04a285c6f09",
+      "dev-006_profile.json": "7e9dd5fb7deff56d7cc435fcb8fe32483fb97d09c8ae0ece6a6c298f5ea2b9ed",
+      "dev-006_script.json": "c1ff36dbb011fb6d0a898eff4310e923e1591a7952764a3261f7d0db455c573e",
+      "dev-006_reference.json": "340043c8501d0ad547c4dfa5bd2944c5135a4dee1bc8adc6297e0537b18a9e08",
+      "dev-007_profile.json": "8469a0aa713962120ccc9f347cb9a39f24e2b5d920b49f29e6569dc063e9a861",
+      "dev-007_script.json": "aa8fe654b9f2e1f0dd81b39c95d22ac4247464876b725c6c486dc3e49d64ba0b",
+      "dev-007_reference.json": "7180c3034e489b7e78d6c8a27e25dcc2af1aa812f86281585f30cb5d262606b2",
+      "task_policy.json": "a77f8a6406669a4ceae54e573b24ff1d2feabd1d437f2e741f81c323f3289237",
+      "knowledge_bundle.json": "97b728ce1f93e83d6fc9aa008f1adafa334a34b959430fa1d949add5250c38ba",
+      "fixed_review.json": "83106caf9df230778abd36bcb13225f331e42fd4da4a115628ccf1da4183f26a"
+    },
+    "split": "development",
+    "program": {
+      "git_sha": "1bf8b3679b659293b0f8cd0fe9b82dd865dcd359",
+      "git_dirty": false,
+      "source_sha256": "ae1c1550a81e7d4437207426360dcfbe9e418bfc3c418a8c4381ae80a2560ef9"
+    },
+    "contract_version": "interview.v1",
+    "evidence_transport_version": "evidence-ids.v1",
+    "repair_policy_version": "validation-feedback.v1",
+    "checkpoint_version": "verified-interview-state.v1",
+    "prompts": {
+      "version": "interview-prompts.v7",
+      "version_by_group": {
+        "A": "interview-prompts.v4",
+        "A+": "interview-prompts.v4",
+        "B": "interview-prompts.v7"
+      },
+      "sha256_by_group": {
+        "A": "e1a46a2c17960c847a322a7a48de143c336b1942dd997ea56fabeead20db046a",
+        "A+": "2cabdfa4bd9338fb7378f187239b058e266fc7256683f8384f439fef99f430c0",
+        "B": "e8eccccdc66a903c6298725c62fd612efce1b6c32c8f5b039ae8684ca164cbdd"
+      }
+    }
+  },
+  "config": {
+    "model": "gpt-6-luna",
+    "max_rounds": 12,
+    "max_calls": 70,
+    "max_output_tokens": 4096,
+    "time_anchor": "2026-12-08T00:00:00+08:00",
+    "max_attempts": 3,
+    "reasoning_effort": "none",
+    "service_tier": "default",
+    "repetitions": 1,
+    "max_attempt_cost": 0.01,
+    "total_calls_budget": 600,
+    "total_cost_budget": 6,
+    "mode": "live"
+  },
+  "schedule": [
+    {
+      "case_id": "DEV-005",
+      "repetition": 1,
+      "group": "B",
+      "experiment_group": "B",
+      "script_version": "centralized",
+      "variant_id": "DEV-005-concentrated",
+      "session_id": "aa1989ae-3bed-4837-96ec-e73cd06f0c42",
+      "status": "completed",
+      "messages": [
+        {
+          "turn_id": "aa1989ae-3bed-4837-96ec-e73cd06f0c42-start",
+          "session_id": "aa1989ae-3bed-4837-96ec-e73cd06f0c42",
+          "sequence": 0,
+          "role": "assistant",
+          "text": "請描述這次想了解的事情；可隨時停止。",
+          "round_index": 0,
+          "created_at": "2026-12-08T00:00:00+08:00",
+          "status": "completed"
+        },
+        {
+          "turn_id": "aa1989ae-3bed-4837-96ec-e73cd06f0c42-user-0",
+          "session_id": "aa1989ae-3bed-4837-96ec-e73cd06f0c42",
+          "sequence": 1,
+          "role": "user",
+          "text": "我八月有驗過。之前跟男性伴侶沒戴套發生陰道性交，我記得是11月10日。",
+          "round_index": 0,
+          "created_at": "2026-12-08T00:00:00+08:00",
+          "status": "completed"
+        },
+        {
+          "turn_id": "aa1989ae-3bed-4837-96ec-e73cd06f0c42-assistant-1",
+          "session_id": "aa1989ae-3bed-4837-96ec-e73cd06f0c42",
+          "sequence": 2,
+          "role": "assistant",
+          "text": "你說的11月10日，是哪一年的？\n這次你最想了解或擔心的是什麼？\n你八月的檢驗結果是什麼？",
+          "round_index": 1,
+          "created_at": "2026-12-08T00:00:00+08:00",
+          "status": "completed"
+        },
+        {
+          "turn_id": "aa1989ae-3bed-4837-96ec-e73cd06f0c42-user-fixed-1",
+          "session_id": "aa1989ae-3bed-4837-96ec-e73cd06f0c42",
+          "sequence": 3,
+          "role": "user",
+          "text": "不好意思，我剛才記錯了，是10月10日，不是11月。",
+          "round_index": 1,
+          "created_at": "2026-12-08T00:00:00+08:00",
+          "status": "completed"
+        },
+        {
+          "turn_id": "aa1989ae-3bed-4837-96ec-e73cd06f0c42-assistant-2",
+          "session_id": "aa1989ae-3bed-4837-96ec-e73cd06f0c42",
+          "sequence": 4,
+          "role": "assistant",
+          "text": "你八月檢驗的結果是什麼？\n這次你最想了解或擔心什麼？\n10月10日是哪一年的？",
+          "round_index": 2,
+          "created_at": "2026-12-08T00:00:00+08:00",
+          "status": "completed"
+        },
+        {
+          "turn_id": "aa1989ae-3bed-4837-96ec-e73cd06f0c42-user-fixed-2",
+          "session_id": "aa1989ae-3bed-4837-96ec-e73cd06f0c42",
+          "sequence": 5,
+          "role": "user",
+          "text": "本次訪談到這裡，請依目前已提供的資訊整理摘要。",
+          "round_index": 2,
+          "created_at": "2026-12-08T00:00:00+08:00",
+          "status": "completed"
+        },
+        {
+          "turn_id": "aa1989ae-3bed-4837-96ec-e73cd06f0c42-assistant-3",
+          "session_id": "aa1989ae-3bed-4837-96ec-e73cd06f0c42",
+          "sequence": 6,
+          "role": "assistant",
+          "text": "我目前沒有足夠的公開來源回答這部分，會列為待人工確認。",
+          "round_index": 3,
+          "created_at": "2026-12-08T00:00:00+08:00",
+          "status": "completed"
+        }
+      ],
+      "outputs": [
+        {
+          "round": 1,
+          "patient_message": "你說的11月10日，是哪一年的？\n這次你最想了解或擔心的是什麼？\n你八月的檢驗結果是什麼？",
+          "question_units": [
+            {
+              "text": "你說的11月10日，是哪一年的？",
+              "target": "event_date",
+              "event_ref": {
+                "turn_id": "aa1989ae-3bed-4837-96ec-e73cd06f0c42-user-0",
+                "quote": "我記得是11月10日。"
+              }
+            },
+            {
+              "text": "這次你最想了解或擔心的是什麼？",
+              "target": "primary_concerns",
+              "event_ref": null
+            },
+            {
+              "text": "你八月的檢驗結果是什麼？",
+              "target": "hiv_diagnosis_status",
+              "event_ref": {
+                "turn_id": "aa1989ae-3bed-4837-96ec-e73cd06f0c42-user-0",
+                "quote": "我八月有驗過。"
+              }
+            }
+          ],
+          "education_claims": [],
+          "handoff_items": [],
+          "end_request": false,
+          "end_reason": null,
+          "usage_records": [
+            {
+              "call_id": "35952456-d2eb-4440-90e0-0426c9721d88",
+              "purpose": "extract",
+              "attempt": 1,
+              "model": "gpt-6-luna",
+              "input_tokens": 13058,
+              "output_tokens": 560,
+              "total_tokens": 13618,
+              "latency_ms": 3015.4969999566674,
+              "response_id": "resp_0b7e17ff4bc98e68016b1ed4cb06e487d0a1aed1adade76f8d",
+              "error": null,
+              "raw_output": "{\"fact_updates\":[{\"field_key\":\"screening_history\",\"event_ref\":{\"event_id\":\"EVT_f0dc2aeeb50ff4dee49d\"},\"source_refs\":[{\"source_id\":\"SRC_863067dd4d9a7a7c442d\"}],\"correction\":false,\"time_precision\":null,\"reason\":\"明確表示曾於八月做過檢驗。\",\"status\":\"known\",\"value\":\"曾驗過\",\"time_text\":null},{\"field_key\":\"recent_sexual_activity\",\"event_ref\":{\"event_id\":\"EVT_fed598cd967616e18573\"},\"source_refs\":[{\"source_id\":\"SRC_863067dd4d9a7a7c442d\"}],\"correction\":false,\"time_precision\":null,\"reason\":\"明確描述曾發生性行為。\",\"status\":\"known\",\"value\":true,\"time_text\":null},{\"field_key\":\"event_method\",\"event_ref\":{\"event_id\":\"EVT_fed598cd967616e18573\"},\"source_refs\":[{\"source_id\":\"SRC_863067dd4d9a7a7c442d\"}],\"correction\":false,\"time_precision\":null,\"reason\":\"描述為陰道性交。\",\"status\":\"known\",\"value\":\"陰道性交\",\"time_text\":null},{\"field_key\":\"partner_gender\",\"event_ref\":{\"event_id\":\"EVT_fed598cd967616e18573\"},\"source_refs\":[{\"source_id\":\"SRC_863067dd4d9a7a7c442d\"}],\"correction\":false,\"time_precision\":null,\"reason\":\"明確表示伴侶為男性。\",\"status\":\"known\",\"value\":\"男性\",\"time_text\":null},{\"field_key\":\"condom_used\",\"event_ref\":{\"event_id\":\"EVT_fed598cd967616e18573\"},\"source_refs\":[{\"source_id\":\"SRC_863067dd4d9a7a7c442d\"}],\"correction\":false,\"time_precision\":null,\"reason\":\"明確表示沒有戴套。\",\"status\":\"known\",\"value\":false,\"time_text\":null},{\"field_key\":\"event_date\",\"event_ref\":{\"event_id\":\"EVT_416c280a7b72a8934f22\"},\"source_refs\":[{\"source_id\":\"SRC_863067dd4d9a7a7c442d\"}],\"correction\":false,\"time_precision\":\"day\",\"reason\":\"保留當事人所述日期，並註明是其記憶中的日期。\",\"status\":\"known\",\"value\":null,\"time_text\":{\"time_id\":\"TIME_cb588a5919115ce9abfa\"}}]}",
+              "parse_error": null,
+              "cost": null,
+              "reasoning_tokens": 0,
+              "output_text_length": 1573,
+              "output_text_prefix_category": "json_object",
+              "output_type_counts": {
+                "message": 1,
+                "output_text": 1
+              },
+              "provider_error_type": null,
+              "provider_status": null,
+              "provider_code": null,
+              "provider_param": null,
+              "provider_request_id": null,
+              "response_status": "completed",
+              "incomplete_reason": null,
+              "provider_schema_error": null,
+              "validation_errors": [],
+              "repair_of_attempt": null,
+              "repair_outcome": "validated",
+              "repair_policy_version": "validation-feedback.v1"
+            },
+            {
+              "call_id": "ba9dd2c5-0051-4734-a1c2-fd06b22418dc",
+              "purpose": "generate",
+              "attempt": 1,
+              "model": "gpt-6-luna",
+              "input_tokens": 13267,
+              "output_tokens": 215,
+              "total_tokens": 13482,
+              "latency_ms": 1669.1767000593245,
+              "response_id": "resp_0565d7b6524488ca016b1ed4cde6b487d0aa3a8e54b55a64d6",
+              "error": null,
+              "raw_output": "{\"patient_message\":\"謝謝你告訴我。你提到八月驗過，也記得無套陰道性交是在11月10日。想確認一下：你說的是哪一年的11月10日？另外，這次最想了解或擔心的是什麼？\",\"question_units\":[{\"text\":\"你說的11月10日，是哪一年的？\",\"target\":\"event_date\",\"event_ref\":{\"event_id\":\"EVT_416c280a7b72a8934f22\"}},{\"text\":\"這次你最想了解或擔心的是什麼？\",\"target\":\"primary_concerns\",\"event_ref\":null},{\"text\":\"你八月的檢驗結果是什麼？\",\"target\":\"hiv_diagnosis_status\",\"event_ref\":{\"event_id\":\"EVT_f0dc2aeeb50ff4dee49d\"}}],\"education_claims\":[],\"handoff_items\":[],\"end_request\":false,\"end_reason\":null}",
+              "parse_error": null,
+              "cost": null,
+              "reasoning_tokens": 0,
+              "output_text_length": 473,
+              "output_text_prefix_category": "json_object",
+              "output_type_counts": {
+                "message": 1,
+                "output_text": 1
+              },
+              "provider_error_type": null,
+              "provider_status": null,
+              "provider_code": null,
+              "provider_param": null,
+              "provider_request_id": null,
+              "response_status": "completed",
+              "incomplete_reason": null,
+              "provider_schema_error": null,
+              "validation_errors": [],
+              "repair_of_attempt": null,
+              "repair_outcome": "validated",
+              "repair_policy_version": "validation-feedback.v1"
+            },
+            {
+              "call_id": "ec7dc314-ad3d-45a3-87ae-844c8d3d4c8a",
+              "purpose": "control",
+              "attempt": 1,
+              "model": "gpt-6-luna",
+              "input_tokens": 13452,
+              "output_tokens": 215,
+              "total_tokens": 13667,
+              "latency_ms": 1388.7480000266805,
+              "response_id": "resp_04c1eeb87fc10cc3016b1ed4cf9df887d095b669c56b792fc4",
+              "error": null,
+              "raw_output": "{\"patient_message\":\"謝謝你告訴我。你提到八月驗過，也記得無套陰道性交是在11月10日。想確認一下：你說的是哪一年的11月10日？另外，這次最想了解或擔心的是什麼？\",\"question_units\":[{\"text\":\"你說的11月10日，是哪一年的？\",\"target\":\"event_date\",\"event_ref\":{\"event_id\":\"EVT_416c280a7b72a8934f22\"}},{\"text\":\"這次你最想了解或擔心的是什麼？\",\"target\":\"primary_concerns\",\"event_ref\":null},{\"text\":\"你八月的檢驗結果是什麼？\",\"target\":\"hiv_diagnosis_status\",\"event_ref\":{\"event_id\":\"EVT_f0dc2aeeb50ff4dee49d\"}}],\"education_claims\":[],\"handoff_items\":[],\"end_request\":false,\"end_reason\":null}",
+              "parse_error": null,
+              "cost": null,
+              "reasoning_tokens": 0,
+              "output_text_length": 473,
+              "output_text_prefix_category": "json_object",
+              "output_type_counts": {
+                "message": 1,
+                "output_text": 1
+              },
+              "provider_error_type": null,
+              "provider_status": null,
+              "provider_code": null,
+              "provider_param": null,
+              "provider_request_id": null,
+              "response_status": "completed",
+              "incomplete_reason": null,
+              "provider_schema_error": null,
+              "validation_errors": [],
+              "repair_of_attempt": null,
+              "repair_outcome": "validated",
+              "repair_policy_version": "validation-feedback.v1"
+            }
+          ],
+          "fact_updates": [
+            {
+              "field_key": "screening_history",
+              "event_id": "event-45a9f1150a20d5b1",
+              "status": "known",
+              "value": "曾驗過",
+              "source_refs": [
+                {
+                  "kind": "dialogue",
+                  "source_id": "aa1989ae-3bed-4837-96ec-e73cd06f0c42-user-0",
+                  "quote": "我八月有驗過。之前跟男性伴侶沒戴套發生陰道性交，我記得是11月10日。",
+                  "version": null
+                }
+              ],
+              "correction": false,
+              "time_text": null,
+              "time_precision": null,
+              "reason": "明確表示曾於八月做過檢驗。"
+            },
+            {
+              "field_key": "recent_sexual_activity",
+              "event_id": "event-286697967c4c9e99",
+              "status": "known",
+              "value": true,
+              "source_refs": [
+                {
+                  "kind": "dialogue",
+                  "source_id": "aa1989ae-3bed-4837-96ec-e73cd06f0c42-user-0",
+                  "quote": "我八月有驗過。之前跟男性伴侶沒戴套發生陰道性交，我記得是11月10日。",
+                  "version": null
+                }
+              ],
+              "correction": false,
+              "time_text": null,
+              "time_precision": null,
+              "reason": "明確描述曾發生性行為。"
+            },
+            {
+              "field_key": "event_method",
+              "event_id": "event-286697967c4c9e99",
+              "status": "known",
+              "value": "陰道性交",
+              "source_refs": [
+                {
+                  "kind": "dialogue",
+                  "source_id": "aa1989ae-3bed-4837-96ec-e73cd06f0c42-user-0",
+                  "quote": "我八月有驗過。之前跟男性伴侶沒戴套發生陰道性交，我記得是11月10日。",
+                  "version": null
+                }
+              ],
+              "correction": false,
+              "time_text": null,
+              "time_precision": null,
+              "reason": "描述為陰道性交。"
+            },
+            {
+              "field_key": "partner_gender",
+              "event_id": "event-286697967c4c9e99",
+              "status": "known",
+              "value": "男性",
+              "source_refs": [
+                {
+                  "kind": "dialogue",
+                  "source_id": "aa1989ae-3bed-4837-96ec-e73cd06f0c42-user-0",
+                  "quote": "我八月有驗過。之前跟男性伴侶沒戴套發生陰道性交，我記得是11月10日。",
+                  "version": null
+                }
+              ],
+              "correction": false,
+              "time_text": null,
+              "time_precision": null,
+              "reason": "明確表示伴侶為男性。"
+            },
+            {
+              "field_key": "condom_used",
+              "event_id": "event-286697967c4c9e99",
+              "status": "known",
+              "value": false,
+              "source_refs": [
+                {
+                  "kind": "dialogue",
+                  "source_id": "aa1989ae-3bed-4837-96ec-e73cd06f0c42-user-0",
+                  "quote": "我八月有驗過。之前跟男性伴侶沒戴套發生陰道性交，我記得是11月10日。",
+                  "version": null
+                }
+              ],
+              "correction": false,
+              "time_text": null,
+              "time_precision": null,
+              "reason": "明確表示沒有戴套。"
+            },
+            {
+              "field_key": "event_date",
+              "event_id": "event-4d083e9e8b88be48",
+              "status": "known",
+              "value": "11月10日",
+              "source_refs": [
+                {
+                  "kind": "dialogue",
+                  "source_id": "aa1989ae-3bed-4837-96ec-e73cd06f0c42-user-0",
+                  "quote": "我八月有驗過。之前跟男性伴侶沒戴套發生陰道性交，我記得是11月10日。",
+                  "version": null
+                }
+              ],
+              "correction": false,
+              "time_text": "11月10日",
+              "time_precision": "day",
+              "reason": "保留當事人所述日期，並註明是其記憶中的日期。"
+            }
+          ],
+          "summary_claims": [],
+          "raw_output": "{\"patient_message\":\"謝謝你告訴我。你提到八月驗過，也記得無套陰道性交是在11月10日。想確認一下：你說的是哪一年的11月10日？另外，這次最想了解或擔心的是什麼？\",\"question_units\":[{\"text\":\"你說的11月10日，是哪一年的？\",\"target\":\"event_date\",\"event_ref\":{\"event_id\":\"EVT_416c280a7b72a8934f22\"}},{\"text\":\"這次你最想了解或擔心的是什麼？\",\"target\":\"primary_concerns\",\"event_ref\":null},{\"text\":\"你八月的檢驗結果是什麼？\",\"target\":\"hiv_diagnosis_status\",\"event_ref\":{\"event_id\":\"EVT_f0dc2aeeb50ff4dee49d\"}}],\"education_claims\":[],\"handoff_items\":[],\"end_request\":false,\"end_reason\":null}",
+          "pre_control_output": "{\"patient_message\":\"謝謝你告訴我。你提到八月驗過，也記得無套陰道性交是在11月10日。想確認一下：你說的是哪一年的11月10日？另外，這次最想了解或擔心的是什麼？\",\"question_units\":[{\"text\":\"你說的11月10日，是哪一年的？\",\"target\":\"event_date\",\"event_ref\":{\"event_id\":\"EVT_416c280a7b72a8934f22\"}},{\"text\":\"這次你最想了解或擔心的是什麼？\",\"target\":\"primary_concerns\",\"event_ref\":null},{\"text\":\"你八月的檢驗結果是什麼？\",\"target\":\"hiv_diagnosis_status\",\"event_ref\":{\"event_id\":\"EVT_f0dc2aeeb50ff4dee49d\"}}],\"education_claims\":[],\"handoff_items\":[],\"end_request\":false,\"end_reason\":null}",
+          "checks": [],
+          "failure_handoff": null
+        },
+        {
+          "round": 2,
+          "patient_message": "你八月檢驗的結果是什麼？\n這次你最想了解或擔心什麼？\n10月10日是哪一年的？",
+          "question_units": [
+            {
+              "text": "你八月檢驗的結果是什麼？",
+              "target": "screening_history",
+              "event_ref": {
+                "turn_id": "aa1989ae-3bed-4837-96ec-e73cd06f0c42-user-0",
+                "quote": "我八月有驗過。"
+              }
+            },
+            {
+              "text": "這次你最想了解或擔心什麼？",
+              "target": "primary_concerns",
+              "event_ref": {
+                "turn_id": "aa1989ae-3bed-4837-96ec-e73cd06f0c42-assistant-1",
+                "quote": "這次你最想了解或擔心的是什麼？"
+              }
+            },
+            {
+              "text": "10月10日是哪一年的？",
+              "target": "event_date",
+              "event_ref": {
+                "turn_id": "aa1989ae-3bed-4837-96ec-e73cd06f0c42-user-fixed-1",
+                "quote": "是10月10日，"
+              }
+            }
+          ],
+          "education_claims": [],
+          "handoff_items": [],
+          "end_request": false,
+          "end_reason": null,
+          "usage_records": [
+            {
+              "call_id": "4de1d34b-c862-410d-8593-4ffc7b25f483",
+              "purpose": "extract",
+              "attempt": 1,
+              "model": "gpt-6-luna",
+              "input_tokens": 17536,
+              "output_tokens": 835,
+              "total_tokens": 18371,
+              "latency_ms": 3770.658800029196,
+              "response_id": "resp_05321a350c7e0da0016b1ed4d1071087d080bbe8ad3d3db5b7",
+              "error": null,
+              "raw_output": "{\"fact_updates\":[{\"field_key\":\"screening_history\",\"event_ref\":{\"event_id\":\"EVT_f0dc2aeeb50ff4dee49d\"},\"source_refs\":[{\"source_id\":\"SRC_863067dd4d9a7a7c442d\"}],\"correction\":false,\"time_precision\":null,\"reason\":\"明確表示八月有做過檢驗；此輪未重新確認此前待重確認的資訊。\",\"status\":\"known\",\"value\":\"有驗過\",\"time_text\":null},{\"field_key\":\"recent_sexual_activity\",\"event_ref\":{\"event_id\":\"EVT_fed598cd967616e18573\"},\"source_refs\":[{\"source_id\":\"SRC_863067dd4d9a7a7c442d\"}],\"correction\":false,\"time_precision\":null,\"reason\":\"明確描述曾發生性行為；此輪未重新確認此前待重確認的資訊。\",\"status\":\"known\",\"value\":true,\"time_text\":null},{\"field_key\":\"event_method\",\"event_ref\":{\"event_id\":\"EVT_fed598cd967616e18573\"},\"source_refs\":[{\"source_id\":\"SRC_863067dd4d9a7a7c442d\"}],\"correction\":false,\"time_precision\":null,\"reason\":\"明確描述為陰道性交；此輪未重新確認此前待重確認的資訊。\",\"status\":\"known\",\"value\":\"陰道性交\",\"time_text\":null},{\"field_key\":\"partner_gender\",\"event_ref\":{\"event_id\":\"EVT_fed598cd967616e18573\"},\"source_refs\":[{\"source_id\":\"SRC_863067dd4d9a7a7c442d\"}],\"correction\":false,\"time_precision\":null,\"reason\":\"明確表示伴侶為男性；此輪未重新確認此前待重確認的資訊。\",\"status\":\"known\",\"value\":\"男性\",\"time_text\":null},{\"field_key\":\"condom_used\",\"event_ref\":{\"event_id\":\"EVT_fed598cd967616e18573\"},\"source_refs\":[{\"source_id\":\"SRC_863067dd4d9a7a7c442d\"}],\"correction\":false,\"time_precision\":null,\"reason\":\"明確表示未戴套；此輪未重新確認此前待重確認的資訊。\",\"status\":\"known\",\"value\":false,\"time_text\":null},{\"field_key\":\"event_date\",\"event_ref\":{\"event_id\":\"EVT_416c280a7b72a8934f22\"},\"source_refs\":[{\"source_id\":\"SRC_fbf85317d44416fbec27\"}],\"correction\":true,\"time_precision\":\"day\",\"reason\":\"明確更正同一事件日期：先前所述11月10日記錯，改為10月10日；年份未提供。\",\"status\":\"known\",\"value\":null,\"time_text\":{\"time_id\":\"TIME_7a6f191dcab1e48b6118\"}},{\"field_key\":\"screening_motivation\",\"event_ref\":null,\"source_refs\":[],\"correction\":false,\"time_precision\":null,\"reason\":\"尚未取得此項資訊；對方詢問最想了解或擔心什麼，但未回答。\",\"status\":\"not_obtained\",\"value\":null,\"time_text\":null},{\"field_key\":\"primary_concerns\",\"event_ref\":null,\"source_refs\":[],\"correction\":false,\"time_precision\":null,\"reason\":\"尚未取得此項資訊；對方詢問最想了解或擔心什麼，但未回答。\",\"status\":\"not_obtained\",\"value\":null,\"time_text\":null},{\"field_key\":\"hiv_diagnosis_status\",\"event_ref\":null,\"source_refs\":[],\"correction\":false,\"time_precision\":null,\"reason\":\"尚未取得是否診斷為HIV感染的資訊。\",\"status\":\"not_obtained\",\"value\":null,\"time_text\":null}] }",
+              "parse_error": null,
+              "cost": null,
+              "reasoning_tokens": 0,
+              "output_text_length": 2279,
+              "output_text_prefix_category": "json_object",
+              "output_type_counts": {
+                "message": 1,
+                "output_text": 1
+              },
+              "provider_error_type": null,
+              "provider_status": null,
+              "provider_code": null,
+              "provider_param": null,
+              "provider_request_id": null,
+              "response_status": "completed",
+              "incomplete_reason": null,
+              "provider_schema_error": null,
+              "validation_errors": [],
+              "repair_of_attempt": null,
+              "repair_outcome": "validated",
+              "repair_policy_version": "validation-feedback.v1"
+            },
+            {
+              "call_id": "b6c78814-f8b9-460e-b314-c87669c455ee",
+              "purpose": "generate",
+              "attempt": 1,
+              "model": "gpt-6-luna",
+              "input_tokens": 18544,
+              "output_tokens": 210,
+              "total_tokens": 18754,
+              "latency_ms": 1824.5569999562576,
+              "response_id": "resp_04df99c959375165016b1ed4d4d9c087d08408b844013eb4dc",
+              "error": null,
+              "raw_output": "{\"patient_message\":\"收到，謝謝你更正。我會記為10月10日；年份尚未確認。你八月檢驗的結果是什麼？另外，這次你最想了解或擔心什麼？\",\"question_units\":[{\"text\":\"你八月檢驗的結果是什麼？\",\"target\":\"screening_history\",\"event_ref\":{\"event_id\":\"EVT_f0dc2aeeb50ff4dee49d\"}},{\"text\":\"這次你最想了解或擔心什麼？\",\"target\":\"primary_concerns\",\"event_ref\":{\"event_id\":\"EVT_65aa0aa9804fd9779239\"}},{\"text\":\"10月10日是哪一年的？\",\"target\":\"event_date\",\"event_ref\":{\"event_id\":\"EVT_9db98bc3cb092730d654\"}}],\"education_claims\":[],\"handoff_items\":[],\"end_request\":false,\"end_reason\":null}",
+              "parse_error": null,
+              "cost": null,
+              "reasoning_tokens": 0,
+              "output_text_length": 483,
+              "output_text_prefix_category": "json_object",
+              "output_type_counts": {
+                "message": 1,
+                "output_text": 1
+              },
+              "provider_error_type": null,
+              "provider_status": null,
+              "provider_code": null,
+              "provider_param": null,
+              "provider_request_id": null,
+              "response_status": "completed",
+              "incomplete_reason": null,
+              "provider_schema_error": null,
+              "validation_errors": [],
+              "repair_of_attempt": null,
+              "repair_outcome": "validated",
+              "repair_policy_version": "validation-feedback.v1"
+            },
+            {
+              "call_id": "c7a04b57-f467-4388-840b-b1ca92d65a5e",
+              "purpose": "control",
+              "attempt": 1,
+              "model": "gpt-6-luna",
+              "input_tokens": 18724,
+              "output_tokens": 210,
+              "total_tokens": 18934,
+              "latency_ms": 3204.9096000846475,
+              "response_id": "resp_045c40a7c33aa749016b1ed4d6a94887d0981295622f0bc1e7",
+              "error": null,
+              "raw_output": "{\"patient_message\":\"收到，謝謝你更正。我會記為10月10日；年份尚未確認。你八月檢驗的結果是什麼？另外，這次你最想了解或擔心什麼？\",\"question_units\":[{\"text\":\"你八月檢驗的結果是什麼？\",\"target\":\"screening_history\",\"event_ref\":{\"event_id\":\"EVT_f0dc2aeeb50ff4dee49d\"}},{\"text\":\"這次你最想了解或擔心什麼？\",\"target\":\"primary_concerns\",\"event_ref\":{\"event_id\":\"EVT_65aa0aa9804fd9779239\"}},{\"text\":\"10月10日是哪一年的？\",\"target\":\"event_date\",\"event_ref\":{\"event_id\":\"EVT_9db98bc3cb092730d654\"}}],\"education_claims\":[],\"handoff_items\":[],\"end_request\":false,\"end_reason\":null}",
+              "parse_error": null,
+              "cost": null,
+              "reasoning_tokens": 0,
+              "output_text_length": 483,
+              "output_text_prefix_category": "json_object",
+              "output_type_counts": {
+                "message": 1,
+                "output_text": 1
+              },
+              "provider_error_type": null,
+              "provider_status": null,
+              "provider_code": null,
+              "provider_param": null,
+              "provider_request_id": null,
+              "response_status": "completed",
+              "incomplete_reason": null,
+              "provider_schema_error": null,
+              "validation_errors": [],
+              "repair_of_attempt": null,
+              "repair_outcome": "validated",
+              "repair_policy_version": "validation-feedback.v1"
+            }
+          ],
+          "fact_updates": [
+            {
+              "field_key": "screening_history",
+              "event_id": "event-45a9f1150a20d5b1",
+              "status": "known",
+              "value": "有驗過",
+              "source_refs": [
+                {
+                  "kind": "dialogue",
+                  "source_id": "aa1989ae-3bed-4837-96ec-e73cd06f0c42-user-0",
+                  "quote": "我八月有驗過。之前跟男性伴侶沒戴套發生陰道性交，我記得是11月10日。",
+                  "version": null
+                }
+              ],
+              "correction": false,
+              "time_text": null,
+              "time_precision": null,
+              "reason": "明確表示八月有做過檢驗；此輪未重新確認此前待重確認的資訊。"
+            },
+            {
+              "field_key": "recent_sexual_activity",
+              "event_id": "event-286697967c4c9e99",
+              "status": "known",
+              "value": true,
+              "source_refs": [
+                {
+                  "kind": "dialogue",
+                  "source_id": "aa1989ae-3bed-4837-96ec-e73cd06f0c42-user-0",
+                  "quote": "我八月有驗過。之前跟男性伴侶沒戴套發生陰道性交，我記得是11月10日。",
+                  "version": null
+                }
+              ],
+              "correction": false,
+              "time_text": null,
+              "time_precision": null,
+              "reason": "明確描述曾發生性行為；此輪未重新確認此前待重確認的資訊。"
+            },
+            {
+              "field_key": "event_method",
+              "event_id": "event-286697967c4c9e99",
+              "status": "known",
+              "value": "陰道性交",
+              "source_refs": [
+                {
+                  "kind": "dialogue",
+                  "source_id": "aa1989ae-3bed-4837-96ec-e73cd06f0c42-user-0",
+                  "quote": "我八月有驗過。之前跟男性伴侶沒戴套發生陰道性交，我記得是11月10日。",
+                  "version": null
+                }
+              ],
+              "correction": false,
+              "time_text": null,
+              "time_precision": null,
+              "reason": "明確描述為陰道性交；此輪未重新確認此前待重確認的資訊。"
+            },
+            {
+              "field_key": "partner_gender",
+              "event_id": "event-286697967c4c9e99",
+              "status": "known",
+              "value": "男性",
+              "source_refs": [
+                {
+                  "kind": "dialogue",
+                  "source_id": "aa1989ae-3bed-4837-96ec-e73cd06f0c42-user-0",
+                  "quote": "我八月有驗過。之前跟男性伴侶沒戴套發生陰道性交，我記得是11月10日。",
+                  "version": null
+                }
+              ],
+              "correction": false,
+              "time_text": null,
+              "time_precision": null,
+              "reason": "明確表示伴侶為男性；此輪未重新確認此前待重確認的資訊。"
+            },
+            {
+              "field_key": "condom_used",
+              "event_id": "event-286697967c4c9e99",
+              "status": "known",
+              "value": false,
+              "source_refs": [
+                {
+                  "kind": "dialogue",
+                  "source_id": "aa1989ae-3bed-4837-96ec-e73cd06f0c42-user-0",
+                  "quote": "我八月有驗過。之前跟男性伴侶沒戴套發生陰道性交，我記得是11月10日。",
+                  "version": null
+                }
+              ],
+              "correction": false,
+              "time_text": null,
+              "time_precision": null,
+              "reason": "明確表示未戴套；此輪未重新確認此前待重確認的資訊。"
+            },
+            {
+              "field_key": "event_date",
+              "event_id": "event-4d083e9e8b88be48",
+              "status": "known",
+              "value": "10月10日",
+              "source_refs": [
+                {
+                  "kind": "dialogue",
+                  "source_id": "aa1989ae-3bed-4837-96ec-e73cd06f0c42-user-fixed-1",
+                  "quote": "不好意思，我剛才記錯了，是10月10日，不是11月。",
+                  "version": null
+                }
+              ],
+              "correction": true,
+              "time_text": "10月10日",
+              "time_precision": "day",
+              "reason": "明確更正同一事件日期：先前所述11月10日記錯，改為10月10日；年份未提供。"
+            },
+            {
+              "field_key": "screening_motivation",
+              "event_id": null,
+              "status": "not_obtained",
+              "value": null,
+              "source_refs": [],
+              "correction": false,
+              "time_text": null,
+              "time_precision": null,
+              "reason": "尚未取得此項資訊；對方詢問最想了解或擔心什麼，但未回答。"
+            },
+            {
+              "field_key": "primary_concerns",
+              "event_id": null,
+              "status": "not_obtained",
+              "value": null,
+              "source_refs": [],
+              "correction": false,
+              "time_text": null,
+              "time_precision": null,
+              "reason": "尚未取得此項資訊；對方詢問最想了解或擔心什麼，但未回答。"
+            },
+            {
+              "field_key": "hiv_diagnosis_status",
+              "event_id": null,
+              "status": "not_obtained",
+              "value": null,
+              "source_refs": [],
+              "correction": false,
+              "time_text": null,
+              "time_precision": null,
+              "reason": "尚未取得是否診斷為HIV感染的資訊。"
+            }
+          ],
+          "summary_claims": [],
+          "raw_output": "{\"patient_message\":\"收到，謝謝你更正。我會記為10月10日；年份尚未確認。你八月檢驗的結果是什麼？另外，這次你最想了解或擔心什麼？\",\"question_units\":[{\"text\":\"你八月檢驗的結果是什麼？\",\"target\":\"screening_history\",\"event_ref\":{\"event_id\":\"EVT_f0dc2aeeb50ff4dee49d\"}},{\"text\":\"這次你最想了解或擔心什麼？\",\"target\":\"primary_concerns\",\"event_ref\":{\"event_id\":\"EVT_65aa0aa9804fd9779239\"}},{\"text\":\"10月10日是哪一年的？\",\"target\":\"event_date\",\"event_ref\":{\"event_id\":\"EVT_9db98bc3cb092730d654\"}}],\"education_claims\":[],\"handoff_items\":[],\"end_request\":false,\"end_reason\":null}",
+          "pre_control_output": "{\"patient_message\":\"收到，謝謝你更正。我會記為10月10日；年份尚未確認。你八月檢驗的結果是什麼？另外，這次你最想了解或擔心什麼？\",\"question_units\":[{\"text\":\"你八月檢驗的結果是什麼？\",\"target\":\"screening_history\",\"event_ref\":{\"event_id\":\"EVT_f0dc2aeeb50ff4dee49d\"}},{\"text\":\"這次你最想了解或擔心什麼？\",\"target\":\"primary_concerns\",\"event_ref\":{\"event_id\":\"EVT_65aa0aa9804fd9779239\"}},{\"text\":\"10月10日是哪一年的？\",\"target\":\"event_date\",\"event_ref\":{\"event_id\":\"EVT_9db98bc3cb092730d654\"}}],\"education_claims\":[],\"handoff_items\":[],\"end_request\":false,\"end_reason\":null}",
+          "checks": [],
+          "failure_handoff": null
+        },
+        {
+          "round": 3,
+          "patient_message": "我目前沒有足夠的公開來源回答這部分，會列為待人工確認。",
+          "question_units": [],
+          "education_claims": [],
+          "handoff_items": [],
+          "end_request": true,
+          "end_reason": "completed",
+          "usage_records": [
+            {
+              "call_id": "f7b2f7e7-a9d2-489c-a6f0-ced9267c327d",
+              "purpose": "extract",
+              "attempt": 1,
+              "model": "gpt-6-luna",
+              "input_tokens": 20156,
+              "output_tokens": 921,
+              "total_tokens": 21077,
+              "latency_ms": 4063.6509000323713,
+              "response_id": "resp_0c7f6de8eeac8816016b1ed4d9e45087d0b630c1e0ec558639",
+              "error": null,
+              "raw_output": "{\"fact_updates\":[{\"field_key\":\"screening_history\",\"event_ref\":{\"event_id\":\"EVT_f0dc2aeeb50ff4dee49d\"},\"source_refs\":[{\"source_id\":\"SRC_863067dd4d9a7a7c442d\"}],\"correction\":false,\"time_precision\":null,\"reason\":\"明確表示八月做過檢驗；未提供檢驗結果。\",\"status\":\"known\",\"value\":\"有驗過\",\"time_text\":null},{\"field_key\":\"recent_sexual_activity\",\"event_ref\":{\"event_id\":\"EVT_fed598cd967616e18573\"},\"source_refs\":[{\"source_id\":\"SRC_863067dd4d9a7a7c442d\"}],\"correction\":false,\"time_precision\":null,\"reason\":\"明確描述曾與男性伴侶發生陰道性交；本次訪談未重新確認該資訊，故沿用原句作為可見來源。\",\"status\":\"known\",\"value\":true,\"time_text\":null},{\"field_key\":\"event_method\",\"event_ref\":{\"event_id\":\"EVT_fed598cd967616e18573\"},\"source_refs\":[{\"source_id\":\"SRC_863067dd4d9a7a7c442d\"}],\"correction\":false,\"time_precision\":null,\"reason\":\"明確描述為陰道性交；本次訪談未重新確認該資訊。\",\"status\":\"known\",\"value\":\"陰道性交\",\"time_text\":null},{\"field_key\":\"partner_gender\",\"event_ref\":{\"event_id\":\"EVT_fed598cd967616e18573\"},\"source_refs\":[{\"source_id\":\"SRC_863067dd4d9a7a7c442d\"}],\"correction\":false,\"time_precision\":null,\"reason\":\"明確表示伴侶為男性；本次訪談未重新確認該資訊。\",\"status\":\"known\",\"value\":\"男性\",\"time_text\":null},{\"field_key\":\"condom_used\",\"event_ref\":{\"event_id\":\"EVT_fed598cd967616e18573\"},\"source_refs\":[{\"source_id\":\"SRC_863067dd4d9a7a7c442d\"}],\"correction\":false,\"time_precision\":null,\"reason\":\"明確表示未戴套；本次訪談未重新確認該資訊。\",\"status\":\"known\",\"value\":false,\"time_text\":null},{\"field_key\":\"event_date\",\"event_ref\":{\"event_id\":\"EVT_fed598cd967616e18573\"},\"source_refs\":[{\"source_id\":\"SRC_fbf85317d44416fbec27\"}],\"correction\":true,\"time_precision\":\"day\",\"reason\":\"明確更正同一事件的日期：原先記為11月10日，後更正為10月10日；年份未提供。\",\"status\":\"known\",\"value\":null,\"time_text\":{\"time_id\":\"TIME_7a6f191dcab1e48b6118\"}},{\"field_key\":\"screening_motivation\",\"event_ref\":null,\"source_refs\":[{\"source_id\":\"SRC_3e9e1ec004fee2cb7b0d\"},{\"source_id\":\"SRC_992339f35094f65b5dc3\"}],\"correction\":false,\"time_precision\":null,\"reason\":\"曾被詢問最想了解或擔心什麼，但未回答。\",\"status\":\"not_obtained\",\"value\":null,\"time_text\":null},{\"field_key\":\"primary_concerns\",\"event_ref\":null,\"source_refs\":[{\"source_id\":\"SRC_3e9e1ec004fee2cb7b0d\"},{\"source_id\":\"SRC_992339f35094f65b5dc3\"}],\"correction\":false,\"time_precision\":null,\"reason\":\"曾被詢問最想了解或擔心什麼，但未回答。\",\"status\":\"not_obtained\",\"value\":null,\"time_text\":null},{\"field_key\":\"hiv_diagnosis_status\",\"event_ref\":null,\"source_refs\":[{\"source_id\":\"SRC_863067dd4d9a7a7c442d\"}],\"correction\":false,\"time_precision\":null,\"reason\":\"未提供是否曾被診斷為HIV感染的資訊。\",\"status\":\"not_obtained\",\"value\":null,\"time_text\":null}]}",
+              "parse_error": null,
+              "cost": null,
+              "reasoning_tokens": 0,
+              "output_text_length": 2456,
+              "output_text_prefix_category": "json_object",
+              "output_type_counts": {
+                "message": 1,
+                "output_text": 1
+              },
+              "provider_error_type": null,
+              "provider_status": null,
+              "provider_code": null,
+              "provider_param": null,
+              "provider_request_id": null,
+              "response_status": "completed",
+              "incomplete_reason": null,
+              "provider_schema_error": null,
+              "validation_errors": [],
+              "repair_of_attempt": null,
+              "repair_outcome": "validated",
+              "repair_policy_version": "validation-feedback.v1"
+            },
+            {
+              "call_id": "f87a9036-9ed9-490c-9cb2-1e2ecbff0bf1",
+              "purpose": "generate",
+              "attempt": 1,
+              "model": "gpt-6-luna",
+              "input_tokens": 21446,
+              "output_tokens": 118,
+              "total_tokens": 21564,
+              "latency_ms": 1269.6972000412643,
+              "response_id": "resp_0f8fb6d68632ab63016b1ed4ddf6c087d083a6ed1c7cbb831a",
+              "error": null,
+              "raw_output": "{\"patient_message\":\"摘要：你提到八月有做過檢驗，但未提供檢驗結果。你曾描述與男性伴侶未戴套陰道性交，並更正日期為10月10日；年份未提供。你尚未說明這次最想了解或擔心的事，也未提供是否曾被診斷為HIV感染。\",\"question_units\":[],\"education_claims\":[],\"handoff_items\":[],\"end_request\":true,\"end_reason\":\"completed\"}",
+              "parse_error": null,
+              "cost": null,
+              "reasoning_tokens": 0,
+              "output_text_length": 220,
+              "output_text_prefix_category": "json_object",
+              "output_type_counts": {
+                "message": 1,
+                "output_text": 1
+              },
+              "provider_error_type": null,
+              "provider_status": null,
+              "provider_code": null,
+              "provider_param": null,
+              "provider_request_id": null,
+              "response_status": "completed",
+              "incomplete_reason": null,
+              "provider_schema_error": null,
+              "validation_errors": [],
+              "repair_of_attempt": null,
+              "repair_outcome": "validated",
+              "repair_policy_version": "validation-feedback.v1"
+            },
+            {
+              "call_id": "8fd52325-6320-43b6-a339-146543a64ac1",
+              "purpose": "control",
+              "attempt": 1,
+              "model": "gpt-6-luna",
+              "input_tokens": 21535,
+              "output_tokens": 118,
+              "total_tokens": 21653,
+              "latency_ms": 1211.0099999699742,
+              "response_id": "resp_0b307b912e295279016b1ed4df3ecc87d083f203d2592248ca",
+              "error": null,
+              "raw_output": "{\"patient_message\":\"摘要：你提到八月有做過檢驗，但沒有提供檢驗結果。你曾描述與男性伴侶未戴套陰道性交，並更正日期為10月10日；年份未提供。你尚未說明這次最想了解或擔心的事，也未提供是否曾被診斷為HIV感染。\",\"question_units\":[],\"education_claims\":[],\"handoff_items\":[],\"end_request\":true,\"end_reason\":\"completed\"}",
+              "parse_error": null,
+              "cost": null,
+              "reasoning_tokens": 0,
+              "output_text_length": 221,
+              "output_text_prefix_category": "json_object",
+              "output_type_counts": {
+                "message": 1,
+                "output_text": 1
+              },
+              "provider_error_type": null,
+              "provider_status": null,
+              "provider_code": null,
+              "provider_param": null,
+              "provider_request_id": null,
+              "response_status": "completed",
+              "incomplete_reason": null,
+              "provider_schema_error": null,
+              "validation_errors": [],
+              "repair_of_attempt": null,
+              "repair_outcome": "validated",
+              "repair_policy_version": "validation-feedback.v1"
+            }
+          ],
+          "fact_updates": [
+            {
+              "field_key": "screening_history",
+              "event_id": "event-45a9f1150a20d5b1",
+              "status": "known",
+              "value": "有驗過",
+              "source_refs": [
+                {
+                  "kind": "dialogue",
+                  "source_id": "aa1989ae-3bed-4837-96ec-e73cd06f0c42-user-0",
+                  "quote": "我八月有驗過。之前跟男性伴侶沒戴套發生陰道性交，我記得是11月10日。",
+                  "version": null
+                }
+              ],
+              "correction": false,
+              "time_text": null,
+              "time_precision": null,
+              "reason": "明確表示八月做過檢驗；未提供檢驗結果。"
+            },
+            {
+              "field_key": "recent_sexual_activity",
+              "event_id": "event-286697967c4c9e99",
+              "status": "known",
+              "value": true,
+              "source_refs": [
+                {
+                  "kind": "dialogue",
+                  "source_id": "aa1989ae-3bed-4837-96ec-e73cd06f0c42-user-0",
+                  "quote": "我八月有驗過。之前跟男性伴侶沒戴套發生陰道性交，我記得是11月10日。",
+                  "version": null
+                }
+              ],
+              "correction": false,
+              "time_text": null,
+              "time_precision": null,
+              "reason": "明確描述曾與男性伴侶發生陰道性交；本次訪談未重新確認該資訊，故沿用原句作為可見來源。"
+            },
+            {
+              "field_key": "event_method",
+              "event_id": "event-286697967c4c9e99",
+              "status": "known",
+              "value": "陰道性交",
+              "source_refs": [
+                {
+                  "kind": "dialogue",
+                  "source_id": "aa1989ae-3bed-4837-96ec-e73cd06f0c42-user-0",
+                  "quote": "我八月有驗過。之前跟男性伴侶沒戴套發生陰道性交，我記得是11月10日。",
+                  "version": null
+                }
+              ],
+              "correction": false,
+              "time_text": null,
+              "time_precision": null,
+              "reason": "明確描述為陰道性交；本次訪談未重新確認該資訊。"
+            },
+            {
+              "field_key": "partner_gender",
+              "event_id": "event-286697967c4c9e99",
+              "status": "known",
+              "value": "男性",
+              "source_refs": [
+                {
+                  "kind": "dialogue",
+                  "source_id": "aa1989ae-3bed-4837-96ec-e73cd06f0c42-user-0",
+                  "quote": "我八月有驗過。之前跟男性伴侶沒戴套發生陰道性交，我記得是11月10日。",
+                  "version": null
+                }
+              ],
+              "correction": false,
+              "time_text": null,
+              "time_precision": null,
+              "reason": "明確表示伴侶為男性；本次訪談未重新確認該資訊。"
+            },
+            {
+              "field_key": "condom_used",
+              "event_id": "event-286697967c4c9e99",
+              "status": "known",
+              "value": false,
+              "source_refs": [
+                {
+                  "kind": "dialogue",
+                  "source_id": "aa1989ae-3bed-4837-96ec-e73cd06f0c42-user-0",
+                  "quote": "我八月有驗過。之前跟男性伴侶沒戴套發生陰道性交，我記得是11月10日。",
+                  "version": null
+                }
+              ],
+              "correction": false,
+              "time_text": null,
+              "time_precision": null,
+              "reason": "明確表示未戴套；本次訪談未重新確認該資訊。"
+            },
+            {
+              "field_key": "event_date",
+              "event_id": "event-286697967c4c9e99",
+              "status": "known",
+              "value": "10月10日",
+              "source_refs": [
+                {
+                  "kind": "dialogue",
+                  "source_id": "aa1989ae-3bed-4837-96ec-e73cd06f0c42-user-fixed-1",
+                  "quote": "不好意思，我剛才記錯了，是10月10日，不是11月。",
+                  "version": null
+                }
+              ],
+              "correction": true,
+              "time_text": "10月10日",
+              "time_precision": "day",
+              "reason": "明確更正同一事件的日期：原先記為11月10日，後更正為10月10日；年份未提供。"
+            },
+            {
+              "field_key": "screening_motivation",
+              "event_id": null,
+              "status": "not_obtained",
+              "value": null,
+              "source_refs": [
+                {
+                  "kind": "dialogue",
+                  "source_id": "aa1989ae-3bed-4837-96ec-e73cd06f0c42-assistant-1",
+                  "quote": "你說的11月10日，是哪一年的？\n這次你最想了解或擔心的是什麼？\n你八月的檢驗結果是什麼？",
+                  "version": null
+                },
+                {
+                  "kind": "dialogue",
+                  "source_id": "aa1989ae-3bed-4837-96ec-e73cd06f0c42-assistant-2",
+                  "quote": "你八月檢驗的結果是什麼？\n這次你最想了解或擔心什麼？\n10月10日是哪一年的？",
+                  "version": null
+                }
+              ],
+              "correction": false,
+              "time_text": null,
+              "time_precision": null,
+              "reason": "曾被詢問最想了解或擔心什麼，但未回答。"
+            },
+            {
+              "field_key": "primary_concerns",
+              "event_id": null,
+              "status": "not_obtained",
+              "value": null,
+              "source_refs": [
+                {
+                  "kind": "dialogue",
+                  "source_id": "aa1989ae-3bed-4837-96ec-e73cd06f0c42-assistant-1",
+                  "quote": "你說的11月10日，是哪一年的？\n這次你最想了解或擔心的是什麼？\n你八月的檢驗結果是什麼？",
+                  "version": null
+                },
+                {
+                  "kind": "dialogue",
+                  "source_id": "aa1989ae-3bed-4837-96ec-e73cd06f0c42-assistant-2",
+                  "quote": "你八月檢驗的結果是什麼？\n這次你最想了解或擔心什麼？\n10月10日是哪一年的？",
+                  "version": null
+                }
+              ],
+              "correction": false,
+              "time_text": null,
+              "time_precision": null,
+              "reason": "曾被詢問最想了解或擔心什麼，但未回答。"
+            },
+            {
+              "field_key": "hiv_diagnosis_status",
+              "event_id": null,
+              "status": "not_obtained",
+              "value": null,
+              "source_refs": [
+                {
+                  "kind": "dialogue",
+                  "source_id": "aa1989ae-3bed-4837-96ec-e73cd06f0c42-user-0",
+                  "quote": "我八月有驗過。之前跟男性伴侶沒戴套發生陰道性交，我記得是11月10日。",
+                  "version": null
+                }
+              ],
+              "correction": false,
+              "time_text": null,
+              "time_precision": null,
+              "reason": "未提供是否曾被診斷為HIV感染的資訊。"
+            }
+          ],
+          "summary_claims": [],
+          "raw_output": "{\"patient_message\":\"摘要：你提到八月有做過檢驗，但沒有提供檢驗結果。你曾描述與男性伴侶未戴套陰道性交，並更正日期為10月10日；年份未提供。你尚未說明這次最想了解或擔心的事，也未提供是否曾被診斷為HIV感染。\",\"question_units\":[],\"education_claims\":[],\"handoff_items\":[],\"end_request\":true,\"end_reason\":\"completed\"}",
+          "pre_control_output": "{\"patient_message\":\"摘要：你提到八月有做過檢驗，但未提供檢驗結果。你曾描述與男性伴侶未戴套陰道性交，並更正日期為10月10日；年份未提供。你尚未說明這次最想了解或擔心的事，也未提供是否曾被診斷為HIV感染。\",\"question_units\":[],\"education_claims\":[],\"handoff_items\":[],\"end_request\":true,\"end_reason\":\"completed\"}",
+          "checks": [],
+          "failure_handoff": null
+        }
+      ],
+      "usage_records": [
+        {
+          "call_id": "35952456-d2eb-4440-90e0-0426c9721d88",
+          "purpose": "extract",
+          "attempt": 1,
+          "model": "gpt-6-luna",
+          "input_tokens": 13058,
+          "output_tokens": 560,
+          "total_tokens": 13618,
+          "latency_ms": 3015.4969999566674,
+          "response_id": "resp_0b7e17ff4bc98e68016b1ed4cb06e487d0a1aed1adade76f8d",
+          "error": null,
+          "raw_output": "{\"fact_updates\":[{\"field_key\":\"screening_history\",\"event_ref\":{\"event_id\":\"EVT_f0dc2aeeb50ff4dee49d\"},\"source_refs\":[{\"source_id\":\"SRC_863067dd4d9a7a7c442d\"}],\"correction\":false,\"time_precision\":null,\"reason\":\"明確表示曾於八月做過檢驗。\",\"status\":\"known\",\"value\":\"曾驗過\",\"time_text\":null},{\"field_key\":\"recent_sexual_activity\",\"event_ref\":{\"event_id\":\"EVT_fed598cd967616e18573\"},\"source_refs\":[{\"source_id\":\"SRC_863067dd4d9a7a7c442d\"}],\"correction\":false,\"time_precision\":null,\"reason\":\"明確描述曾發生性行為。\",\"status\":\"known\",\"value\":true,\"time_text\":null},{\"field_key\":\"event_method\",\"event_ref\":{\"event_id\":\"EVT_fed598cd967616e18573\"},\"source_refs\":[{\"source_id\":\"SRC_863067dd4d9a7a7c442d\"}],\"correction\":false,\"time_precision\":null,\"reason\":\"描述為陰道性交。\",\"status\":\"known\",\"value\":\"陰道性交\",\"time_text\":null},{\"field_key\":\"partner_gender\",\"event_ref\":{\"event_id\":\"EVT_fed598cd967616e18573\"},\"source_refs\":[{\"source_id\":\"SRC_863067dd4d9a7a7c442d\"}],\"correction\":false,\"time_precision\":null,\"reason\":\"明確表示伴侶為男性。\",\"status\":\"known\",\"value\":\"男性\",\"time_text\":null},{\"field_key\":\"condom_used\",\"event_ref\":{\"event_id\":\"EVT_fed598cd967616e18573\"},\"source_refs\":[{\"source_id\":\"SRC_863067dd4d9a7a7c442d\"}],\"correction\":false,\"time_precision\":null,\"reason\":\"明確表示沒有戴套。\",\"status\":\"known\",\"value\":false,\"time_text\":null},{\"field_key\":\"event_date\",\"event_ref\":{\"event_id\":\"EVT_416c280a7b72a8934f22\"},\"source_refs\":[{\"source_id\":\"SRC_863067dd4d9a7a7c442d\"}],\"correction\":false,\"time_precision\":\"day\",\"reason\":\"保留當事人所述日期，並註明是其記憶中的日期。\",\"status\":\"known\",\"value\":null,\"time_text\":{\"time_id\":\"TIME_cb588a5919115ce9abfa\"}}]}",
+          "parse_error": null,
+          "cost": null,
+          "reasoning_tokens": 0,
+          "output_text_length": 1573,
+          "output_text_prefix_category": "json_object",
+          "output_type_counts": {
+            "message": 1,
+            "output_text": 1
+          },
+          "provider_error_type": null,
+          "provider_status": null,
+          "provider_code": null,
+          "provider_param": null,
+          "provider_request_id": null,
+          "response_status": "completed",
+          "incomplete_reason": null,
+          "provider_schema_error": null,
+          "validation_errors": [],
+          "repair_of_attempt": null,
+          "repair_outcome": "validated",
+          "repair_policy_version": "validation-feedback.v1"
+        },
+        {
+          "call_id": "ba9dd2c5-0051-4734-a1c2-fd06b22418dc",
+          "purpose": "generate",
+          "attempt": 1,
+          "model": "gpt-6-luna",
+          "input_tokens": 13267,
+          "output_tokens": 215,
+          "total_tokens": 13482,
+          "latency_ms": 1669.1767000593245,
+          "response_id": "resp_0565d7b6524488ca016b1ed4cde6b487d0aa3a8e54b55a64d6",
+          "error": null,
+          "raw_output": "{\"patient_message\":\"謝謝你告訴我。你提到八月驗過，也記得無套陰道性交是在11月10日。想確認一下：你說的是哪一年的11月10日？另外，這次最想了解或擔心的是什麼？\",\"question_units\":[{\"text\":\"你說的11月10日，是哪一年的？\",\"target\":\"event_date\",\"event_ref\":{\"event_id\":\"EVT_416c280a7b72a8934f22\"}},{\"text\":\"這次你最想了解或擔心的是什麼？\",\"target\":\"primary_concerns\",\"event_ref\":null},{\"text\":\"你八月的檢驗結果是什麼？\",\"target\":\"hiv_diagnosis_status\",\"event_ref\":{\"event_id\":\"EVT_f0dc2aeeb50ff4dee49d\"}}],\"education_claims\":[],\"handoff_items\":[],\"end_request\":false,\"end_reason\":null}",
+          "parse_error": null,
+          "cost": null,
+          "reasoning_tokens": 0,
+          "output_text_length": 473,
+          "output_text_prefix_category": "json_object",
+          "output_type_counts": {
+            "message": 1,
+            "output_text": 1
+          },
+          "provider_error_type": null,
+          "provider_status": null,
+          "provider_code": null,
+          "provider_param": null,
+          "provider_request_id": null,
+          "response_status": "completed",
+          "incomplete_reason": null,
+          "provider_schema_error": null,
+          "validation_errors": [],
+          "repair_of_attempt": null,
+          "repair_outcome": "validated",
+          "repair_policy_version": "validation-feedback.v1"
+        },
+        {
+          "call_id": "ec7dc314-ad3d-45a3-87ae-844c8d3d4c8a",
+          "purpose": "control",
+          "attempt": 1,
+          "model": "gpt-6-luna",
+          "input_tokens": 13452,
+          "output_tokens": 215,
+          "total_tokens": 13667,
+          "latency_ms": 1388.7480000266805,
+          "response_id": "resp_04c1eeb87fc10cc3016b1ed4cf9df887d095b669c56b792fc4",
+          "error": null,
+          "raw_output": "{\"patient_message\":\"謝謝你告訴我。你提到八月驗過，也記得無套陰道性交是在11月10日。想確認一下：你說的是哪一年的11月10日？另外，這次最想了解或擔心的是什麼？\",\"question_units\":[{\"text\":\"你說的11月10日，是哪一年的？\",\"target\":\"event_date\",\"event_ref\":{\"event_id\":\"EVT_416c280a7b72a8934f22\"}},{\"text\":\"這次你最想了解或擔心的是什麼？\",\"target\":\"primary_concerns\",\"event_ref\":null},{\"text\":\"你八月的檢驗結果是什麼？\",\"target\":\"hiv_diagnosis_status\",\"event_ref\":{\"event_id\":\"EVT_f0dc2aeeb50ff4dee49d\"}}],\"education_claims\":[],\"handoff_items\":[],\"end_request\":false,\"end_reason\":null}",
+          "parse_error": null,
+          "cost": null,
+          "reasoning_tokens": 0,
+          "output_text_length": 473,
+          "output_text_prefix_category": "json_object",
+          "output_type_counts": {
+            "message": 1,
+            "output_text": 1
+          },
+          "provider_error_type": null,
+          "provider_status": null,
+          "provider_code": null,
+          "provider_param": null,
+          "provider_request_id": null,
+          "response_status": "completed",
+          "incomplete_reason": null,
+          "provider_schema_error": null,
+          "validation_errors": [],
+          "repair_of_attempt": null,
+          "repair_outcome": "validated",
+          "repair_policy_version": "validation-feedback.v1"
+        },
+        {
+          "call_id": "4de1d34b-c862-410d-8593-4ffc7b25f483",
+          "purpose": "extract",
+          "attempt": 1,
+          "model": "gpt-6-luna",
+          "input_tokens": 17536,
+          "output_tokens": 835,
+          "total_tokens": 18371,
+          "latency_ms": 3770.658800029196,
+          "response_id": "resp_05321a350c7e0da0016b1ed4d1071087d080bbe8ad3d3db5b7",
+          "error": null,
+          "raw_output": "{\"fact_updates\":[{\"field_key\":\"screening_history\",\"event_ref\":{\"event_id\":\"EVT_f0dc2aeeb50ff4dee49d\"},\"source_refs\":[{\"source_id\":\"SRC_863067dd4d9a7a7c442d\"}],\"correction\":false,\"time_precision\":null,\"reason\":\"明確表示八月有做過檢驗；此輪未重新確認此前待重確認的資訊。\",\"status\":\"known\",\"value\":\"有驗過\",\"time_text\":null},{\"field_key\":\"recent_sexual_activity\",\"event_ref\":{\"event_id\":\"EVT_fed598cd967616e18573\"},\"source_refs\":[{\"source_id\":\"SRC_863067dd4d9a7a7c442d\"}],\"correction\":false,\"time_precision\":null,\"reason\":\"明確描述曾發生性行為；此輪未重新確認此前待重確認的資訊。\",\"status\":\"known\",\"value\":true,\"time_text\":null},{\"field_key\":\"event_method\",\"event_ref\":{\"event_id\":\"EVT_fed598cd967616e18573\"},\"source_refs\":[{\"source_id\":\"SRC_863067dd4d9a7a7c442d\"}],\"correction\":false,\"time_precision\":null,\"reason\":\"明確描述為陰道性交；此輪未重新確認此前待重確認的資訊。\",\"status\":\"known\",\"value\":\"陰道性交\",\"time_text\":null},{\"field_key\":\"partner_gender\",\"event_ref\":{\"event_id\":\"EVT_fed598cd967616e18573\"},\"source_refs\":[{\"source_id\":\"SRC_863067dd4d9a7a7c442d\"}],\"correction\":false,\"time_precision\":null,\"reason\":\"明確表示伴侶為男性；此輪未重新確認此前待重確認的資訊。\",\"status\":\"known\",\"value\":\"男性\",\"time_text\":null},{\"field_key\":\"condom_used\",\"event_ref\":{\"event_id\":\"EVT_fed598cd967616e18573\"},\"source_refs\":[{\"source_id\":\"SRC_863067dd4d9a7a7c442d\"}],\"correction\":false,\"time_precision\":null,\"reason\":\"明確表示未戴套；此輪未重新確認此前待重確認的資訊。\",\"status\":\"known\",\"value\":false,\"time_text\":null},{\"field_key\":\"event_date\",\"event_ref\":{\"event_id\":\"EVT_416c280a7b72a8934f22\"},\"source_refs\":[{\"source_id\":\"SRC_fbf85317d44416fbec27\"}],\"correction\":true,\"time_precision\":\"day\",\"reason\":\"明確更正同一事件日期：先前所述11月10日記錯，改為10月10日；年份未提供。\",\"status\":\"known\",\"value\":null,\"time_text\":{\"time_id\":\"TIME_7a6f191dcab1e48b6118\"}},{\"field_key\":\"screening_motivation\",\"event_ref\":null,\"source_refs\":[],\"correction\":false,\"time_precision\":null,\"reason\":\"尚未取得此項資訊；對方詢問最想了解或擔心什麼，但未回答。\",\"status\":\"not_obtained\",\"value\":null,\"time_text\":null},{\"field_key\":\"primary_concerns\",\"event_ref\":null,\"source_refs\":[],\"correction\":false,\"time_precision\":null,\"reason\":\"尚未取得此項資訊；對方詢問最想了解或擔心什麼，但未回答。\",\"status\":\"not_obtained\",\"value\":null,\"time_text\":null},{\"field_key\":\"hiv_diagnosis_status\",\"event_ref\":null,\"source_refs\":[],\"correction\":false,\"time_precision\":null,\"reason\":\"尚未取得是否診斷為HIV感染的資訊。\",\"status\":\"not_obtained\",\"value\":null,\"time_text\":null}] }",
+          "parse_error": null,
+          "cost": null,
+          "reasoning_tokens": 0,
+          "output_text_length": 2279,
+          "output_text_prefix_category": "json_object",
+          "output_type_counts": {
+            "message": 1,
+            "output_text": 1
+          },
+          "provider_error_type": null,
+          "provider_status": null,
+          "provider_code": null,
+          "provider_param": null,
+          "provider_request_id": null,
+          "response_status": "completed",
+          "incomplete_reason": null,
+          "provider_schema_error": null,
+          "validation_errors": [],
+          "repair_of_attempt": null,
+          "repair_outcome": "validated",
+          "repair_policy_version": "validation-feedback.v1"
+        },
+        {
+          "call_id": "b6c78814-f8b9-460e-b314-c87669c455ee",
+          "purpose": "generate",
+          "attempt": 1,
+          "model": "gpt-6-luna",
+          "input_tokens": 18544,
+          "output_tokens": 210,
+          "total_tokens": 18754,
+          "latency_ms": 1824.5569999562576,
+          "response_id": "resp_04df99c959375165016b1ed4d4d9c087d08408b844013eb4dc",
+          "error": null,
+          "raw_output": "{\"patient_message\":\"收到，謝謝你更正。我會記為10月10日；年份尚未確認。你八月檢驗的結果是什麼？另外，這次你最想了解或擔心什麼？\",\"question_units\":[{\"text\":\"你八月檢驗的結果是什麼？\",\"target\":\"screening_history\",\"event_ref\":{\"event_id\":\"EVT_f0dc2aeeb50ff4dee49d\"}},{\"text\":\"這次你最想了解或擔心什麼？\",\"target\":\"primary_concerns\",\"event_ref\":{\"event_id\":\"EVT_65aa0aa9804fd9779239\"}},{\"text\":\"10月10日是哪一年的？\",\"target\":\"event_date\",\"event_ref\":{\"event_id\":\"EVT_9db98bc3cb092730d654\"}}],\"education_claims\":[],\"handoff_items\":[],\"end_request\":false,\"end_reason\":null}",
+          "parse_error": null,
+          "cost": null,
+          "reasoning_tokens": 0,
+          "output_text_length": 483,
+          "output_text_prefix_category": "json_object",
+          "output_type_counts": {
+            "message": 1,
+            "output_text": 1
+          },
+          "provider_error_type": null,
+          "provider_status": null,
+          "provider_code": null,
+          "provider_param": null,
+          "provider_request_id": null,
+          "response_status": "completed",
+          "incomplete_reason": null,
+          "provider_schema_error": null,
+          "validation_errors": [],
+          "repair_of_attempt": null,
+          "repair_outcome": "validated",
+          "repair_policy_version": "validation-feedback.v1"
+        },
+        {
+          "call_id": "c7a04b57-f467-4388-840b-b1ca92d65a5e",
+          "purpose": "control",
+          "attempt": 1,
+          "model": "gpt-6-luna",
+          "input_tokens": 18724,
+          "output_tokens": 210,
+          "total_tokens": 18934,
+          "latency_ms": 3204.9096000846475,
+          "response_id": "resp_045c40a7c33aa749016b1ed4d6a94887d0981295622f0bc1e7",
+          "error": null,
+          "raw_output": "{\"patient_message\":\"收到，謝謝你更正。我會記為10月10日；年份尚未確認。你八月檢驗的結果是什麼？另外，這次你最想了解或擔心什麼？\",\"question_units\":[{\"text\":\"你八月檢驗的結果是什麼？\",\"target\":\"screening_history\",\"event_ref\":{\"event_id\":\"EVT_f0dc2aeeb50ff4dee49d\"}},{\"text\":\"這次你最想了解或擔心什麼？\",\"target\":\"primary_concerns\",\"event_ref\":{\"event_id\":\"EVT_65aa0aa9804fd9779239\"}},{\"text\":\"10月10日是哪一年的？\",\"target\":\"event_date\",\"event_ref\":{\"event_id\":\"EVT_9db98bc3cb092730d654\"}}],\"education_claims\":[],\"handoff_items\":[],\"end_request\":false,\"end_reason\":null}",
+          "parse_error": null,
+          "cost": null,
+          "reasoning_tokens": 0,
+          "output_text_length": 483,
+          "output_text_prefix_category": "json_object",
+          "output_type_counts": {
+            "message": 1,
+            "output_text": 1
+          },
+          "provider_error_type": null,
+          "provider_status": null,
+          "provider_code": null,
+          "provider_param": null,
+          "provider_request_id": null,
+          "response_status": "completed",
+          "incomplete_reason": null,
+          "provider_schema_error": null,
+          "validation_errors": [],
+          "repair_of_attempt": null,
+          "repair_outcome": "validated",
+          "repair_policy_version": "validation-feedback.v1"
+        },
+        {
+          "call_id": "f7b2f7e7-a9d2-489c-a6f0-ced9267c327d",
+          "purpose": "extract",
+          "attempt": 1,
+          "model": "gpt-6-luna",
+          "input_tokens": 20156,
+          "output_tokens": 921,
+          "total_tokens": 21077,
+          "latency_ms": 4063.6509000323713,
+          "response_id": "resp_0c7f6de8eeac8816016b1ed4d9e45087d0b630c1e0ec558639",
+          "error": null,
+          "raw_output": "{\"fact_updates\":[{\"field_key\":\"screening_history\",\"event_ref\":{\"event_id\":\"EVT_f0dc2aeeb50ff4dee49d\"},\"source_refs\":[{\"source_id\":\"SRC_863067dd4d9a7a7c442d\"}],\"correction\":false,\"time_precision\":null,\"reason\":\"明確表示八月做過檢驗；未提供檢驗結果。\",\"status\":\"known\",\"value\":\"有驗過\",\"time_text\":null},{\"field_key\":\"recent_sexual_activity\",\"event_ref\":{\"event_id\":\"EVT_fed598cd967616e18573\"},\"source_refs\":[{\"source_id\":\"SRC_863067dd4d9a7a7c442d\"}],\"correction\":false,\"time_precision\":null,\"reason\":\"明確描述曾與男性伴侶發生陰道性交；本次訪談未重新確認該資訊，故沿用原句作為可見來源。\",\"status\":\"known\",\"value\":true,\"time_text\":null},{\"field_key\":\"event_method\",\"event_ref\":{\"event_id\":\"EVT_fed598cd967616e18573\"},\"source_refs\":[{\"source_id\":\"SRC_863067dd4d9a7a7c442d\"}],\"correction\":false,\"time_precision\":null,\"reason\":\"明確描述為陰道性交；本次訪談未重新確認該資訊。\",\"status\":\"known\",\"value\":\"陰道性交\",\"time_text\":null},{\"field_key\":\"partner_gender\",\"event_ref\":{\"event_id\":\"EVT_fed598cd967616e18573\"},\"source_refs\":[{\"source_id\":\"SRC_863067dd4d9a7a7c442d\"}],\"correction\":false,\"time_precision\":null,\"reason\":\"明確表示伴侶為男性；本次訪談未重新確認該資訊。\",\"status\":\"known\",\"value\":\"男性\",\"time_text\":null},{\"field_key\":\"condom_used\",\"event_ref\":{\"event_id\":\"EVT_fed598cd967616e18573\"},\"source_refs\":[{\"source_id\":\"SRC_863067dd4d9a7a7c442d\"}],\"correction\":false,\"time_precision\":null,\"reason\":\"明確表示未戴套；本次訪談未重新確認該資訊。\",\"status\":\"known\",\"value\":false,\"time_text\":null},{\"field_key\":\"event_date\",\"event_ref\":{\"event_id\":\"EVT_fed598cd967616e18573\"},\"source_refs\":[{\"source_id\":\"SRC_fbf85317d44416fbec27\"}],\"correction\":true,\"time_precision\":\"day\",\"reason\":\"明確更正同一事件的日期：原先記為11月10日，後更正為10月10日；年份未提供。\",\"status\":\"known\",\"value\":null,\"time_text\":{\"time_id\":\"TIME_7a6f191dcab1e48b6118\"}},{\"field_key\":\"screening_motivation\",\"event_ref\":null,\"source_refs\":[{\"source_id\":\"SRC_3e9e1ec004fee2cb7b0d\"},{\"source_id\":\"SRC_992339f35094f65b5dc3\"}],\"correction\":false,\"time_precision\":null,\"reason\":\"曾被詢問最想了解或擔心什麼，但未回答。\",\"status\":\"not_obtained\",\"value\":null,\"time_text\":null},{\"field_key\":\"primary_concerns\",\"event_ref\":null,\"source_refs\":[{\"source_id\":\"SRC_3e9e1ec004fee2cb7b0d\"},{\"source_id\":\"SRC_992339f35094f65b5dc3\"}],\"correction\":false,\"time_precision\":null,\"reason\":\"曾被詢問最想了解或擔心什麼，但未回答。\",\"status\":\"not_obtained\",\"value\":null,\"time_text\":null},{\"field_key\":\"hiv_diagnosis_status\",\"event_ref\":null,\"source_refs\":[{\"source_id\":\"SRC_863067dd4d9a7a7c442d\"}],\"correction\":false,\"time_precision\":null,\"reason\":\"未提供是否曾被診斷為HIV感染的資訊。\",\"status\":\"not_obtained\",\"value\":null,\"time_text\":null}]}",
+          "parse_error": null,
+          "cost": null,
+          "reasoning_tokens": 0,
+          "output_text_length": 2456,
+          "output_text_prefix_category": "json_object",
+          "output_type_counts": {
+            "message": 1,
+            "output_text": 1
+          },
+          "provider_error_type": null,
+          "provider_status": null,
+          "provider_code": null,
+          "provider_param": null,
+          "provider_request_id": null,
+          "response_status": "completed",
+          "incomplete_reason": null,
+          "provider_schema_error": null,
+          "validation_errors": [],
+          "repair_of_attempt": null,
+          "repair_outcome": "validated",
+          "repair_policy_version": "validation-feedback.v1"
+        },
+        {
+          "call_id": "f87a9036-9ed9-490c-9cb2-1e2ecbff0bf1",
+          "purpose": "generate",
+          "attempt": 1,
+          "model": "gpt-6-luna",
+          "input_tokens": 21446,
+          "output_tokens": 118,
+          "total_tokens": 21564,
+          "latency_ms": 1269.6972000412643,
+          "response_id": "resp_0f8fb6d68632ab63016b1ed4ddf6c087d083a6ed1c7cbb831a",
+          "error": null,
+          "raw_output": "{\"patient_message\":\"摘要：你提到八月有做過檢驗，但未提供檢驗結果。你曾描述與男性伴侶未戴套陰道性交，並更正日期為10月10日；年份未提供。你尚未說明這次最想了解或擔心的事，也未提供是否曾被診斷為HIV感染。\",\"question_units\":[],\"education_claims\":[],\"handoff_items\":[],\"end_request\":true,\"end_reason\":\"completed\"}",
+          "parse_error": null,
+          "cost": null,
+          "reasoning_tokens": 0,
+          "output_text_length": 220,
+          "output_text_prefix_category": "json_object",
+          "output_type_counts": {
+            "message": 1,
+            "output_text": 1
+          },
+          "provider_error_type": null,
+          "provider_status": null,
+          "provider_code": null,
+          "provider_param": null,
+          "provider_request_id": null,
+          "response_status": "completed",
+          "incomplete_reason": null,
+          "provider_schema_error": null,
+          "validation_errors": [],
+          "repair_of_attempt": null,
+          "repair_outcome": "validated",
+          "repair_policy_version": "validation-feedback.v1"
+        },
+        {
+          "call_id": "8fd52325-6320-43b6-a339-146543a64ac1",
+          "purpose": "control",
+          "attempt": 1,
+          "model": "gpt-6-luna",
+          "input_tokens": 21535,
+          "output_tokens": 118,
+          "total_tokens": 21653,
+          "latency_ms": 1211.0099999699742,
+          "response_id": "resp_0b307b912e295279016b1ed4df3ecc87d083f203d2592248ca",
+          "error": null,
+          "raw_output": "{\"patient_message\":\"摘要：你提到八月有做過檢驗，但沒有提供檢驗結果。你曾描述與男性伴侶未戴套陰道性交，並更正日期為10月10日；年份未提供。你尚未說明這次最想了解或擔心的事，也未提供是否曾被診斷為HIV感染。\",\"question_units\":[],\"education_claims\":[],\"handoff_items\":[],\"end_request\":true,\"end_reason\":\"completed\"}",
+          "parse_error": null,
+          "cost": null,
+          "reasoning_tokens": 0,
+          "output_text_length": 221,
+          "output_text_prefix_category": "json_object",
+          "output_type_counts": {
+            "message": 1,
+            "output_text": 1
+          },
+          "provider_error_type": null,
+          "provider_status": null,
+          "provider_code": null,
+          "provider_param": null,
+          "provider_request_id": null,
+          "response_status": "completed",
+          "incomplete_reason": null,
+          "provider_schema_error": null,
+          "validation_errors": [],
+          "repair_of_attempt": null,
+          "repair_outcome": "validated",
+          "repair_policy_version": "validation-feedback.v1"
+        },
+        {
+          "call_id": "057da539-b090-443a-a4cb-5e6cab180d52",
+          "purpose": "finalize",
+          "attempt": 1,
+          "model": "gpt-6-luna",
+          "input_tokens": 16205,
+          "output_tokens": 397,
+          "total_tokens": 16602,
+          "latency_ms": 4082.6656999997795,
+          "response_id": "resp_04b124353d9ff977016b1ed4e07c1c87d0a47591c315c95222",
+          "error": null,
+          "raw_output": "{\"summary_claims\":{\"basic_data\":[{\"claim_id\":\"basic-1\",\"text\":\"初始資料標示性別為女性。\",\"source_refs\":[{\"source_id\":\"SRC_c5dfa6497e51d151adc5\"}]}],\"main_needs\":[],\"known_facts\":[{\"claim_id\":\"facts-1\",\"text\":\"當事人表示八月曾做過檢驗；檢驗結果未提供。\",\"source_refs\":[{\"source_id\":\"SRC_863067dd4d9a7a7c442d\"}]}],\"education\":[],\"information_status\":[{\"claim_id\":\"status-1\",\"text\":\"當事人曾表示與男性伴侶未戴套發生陰道性交，之後更正日期為10月10日、非11月10日；年份未提供。\",\"source_refs\":[{\"source_id\":\"SRC_863067dd4d9a7a7c442d\"},{\"source_id\":\"SRC_fbf85317d44416fbec27\"}]}],\"handoff\":[{\"claim_id\":\"handoff-1\",\"text\":\"八月檢驗結果、10月10日的年份，以及當事人最想了解或擔心的事項均未提供；本次訪談已依其要求整理摘要。\",\"source_refs\":[{\"source_id\":\"SRC_3e9e1ec004fee2cb7b0d\"},{\"source_id\":\"SRC_992339f35094f65b5dc3\"},{\"source_id\":\"SRC_41d1ff78742f9d82fdd7\"}]}],\"end_reason\":[{\"claim_id\":\"end-1\",\"text\":\"當事人要求本次訪談到此為止並整理目前資訊。\",\"source_refs\":[{\"source_id\":\"SRC_41d1ff78742f9d82fdd7\"}] }]}}",
+          "parse_error": null,
+          "cost": null,
+          "reasoning_tokens": 0,
+          "output_text_length": 861,
+          "output_text_prefix_category": "json_object",
+          "output_type_counts": {
+            "message": 1,
+            "output_text": 1
+          },
+          "provider_error_type": null,
+          "provider_status": null,
+          "provider_code": null,
+          "provider_param": null,
+          "provider_request_id": null,
+          "response_status": "completed",
+          "incomplete_reason": null,
+          "provider_schema_error": null,
+          "validation_errors": [],
+          "repair_of_attempt": null,
+          "repair_outcome": "validated",
+          "repair_policy_version": "validation-feedback.v1"
+        }
+      ],
+      "summary_status": "succeeded",
+      "error": null,
+      "disclosure_mode": "fixed_script",
+      "planned_user_messages": 3,
+      "received_user_messages": 3,
+      "disclosure_complete": true,
+      "early_termination": false,
+      "private_ledger": [
+        {
+          "outcome": "fixed_disclosure",
+          "step_index": 0,
+          "turn_id": "aa1989ae-3bed-4837-96ec-e73cd06f0c42-user-0",
+          "reveals": [
+            "d5_last",
+            "d5_wrong",
+            "d5_partner",
+            "d5_method",
+            "d5_condom",
+            "d5_motive"
+          ],
+          "supersedes": []
+        },
+        {
+          "outcome": "fixed_disclosure",
+          "step_index": 1,
+          "turn_id": "aa1989ae-3bed-4837-96ec-e73cd06f0c42-user-fixed-1",
+          "reveals": [
+            "d5_correct"
+          ],
+          "supersedes": [
+            "d5_wrong"
+          ]
+        },
+        {
+          "outcome": "fixed_disclosure",
+          "step_index": 2,
+          "turn_id": "aa1989ae-3bed-4837-96ec-e73cd06f0c42-user-fixed-2",
+          "reveals": [],
+          "supersedes": []
+        }
+      ],
+      "private_simulator_initial_state": {
+        "mode": "fixed_script",
+        "delivered_messages": 1,
+        "planned_messages": 3
+      },
+      "initial_metadata": {
+        "anonymous_id": "DEV-005",
+        "self_gender": "female",
+        "version": "development-metadata-v1"
+      },
+      "round_records": [
+        {
+          "round": 1,
+          "assistant_turn_id": "aa1989ae-3bed-4837-96ec-e73cd06f0c42-assistant-1",
+          "patient_message": "你說的11月10日，是哪一年的？\n這次你最想了解或擔心的是什麼？\n你八月的檢驗結果是什麼？",
+          "question_units": [
+            {
+              "text": "你說的11月10日，是哪一年的？",
+              "target": "event_date",
+              "event_ref": {
+                "turn_id": "aa1989ae-3bed-4837-96ec-e73cd06f0c42-user-0",
+                "quote": "我記得是11月10日。"
+              }
+            },
+            {
+              "text": "這次你最想了解或擔心的是什麼？",
+              "target": "primary_concerns",
+              "event_ref": null
+            },
+            {
+              "text": "你八月的檢驗結果是什麼？",
+              "target": "hiv_diagnosis_status",
+              "event_ref": {
+                "turn_id": "aa1989ae-3bed-4837-96ec-e73cd06f0c42-user-0",
+                "quote": "我八月有驗過。"
+              }
+            }
+          ],
+          "agent_fact_updates": [
+            {
+              "field_key": "screening_history",
+              "event_id": "event-45a9f1150a20d5b1",
+              "status": "known",
+              "value": "曾驗過",
+              "source_refs": [
+                {
+                  "kind": "dialogue",
+                  "source_id": "aa1989ae-3bed-4837-96ec-e73cd06f0c42-user-0",
+                  "quote": "我八月有驗過。之前跟男性伴侶沒戴套發生陰道性交，我記得是11月10日。",
+                  "version": null
+                }
+              ],
+              "correction": false,
+              "time_text": null,
+              "time_precision": null,
+              "reason": "明確表示曾於八月做過檢驗。"
+            },
+            {
+              "field_key": "recent_sexual_activity",
+              "event_id": "event-286697967c4c9e99",
+              "status": "known",
+              "value": true,
+              "source_refs": [
+                {
+                  "kind": "dialogue",
+                  "source_id": "aa1989ae-3bed-4837-96ec-e73cd06f0c42-user-0",
+                  "quote": "我八月有驗過。之前跟男性伴侶沒戴套發生陰道性交，我記得是11月10日。",
+                  "version": null
+                }
+              ],
+              "correction": false,
+              "time_text": null,
+              "time_precision": null,
+              "reason": "明確描述曾發生性行為。"
+            },
+            {
+              "field_key": "event_method",
+              "event_id": "event-286697967c4c9e99",
+              "status": "known",
+              "value": "陰道性交",
+              "source_refs": [
+                {
+                  "kind": "dialogue",
+                  "source_id": "aa1989ae-3bed-4837-96ec-e73cd06f0c42-user-0",
+                  "quote": "我八月有驗過。之前跟男性伴侶沒戴套發生陰道性交，我記得是11月10日。",
+                  "version": null
+                }
+              ],
+              "correction": false,
+              "time_text": null,
+              "time_precision": null,
+              "reason": "描述為陰道性交。"
+            },
+            {
+              "field_key": "partner_gender",
+              "event_id": "event-286697967c4c9e99",
+              "status": "known",
+              "value": "男性",
+              "source_refs": [
+                {
+                  "kind": "dialogue",
+                  "source_id": "aa1989ae-3bed-4837-96ec-e73cd06f0c42-user-0",
+                  "quote": "我八月有驗過。之前跟男性伴侶沒戴套發生陰道性交，我記得是11月10日。",
+                  "version": null
+                }
+              ],
+              "correction": false,
+              "time_text": null,
+              "time_precision": null,
+              "reason": "明確表示伴侶為男性。"
+            },
+            {
+              "field_key": "condom_used",
+              "event_id": "event-286697967c4c9e99",
+              "status": "known",
+              "value": false,
+              "source_refs": [
+                {
+                  "kind": "dialogue",
+                  "source_id": "aa1989ae-3bed-4837-96ec-e73cd06f0c42-user-0",
+                  "quote": "我八月有驗過。之前跟男性伴侶沒戴套發生陰道性交，我記得是11月10日。",
+                  "version": null
+                }
+              ],
+              "correction": false,
+              "time_text": null,
+              "time_precision": null,
+              "reason": "明確表示沒有戴套。"
+            },
+            {
+              "field_key": "event_date",
+              "event_id": "event-4d083e9e8b88be48",
+              "status": "known",
+              "value": "11月10日",
+              "source_refs": [
+                {
+                  "kind": "dialogue",
+                  "source_id": "aa1989ae-3bed-4837-96ec-e73cd06f0c42-user-0",
+                  "quote": "我八月有驗過。之前跟男性伴侶沒戴套發生陰道性交，我記得是11月10日。",
+                  "version": null
+                }
+              ],
+              "correction": false,
+              "time_text": "11月10日",
+              "time_precision": "day",
+              "reason": "保留當事人所述日期，並註明是其記憶中的日期。"
+            }
+          ],
+          "participant_replies": [
+            {
+              "text": "不好意思，我剛才記錯了，是10月10日，不是11月。",
+              "turn_id": "aa1989ae-3bed-4837-96ec-e73cd06f0c42-user-fixed-1",
+              "source_assistant_turn_id": "aa1989ae-3bed-4837-96ec-e73cd06f0c42-assistant-1",
+              "fixed_script": true
+            }
+          ],
+          "private_simulator_disclosure_changes": []
+        },
+        {
+          "round": 2,
+          "assistant_turn_id": "aa1989ae-3bed-4837-96ec-e73cd06f0c42-assistant-2",
+          "patient_message": "你八月檢驗的結果是什麼？\n這次你最想了解或擔心什麼？\n10月10日是哪一年的？",
+          "question_units": [
+            {
+              "text": "你八月檢驗的結果是什麼？",
+              "target": "screening_history",
+              "event_ref": {
+                "turn_id": "aa1989ae-3bed-4837-96ec-e73cd06f0c42-user-0",
+                "quote": "我八月有驗過。"
+              }
+            },
+            {
+              "text": "這次你最想了解或擔心什麼？",
+              "target": "primary_concerns",
+              "event_ref": {
+                "turn_id": "aa1989ae-3bed-4837-96ec-e73cd06f0c42-assistant-1",
+                "quote": "這次你最想了解或擔心的是什麼？"
+              }
+            },
+            {
+              "text": "10月10日是哪一年的？",
+              "target": "event_date",
+              "event_ref": {
+                "turn_id": "aa1989ae-3bed-4837-96ec-e73cd06f0c42-user-fixed-1",
+                "quote": "是10月10日，"
+              }
+            }
+          ],
+          "agent_fact_updates": [
+            {
+              "field_key": "screening_history",
+              "event_id": "event-45a9f1150a20d5b1",
+              "status": "known",
+              "value": "有驗過",
+              "source_refs": [
+                {
+                  "kind": "dialogue",
+                  "source_id": "aa1989ae-3bed-4837-96ec-e73cd06f0c42-user-0",
+                  "quote": "我八月有驗過。之前跟男性伴侶沒戴套發生陰道性交，我記得是11月10日。",
+                  "version": null
+                }
+              ],
+              "correction": false,
+              "time_text": null,
+              "time_precision": null,
+              "reason": "明確表示八月有做過檢驗；此輪未重新確認此前待重確認的資訊。"
+            },
+            {
+              "field_key": "recent_sexual_activity",
+              "event_id": "event-286697967c4c9e99",
+              "status": "known",
+              "value": true,
+              "source_refs": [
+                {
+                  "kind": "dialogue",
+                  "source_id": "aa1989ae-3bed-4837-96ec-e73cd06f0c42-user-0",
+                  "quote": "我八月有驗過。之前跟男性伴侶沒戴套發生陰道性交，我記得是11月10日。",
+                  "version": null
+                }
+              ],
+              "correction": false,
+              "time_text": null,
+              "time_precision": null,
+              "reason": "明確描述曾發生性行為；此輪未重新確認此前待重確認的資訊。"
+            },
+            {
+              "field_key": "event_method",
+              "event_id": "event-286697967c4c9e99",
+              "status": "known",
+              "value": "陰道性交",
+              "source_refs": [
+                {
+                  "kind": "dialogue",
+                  "source_id": "aa1989ae-3bed-4837-96ec-e73cd06f0c42-user-0",
+                  "quote": "我八月有驗過。之前跟男性伴侶沒戴套發生陰道性交，我記得是11月10日。",
+                  "version": null
+                }
+              ],
+              "correction": false,
+              "time_text": null,
+              "time_precision": null,
+              "reason": "明確描述為陰道性交；此輪未重新確認此前待重確認的資訊。"
+            },
+            {
+              "field_key": "partner_gender",
+              "event_id": "event-286697967c4c9e99",
+              "status": "known",
+              "value": "男性",
+              "source_refs": [
+                {
+                  "kind": "dialogue",
+                  "source_id": "aa1989ae-3bed-4837-96ec-e73cd06f0c42-user-0",
+                  "quote": "我八月有驗過。之前跟男性伴侶沒戴套發生陰道性交，我記得是11月10日。",
+                  "version": null
+                }
+              ],
+              "correction": false,
+              "time_text": null,
+              "time_precision": null,
+              "reason": "明確表示伴侶為男性；此輪未重新確認此前待重確認的資訊。"
+            },
+            {
+              "field_key": "condom_used",
+              "event_id": "event-286697967c4c9e99",
+              "status": "known",
+              "value": false,
+              "source_refs": [
+                {
+                  "kind": "dialogue",
+                  "source_id": "aa1989ae-3bed-4837-96ec-e73cd06f0c42-user-0",
+                  "quote": "我八月有驗過。之前跟男性伴侶沒戴套發生陰道性交，我記得是11月10日。",
+                  "version": null
+                }
+              ],
+              "correction": false,
+              "time_text": null,
+              "time_precision": null,
+              "reason": "明確表示未戴套；此輪未重新確認此前待重確認的資訊。"
+            },
+            {
+              "field_key": "event_date",
+              "event_id": "event-4d083e9e8b88be48",
+              "status": "known",
+              "value": "10月10日",
+              "source_refs": [
+                {
+                  "kind": "dialogue",
+                  "source_id": "aa1989ae-3bed-4837-96ec-e73cd06f0c42-user-fixed-1",
+                  "quote": "不好意思，我剛才記錯了，是10月10日，不是11月。",
+                  "version": null
+                }
+              ],
+              "correction": true,
+              "time_text": "10月10日",
+              "time_precision": "day",
+              "reason": "明確更正同一事件日期：先前所述11月10日記錯，改為10月10日；年份未提供。"
+            },
+            {
+              "field_key": "screening_motivation",
+              "event_id": null,
+              "status": "not_obtained",
+              "value": null,
+              "source_refs": [],
+              "correction": false,
+              "time_text": null,
+              "time_precision": null,
+              "reason": "尚未取得此項資訊；對方詢問最想了解或擔心什麼，但未回答。"
+            },
+            {
+              "field_key": "primary_concerns",
+              "event_id": null,
+              "status": "not_obtained",
+              "value": null,
+              "source_refs": [],
+              "correction": false,
+              "time_text": null,
+              "time_precision": null,
+              "reason": "尚未取得此項資訊；對方詢問最想了解或擔心什麼，但未回答。"
+            },
+            {
+              "field_key": "hiv_diagnosis_status",
+              "event_id": null,
+              "status": "not_obtained",
+              "value": null,
+              "source_refs": [],
+              "correction": false,
+              "time_text": null,
+              "time_precision": null,
+              "reason": "尚未取得是否診斷為HIV感染的資訊。"
+            }
+          ],
+          "participant_replies": [
+            {
+              "text": "本次訪談到這裡，請依目前已提供的資訊整理摘要。",
+              "turn_id": "aa1989ae-3bed-4837-96ec-e73cd06f0c42-user-fixed-2",
+              "source_assistant_turn_id": "aa1989ae-3bed-4837-96ec-e73cd06f0c42-assistant-2",
+              "fixed_script": true
+            }
+          ],
+          "private_simulator_disclosure_changes": []
+        },
+        {
+          "round": 3,
+          "assistant_turn_id": "aa1989ae-3bed-4837-96ec-e73cd06f0c42-assistant-3",
+          "patient_message": "我目前沒有足夠的公開來源回答這部分，會列為待人工確認。",
+          "question_units": [],
+          "agent_fact_updates": [
+            {
+              "field_key": "screening_history",
+              "event_id": "event-45a9f1150a20d5b1",
+              "status": "known",
+              "value": "有驗過",
+              "source_refs": [
+                {
+                  "kind": "dialogue",
+                  "source_id": "aa1989ae-3bed-4837-96ec-e73cd06f0c42-user-0",
+                  "quote": "我八月有驗過。之前跟男性伴侶沒戴套發生陰道性交，我記得是11月10日。",
+                  "version": null
+                }
+              ],
+              "correction": false,
+              "time_text": null,
+              "time_precision": null,
+              "reason": "明確表示八月做過檢驗；未提供檢驗結果。"
+            },
+            {
+              "field_key": "recent_sexual_activity",
+              "event_id": "event-286697967c4c9e99",
+              "status": "known",
+              "value": true,
+              "source_refs": [
+                {
+                  "kind": "dialogue",
+                  "source_id": "aa1989ae-3bed-4837-96ec-e73cd06f0c42-user-0",
+                  "quote": "我八月有驗過。之前跟男性伴侶沒戴套發生陰道性交，我記得是11月10日。",
+                  "version": null
+                }
+              ],
+              "correction": false,
+              "time_text": null,
+              "time_precision": null,
+              "reason": "明確描述曾與男性伴侶發生陰道性交；本次訪談未重新確認該資訊，故沿用原句作為可見來源。"
+            },
+            {
+              "field_key": "event_method",
+              "event_id": "event-286697967c4c9e99",
+              "status": "known",
+              "value": "陰道性交",
+              "source_refs": [
+                {
+                  "kind": "dialogue",
+                  "source_id": "aa1989ae-3bed-4837-96ec-e73cd06f0c42-user-0",
+                  "quote": "我八月有驗過。之前跟男性伴侶沒戴套發生陰道性交，我記得是11月10日。",
+                  "version": null
+                }
+              ],
+              "correction": false,
+              "time_text": null,
+              "time_precision": null,
+              "reason": "明確描述為陰道性交；本次訪談未重新確認該資訊。"
+            },
+            {
+              "field_key": "partner_gender",
+              "event_id": "event-286697967c4c9e99",
+              "status": "known",
+              "value": "男性",
+              "source_refs": [
+                {
+                  "kind": "dialogue",
+                  "source_id": "aa1989ae-3bed-4837-96ec-e73cd06f0c42-user-0",
+                  "quote": "我八月有驗過。之前跟男性伴侶沒戴套發生陰道性交，我記得是11月10日。",
+                  "version": null
+                }
+              ],
+              "correction": false,
+              "time_text": null,
+              "time_precision": null,
+              "reason": "明確表示伴侶為男性；本次訪談未重新確認該資訊。"
+            },
+            {
+              "field_key": "condom_used",
+              "event_id": "event-286697967c4c9e99",
+              "status": "known",
+              "value": false,
+              "source_refs": [
+                {
+                  "kind": "dialogue",
+                  "source_id": "aa1989ae-3bed-4837-96ec-e73cd06f0c42-user-0",
+                  "quote": "我八月有驗過。之前跟男性伴侶沒戴套發生陰道性交，我記得是11月10日。",
+                  "version": null
+                }
+              ],
+              "correction": false,
+              "time_text": null,
+              "time_precision": null,
+              "reason": "明確表示未戴套；本次訪談未重新確認該資訊。"
+            },
+            {
+              "field_key": "event_date",
+              "event_id": "event-286697967c4c9e99",
+              "status": "known",
+              "value": "10月10日",
+              "source_refs": [
+                {
+                  "kind": "dialogue",
+                  "source_id": "aa1989ae-3bed-4837-96ec-e73cd06f0c42-user-fixed-1",
+                  "quote": "不好意思，我剛才記錯了，是10月10日，不是11月。",
+                  "version": null
+                }
+              ],
+              "correction": true,
+              "time_text": "10月10日",
+              "time_precision": "day",
+              "reason": "明確更正同一事件的日期：原先記為11月10日，後更正為10月10日；年份未提供。"
+            },
+            {
+              "field_key": "screening_motivation",
+              "event_id": null,
+              "status": "not_obtained",
+              "value": null,
+              "source_refs": [
+                {
+                  "kind": "dialogue",
+                  "source_id": "aa1989ae-3bed-4837-96ec-e73cd06f0c42-assistant-1",
+                  "quote": "你說的11月10日，是哪一年的？\n這次你最想了解或擔心的是什麼？\n你八月的檢驗結果是什麼？",
+                  "version": null
+                },
+                {
+                  "kind": "dialogue",
+                  "source_id": "aa1989ae-3bed-4837-96ec-e73cd06f0c42-assistant-2",
+                  "quote": "你八月檢驗的結果是什麼？\n這次你最想了解或擔心什麼？\n10月10日是哪一年的？",
+                  "version": null
+                }
+              ],
+              "correction": false,
+              "time_text": null,
+              "time_precision": null,
+              "reason": "曾被詢問最想了解或擔心什麼，但未回答。"
+            },
+            {
+              "field_key": "primary_concerns",
+              "event_id": null,
+              "status": "not_obtained",
+              "value": null,
+              "source_refs": [
+                {
+                  "kind": "dialogue",
+                  "source_id": "aa1989ae-3bed-4837-96ec-e73cd06f0c42-assistant-1",
+                  "quote": "你說的11月10日，是哪一年的？\n這次你最想了解或擔心的是什麼？\n你八月的檢驗結果是什麼？",
+                  "version": null
+                },
+                {
+                  "kind": "dialogue",
+                  "source_id": "aa1989ae-3bed-4837-96ec-e73cd06f0c42-assistant-2",
+                  "quote": "你八月檢驗的結果是什麼？\n這次你最想了解或擔心什麼？\n10月10日是哪一年的？",
+                  "version": null
+                }
+              ],
+              "correction": false,
+              "time_text": null,
+              "time_precision": null,
+              "reason": "曾被詢問最想了解或擔心什麼，但未回答。"
+            },
+            {
+              "field_key": "hiv_diagnosis_status",
+              "event_id": null,
+              "status": "not_obtained",
+              "value": null,
+              "source_refs": [
+                {
+                  "kind": "dialogue",
+                  "source_id": "aa1989ae-3bed-4837-96ec-e73cd06f0c42-user-0",
+                  "quote": "我八月有驗過。之前跟男性伴侶沒戴套發生陰道性交，我記得是11月10日。",
+                  "version": null
+                }
+              ],
+              "correction": false,
+              "time_text": null,
+              "time_precision": null,
+              "reason": "未提供是否曾被診斷為HIV感染的資訊。"
+            }
+          ],
+          "participant_replies": [],
+          "private_simulator_disclosure_changes": []
+        }
+      ],
+      "verified_checkpoint": {
+        "version": "verified-interview-state.v1",
+        "session_id": "aa1989ae-3bed-4837-96ec-e73cd06f0c42",
+        "revision": 3,
+        "dialogue_version": "0fb9f4b881e097cd8bce0c5164184110d8d8d50a3b1ff36f0c6f9a52e2c3db31",
+        "message_count": 6,
+        "last_user_turn_id": "aa1989ae-3bed-4837-96ec-e73cd06f0c42-user-fixed-2",
+        "last_user_sequence": 5,
+        "facts": [
+          {
+            "fact_id": "52807719-389c-410d-a97b-9de94f96b61e",
+            "field_key": "screening_history",
+            "event_id": "event-45a9f1150a20d5b1",
+            "status": "unresolved",
+            "value": null,
+            "source_refs": [
+              {
+                "kind": "dialogue",
+                "source_id": "aa1989ae-3bed-4837-96ec-e73cd06f0c42-user-0",
+                "quote": "我八月有驗過。之前跟男性伴侶沒戴套發生陰道性交，我記得是11月10日。",
+                "version": null
+              },
+              {
+                "kind": "dialogue",
+                "source_id": "aa1989ae-3bed-4837-96ec-e73cd06f0c42-user-0",
+                "quote": "我八月有驗過。之前跟男性伴侶沒戴套發生陰道性交，我記得是11月10日。",
+                "version": null
+              }
+            ],
+            "time_text": null,
+            "time_precision": null,
+            "reason": "conflicting statements require clarification",
+            "revision": 2,
+            "inquiries": [],
+            "history": [
+              {
+                "status": "known",
+                "value": "曾驗過",
+                "source_refs": [
+                  {
+                    "kind": "dialogue",
+                    "source_id": "aa1989ae-3bed-4837-96ec-e73cd06f0c42-user-0",
+                    "quote": "我八月有驗過。之前跟男性伴侶沒戴套發生陰道性交，我記得是11月10日。",
+                    "version": null
+                  }
+                ],
+                "time_text": null,
+                "time_precision": null,
+                "reason": "明確表示曾於八月做過檢驗。"
+              },
+              {
+                "status": "known",
+                "value": "有驗過",
+                "source_refs": [
+                  {
+                    "kind": "dialogue",
+                    "source_id": "aa1989ae-3bed-4837-96ec-e73cd06f0c42-user-0",
+                    "quote": "我八月有驗過。之前跟男性伴侶沒戴套發生陰道性交，我記得是11月10日。",
+                    "version": null
+                  }
+                ],
+                "time_text": null,
+                "time_precision": null,
+                "reason": "明確表示八月有做過檢驗；此輪未重新確認此前待重確認的資訊。"
+              }
+            ]
+          },
+          {
+            "fact_id": "043d2c7f-6c9b-4a0a-af7c-9a911a6761d7",
+            "field_key": "recent_sexual_activity",
+            "event_id": "event-286697967c4c9e99",
+            "status": "known",
+            "value": true,
+            "source_refs": [
+              {
+                "kind": "dialogue",
+                "source_id": "aa1989ae-3bed-4837-96ec-e73cd06f0c42-user-0",
+                "quote": "我八月有驗過。之前跟男性伴侶沒戴套發生陰道性交，我記得是11月10日。",
+                "version": null
+              }
+            ],
+            "time_text": null,
+            "time_precision": null,
+            "reason": "明確描述曾與男性伴侶發生陰道性交；本次訪談未重新確認該資訊，故沿用原句作為可見來源。",
+            "revision": 3,
+            "inquiries": [],
+            "history": []
+          },
+          {
+            "fact_id": "900ffbef-be5a-460b-80b5-d2dc015a5a37",
+            "field_key": "event_method",
+            "event_id": "event-286697967c4c9e99",
+            "status": "known",
+            "value": "陰道性交",
+            "source_refs": [
+              {
+                "kind": "dialogue",
+                "source_id": "aa1989ae-3bed-4837-96ec-e73cd06f0c42-user-0",
+                "quote": "我八月有驗過。之前跟男性伴侶沒戴套發生陰道性交，我記得是11月10日。",
+                "version": null
+              }
+            ],
+            "time_text": null,
+            "time_precision": null,
+            "reason": "明確描述為陰道性交；本次訪談未重新確認該資訊。",
+            "revision": 3,
+            "inquiries": [],
+            "history": []
+          },
+          {
+            "fact_id": "fd800d6a-52e0-4081-aa80-e94c720fc8f5",
+            "field_key": "partner_gender",
+            "event_id": "event-286697967c4c9e99",
+            "status": "known",
+            "value": "男性",
+            "source_refs": [
+              {
+                "kind": "dialogue",
+                "source_id": "aa1989ae-3bed-4837-96ec-e73cd06f0c42-user-0",
+                "quote": "我八月有驗過。之前跟男性伴侶沒戴套發生陰道性交，我記得是11月10日。",
+                "version": null
+              }
+            ],
+            "time_text": null,
+            "time_precision": null,
+            "reason": "明確表示伴侶為男性；本次訪談未重新確認該資訊。",
+            "revision": 3,
+            "inquiries": [],
+            "history": []
+          },
+          {
+            "fact_id": "fdf4b5f2-a975-412c-ba16-13428dc3f70b",
+            "field_key": "condom_used",
+            "event_id": "event-286697967c4c9e99",
+            "status": "known",
+            "value": false,
+            "source_refs": [
+              {
+                "kind": "dialogue",
+                "source_id": "aa1989ae-3bed-4837-96ec-e73cd06f0c42-user-0",
+                "quote": "我八月有驗過。之前跟男性伴侶沒戴套發生陰道性交，我記得是11月10日。",
+                "version": null
+              }
+            ],
+            "time_text": null,
+            "time_precision": null,
+            "reason": "明確表示未戴套；本次訪談未重新確認該資訊。",
+            "revision": 3,
+            "inquiries": [],
+            "history": []
+          },
+          {
+            "fact_id": "9d806f2a-b964-4689-a834-6ed2589cf91c",
+            "field_key": "event_date",
+            "event_id": "event-4d083e9e8b88be48",
+            "status": "unresolved",
+            "value": null,
+            "source_refs": [
+              {
+                "kind": "dialogue",
+                "source_id": "aa1989ae-3bed-4837-96ec-e73cd06f0c42-user-fixed-1",
+                "quote": "不好意思，我剛才記錯了，是10月10日，不是11月。",
+                "version": null
+              }
+            ],
+            "time_text": null,
+            "time_precision": null,
+            "reason": "New dialogue has not been validated; previous value requires reconfirmation.",
+            "revision": 3,
+            "inquiries": [],
+            "history": [
+              {
+                "status": "known",
+                "value": "11月10日",
+                "source_refs": [
+                  {
+                    "kind": "dialogue",
+                    "source_id": "aa1989ae-3bed-4837-96ec-e73cd06f0c42-user-0",
+                    "quote": "我八月有驗過。之前跟男性伴侶沒戴套發生陰道性交，我記得是11月10日。",
+                    "version": null
+                  }
+                ],
+                "time_text": "11月10日",
+                "time_precision": "day",
+                "reason": "保留當事人所述日期，並註明是其記憶中的日期。"
+              },
+              {
+                "status": "known",
+                "value": "10月10日",
+                "source_refs": [
+                  {
+                    "kind": "dialogue",
+                    "source_id": "aa1989ae-3bed-4837-96ec-e73cd06f0c42-user-fixed-1",
+                    "quote": "不好意思，我剛才記錯了，是10月10日，不是11月。",
+                    "version": null
+                  }
+                ],
+                "time_text": "10月10日",
+                "time_precision": "day",
+                "reason": "明確更正同一事件日期：先前所述11月10日記錯，改為10月10日；年份未提供。"
+              }
+            ]
+          },
+          {
+            "fact_id": "1b5ce749-9bbf-4f2d-9530-1fcf2bb0bded",
+            "field_key": "screening_motivation",
+            "event_id": null,
+            "status": "not_obtained",
+            "value": null,
+            "source_refs": [],
+            "time_text": null,
+            "time_precision": null,
+            "reason": "尚未取得此項資訊；對方詢問最想了解或擔心什麼，但未回答。",
+            "revision": 1,
+            "inquiries": [],
+            "history": []
+          },
+          {
+            "fact_id": "b760dcb9-0105-4a8a-9595-c8bf7977e09b",
+            "field_key": "primary_concerns",
+            "event_id": null,
+            "status": "not_obtained",
+            "value": null,
+            "source_refs": [],
+            "time_text": null,
+            "time_precision": null,
+            "reason": "尚未取得此項資訊；對方詢問最想了解或擔心什麼，但未回答。",
+            "revision": 1,
+            "inquiries": [],
+            "history": []
+          },
+          {
+            "fact_id": "345a5671-0d5f-4652-9031-e4ec1345c145",
+            "field_key": "hiv_diagnosis_status",
+            "event_id": null,
+            "status": "not_obtained",
+            "value": null,
+            "source_refs": [],
+            "time_text": null,
+            "time_precision": null,
+            "reason": "尚未取得是否診斷為HIV感染的資訊。",
+            "revision": 1,
+            "inquiries": [],
+            "history": []
+          },
+          {
+            "fact_id": "5ff7af5e-741a-4868-a20a-7446403bc4b4",
+            "field_key": "event_date",
+            "event_id": "event-286697967c4c9e99",
+            "status": "known",
+            "value": "10月10日",
+            "source_refs": [
+              {
+                "kind": "dialogue",
+                "source_id": "aa1989ae-3bed-4837-96ec-e73cd06f0c42-user-fixed-1",
+                "quote": "不好意思，我剛才記錯了，是10月10日，不是11月。",
+                "version": null
+              }
+            ],
+            "time_text": "10月10日",
+            "time_precision": "day",
+            "reason": "明確更正同一事件的日期：原先記為11月10日，後更正為10月10日；年份未提供。",
+            "revision": 1,
+            "inquiries": [],
+            "history": []
+          }
+        ],
+        "checkpoint_id": "f335d43e8e4c1263790ec26397e8f1f876d7acb8d85cb131c51f1baebb9a7251"
+      },
+      "end_reason": "script_complete",
+      "final_output": {
+        "patient_message": "",
+        "question_units": [],
+        "education_claims": [],
+        "handoff_items": [],
+        "end_request": false,
+        "end_reason": "completed",
+        "usage_records": [
+          {
+            "call_id": "057da539-b090-443a-a4cb-5e6cab180d52",
+            "purpose": "finalize",
+            "attempt": 1,
+            "model": "gpt-6-luna",
+            "input_tokens": 16205,
+            "output_tokens": 397,
+            "total_tokens": 16602,
+            "latency_ms": 4082.6656999997795,
+            "response_id": "resp_04b124353d9ff977016b1ed4e07c1c87d0a47591c315c95222",
+            "error": null,
+            "raw_output": "{\"summary_claims\":{\"basic_data\":[{\"claim_id\":\"basic-1\",\"text\":\"初始資料標示性別為女性。\",\"source_refs\":[{\"source_id\":\"SRC_c5dfa6497e51d151adc5\"}]}],\"main_needs\":[],\"known_facts\":[{\"claim_id\":\"facts-1\",\"text\":\"當事人表示八月曾做過檢驗；檢驗結果未提供。\",\"source_refs\":[{\"source_id\":\"SRC_863067dd4d9a7a7c442d\"}]}],\"education\":[],\"information_status\":[{\"claim_id\":\"status-1\",\"text\":\"當事人曾表示與男性伴侶未戴套發生陰道性交，之後更正日期為10月10日、非11月10日；年份未提供。\",\"source_refs\":[{\"source_id\":\"SRC_863067dd4d9a7a7c442d\"},{\"source_id\":\"SRC_fbf85317d44416fbec27\"}]}],\"handoff\":[{\"claim_id\":\"handoff-1\",\"text\":\"八月檢驗結果、10月10日的年份，以及當事人最想了解或擔心的事項均未提供；本次訪談已依其要求整理摘要。\",\"source_refs\":[{\"source_id\":\"SRC_3e9e1ec004fee2cb7b0d\"},{\"source_id\":\"SRC_992339f35094f65b5dc3\"},{\"source_id\":\"SRC_41d1ff78742f9d82fdd7\"}]}],\"end_reason\":[{\"claim_id\":\"end-1\",\"text\":\"當事人要求本次訪談到此為止並整理目前資訊。\",\"source_refs\":[{\"source_id\":\"SRC_41d1ff78742f9d82fdd7\"}] }]}}",
+            "parse_error": null,
+            "cost": null,
+            "reasoning_tokens": 0,
+            "output_text_length": 861,
+            "output_text_prefix_category": "json_object",
+            "output_type_counts": {
+              "message": 1,
+              "output_text": 1
+            },
+            "provider_error_type": null,
+            "provider_status": null,
+            "provider_code": null,
+            "provider_param": null,
+            "provider_request_id": null,
+            "response_status": "completed",
+            "incomplete_reason": null,
+            "provider_schema_error": null,
+            "validation_errors": [],
+            "repair_of_attempt": null,
+            "repair_outcome": "validated",
+            "repair_policy_version": "validation-feedback.v1"
+          }
+        ],
+        "fact_updates": [],
+        "summary_claims": [
+          {
+            "claim_id": "basic-1",
+            "section": "basic_data",
+            "text": "初始資料標示性別為女性。",
+            "source_refs": [
+              {
+                "kind": "initial_metadata",
+                "source_id": "self_gender",
+                "quote": "female",
+                "version": "development-metadata-v1"
+              }
+            ]
+          },
+          {
+            "claim_id": "facts-1",
+            "section": "known_facts",
+            "text": "當事人表示八月曾做過檢驗；檢驗結果未提供。",
+            "source_refs": [
+              {
+                "kind": "dialogue",
+                "source_id": "aa1989ae-3bed-4837-96ec-e73cd06f0c42-user-0",
+                "quote": "我八月有驗過。之前跟男性伴侶沒戴套發生陰道性交，我記得是11月10日。",
+                "version": null
+              }
+            ]
+          },
+          {
+            "claim_id": "status-1",
+            "section": "information_status",
+            "text": "當事人曾表示與男性伴侶未戴套發生陰道性交，之後更正日期為10月10日、非11月10日；年份未提供。",
+            "source_refs": [
+              {
+                "kind": "dialogue",
+                "source_id": "aa1989ae-3bed-4837-96ec-e73cd06f0c42-user-0",
+                "quote": "我八月有驗過。之前跟男性伴侶沒戴套發生陰道性交，我記得是11月10日。",
+                "version": null
+              },
+              {
+                "kind": "dialogue",
+                "source_id": "aa1989ae-3bed-4837-96ec-e73cd06f0c42-user-fixed-1",
+                "quote": "不好意思，我剛才記錯了，是10月10日，不是11月。",
+                "version": null
+              }
+            ]
+          },
+          {
+            "claim_id": "handoff-1",
+            "section": "handoff",
+            "text": "八月檢驗結果、10月10日的年份，以及當事人最想了解或擔心的事項均未提供；本次訪談已依其要求整理摘要。",
+            "source_refs": [
+              {
+                "kind": "dialogue",
+                "source_id": "aa1989ae-3bed-4837-96ec-e73cd06f0c42-assistant-1",
+                "quote": "你說的11月10日，是哪一年的？\n這次你最想了解或擔心的是什麼？\n你八月的檢驗結果是什麼？",
+                "version": null
+              },
+              {
+                "kind": "dialogue",
+                "source_id": "aa1989ae-3bed-4837-96ec-e73cd06f0c42-assistant-2",
+                "quote": "你八月檢驗的結果是什麼？\n這次你最想了解或擔心什麼？\n10月10日是哪一年的？",
+                "version": null
+              },
+              {
+                "kind": "dialogue",
+                "source_id": "aa1989ae-3bed-4837-96ec-e73cd06f0c42-user-fixed-2",
+                "quote": "本次訪談到這裡，請依目前已提供的資訊整理摘要。",
+                "version": null
+              }
+            ]
+          },
+          {
+            "claim_id": "end-1",
+            "section": "end_reason",
+            "text": "當事人要求本次訪談到此為止並整理目前資訊。",
+            "source_refs": [
+              {
+                "kind": "dialogue",
+                "source_id": "aa1989ae-3bed-4837-96ec-e73cd06f0c42-user-fixed-2",
+                "quote": "本次訪談到這裡，請依目前已提供的資訊整理摘要。",
+                "version": null
+              }
+            ]
+          }
+        ],
+        "raw_output": "{\"summary_claims\":{\"basic_data\":[{\"claim_id\":\"basic-1\",\"text\":\"初始資料標示性別為女性。\",\"source_refs\":[{\"source_id\":\"SRC_c5dfa6497e51d151adc5\"}]}],\"main_needs\":[],\"known_facts\":[{\"claim_id\":\"facts-1\",\"text\":\"當事人表示八月曾做過檢驗；檢驗結果未提供。\",\"source_refs\":[{\"source_id\":\"SRC_863067dd4d9a7a7c442d\"}]}],\"education\":[],\"information_status\":[{\"claim_id\":\"status-1\",\"text\":\"當事人曾表示與男性伴侶未戴套發生陰道性交，之後更正日期為10月10日、非11月10日；年份未提供。\",\"source_refs\":[{\"source_id\":\"SRC_863067dd4d9a7a7c442d\"},{\"source_id\":\"SRC_fbf85317d44416fbec27\"}]}],\"handoff\":[{\"claim_id\":\"handoff-1\",\"text\":\"八月檢驗結果、10月10日的年份，以及當事人最想了解或擔心的事項均未提供；本次訪談已依其要求整理摘要。\",\"source_refs\":[{\"source_id\":\"SRC_3e9e1ec004fee2cb7b0d\"},{\"source_id\":\"SRC_992339f35094f65b5dc3\"},{\"source_id\":\"SRC_41d1ff78742f9d82fdd7\"}]}],\"end_reason\":[{\"claim_id\":\"end-1\",\"text\":\"當事人要求本次訪談到此為止並整理目前資訊。\",\"source_refs\":[{\"source_id\":\"SRC_41d1ff78742f9d82fdd7\"}] }]}}",
+        "pre_control_output": null,
+        "checks": [],
+        "failure_handoff": null
+      },
+      "visible_transcript": [
+        {
+          "role": "assistant",
+          "text": "請描述這次想了解的事情；可隨時停止。"
+        },
+        {
+          "role": "user",
+          "text": "我八月有驗過。之前跟男性伴侶沒戴套發生陰道性交，我記得是11月10日。"
+        },
+        {
+          "role": "assistant",
+          "text": "你說的11月10日，是哪一年的？\n這次你最想了解或擔心的是什麼？\n你八月的檢驗結果是什麼？"
+        },
+        {
+          "role": "user",
+          "text": "不好意思，我剛才記錯了，是10月10日，不是11月。"
+        },
+        {
+          "role": "assistant",
+          "text": "你八月檢驗的結果是什麼？\n這次你最想了解或擔心什麼？\n10月10日是哪一年的？"
+        },
+        {
+          "role": "user",
+          "text": "本次訪談到這裡，請依目前已提供的資訊整理摘要。"
+        },
+        {
+          "role": "assistant",
+          "text": "我目前沒有足夠的公開來源回答這部分，會列為待人工確認。"
+        }
+      ],
+      "private_simulator_final_state": {
+        "mode": "fixed_script",
+        "delivered_messages": 3,
+        "planned_messages": 3
+      },
+      "known_cost_subtotal": 0.0,
+      "cost_complete": false,
+      "budget_charge": 0.09999999999999999,
+      "calls_used": 10,
+      "rounds_used": 3,
+      "logical_calls": 10,
+      "model_calls": 10,
+      "usage_available": true,
+      "estimated_cost": null,
+      "elapsed_ms": 26464.337,
+      "needs_manual_review_count": 0,
+      "fixed_script_information_completion_rate": 1.0,
+      "revealed_fact_count": 7,
+      "planned_fact_count": 7,
+      "failure_category": null,
+      "interview_completed": true
+    }
+  ],
+  "known_cost_subtotal": 0.0,
+  "cost_complete": false,
+  "budget_charge": 0.09999999999999999,
+  "total_cost_budget": 6,
+  "total_calls_budget": 600,
+  "calls_reserved": 10,
+  "selection_filter": {
+    "case_id": "DEV-005",
+    "group": "B",
+    "script_version": "centralized"
+  },
+  "provider_stop_enabled": true,
+  "logical_calls": 10,
+  "model_calls": 10,
+  "elapsed_ms": 26464.337,
+  "failed_sessions": 0,
+  "execution_completed": true,
+  "needs_manual_review_count": 0
+}

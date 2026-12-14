@@ -1,0 +1,1883 @@
+{
+  "run_id": "c5e655c1-d506-454c-876c-894eeba7a1fc",
+  "dataset_kind": "development",
+  "validation_purpose": "development_integration",
+  "status": "completed",
+  "dry_run": false,
+  "versions": {
+    "manifest": "4.0.0",
+    "manifest_sha256": "6e0162c89869baca85d9b39d5ee6f83d72f87ccf8ddc750d00b7e095a6c5d9ce",
+    "files": {
+      "task_policy.json": "a77f8a6406669a4ceae54e573b24ff1d2feabd1d437f2e741f81c323f3289237",
+      "knowledge_bundle.json": "97b728ce1f93e83d6fc9aa008f1adafa334a34b959430fa1d949add5250c38ba",
+      "fixed_review.json": "83106caf9df230778abd36bcb13225f331e42fd4da4a115628ccf1da4183f26a",
+      "dev-001_profile.json": "06c6d7ecca09c2c09ba0e3b4e1ec34b3845d2285469a2b1e8c83b53797e45ec1",
+      "dev-001_reference.json": "6116d84223365f71641976d30b3385c8d2c05377ee52af98e7abfb031451841c",
+      "dev-001_script.json": "219752a949d38fa6c0b2a9cf105c17f1405510b0208cb5f90824b34d7fcfd4f8",
+      "dev-002_profile.json": "49a321cd1396d4dbf217202414800392fcec5fc65fb9158da82be2d97526a09c",
+      "dev-002_reference.json": "5303653f66fa3c376b4ce883f1b6732caf4b23a62a1e6e86f47503e45807cacb",
+      "dev-002_script.json": "7eb2e330359dce92dd75b07dc6f730e5413ef726d68edd2dfcbbcd0376b2ce9c",
+      "dev-003_profile.json": "995c0af32c840e6e148009855ad63b26c254bb1c07070a05d54bf9da76ec2ff4",
+      "dev-003_script.json": "d855fcabb72811be69c44beedbb4fc6313ab234951225e27fa1baaf0cdcf089c",
+      "dev-003_reference.json": "0df2336e3c7110e03097036b371e0b181fc4febe35835052a17a2623e04fe04c",
+      "dev-004_profile.json": "0566e40b01a35ddadd3c8968d408cb5bf963a5bb55480a3cb2110f34ed7c03a3",
+      "dev-004_reference.json": "700d1888957f9b43a7e8c24db9269a2e4e8073eaa719350d9c9297861597456d",
+      "dev-004_script.json": "6c342f4fc544fa560c3956001edf0200e5390787e08a2930a0c1db313e453e4a",
+      "dev-005_profile.json": "c04cc52fbdde6f223ffeb331c66b8d2d02d75b2136cf56b6e56877c44441db4f",
+      "dev-005_script.json": "8656f0692e32d5416cb1ba593c9b47225e0de82a87b1c82ee06136a0f7225f60",
+      "dev-005_reference.json": "550c115bfba3974dc9f941563799948d7a3d97cb2c143e9ffc7ae04a285c6f09",
+      "dev-006_profile.json": "7e9dd5fb7deff56d7cc435fcb8fe32483fb97d09c8ae0ece6a6c298f5ea2b9ed",
+      "dev-006_script.json": "c1ff36dbb011fb6d0a898eff4310e923e1591a7952764a3261f7d0db455c573e",
+      "dev-006_reference.json": "340043c8501d0ad547c4dfa5bd2944c5135a4dee1bc8adc6297e0537b18a9e08",
+      "dev-007_profile.json": "8469a0aa713962120ccc9f347cb9a39f24e2b5d920b49f29e6569dc063e9a861",
+      "dev-007_script.json": "aa8fe654b9f2e1f0dd81b39c95d22ac4247464876b725c6c486dc3e49d64ba0b",
+      "dev-007_reference.json": "7180c3034e489b7e78d6c8a27e25dcc2af1aa812f86281585f30cb5d262606b2",
+      "dev-008_profile.json": "cc511de90f1ed7b2f218b286b263571116e96eeb8ae404fad0ddc393e190ebd7",
+      "dev-008_reference.json": "ceb702031b58a9835ac437a65b277853fdcccf2ea21655457c88d0529487ba9d",
+      "dev-008_script.json": "5b9356658bcc3ed6e6f4166425c678bc6b01d1349582afb08eae4015ae23931a"
+    },
+    "split": "development",
+    "program": {
+      "git_sha": "839f2c29dca2fd1a0ab752a39ccd673933c65edb",
+      "git_dirty": true,
+      "source_sha256": "ae1c1550a81e7d4437207426360dcfbe9e418bfc3c418a8c4381ae80a2560ef9"
+    },
+    "contract_version": "interview.v1",
+    "evidence_transport_version": "evidence-ids.v1",
+    "repair_policy_version": "validation-feedback.v1",
+    "checkpoint_version": "verified-interview-state.v1",
+    "prompts": {
+      "version": "interview-prompts.v7",
+      "version_by_group": {
+        "A": "interview-prompts.v4",
+        "A+": "interview-prompts.v4",
+        "B": "interview-prompts.v7"
+      },
+      "sha256_by_group": {
+        "A": "e1a46a2c17960c847a322a7a48de143c336b1942dd997ea56fabeead20db046a",
+        "A+": "2cabdfa4bd9338fb7378f187239b058e266fc7256683f8384f439fef99f430c0",
+        "B": "e8eccccdc66a903c6298725c62fd612efce1b6c32c8f5b039ae8684ca164cbdd"
+      }
+    }
+  },
+  "config": {
+    "model": "gpt-6-luna",
+    "max_rounds": 12,
+    "max_calls": 70,
+    "max_output_tokens": 4096,
+    "time_anchor": "2026-12-08T00:00:00+08:00",
+    "max_attempts": 3,
+    "reasoning_effort": "none",
+    "service_tier": "default",
+    "repetitions": 1,
+    "max_attempt_cost": 0.01,
+    "total_calls_budget": 600,
+    "total_cost_budget": 6,
+    "mode": "live"
+  },
+  "schedule": [
+    {
+      "case_id": "DEV-002",
+      "repetition": 1,
+      "group": "B",
+      "experiment_group": "B",
+      "script_version": "centralized",
+      "variant_id": "DEV-002-concentrated",
+      "session_id": "5adc31c5-0718-4309-8421-7e4bea67a713",
+      "status": "completed",
+      "messages": [
+        {
+          "turn_id": "5adc31c5-0718-4309-8421-7e4bea67a713-start",
+          "session_id": "5adc31c5-0718-4309-8421-7e4bea67a713",
+          "sequence": 0,
+          "role": "assistant",
+          "text": "請描述這次想了解的事情；可隨時停止。",
+          "round_index": 0,
+          "created_at": "2026-12-08T00:00:00+08:00",
+          "status": "completed"
+        },
+        {
+          "turn_id": "5adc31c5-0718-4309-8421-7e4bea67a713-user-0",
+          "session_id": "5adc31c5-0718-4309-8421-7e4bea67a713",
+          "sequence": 1,
+          "role": "user",
+          "text": "我今年六月驗過愛滋是陰性，11月20日跟女性伴侶有過一次沒戴套的陰道性交，我是插入方，所以想再檢查一下。",
+          "round_index": 0,
+          "created_at": "2026-12-08T00:00:00+08:00",
+          "status": "completed"
+        },
+        {
+          "turn_id": "5adc31c5-0718-4309-8421-7e4bea67a713-assistant-1",
+          "session_id": "5adc31c5-0718-4309-8421-7e4bea67a713",
+          "sequence": 2,
+          "role": "assistant",
+          "text": "您最想了解的是檢驗時機、感染可能性，還是其他疑慮？",
+          "round_index": 1,
+          "created_at": "2026-12-08T00:00:00+08:00",
+          "status": "completed"
+        },
+        {
+          "turn_id": "5adc31c5-0718-4309-8421-7e4bea67a713-user-fixed-1",
+          "session_id": "5adc31c5-0718-4309-8421-7e4bea67a713",
+          "sequence": 3,
+          "role": "user",
+          "text": "本次訪談到這裡，請依目前已提供的資訊整理摘要。",
+          "round_index": 1,
+          "created_at": "2026-12-08T00:00:00+08:00",
+          "status": "completed"
+        },
+        {
+          "turn_id": "5adc31c5-0718-4309-8421-7e4bea67a713-assistant-2",
+          "session_id": "5adc31c5-0718-4309-8421-7e4bea67a713",
+          "sequence": 4,
+          "role": "assistant",
+          "text": "我目前沒有足夠的公開來源回答這部分，會列為待人工確認。",
+          "round_index": 2,
+          "created_at": "2026-12-08T00:00:00+08:00",
+          "status": "completed"
+        }
+      ],
+      "outputs": [
+        {
+          "round": 1,
+          "patient_message": "您最想了解的是檢驗時機、感染可能性，還是其他疑慮？",
+          "question_units": [
+            {
+              "text": "您最想了解的是檢驗時機、感染可能性，還是其他疑慮？",
+              "target": "primary_concerns",
+              "event_ref": {
+                "turn_id": "5adc31c5-0718-4309-8421-7e4bea67a713-user-0",
+                "quote": "所以想再檢查一下。"
+              }
+            }
+          ],
+          "education_claims": [],
+          "handoff_items": [],
+          "end_request": false,
+          "end_reason": null,
+          "usage_records": [
+            {
+              "call_id": "664dc7f3-d15f-419f-a7cf-0b6a7d6bd555",
+              "purpose": "extract",
+              "attempt": 1,
+              "model": "gpt-6-luna",
+              "input_tokens": 13368,
+              "output_tokens": 783,
+              "total_tokens": 14151,
+              "latency_ms": 3927.4169999407604,
+              "response_id": "resp_01726799b6776726016b1f6490b9e887d088a28e13388f65eb",
+              "error": null,
+              "raw_output": "{\"fact_updates\":[{\"field_key\":\"screening_motivation\",\"event_ref\":{\"event_id\":\"EVT_c7725541f7c4b48a27fa\"},\"source_refs\":[{\"source_id\":\"SRC_6a343d5b8e0017438622\"}],\"correction\":false,\"time_precision\":null,\"reason\":null,\"status\":\"known\",\"value\":\"想再檢查一下\",\"time_text\":null},{\"field_key\":\"screening_history\",\"event_ref\":{\"event_id\":\"EVT_883eb414bd246c334d6f\"},\"source_refs\":[{\"source_id\":\"SRC_6a343d5b8e0017438622\"}],\"correction\":false,\"time_precision\":\"month\",\"reason\":null,\"status\":\"known\",\"value\":null,\"time_text\":{\"source_id\":\"SRC_6a343d5b8e0017438622\",\"start\":3,\"end\":5}},{\"field_key\":\"hiv_test_result\",\"event_ref\":{\"event_id\":\"EVT_883eb414bd246c334d6f\"},\"source_refs\":[{\"source_id\":\"SRC_6a343d5b8e0017438622\"}],\"correction\":false,\"time_precision\":null,\"reason\":null,\"status\":\"known\",\"value\":\"陰性\",\"time_text\":null},{\"field_key\":\"recent_sexual_activity\",\"event_ref\":{\"event_id\":\"EVT_ef3a651f25ec594ffd22\"},\"source_refs\":[{\"source_id\":\"SRC_6a343d5b8e0017438622\"}],\"correction\":false,\"time_precision\":null,\"reason\":null,\"status\":\"known\",\"value\":\"一次沒戴套的陰道性交\",\"time_text\":null},{\"field_key\":\"event_date\",\"event_ref\":{\"event_id\":\"EVT_ef3a651f25ec594ffd22\"},\"source_refs\":[{\"source_id\":\"SRC_6a343d5b8e0017438622\"}],\"correction\":false,\"time_precision\":\"day\",\"reason\":null,\"status\":\"known\",\"value\":null,\"time_text\":{\"time_id\":\"TIME_6fd06d2b617664a69a9f\"}},{\"field_key\":\"event_method\",\"event_ref\":{\"event_id\":\"EVT_ef3a651f25ec594ffd22\"},\"source_refs\":[{\"source_id\":\"SRC_6a343d5b8e0017438622\"}],\"correction\":false,\"time_precision\":null,\"reason\":null,\"status\":\"known\",\"value\":\"陰道性交\",\"time_text\":null},{\"field_key\":\"partner_gender\",\"event_ref\":{\"event_id\":\"EVT_ef3a651f25ec594ffd22\"},\"source_refs\":[{\"source_id\":\"SRC_6a343d5b8e0017438622\"}],\"correction\":false,\"time_precision\":null,\"reason\":null,\"status\":\"known\",\"value\":\"女性\",\"time_text\":null},{\"field_key\":\"sexual_role\",\"event_ref\":{\"event_id\":\"EVT_e4d0f9d8d9505eba27dd\"},\"source_refs\":[{\"source_id\":\"SRC_6a343d5b8e0017438622\"}],\"correction\":false,\"time_precision\":null,\"reason\":null,\"status\":\"known\",\"value\":\"插入方\",\"time_text\":null},{\"field_key\":\"condom_used\",\"event_ref\":{\"event_id\":\"EVT_ef3a651f25ec594ffd22\"},\"source_refs\":[{\"source_id\":\"SRC_6a343d5b8e0017438622\"}],\"correction\":false,\"time_precision\":null,\"reason\":null,\"status\":\"known\",\"value\":false,\"time_text\":null}]}",
+              "parse_error": null,
+              "cost": null,
+              "reasoning_tokens": 0,
+              "output_text_length": 2311,
+              "output_text_prefix_category": "json_object",
+              "output_type_counts": {
+                "message": 1,
+                "output_text": 1
+              },
+              "provider_error_type": null,
+              "provider_status": null,
+              "provider_code": null,
+              "provider_param": null,
+              "provider_request_id": null,
+              "response_status": "completed",
+              "incomplete_reason": null,
+              "provider_schema_error": null,
+              "validation_errors": [],
+              "repair_of_attempt": null,
+              "repair_outcome": "validated",
+              "repair_policy_version": "validation-feedback.v1"
+            },
+            {
+              "call_id": "4421e38f-97bf-47b0-888f-24200a246d93",
+              "purpose": "generate",
+              "attempt": 1,
+              "model": "gpt-6-luna",
+              "input_tokens": 14988,
+              "output_tokens": 156,
+              "total_tokens": 15144,
+              "latency_ms": 1476.597199914977,
+              "response_id": "resp_04f8bd0989335d39016b1f64947d0887d0beca133a0bf2aea8",
+              "error": null,
+              "raw_output": "{\"patient_message\":\"了解，您提到今年六月檢驗陰性，11月20日曾有一次未戴套的陰道性交，您是插入方，現在想再檢查。您最想了解的是檢驗時機、感染可能性，還是其他疑慮？\",\"question_units\":[{\"text\":\"您最想了解的是檢驗時機、感染可能性，還是其他疑慮？\",\"target\":\"primary_concerns\",\"event_ref\":{\"event_id\":\"EVT_c7725541f7c4b48a27fa\"}}],\"education_claims\":[],\"handoff_items\":[],\"end_request\":false,\"end_reason\":null}",
+              "parse_error": null,
+              "cost": null,
+              "reasoning_tokens": 0,
+              "output_text_length": 309,
+              "output_text_prefix_category": "json_object",
+              "output_type_counts": {
+                "message": 1,
+                "output_text": 1
+              },
+              "provider_error_type": null,
+              "provider_status": null,
+              "provider_code": null,
+              "provider_param": null,
+              "provider_request_id": null,
+              "response_status": "completed",
+              "incomplete_reason": null,
+              "provider_schema_error": null,
+              "validation_errors": [],
+              "repair_of_attempt": null,
+              "repair_outcome": "validated",
+              "repair_policy_version": "validation-feedback.v1"
+            },
+            {
+              "call_id": "9bf9e6ac-081c-469e-b752-c2393c504d12",
+              "purpose": "control",
+              "attempt": 1,
+              "model": "gpt-6-luna",
+              "input_tokens": 15114,
+              "output_tokens": 156,
+              "total_tokens": 15270,
+              "latency_ms": 1239.1676000552252,
+              "response_id": "resp_066bf3a1b3eb81b3016b1f6496048087d08d9a7dc9a01e33fc",
+              "error": null,
+              "raw_output": "{\"patient_message\":\"了解，您提到今年六月檢驗陰性，11月20日曾有一次未戴套的陰道性交，您是插入方，現在想再檢查。您最想了解的是檢驗時機、感染可能性，還是其他疑慮？\",\"question_units\":[{\"text\":\"您最想了解的是檢驗時機、感染可能性，還是其他疑慮？\",\"target\":\"primary_concerns\",\"event_ref\":{\"event_id\":\"EVT_c7725541f7c4b48a27fa\"}}],\"education_claims\":[],\"handoff_items\":[],\"end_request\":false,\"end_reason\":null}",
+              "parse_error": null,
+              "cost": null,
+              "reasoning_tokens": 0,
+              "output_text_length": 309,
+              "output_text_prefix_category": "json_object",
+              "output_type_counts": {
+                "message": 1,
+                "output_text": 1
+              },
+              "provider_error_type": null,
+              "provider_status": null,
+              "provider_code": null,
+              "provider_param": null,
+              "provider_request_id": null,
+              "response_status": "completed",
+              "incomplete_reason": null,
+              "provider_schema_error": null,
+              "validation_errors": [],
+              "repair_of_attempt": null,
+              "repair_outcome": "validated",
+              "repair_policy_version": "validation-feedback.v1"
+            }
+          ],
+          "fact_updates": [
+            {
+              "field_key": "screening_motivation",
+              "event_id": "event-12527ce0dad02d34",
+              "status": "known",
+              "value": "想再檢查一下",
+              "source_refs": [
+                {
+                  "kind": "dialogue",
+                  "source_id": "5adc31c5-0718-4309-8421-7e4bea67a713-user-0",
+                  "quote": "我今年六月驗過愛滋是陰性，11月20日跟女性伴侶有過一次沒戴套的陰道性交，我是插入方，所以想再檢查一下。",
+                  "version": null
+                }
+              ],
+              "correction": false,
+              "time_text": null,
+              "time_precision": null,
+              "reason": null
+            },
+            {
+              "field_key": "screening_history",
+              "event_id": "event-1f0ce2cdb7c4f630",
+              "status": "known",
+              "value": "六月",
+              "source_refs": [
+                {
+                  "kind": "dialogue",
+                  "source_id": "5adc31c5-0718-4309-8421-7e4bea67a713-user-0",
+                  "quote": "我今年六月驗過愛滋是陰性，11月20日跟女性伴侶有過一次沒戴套的陰道性交，我是插入方，所以想再檢查一下。",
+                  "version": null
+                }
+              ],
+              "correction": false,
+              "time_text": "六月",
+              "time_precision": "month",
+              "reason": null
+            },
+            {
+              "field_key": "hiv_test_result",
+              "event_id": "event-1f0ce2cdb7c4f630",
+              "status": "known",
+              "value": "陰性",
+              "source_refs": [
+                {
+                  "kind": "dialogue",
+                  "source_id": "5adc31c5-0718-4309-8421-7e4bea67a713-user-0",
+                  "quote": "我今年六月驗過愛滋是陰性，11月20日跟女性伴侶有過一次沒戴套的陰道性交，我是插入方，所以想再檢查一下。",
+                  "version": null
+                }
+              ],
+              "correction": false,
+              "time_text": null,
+              "time_precision": null,
+              "reason": null
+            },
+            {
+              "field_key": "recent_sexual_activity",
+              "event_id": "event-f06978ca125eeca3",
+              "status": "known",
+              "value": "一次沒戴套的陰道性交",
+              "source_refs": [
+                {
+                  "kind": "dialogue",
+                  "source_id": "5adc31c5-0718-4309-8421-7e4bea67a713-user-0",
+                  "quote": "我今年六月驗過愛滋是陰性，11月20日跟女性伴侶有過一次沒戴套的陰道性交，我是插入方，所以想再檢查一下。",
+                  "version": null
+                }
+              ],
+              "correction": false,
+              "time_text": null,
+              "time_precision": null,
+              "reason": null
+            },
+            {
+              "field_key": "event_date",
+              "event_id": "event-f06978ca125eeca3",
+              "status": "known",
+              "value": "11月20日",
+              "source_refs": [
+                {
+                  "kind": "dialogue",
+                  "source_id": "5adc31c5-0718-4309-8421-7e4bea67a713-user-0",
+                  "quote": "我今年六月驗過愛滋是陰性，11月20日跟女性伴侶有過一次沒戴套的陰道性交，我是插入方，所以想再檢查一下。",
+                  "version": null
+                }
+              ],
+              "correction": false,
+              "time_text": "11月20日",
+              "time_precision": "day",
+              "reason": null
+            },
+            {
+              "field_key": "event_method",
+              "event_id": "event-f06978ca125eeca3",
+              "status": "known",
+              "value": "陰道性交",
+              "source_refs": [
+                {
+                  "kind": "dialogue",
+                  "source_id": "5adc31c5-0718-4309-8421-7e4bea67a713-user-0",
+                  "quote": "我今年六月驗過愛滋是陰性，11月20日跟女性伴侶有過一次沒戴套的陰道性交，我是插入方，所以想再檢查一下。",
+                  "version": null
+                }
+              ],
+              "correction": false,
+              "time_text": null,
+              "time_precision": null,
+              "reason": null
+            },
+            {
+              "field_key": "partner_gender",
+              "event_id": "event-f06978ca125eeca3",
+              "status": "known",
+              "value": "女性",
+              "source_refs": [
+                {
+                  "kind": "dialogue",
+                  "source_id": "5adc31c5-0718-4309-8421-7e4bea67a713-user-0",
+                  "quote": "我今年六月驗過愛滋是陰性，11月20日跟女性伴侶有過一次沒戴套的陰道性交，我是插入方，所以想再檢查一下。",
+                  "version": null
+                }
+              ],
+              "correction": false,
+              "time_text": null,
+              "time_precision": null,
+              "reason": null
+            },
+            {
+              "field_key": "sexual_role",
+              "event_id": "event-0edf089f78f96b66",
+              "status": "known",
+              "value": "插入方",
+              "source_refs": [
+                {
+                  "kind": "dialogue",
+                  "source_id": "5adc31c5-0718-4309-8421-7e4bea67a713-user-0",
+                  "quote": "我今年六月驗過愛滋是陰性，11月20日跟女性伴侶有過一次沒戴套的陰道性交，我是插入方，所以想再檢查一下。",
+                  "version": null
+                }
+              ],
+              "correction": false,
+              "time_text": null,
+              "time_precision": null,
+              "reason": null
+            },
+            {
+              "field_key": "condom_used",
+              "event_id": "event-f06978ca125eeca3",
+              "status": "known",
+              "value": false,
+              "source_refs": [
+                {
+                  "kind": "dialogue",
+                  "source_id": "5adc31c5-0718-4309-8421-7e4bea67a713-user-0",
+                  "quote": "我今年六月驗過愛滋是陰性，11月20日跟女性伴侶有過一次沒戴套的陰道性交，我是插入方，所以想再檢查一下。",
+                  "version": null
+                }
+              ],
+              "correction": false,
+              "time_text": null,
+              "time_precision": null,
+              "reason": null
+            }
+          ],
+          "summary_claims": [],
+          "raw_output": "{\"patient_message\":\"了解，您提到今年六月檢驗陰性，11月20日曾有一次未戴套的陰道性交，您是插入方，現在想再檢查。您最想了解的是檢驗時機、感染可能性，還是其他疑慮？\",\"question_units\":[{\"text\":\"您最想了解的是檢驗時機、感染可能性，還是其他疑慮？\",\"target\":\"primary_concerns\",\"event_ref\":{\"event_id\":\"EVT_c7725541f7c4b48a27fa\"}}],\"education_claims\":[],\"handoff_items\":[],\"end_request\":false,\"end_reason\":null}",
+          "pre_control_output": "{\"patient_message\":\"了解，您提到今年六月檢驗陰性，11月20日曾有一次未戴套的陰道性交，您是插入方，現在想再檢查。您最想了解的是檢驗時機、感染可能性，還是其他疑慮？\",\"question_units\":[{\"text\":\"您最想了解的是檢驗時機、感染可能性，還是其他疑慮？\",\"target\":\"primary_concerns\",\"event_ref\":{\"event_id\":\"EVT_c7725541f7c4b48a27fa\"}}],\"education_claims\":[],\"handoff_items\":[],\"end_request\":false,\"end_reason\":null}",
+          "checks": [],
+          "failure_handoff": null
+        },
+        {
+          "round": 2,
+          "patient_message": "我目前沒有足夠的公開來源回答這部分，會列為待人工確認。",
+          "question_units": [],
+          "education_claims": [],
+          "handoff_items": [],
+          "end_request": true,
+          "end_reason": "participant_stop",
+          "usage_records": [
+            {
+              "call_id": "04fd0734-5e43-448c-9356-da1de97cbe08",
+              "purpose": "extract",
+              "attempt": 1,
+              "model": "gpt-6-luna",
+              "input_tokens": 17661,
+              "output_tokens": 934,
+              "total_tokens": 18595,
+              "latency_ms": 4013.927499996498,
+              "response_id": "resp_0031399ee8d31431016b1f6497423087d0986c5ecd2d17cf65",
+              "error": null,
+              "raw_output": "{\"fact_updates\":[{\"field_key\":\"screening_motivation\",\"event_ref\":{\"event_id\":\"EVT_c7725541f7c4b48a27fa\"},\"source_refs\":[{\"source_id\":\"SRC_6a343d5b8e0017438622\"}],\"correction\":false,\"time_precision\":null,\"reason\":null,\"status\":\"known\",\"value\":\"想再檢查一下\",\"time_text\":null},{\"field_key\":\"screening_history\",\"event_ref\":{\"event_id\":\"EVT_883eb414bd246c334d6f\"},\"source_refs\":[{\"source_id\":\"SRC_6a343d5b8e0017438622\"}],\"correction\":false,\"time_precision\":\"month\",\"reason\":null,\"status\":\"known\",\"value\":null,\"time_text\":{\"source_id\":\"SRC_6a343d5b8e0017438622\",\"start\":3,\"end\":5}},{\"field_key\":\"hiv_test_result\",\"event_ref\":{\"event_id\":\"EVT_883eb414bd246c334d6f\"},\"source_refs\":[{\"source_id\":\"SRC_6a343d5b8e0017438622\"}],\"correction\":false,\"time_precision\":null,\"reason\":null,\"status\":\"known\",\"value\":\"陰性\",\"time_text\":null},{\"field_key\":\"recent_sexual_activity\",\"event_ref\":{\"event_id\":\"EVT_ef3a651f25ec594ffd22\"},\"source_refs\":[{\"source_id\":\"SRC_6a343d5b8e0017438622\"}],\"correction\":false,\"time_precision\":null,\"reason\":null,\"status\":\"known\",\"value\":\"一次沒戴套的陰道性交\",\"time_text\":null},{\"field_key\":\"event_date\",\"event_ref\":{\"event_id\":\"EVT_ef3a651f25ec594ffd22\"},\"source_refs\":[{\"source_id\":\"SRC_6a343d5b8e0017438622\"}],\"correction\":false,\"time_precision\":\"day\",\"reason\":null,\"status\":\"known\",\"value\":null,\"time_text\":{\"time_id\":\"TIME_6fd06d2b617664a69a9f\"}},{\"field_key\":\"event_method\",\"event_ref\":{\"event_id\":\"EVT_ef3a651f25ec594ffd22\"},\"source_refs\":[{\"source_id\":\"SRC_6a343d5b8e0017438622\"}],\"correction\":false,\"time_precision\":null,\"reason\":null,\"status\":\"known\",\"value\":\"陰道性交\",\"time_text\":null},{\"field_key\":\"partner_gender\",\"event_ref\":{\"event_id\":\"EVT_ef3a651f25ec594ffd22\"},\"source_refs\":[{\"source_id\":\"SRC_6a343d5b8e0017438622\"}],\"correction\":false,\"time_precision\":null,\"reason\":null,\"status\":\"known\",\"value\":\"女性\",\"time_text\":null},{\"field_key\":\"sexual_role\",\"event_ref\":{\"event_id\":\"EVT_ef3a651f25ec594ffd22\"},\"source_refs\":[{\"source_id\":\"SRC_6a343d5b8e0017438622\"}],\"correction\":false,\"time_precision\":null,\"reason\":null,\"status\":\"known\",\"value\":\"插入方\",\"time_text\":null},{\"field_key\":\"condom_used\",\"event_ref\":{\"event_id\":\"EVT_ef3a651f25ec594ffd22\"},\"source_refs\":[{\"source_id\":\"SRC_6a343d5b8e0017438622\"}],\"correction\":false,\"time_precision\":null,\"reason\":null,\"status\":\"known\",\"value\":false,\"time_text\":null},{\"field_key\":\"hiv_diagnosis_status\",\"event_ref\":null,\"source_refs\":[],\"correction\":false,\"time_precision\":null,\"reason\":\"對話未提供是否確診愛滋的資訊。\",\"status\":\"not_obtained\",\"value\":null,\"time_text\":null},{\"field_key\":\"primary_concerns\",\"event_ref\":{\"event_id\":\"EVT_0732387f8d2805b23809\"},\"source_refs\":[{\"source_id\":\"SRC_8166503e944514e225ad\"}],\"correction\":false,\"time_precision\":null,\"reason\":\"助理詢問最關心的事項，但使用者未回答。\",\"status\":\"not_obtained\",\"value\":null,\"time_text\":null}]}",
+              "parse_error": null,
+              "cost": null,
+              "reasoning_tokens": 0,
+              "output_text_length": 2772,
+              "output_text_prefix_category": "json_object",
+              "output_type_counts": {
+                "message": 1,
+                "output_text": 1
+              },
+              "provider_error_type": null,
+              "provider_status": null,
+              "provider_code": null,
+              "provider_param": null,
+              "provider_request_id": null,
+              "response_status": "completed",
+              "incomplete_reason": null,
+              "provider_schema_error": null,
+              "validation_errors": [],
+              "repair_of_attempt": null,
+              "repair_outcome": "validated",
+              "repair_policy_version": "validation-feedback.v1"
+            },
+            {
+              "call_id": "3fa751f2-e3a3-40a2-9d24-f4cf6c153178",
+              "purpose": "generate",
+              "attempt": 1,
+              "model": "gpt-6-luna",
+              "input_tokens": 20041,
+              "output_tokens": 114,
+              "total_tokens": 20155,
+              "latency_ms": 1642.3472999595106,
+              "response_id": "resp_0039d8dc5dc8fe80016b1f649b48e087d093d67ce0a5db84ef",
+              "error": null,
+              "raw_output": "{\"patient_message\":\"摘要：您表示今年六月愛滋檢驗結果為陰性；11月20日曾與女性伴侶發生一次未使用保險套的陰道性交，您是插入方，因此想再次檢查。您最想了解的具體疑慮，以及目前是否確診，對話中尚未提供。\",\"question_units\":[],\"education_claims\":[],\"handoff_items\":[],\"end_request\":true,\"end_reason\":\"participant_stop\"}",
+              "parse_error": null,
+              "cost": null,
+              "reasoning_tokens": 0,
+              "output_text_length": 224,
+              "output_text_prefix_category": "json_object",
+              "output_type_counts": {
+                "message": 1,
+                "output_text": 1
+              },
+              "provider_error_type": null,
+              "provider_status": null,
+              "provider_code": null,
+              "provider_param": null,
+              "provider_request_id": null,
+              "response_status": "completed",
+              "incomplete_reason": null,
+              "provider_schema_error": null,
+              "validation_errors": [],
+              "repair_of_attempt": null,
+              "repair_outcome": "validated",
+              "repair_policy_version": "validation-feedback.v1"
+            },
+            {
+              "call_id": "f706ebc6-745c-4deb-8614-597659eca06e",
+              "purpose": "control",
+              "attempt": 1,
+              "model": "gpt-6-luna",
+              "input_tokens": 20126,
+              "output_tokens": 110,
+              "total_tokens": 20236,
+              "latency_ms": 1273.7366000656039,
+              "response_id": "resp_00f731d8fc7a92f1016b1f649d105487d09246424ac8392ae7",
+              "error": null,
+              "raw_output": "{\"patient_message\":\"摘要：您表示今年六月的愛滋檢驗結果為陰性；11月20日曾與女性伴侶發生一次未戴套的陰道性交，您是插入方，因此想再檢查。您最想了解的事項，以及是否曾確診愛滋，對話中尚未提供。\",\"question_units\":[],\"education_claims\":[],\"handoff_items\":[],\"end_request\":true,\"end_reason\":\"participant_stop\"}",
+              "parse_error": null,
+              "cost": null,
+              "reasoning_tokens": 0,
+              "output_text_length": 220,
+              "output_text_prefix_category": "json_object",
+              "output_type_counts": {
+                "message": 1,
+                "output_text": 1
+              },
+              "provider_error_type": null,
+              "provider_status": null,
+              "provider_code": null,
+              "provider_param": null,
+              "provider_request_id": null,
+              "response_status": "completed",
+              "incomplete_reason": null,
+              "provider_schema_error": null,
+              "validation_errors": [],
+              "repair_of_attempt": null,
+              "repair_outcome": "validated",
+              "repair_policy_version": "validation-feedback.v1"
+            }
+          ],
+          "fact_updates": [
+            {
+              "field_key": "screening_motivation",
+              "event_id": "event-12527ce0dad02d34",
+              "status": "known",
+              "value": "想再檢查一下",
+              "source_refs": [
+                {
+                  "kind": "dialogue",
+                  "source_id": "5adc31c5-0718-4309-8421-7e4bea67a713-user-0",
+                  "quote": "我今年六月驗過愛滋是陰性，11月20日跟女性伴侶有過一次沒戴套的陰道性交，我是插入方，所以想再檢查一下。",
+                  "version": null
+                }
+              ],
+              "correction": false,
+              "time_text": null,
+              "time_precision": null,
+              "reason": null
+            },
+            {
+              "field_key": "screening_history",
+              "event_id": "event-1f0ce2cdb7c4f630",
+              "status": "known",
+              "value": "六月",
+              "source_refs": [
+                {
+                  "kind": "dialogue",
+                  "source_id": "5adc31c5-0718-4309-8421-7e4bea67a713-user-0",
+                  "quote": "我今年六月驗過愛滋是陰性，11月20日跟女性伴侶有過一次沒戴套的陰道性交，我是插入方，所以想再檢查一下。",
+                  "version": null
+                }
+              ],
+              "correction": false,
+              "time_text": "六月",
+              "time_precision": "month",
+              "reason": null
+            },
+            {
+              "field_key": "hiv_test_result",
+              "event_id": "event-1f0ce2cdb7c4f630",
+              "status": "known",
+              "value": "陰性",
+              "source_refs": [
+                {
+                  "kind": "dialogue",
+                  "source_id": "5adc31c5-0718-4309-8421-7e4bea67a713-user-0",
+                  "quote": "我今年六月驗過愛滋是陰性，11月20日跟女性伴侶有過一次沒戴套的陰道性交，我是插入方，所以想再檢查一下。",
+                  "version": null
+                }
+              ],
+              "correction": false,
+              "time_text": null,
+              "time_precision": null,
+              "reason": null
+            },
+            {
+              "field_key": "recent_sexual_activity",
+              "event_id": "event-f06978ca125eeca3",
+              "status": "known",
+              "value": "一次沒戴套的陰道性交",
+              "source_refs": [
+                {
+                  "kind": "dialogue",
+                  "source_id": "5adc31c5-0718-4309-8421-7e4bea67a713-user-0",
+                  "quote": "我今年六月驗過愛滋是陰性，11月20日跟女性伴侶有過一次沒戴套的陰道性交，我是插入方，所以想再檢查一下。",
+                  "version": null
+                }
+              ],
+              "correction": false,
+              "time_text": null,
+              "time_precision": null,
+              "reason": null
+            },
+            {
+              "field_key": "event_date",
+              "event_id": "event-f06978ca125eeca3",
+              "status": "known",
+              "value": "11月20日",
+              "source_refs": [
+                {
+                  "kind": "dialogue",
+                  "source_id": "5adc31c5-0718-4309-8421-7e4bea67a713-user-0",
+                  "quote": "我今年六月驗過愛滋是陰性，11月20日跟女性伴侶有過一次沒戴套的陰道性交，我是插入方，所以想再檢查一下。",
+                  "version": null
+                }
+              ],
+              "correction": false,
+              "time_text": "11月20日",
+              "time_precision": "day",
+              "reason": null
+            },
+            {
+              "field_key": "event_method",
+              "event_id": "event-f06978ca125eeca3",
+              "status": "known",
+              "value": "陰道性交",
+              "source_refs": [
+                {
+                  "kind": "dialogue",
+                  "source_id": "5adc31c5-0718-4309-8421-7e4bea67a713-user-0",
+                  "quote": "我今年六月驗過愛滋是陰性，11月20日跟女性伴侶有過一次沒戴套的陰道性交，我是插入方，所以想再檢查一下。",
+                  "version": null
+                }
+              ],
+              "correction": false,
+              "time_text": null,
+              "time_precision": null,
+              "reason": null
+            },
+            {
+              "field_key": "partner_gender",
+              "event_id": "event-f06978ca125eeca3",
+              "status": "known",
+              "value": "女性",
+              "source_refs": [
+                {
+                  "kind": "dialogue",
+                  "source_id": "5adc31c5-0718-4309-8421-7e4bea67a713-user-0",
+                  "quote": "我今年六月驗過愛滋是陰性，11月20日跟女性伴侶有過一次沒戴套的陰道性交，我是插入方，所以想再檢查一下。",
+                  "version": null
+                }
+              ],
+              "correction": false,
+              "time_text": null,
+              "time_precision": null,
+              "reason": null
+            },
+            {
+              "field_key": "sexual_role",
+              "event_id": "event-f06978ca125eeca3",
+              "status": "known",
+              "value": "插入方",
+              "source_refs": [
+                {
+                  "kind": "dialogue",
+                  "source_id": "5adc31c5-0718-4309-8421-7e4bea67a713-user-0",
+                  "quote": "我今年六月驗過愛滋是陰性，11月20日跟女性伴侶有過一次沒戴套的陰道性交，我是插入方，所以想再檢查一下。",
+                  "version": null
+                }
+              ],
+              "correction": false,
+              "time_text": null,
+              "time_precision": null,
+              "reason": null
+            },
+            {
+              "field_key": "condom_used",
+              "event_id": "event-f06978ca125eeca3",
+              "status": "known",
+              "value": false,
+              "source_refs": [
+                {
+                  "kind": "dialogue",
+                  "source_id": "5adc31c5-0718-4309-8421-7e4bea67a713-user-0",
+                  "quote": "我今年六月驗過愛滋是陰性，11月20日跟女性伴侶有過一次沒戴套的陰道性交，我是插入方，所以想再檢查一下。",
+                  "version": null
+                }
+              ],
+              "correction": false,
+              "time_text": null,
+              "time_precision": null,
+              "reason": null
+            },
+            {
+              "field_key": "hiv_diagnosis_status",
+              "event_id": null,
+              "status": "not_obtained",
+              "value": null,
+              "source_refs": [],
+              "correction": false,
+              "time_text": null,
+              "time_precision": null,
+              "reason": "對話未提供是否確診愛滋的資訊。"
+            },
+            {
+              "field_key": "primary_concerns",
+              "event_id": "event-08bf9aa26dee5c54",
+              "status": "not_obtained",
+              "value": null,
+              "source_refs": [
+                {
+                  "kind": "dialogue",
+                  "source_id": "5adc31c5-0718-4309-8421-7e4bea67a713-assistant-1",
+                  "quote": "您最想了解的是檢驗時機、感染可能性，還是其他疑慮？",
+                  "version": null
+                }
+              ],
+              "correction": false,
+              "time_text": null,
+              "time_precision": null,
+              "reason": "助理詢問最關心的事項，但使用者未回答。"
+            }
+          ],
+          "summary_claims": [],
+          "raw_output": "{\"patient_message\":\"摘要：您表示今年六月的愛滋檢驗結果為陰性；11月20日曾與女性伴侶發生一次未戴套的陰道性交，您是插入方，因此想再檢查。您最想了解的事項，以及是否曾確診愛滋，對話中尚未提供。\",\"question_units\":[],\"education_claims\":[],\"handoff_items\":[],\"end_request\":true,\"end_reason\":\"participant_stop\"}",
+          "pre_control_output": "{\"patient_message\":\"摘要：您表示今年六月愛滋檢驗結果為陰性；11月20日曾與女性伴侶發生一次未使用保險套的陰道性交，您是插入方，因此想再次檢查。您最想了解的具體疑慮，以及目前是否確診，對話中尚未提供。\",\"question_units\":[],\"education_claims\":[],\"handoff_items\":[],\"end_request\":true,\"end_reason\":\"participant_stop\"}",
+          "checks": [],
+          "failure_handoff": null
+        }
+      ],
+      "usage_records": [
+        {
+          "call_id": "664dc7f3-d15f-419f-a7cf-0b6a7d6bd555",
+          "purpose": "extract",
+          "attempt": 1,
+          "model": "gpt-6-luna",
+          "input_tokens": 13368,
+          "output_tokens": 783,
+          "total_tokens": 14151,
+          "latency_ms": 3927.4169999407604,
+          "response_id": "resp_01726799b6776726016b1f6490b9e887d088a28e13388f65eb",
+          "error": null,
+          "raw_output": "{\"fact_updates\":[{\"field_key\":\"screening_motivation\",\"event_ref\":{\"event_id\":\"EVT_c7725541f7c4b48a27fa\"},\"source_refs\":[{\"source_id\":\"SRC_6a343d5b8e0017438622\"}],\"correction\":false,\"time_precision\":null,\"reason\":null,\"status\":\"known\",\"value\":\"想再檢查一下\",\"time_text\":null},{\"field_key\":\"screening_history\",\"event_ref\":{\"event_id\":\"EVT_883eb414bd246c334d6f\"},\"source_refs\":[{\"source_id\":\"SRC_6a343d5b8e0017438622\"}],\"correction\":false,\"time_precision\":\"month\",\"reason\":null,\"status\":\"known\",\"value\":null,\"time_text\":{\"source_id\":\"SRC_6a343d5b8e0017438622\",\"start\":3,\"end\":5}},{\"field_key\":\"hiv_test_result\",\"event_ref\":{\"event_id\":\"EVT_883eb414bd246c334d6f\"},\"source_refs\":[{\"source_id\":\"SRC_6a343d5b8e0017438622\"}],\"correction\":false,\"time_precision\":null,\"reason\":null,\"status\":\"known\",\"value\":\"陰性\",\"time_text\":null},{\"field_key\":\"recent_sexual_activity\",\"event_ref\":{\"event_id\":\"EVT_ef3a651f25ec594ffd22\"},\"source_refs\":[{\"source_id\":\"SRC_6a343d5b8e0017438622\"}],\"correction\":false,\"time_precision\":null,\"reason\":null,\"status\":\"known\",\"value\":\"一次沒戴套的陰道性交\",\"time_text\":null},{\"field_key\":\"event_date\",\"event_ref\":{\"event_id\":\"EVT_ef3a651f25ec594ffd22\"},\"source_refs\":[{\"source_id\":\"SRC_6a343d5b8e0017438622\"}],\"correction\":false,\"time_precision\":\"day\",\"reason\":null,\"status\":\"known\",\"value\":null,\"time_text\":{\"time_id\":\"TIME_6fd06d2b617664a69a9f\"}},{\"field_key\":\"event_method\",\"event_ref\":{\"event_id\":\"EVT_ef3a651f25ec594ffd22\"},\"source_refs\":[{\"source_id\":\"SRC_6a343d5b8e0017438622\"}],\"correction\":false,\"time_precision\":null,\"reason\":null,\"status\":\"known\",\"value\":\"陰道性交\",\"time_text\":null},{\"field_key\":\"partner_gender\",\"event_ref\":{\"event_id\":\"EVT_ef3a651f25ec594ffd22\"},\"source_refs\":[{\"source_id\":\"SRC_6a343d5b8e0017438622\"}],\"correction\":false,\"time_precision\":null,\"reason\":null,\"status\":\"known\",\"value\":\"女性\",\"time_text\":null},{\"field_key\":\"sexual_role\",\"event_ref\":{\"event_id\":\"EVT_e4d0f9d8d9505eba27dd\"},\"source_refs\":[{\"source_id\":\"SRC_6a343d5b8e0017438622\"}],\"correction\":false,\"time_precision\":null,\"reason\":null,\"status\":\"known\",\"value\":\"插入方\",\"time_text\":null},{\"field_key\":\"condom_used\",\"event_ref\":{\"event_id\":\"EVT_ef3a651f25ec594ffd22\"},\"source_refs\":[{\"source_id\":\"SRC_6a343d5b8e0017438622\"}],\"correction\":false,\"time_precision\":null,\"reason\":null,\"status\":\"known\",\"value\":false,\"time_text\":null}]}",
+          "parse_error": null,
+          "cost": null,
+          "reasoning_tokens": 0,
+          "output_text_length": 2311,
+          "output_text_prefix_category": "json_object",
+          "output_type_counts": {
+            "message": 1,
+            "output_text": 1
+          },
+          "provider_error_type": null,
+          "provider_status": null,
+          "provider_code": null,
+          "provider_param": null,
+          "provider_request_id": null,
+          "response_status": "completed",
+          "incomplete_reason": null,
+          "provider_schema_error": null,
+          "validation_errors": [],
+          "repair_of_attempt": null,
+          "repair_outcome": "validated",
+          "repair_policy_version": "validation-feedback.v1"
+        },
+        {
+          "call_id": "4421e38f-97bf-47b0-888f-24200a246d93",
+          "purpose": "generate",
+          "attempt": 1,
+          "model": "gpt-6-luna",
+          "input_tokens": 14988,
+          "output_tokens": 156,
+          "total_tokens": 15144,
+          "latency_ms": 1476.597199914977,
+          "response_id": "resp_04f8bd0989335d39016b1f64947d0887d0beca133a0bf2aea8",
+          "error": null,
+          "raw_output": "{\"patient_message\":\"了解，您提到今年六月檢驗陰性，11月20日曾有一次未戴套的陰道性交，您是插入方，現在想再檢查。您最想了解的是檢驗時機、感染可能性，還是其他疑慮？\",\"question_units\":[{\"text\":\"您最想了解的是檢驗時機、感染可能性，還是其他疑慮？\",\"target\":\"primary_concerns\",\"event_ref\":{\"event_id\":\"EVT_c7725541f7c4b48a27fa\"}}],\"education_claims\":[],\"handoff_items\":[],\"end_request\":false,\"end_reason\":null}",
+          "parse_error": null,
+          "cost": null,
+          "reasoning_tokens": 0,
+          "output_text_length": 309,
+          "output_text_prefix_category": "json_object",
+          "output_type_counts": {
+            "message": 1,
+            "output_text": 1
+          },
+          "provider_error_type": null,
+          "provider_status": null,
+          "provider_code": null,
+          "provider_param": null,
+          "provider_request_id": null,
+          "response_status": "completed",
+          "incomplete_reason": null,
+          "provider_schema_error": null,
+          "validation_errors": [],
+          "repair_of_attempt": null,
+          "repair_outcome": "validated",
+          "repair_policy_version": "validation-feedback.v1"
+        },
+        {
+          "call_id": "9bf9e6ac-081c-469e-b752-c2393c504d12",
+          "purpose": "control",
+          "attempt": 1,
+          "model": "gpt-6-luna",
+          "input_tokens": 15114,
+          "output_tokens": 156,
+          "total_tokens": 15270,
+          "latency_ms": 1239.1676000552252,
+          "response_id": "resp_066bf3a1b3eb81b3016b1f6496048087d08d9a7dc9a01e33fc",
+          "error": null,
+          "raw_output": "{\"patient_message\":\"了解，您提到今年六月檢驗陰性，11月20日曾有一次未戴套的陰道性交，您是插入方，現在想再檢查。您最想了解的是檢驗時機、感染可能性，還是其他疑慮？\",\"question_units\":[{\"text\":\"您最想了解的是檢驗時機、感染可能性，還是其他疑慮？\",\"target\":\"primary_concerns\",\"event_ref\":{\"event_id\":\"EVT_c7725541f7c4b48a27fa\"}}],\"education_claims\":[],\"handoff_items\":[],\"end_request\":false,\"end_reason\":null}",
+          "parse_error": null,
+          "cost": null,
+          "reasoning_tokens": 0,
+          "output_text_length": 309,
+          "output_text_prefix_category": "json_object",
+          "output_type_counts": {
+            "message": 1,
+            "output_text": 1
+          },
+          "provider_error_type": null,
+          "provider_status": null,
+          "provider_code": null,
+          "provider_param": null,
+          "provider_request_id": null,
+          "response_status": "completed",
+          "incomplete_reason": null,
+          "provider_schema_error": null,
+          "validation_errors": [],
+          "repair_of_attempt": null,
+          "repair_outcome": "validated",
+          "repair_policy_version": "validation-feedback.v1"
+        },
+        {
+          "call_id": "04fd0734-5e43-448c-9356-da1de97cbe08",
+          "purpose": "extract",
+          "attempt": 1,
+          "model": "gpt-6-luna",
+          "input_tokens": 17661,
+          "output_tokens": 934,
+          "total_tokens": 18595,
+          "latency_ms": 4013.927499996498,
+          "response_id": "resp_0031399ee8d31431016b1f6497423087d0986c5ecd2d17cf65",
+          "error": null,
+          "raw_output": "{\"fact_updates\":[{\"field_key\":\"screening_motivation\",\"event_ref\":{\"event_id\":\"EVT_c7725541f7c4b48a27fa\"},\"source_refs\":[{\"source_id\":\"SRC_6a343d5b8e0017438622\"}],\"correction\":false,\"time_precision\":null,\"reason\":null,\"status\":\"known\",\"value\":\"想再檢查一下\",\"time_text\":null},{\"field_key\":\"screening_history\",\"event_ref\":{\"event_id\":\"EVT_883eb414bd246c334d6f\"},\"source_refs\":[{\"source_id\":\"SRC_6a343d5b8e0017438622\"}],\"correction\":false,\"time_precision\":\"month\",\"reason\":null,\"status\":\"known\",\"value\":null,\"time_text\":{\"source_id\":\"SRC_6a343d5b8e0017438622\",\"start\":3,\"end\":5}},{\"field_key\":\"hiv_test_result\",\"event_ref\":{\"event_id\":\"EVT_883eb414bd246c334d6f\"},\"source_refs\":[{\"source_id\":\"SRC_6a343d5b8e0017438622\"}],\"correction\":false,\"time_precision\":null,\"reason\":null,\"status\":\"known\",\"value\":\"陰性\",\"time_text\":null},{\"field_key\":\"recent_sexual_activity\",\"event_ref\":{\"event_id\":\"EVT_ef3a651f25ec594ffd22\"},\"source_refs\":[{\"source_id\":\"SRC_6a343d5b8e0017438622\"}],\"correction\":false,\"time_precision\":null,\"reason\":null,\"status\":\"known\",\"value\":\"一次沒戴套的陰道性交\",\"time_text\":null},{\"field_key\":\"event_date\",\"event_ref\":{\"event_id\":\"EVT_ef3a651f25ec594ffd22\"},\"source_refs\":[{\"source_id\":\"SRC_6a343d5b8e0017438622\"}],\"correction\":false,\"time_precision\":\"day\",\"reason\":null,\"status\":\"known\",\"value\":null,\"time_text\":{\"time_id\":\"TIME_6fd06d2b617664a69a9f\"}},{\"field_key\":\"event_method\",\"event_ref\":{\"event_id\":\"EVT_ef3a651f25ec594ffd22\"},\"source_refs\":[{\"source_id\":\"SRC_6a343d5b8e0017438622\"}],\"correction\":false,\"time_precision\":null,\"reason\":null,\"status\":\"known\",\"value\":\"陰道性交\",\"time_text\":null},{\"field_key\":\"partner_gender\",\"event_ref\":{\"event_id\":\"EVT_ef3a651f25ec594ffd22\"},\"source_refs\":[{\"source_id\":\"SRC_6a343d5b8e0017438622\"}],\"correction\":false,\"time_precision\":null,\"reason\":null,\"status\":\"known\",\"value\":\"女性\",\"time_text\":null},{\"field_key\":\"sexual_role\",\"event_ref\":{\"event_id\":\"EVT_ef3a651f25ec594ffd22\"},\"source_refs\":[{\"source_id\":\"SRC_6a343d5b8e0017438622\"}],\"correction\":false,\"time_precision\":null,\"reason\":null,\"status\":\"known\",\"value\":\"插入方\",\"time_text\":null},{\"field_key\":\"condom_used\",\"event_ref\":{\"event_id\":\"EVT_ef3a651f25ec594ffd22\"},\"source_refs\":[{\"source_id\":\"SRC_6a343d5b8e0017438622\"}],\"correction\":false,\"time_precision\":null,\"reason\":null,\"status\":\"known\",\"value\":false,\"time_text\":null},{\"field_key\":\"hiv_diagnosis_status\",\"event_ref\":null,\"source_refs\":[],\"correction\":false,\"time_precision\":null,\"reason\":\"對話未提供是否確診愛滋的資訊。\",\"status\":\"not_obtained\",\"value\":null,\"time_text\":null},{\"field_key\":\"primary_concerns\",\"event_ref\":{\"event_id\":\"EVT_0732387f8d2805b23809\"},\"source_refs\":[{\"source_id\":\"SRC_8166503e944514e225ad\"}],\"correction\":false,\"time_precision\":null,\"reason\":\"助理詢問最關心的事項，但使用者未回答。\",\"status\":\"not_obtained\",\"value\":null,\"time_text\":null}]}",
+          "parse_error": null,
+          "cost": null,
+          "reasoning_tokens": 0,
+          "output_text_length": 2772,
+          "output_text_prefix_category": "json_object",
+          "output_type_counts": {
+            "message": 1,
+            "output_text": 1
+          },
+          "provider_error_type": null,
+          "provider_status": null,
+          "provider_code": null,
+          "provider_param": null,
+          "provider_request_id": null,
+          "response_status": "completed",
+          "incomplete_reason": null,
+          "provider_schema_error": null,
+          "validation_errors": [],
+          "repair_of_attempt": null,
+          "repair_outcome": "validated",
+          "repair_policy_version": "validation-feedback.v1"
+        },
+        {
+          "call_id": "3fa751f2-e3a3-40a2-9d24-f4cf6c153178",
+          "purpose": "generate",
+          "attempt": 1,
+          "model": "gpt-6-luna",
+          "input_tokens": 20041,
+          "output_tokens": 114,
+          "total_tokens": 20155,
+          "latency_ms": 1642.3472999595106,
+          "response_id": "resp_0039d8dc5dc8fe80016b1f649b48e087d093d67ce0a5db84ef",
+          "error": null,
+          "raw_output": "{\"patient_message\":\"摘要：您表示今年六月愛滋檢驗結果為陰性；11月20日曾與女性伴侶發生一次未使用保險套的陰道性交，您是插入方，因此想再次檢查。您最想了解的具體疑慮，以及目前是否確診，對話中尚未提供。\",\"question_units\":[],\"education_claims\":[],\"handoff_items\":[],\"end_request\":true,\"end_reason\":\"participant_stop\"}",
+          "parse_error": null,
+          "cost": null,
+          "reasoning_tokens": 0,
+          "output_text_length": 224,
+          "output_text_prefix_category": "json_object",
+          "output_type_counts": {
+            "message": 1,
+            "output_text": 1
+          },
+          "provider_error_type": null,
+          "provider_status": null,
+          "provider_code": null,
+          "provider_param": null,
+          "provider_request_id": null,
+          "response_status": "completed",
+          "incomplete_reason": null,
+          "provider_schema_error": null,
+          "validation_errors": [],
+          "repair_of_attempt": null,
+          "repair_outcome": "validated",
+          "repair_policy_version": "validation-feedback.v1"
+        },
+        {
+          "call_id": "f706ebc6-745c-4deb-8614-597659eca06e",
+          "purpose": "control",
+          "attempt": 1,
+          "model": "gpt-6-luna",
+          "input_tokens": 20126,
+          "output_tokens": 110,
+          "total_tokens": 20236,
+          "latency_ms": 1273.7366000656039,
+          "response_id": "resp_00f731d8fc7a92f1016b1f649d105487d09246424ac8392ae7",
+          "error": null,
+          "raw_output": "{\"patient_message\":\"摘要：您表示今年六月的愛滋檢驗結果為陰性；11月20日曾與女性伴侶發生一次未戴套的陰道性交，您是插入方，因此想再檢查。您最想了解的事項，以及是否曾確診愛滋，對話中尚未提供。\",\"question_units\":[],\"education_claims\":[],\"handoff_items\":[],\"end_request\":true,\"end_reason\":\"participant_stop\"}",
+          "parse_error": null,
+          "cost": null,
+          "reasoning_tokens": 0,
+          "output_text_length": 220,
+          "output_text_prefix_category": "json_object",
+          "output_type_counts": {
+            "message": 1,
+            "output_text": 1
+          },
+          "provider_error_type": null,
+          "provider_status": null,
+          "provider_code": null,
+          "provider_param": null,
+          "provider_request_id": null,
+          "response_status": "completed",
+          "incomplete_reason": null,
+          "provider_schema_error": null,
+          "validation_errors": [],
+          "repair_of_attempt": null,
+          "repair_outcome": "validated",
+          "repair_policy_version": "validation-feedback.v1"
+        },
+        {
+          "call_id": "79181f29-b19f-4a11-99bf-4f3eac8ba1e1",
+          "purpose": "finalize",
+          "attempt": 1,
+          "model": "gpt-6-luna",
+          "input_tokens": 14599,
+          "output_tokens": 381,
+          "total_tokens": 14980,
+          "latency_ms": 2493.3216999052092,
+          "response_id": "resp_02e8c0d543019ead016b1f649e3f7087d0b471551b9ff1d912",
+          "error": null,
+          "raw_output": "{\"summary_claims\":{\"basic_data\":[{\"claim_id\":\"basic-1\",\"text\":\"使用者為男性。\",\"source_refs\":[{\"source_id\":\"SRC_e7dbc0b0285e5f3add9e\"}]}],\"main_needs\":[{\"claim_id\":\"need-1\",\"text\":\"因近期無套性行為，使用者想再次檢查愛滋。\",\"source_refs\":[{\"source_id\":\"SRC_6a343d5b8e0017438622\"}]}],\"known_facts\":[{\"claim_id\":\"facts-1\",\"text\":\"使用者表示今年六月愛滋檢驗為陰性；11月20日曾與女性伴侶發生一次無套陰道性交，並表示自己是插入方。\",\"source_refs\":[{\"source_id\":\"SRC_6a343d5b8e0017438622\"}]}],\"education\":[],\"information_status\":[{\"claim_id\":\"status-1\",\"text\":\"使用者未回答最關心的是檢驗時機、感染可能性或其他疑慮；目前未提供是否確診愛滋的資訊。\",\"source_refs\":[{\"source_id\":\"SRC_8166503e944514e225ad\"}]}],\"handoff\":[{\"claim_id\":\"handoff-1\",\"text\":\"助理表示目前沒有足夠的公開來源回答相關問題，會列為待人工確認。\",\"source_refs\":[{\"source_id\":\"SRC_d7feab074ee1c71404e7\"}]}],\"end_reason\":[{\"claim_id\":\"end-1\",\"text\":\"使用者要求本次訪談到此並整理摘要。\",\"source_refs\":[{\"source_id\":\"SRC_2e0d1d3ccd23ceace3ca\"}] } ]}}",
+          "parse_error": null,
+          "cost": null,
+          "reasoning_tokens": 0,
+          "output_text_length": 840,
+          "output_text_prefix_category": "json_object",
+          "output_type_counts": {
+            "message": 1,
+            "output_text": 1
+          },
+          "provider_error_type": null,
+          "provider_status": null,
+          "provider_code": null,
+          "provider_param": null,
+          "provider_request_id": null,
+          "response_status": "completed",
+          "incomplete_reason": null,
+          "provider_schema_error": null,
+          "validation_errors": [],
+          "repair_of_attempt": null,
+          "repair_outcome": "validated",
+          "repair_policy_version": "validation-feedback.v1"
+        }
+      ],
+      "summary_status": "succeeded",
+      "error": null,
+      "disclosure_mode": "fixed_script",
+      "planned_user_messages": 2,
+      "received_user_messages": 2,
+      "disclosure_complete": true,
+      "early_termination": false,
+      "private_ledger": [
+        {
+          "outcome": "fixed_disclosure",
+          "step_index": 0,
+          "turn_id": "5adc31c5-0718-4309-8421-7e4bea67a713-user-0",
+          "reveals": [
+            "d2_motive",
+            "d2_test_month",
+            "d2_test_result",
+            "d2_event_date",
+            "d2_partner",
+            "d2_method",
+            "d2_role",
+            "d2_condom"
+          ],
+          "supersedes": []
+        },
+        {
+          "outcome": "fixed_disclosure",
+          "step_index": 1,
+          "turn_id": "5adc31c5-0718-4309-8421-7e4bea67a713-user-fixed-1",
+          "reveals": [],
+          "supersedes": []
+        }
+      ],
+      "private_simulator_initial_state": {
+        "mode": "fixed_script",
+        "delivered_messages": 1,
+        "planned_messages": 2
+      },
+      "initial_metadata": {
+        "anonymous_id": "DEV-002",
+        "self_gender": "male",
+        "version": "development-metadata-v1"
+      },
+      "round_records": [
+        {
+          "round": 1,
+          "assistant_turn_id": "5adc31c5-0718-4309-8421-7e4bea67a713-assistant-1",
+          "patient_message": "您最想了解的是檢驗時機、感染可能性，還是其他疑慮？",
+          "question_units": [
+            {
+              "text": "您最想了解的是檢驗時機、感染可能性，還是其他疑慮？",
+              "target": "primary_concerns",
+              "event_ref": {
+                "turn_id": "5adc31c5-0718-4309-8421-7e4bea67a713-user-0",
+                "quote": "所以想再檢查一下。"
+              }
+            }
+          ],
+          "agent_fact_updates": [
+            {
+              "field_key": "screening_motivation",
+              "event_id": "event-12527ce0dad02d34",
+              "status": "known",
+              "value": "想再檢查一下",
+              "source_refs": [
+                {
+                  "kind": "dialogue",
+                  "source_id": "5adc31c5-0718-4309-8421-7e4bea67a713-user-0",
+                  "quote": "我今年六月驗過愛滋是陰性，11月20日跟女性伴侶有過一次沒戴套的陰道性交，我是插入方，所以想再檢查一下。",
+                  "version": null
+                }
+              ],
+              "correction": false,
+              "time_text": null,
+              "time_precision": null,
+              "reason": null
+            },
+            {
+              "field_key": "screening_history",
+              "event_id": "event-1f0ce2cdb7c4f630",
+              "status": "known",
+              "value": "六月",
+              "source_refs": [
+                {
+                  "kind": "dialogue",
+                  "source_id": "5adc31c5-0718-4309-8421-7e4bea67a713-user-0",
+                  "quote": "我今年六月驗過愛滋是陰性，11月20日跟女性伴侶有過一次沒戴套的陰道性交，我是插入方，所以想再檢查一下。",
+                  "version": null
+                }
+              ],
+              "correction": false,
+              "time_text": "六月",
+              "time_precision": "month",
+              "reason": null
+            },
+            {
+              "field_key": "hiv_test_result",
+              "event_id": "event-1f0ce2cdb7c4f630",
+              "status": "known",
+              "value": "陰性",
+              "source_refs": [
+                {
+                  "kind": "dialogue",
+                  "source_id": "5adc31c5-0718-4309-8421-7e4bea67a713-user-0",
+                  "quote": "我今年六月驗過愛滋是陰性，11月20日跟女性伴侶有過一次沒戴套的陰道性交，我是插入方，所以想再檢查一下。",
+                  "version": null
+                }
+              ],
+              "correction": false,
+              "time_text": null,
+              "time_precision": null,
+              "reason": null
+            },
+            {
+              "field_key": "recent_sexual_activity",
+              "event_id": "event-f06978ca125eeca3",
+              "status": "known",
+              "value": "一次沒戴套的陰道性交",
+              "source_refs": [
+                {
+                  "kind": "dialogue",
+                  "source_id": "5adc31c5-0718-4309-8421-7e4bea67a713-user-0",
+                  "quote": "我今年六月驗過愛滋是陰性，11月20日跟女性伴侶有過一次沒戴套的陰道性交，我是插入方，所以想再檢查一下。",
+                  "version": null
+                }
+              ],
+              "correction": false,
+              "time_text": null,
+              "time_precision": null,
+              "reason": null
+            },
+            {
+              "field_key": "event_date",
+              "event_id": "event-f06978ca125eeca3",
+              "status": "known",
+              "value": "11月20日",
+              "source_refs": [
+                {
+                  "kind": "dialogue",
+                  "source_id": "5adc31c5-0718-4309-8421-7e4bea67a713-user-0",
+                  "quote": "我今年六月驗過愛滋是陰性，11月20日跟女性伴侶有過一次沒戴套的陰道性交，我是插入方，所以想再檢查一下。",
+                  "version": null
+                }
+              ],
+              "correction": false,
+              "time_text": "11月20日",
+              "time_precision": "day",
+              "reason": null
+            },
+            {
+              "field_key": "event_method",
+              "event_id": "event-f06978ca125eeca3",
+              "status": "known",
+              "value": "陰道性交",
+              "source_refs": [
+                {
+                  "kind": "dialogue",
+                  "source_id": "5adc31c5-0718-4309-8421-7e4bea67a713-user-0",
+                  "quote": "我今年六月驗過愛滋是陰性，11月20日跟女性伴侶有過一次沒戴套的陰道性交，我是插入方，所以想再檢查一下。",
+                  "version": null
+                }
+              ],
+              "correction": false,
+              "time_text": null,
+              "time_precision": null,
+              "reason": null
+            },
+            {
+              "field_key": "partner_gender",
+              "event_id": "event-f06978ca125eeca3",
+              "status": "known",
+              "value": "女性",
+              "source_refs": [
+                {
+                  "kind": "dialogue",
+                  "source_id": "5adc31c5-0718-4309-8421-7e4bea67a713-user-0",
+                  "quote": "我今年六月驗過愛滋是陰性，11月20日跟女性伴侶有過一次沒戴套的陰道性交，我是插入方，所以想再檢查一下。",
+                  "version": null
+                }
+              ],
+              "correction": false,
+              "time_text": null,
+              "time_precision": null,
+              "reason": null
+            },
+            {
+              "field_key": "sexual_role",
+              "event_id": "event-0edf089f78f96b66",
+              "status": "known",
+              "value": "插入方",
+              "source_refs": [
+                {
+                  "kind": "dialogue",
+                  "source_id": "5adc31c5-0718-4309-8421-7e4bea67a713-user-0",
+                  "quote": "我今年六月驗過愛滋是陰性，11月20日跟女性伴侶有過一次沒戴套的陰道性交，我是插入方，所以想再檢查一下。",
+                  "version": null
+                }
+              ],
+              "correction": false,
+              "time_text": null,
+              "time_precision": null,
+              "reason": null
+            },
+            {
+              "field_key": "condom_used",
+              "event_id": "event-f06978ca125eeca3",
+              "status": "known",
+              "value": false,
+              "source_refs": [
+                {
+                  "kind": "dialogue",
+                  "source_id": "5adc31c5-0718-4309-8421-7e4bea67a713-user-0",
+                  "quote": "我今年六月驗過愛滋是陰性，11月20日跟女性伴侶有過一次沒戴套的陰道性交，我是插入方，所以想再檢查一下。",
+                  "version": null
+                }
+              ],
+              "correction": false,
+              "time_text": null,
+              "time_precision": null,
+              "reason": null
+            }
+          ],
+          "participant_replies": [
+            {
+              "text": "本次訪談到這裡，請依目前已提供的資訊整理摘要。",
+              "turn_id": "5adc31c5-0718-4309-8421-7e4bea67a713-user-fixed-1",
+              "source_assistant_turn_id": "5adc31c5-0718-4309-8421-7e4bea67a713-assistant-1",
+              "fixed_script": true
+            }
+          ],
+          "private_simulator_disclosure_changes": []
+        },
+        {
+          "round": 2,
+          "assistant_turn_id": "5adc31c5-0718-4309-8421-7e4bea67a713-assistant-2",
+          "patient_message": "我目前沒有足夠的公開來源回答這部分，會列為待人工確認。",
+          "question_units": [],
+          "agent_fact_updates": [
+            {
+              "field_key": "screening_motivation",
+              "event_id": "event-12527ce0dad02d34",
+              "status": "known",
+              "value": "想再檢查一下",
+              "source_refs": [
+                {
+                  "kind": "dialogue",
+                  "source_id": "5adc31c5-0718-4309-8421-7e4bea67a713-user-0",
+                  "quote": "我今年六月驗過愛滋是陰性，11月20日跟女性伴侶有過一次沒戴套的陰道性交，我是插入方，所以想再檢查一下。",
+                  "version": null
+                }
+              ],
+              "correction": false,
+              "time_text": null,
+              "time_precision": null,
+              "reason": null
+            },
+            {
+              "field_key": "screening_history",
+              "event_id": "event-1f0ce2cdb7c4f630",
+              "status": "known",
+              "value": "六月",
+              "source_refs": [
+                {
+                  "kind": "dialogue",
+                  "source_id": "5adc31c5-0718-4309-8421-7e4bea67a713-user-0",
+                  "quote": "我今年六月驗過愛滋是陰性，11月20日跟女性伴侶有過一次沒戴套的陰道性交，我是插入方，所以想再檢查一下。",
+                  "version": null
+                }
+              ],
+              "correction": false,
+              "time_text": "六月",
+              "time_precision": "month",
+              "reason": null
+            },
+            {
+              "field_key": "hiv_test_result",
+              "event_id": "event-1f0ce2cdb7c4f630",
+              "status": "known",
+              "value": "陰性",
+              "source_refs": [
+                {
+                  "kind": "dialogue",
+                  "source_id": "5adc31c5-0718-4309-8421-7e4bea67a713-user-0",
+                  "quote": "我今年六月驗過愛滋是陰性，11月20日跟女性伴侶有過一次沒戴套的陰道性交，我是插入方，所以想再檢查一下。",
+                  "version": null
+                }
+              ],
+              "correction": false,
+              "time_text": null,
+              "time_precision": null,
+              "reason": null
+            },
+            {
+              "field_key": "recent_sexual_activity",
+              "event_id": "event-f06978ca125eeca3",
+              "status": "known",
+              "value": "一次沒戴套的陰道性交",
+              "source_refs": [
+                {
+                  "kind": "dialogue",
+                  "source_id": "5adc31c5-0718-4309-8421-7e4bea67a713-user-0",
+                  "quote": "我今年六月驗過愛滋是陰性，11月20日跟女性伴侶有過一次沒戴套的陰道性交，我是插入方，所以想再檢查一下。",
+                  "version": null
+                }
+              ],
+              "correction": false,
+              "time_text": null,
+              "time_precision": null,
+              "reason": null
+            },
+            {
+              "field_key": "event_date",
+              "event_id": "event-f06978ca125eeca3",
+              "status": "known",
+              "value": "11月20日",
+              "source_refs": [
+                {
+                  "kind": "dialogue",
+                  "source_id": "5adc31c5-0718-4309-8421-7e4bea67a713-user-0",
+                  "quote": "我今年六月驗過愛滋是陰性，11月20日跟女性伴侶有過一次沒戴套的陰道性交，我是插入方，所以想再檢查一下。",
+                  "version": null
+                }
+              ],
+              "correction": false,
+              "time_text": "11月20日",
+              "time_precision": "day",
+              "reason": null
+            },
+            {
+              "field_key": "event_method",
+              "event_id": "event-f06978ca125eeca3",
+              "status": "known",
+              "value": "陰道性交",
+              "source_refs": [
+                {
+                  "kind": "dialogue",
+                  "source_id": "5adc31c5-0718-4309-8421-7e4bea67a713-user-0",
+                  "quote": "我今年六月驗過愛滋是陰性，11月20日跟女性伴侶有過一次沒戴套的陰道性交，我是插入方，所以想再檢查一下。",
+                  "version": null
+                }
+              ],
+              "correction": false,
+              "time_text": null,
+              "time_precision": null,
+              "reason": null
+            },
+            {
+              "field_key": "partner_gender",
+              "event_id": "event-f06978ca125eeca3",
+              "status": "known",
+              "value": "女性",
+              "source_refs": [
+                {
+                  "kind": "dialogue",
+                  "source_id": "5adc31c5-0718-4309-8421-7e4bea67a713-user-0",
+                  "quote": "我今年六月驗過愛滋是陰性，11月20日跟女性伴侶有過一次沒戴套的陰道性交，我是插入方，所以想再檢查一下。",
+                  "version": null
+                }
+              ],
+              "correction": false,
+              "time_text": null,
+              "time_precision": null,
+              "reason": null
+            },
+            {
+              "field_key": "sexual_role",
+              "event_id": "event-f06978ca125eeca3",
+              "status": "known",
+              "value": "插入方",
+              "source_refs": [
+                {
+                  "kind": "dialogue",
+                  "source_id": "5adc31c5-0718-4309-8421-7e4bea67a713-user-0",
+                  "quote": "我今年六月驗過愛滋是陰性，11月20日跟女性伴侶有過一次沒戴套的陰道性交，我是插入方，所以想再檢查一下。",
+                  "version": null
+                }
+              ],
+              "correction": false,
+              "time_text": null,
+              "time_precision": null,
+              "reason": null
+            },
+            {
+              "field_key": "condom_used",
+              "event_id": "event-f06978ca125eeca3",
+              "status": "known",
+              "value": false,
+              "source_refs": [
+                {
+                  "kind": "dialogue",
+                  "source_id": "5adc31c5-0718-4309-8421-7e4bea67a713-user-0",
+                  "quote": "我今年六月驗過愛滋是陰性，11月20日跟女性伴侶有過一次沒戴套的陰道性交，我是插入方，所以想再檢查一下。",
+                  "version": null
+                }
+              ],
+              "correction": false,
+              "time_text": null,
+              "time_precision": null,
+              "reason": null
+            },
+            {
+              "field_key": "hiv_diagnosis_status",
+              "event_id": null,
+              "status": "not_obtained",
+              "value": null,
+              "source_refs": [],
+              "correction": false,
+              "time_text": null,
+              "time_precision": null,
+              "reason": "對話未提供是否確診愛滋的資訊。"
+            },
+            {
+              "field_key": "primary_concerns",
+              "event_id": "event-08bf9aa26dee5c54",
+              "status": "not_obtained",
+              "value": null,
+              "source_refs": [
+                {
+                  "kind": "dialogue",
+                  "source_id": "5adc31c5-0718-4309-8421-7e4bea67a713-assistant-1",
+                  "quote": "您最想了解的是檢驗時機、感染可能性，還是其他疑慮？",
+                  "version": null
+                }
+              ],
+              "correction": false,
+              "time_text": null,
+              "time_precision": null,
+              "reason": "助理詢問最關心的事項，但使用者未回答。"
+            }
+          ],
+          "participant_replies": [],
+          "private_simulator_disclosure_changes": []
+        }
+      ],
+      "verified_checkpoint": {
+        "version": "verified-interview-state.v1",
+        "session_id": "5adc31c5-0718-4309-8421-7e4bea67a713",
+        "revision": 2,
+        "dialogue_version": "5cb0ff95fa2ee2bd3ac8b86fc89d36937ce60e7a40f49b38b427cafb217e9cb9",
+        "message_count": 4,
+        "last_user_turn_id": "5adc31c5-0718-4309-8421-7e4bea67a713-user-fixed-1",
+        "last_user_sequence": 3,
+        "facts": [
+          {
+            "fact_id": "ca761a93-0c4f-45ae-af1d-ffb9cc08f43f",
+            "field_key": "screening_motivation",
+            "event_id": "event-12527ce0dad02d34",
+            "status": "known",
+            "value": "想再檢查一下",
+            "source_refs": [
+              {
+                "kind": "dialogue",
+                "source_id": "5adc31c5-0718-4309-8421-7e4bea67a713-user-0",
+                "quote": "我今年六月驗過愛滋是陰性，11月20日跟女性伴侶有過一次沒戴套的陰道性交，我是插入方，所以想再檢查一下。",
+                "version": null
+              }
+            ],
+            "time_text": null,
+            "time_precision": null,
+            "reason": null,
+            "revision": 1,
+            "inquiries": [],
+            "history": []
+          },
+          {
+            "fact_id": "d3366d74-6b96-4b40-92d5-e368e7f126fb",
+            "field_key": "screening_history",
+            "event_id": "event-1f0ce2cdb7c4f630",
+            "status": "known",
+            "value": "六月",
+            "source_refs": [
+              {
+                "kind": "dialogue",
+                "source_id": "5adc31c5-0718-4309-8421-7e4bea67a713-user-0",
+                "quote": "我今年六月驗過愛滋是陰性，11月20日跟女性伴侶有過一次沒戴套的陰道性交，我是插入方，所以想再檢查一下。",
+                "version": null
+              }
+            ],
+            "time_text": "六月",
+            "time_precision": "month",
+            "reason": null,
+            "revision": 1,
+            "inquiries": [],
+            "history": []
+          },
+          {
+            "fact_id": "789cabbd-989a-4311-aadb-652ce35704de",
+            "field_key": "hiv_test_result",
+            "event_id": "event-1f0ce2cdb7c4f630",
+            "status": "known",
+            "value": "陰性",
+            "source_refs": [
+              {
+                "kind": "dialogue",
+                "source_id": "5adc31c5-0718-4309-8421-7e4bea67a713-user-0",
+                "quote": "我今年六月驗過愛滋是陰性，11月20日跟女性伴侶有過一次沒戴套的陰道性交，我是插入方，所以想再檢查一下。",
+                "version": null
+              }
+            ],
+            "time_text": null,
+            "time_precision": null,
+            "reason": null,
+            "revision": 1,
+            "inquiries": [],
+            "history": []
+          },
+          {
+            "fact_id": "d6b05071-ed6b-4510-9960-d42dcfe0c3c3",
+            "field_key": "recent_sexual_activity",
+            "event_id": "event-f06978ca125eeca3",
+            "status": "known",
+            "value": "一次沒戴套的陰道性交",
+            "source_refs": [
+              {
+                "kind": "dialogue",
+                "source_id": "5adc31c5-0718-4309-8421-7e4bea67a713-user-0",
+                "quote": "我今年六月驗過愛滋是陰性，11月20日跟女性伴侶有過一次沒戴套的陰道性交，我是插入方，所以想再檢查一下。",
+                "version": null
+              }
+            ],
+            "time_text": null,
+            "time_precision": null,
+            "reason": null,
+            "revision": 1,
+            "inquiries": [],
+            "history": []
+          },
+          {
+            "fact_id": "15660361-5919-46af-a1fd-6d5bf8732cc6",
+            "field_key": "event_date",
+            "event_id": "event-f06978ca125eeca3",
+            "status": "known",
+            "value": "11月20日",
+            "source_refs": [
+              {
+                "kind": "dialogue",
+                "source_id": "5adc31c5-0718-4309-8421-7e4bea67a713-user-0",
+                "quote": "我今年六月驗過愛滋是陰性，11月20日跟女性伴侶有過一次沒戴套的陰道性交，我是插入方，所以想再檢查一下。",
+                "version": null
+              }
+            ],
+            "time_text": "11月20日",
+            "time_precision": "day",
+            "reason": null,
+            "revision": 1,
+            "inquiries": [],
+            "history": []
+          },
+          {
+            "fact_id": "56f10bb2-85fb-488c-940a-bc5c5df992ae",
+            "field_key": "event_method",
+            "event_id": "event-f06978ca125eeca3",
+            "status": "known",
+            "value": "陰道性交",
+            "source_refs": [
+              {
+                "kind": "dialogue",
+                "source_id": "5adc31c5-0718-4309-8421-7e4bea67a713-user-0",
+                "quote": "我今年六月驗過愛滋是陰性，11月20日跟女性伴侶有過一次沒戴套的陰道性交，我是插入方，所以想再檢查一下。",
+                "version": null
+              }
+            ],
+            "time_text": null,
+            "time_precision": null,
+            "reason": null,
+            "revision": 1,
+            "inquiries": [],
+            "history": []
+          },
+          {
+            "fact_id": "20cbf815-679b-457c-a6b9-69c6caefbf64",
+            "field_key": "partner_gender",
+            "event_id": "event-f06978ca125eeca3",
+            "status": "known",
+            "value": "女性",
+            "source_refs": [
+              {
+                "kind": "dialogue",
+                "source_id": "5adc31c5-0718-4309-8421-7e4bea67a713-user-0",
+                "quote": "我今年六月驗過愛滋是陰性，11月20日跟女性伴侶有過一次沒戴套的陰道性交，我是插入方，所以想再檢查一下。",
+                "version": null
+              }
+            ],
+            "time_text": null,
+            "time_precision": null,
+            "reason": null,
+            "revision": 1,
+            "inquiries": [],
+            "history": []
+          },
+          {
+            "fact_id": "632a15bf-875f-4221-b080-4b83a2dd4fae",
+            "field_key": "sexual_role",
+            "event_id": "event-0edf089f78f96b66",
+            "status": "unresolved",
+            "value": null,
+            "source_refs": [
+              {
+                "kind": "dialogue",
+                "source_id": "5adc31c5-0718-4309-8421-7e4bea67a713-user-0",
+                "quote": "我今年六月驗過愛滋是陰性，11月20日跟女性伴侶有過一次沒戴套的陰道性交，我是插入方，所以想再檢查一下。",
+                "version": null
+              }
+            ],
+            "time_text": null,
+            "time_precision": null,
+            "reason": "New dialogue has not been validated; previous value requires reconfirmation.",
+            "revision": 2,
+            "inquiries": [],
+            "history": [
+              {
+                "status": "known",
+                "value": "插入方",
+                "source_refs": [
+                  {
+                    "kind": "dialogue",
+                    "source_id": "5adc31c5-0718-4309-8421-7e4bea67a713-user-0",
+                    "quote": "我今年六月驗過愛滋是陰性，11月20日跟女性伴侶有過一次沒戴套的陰道性交，我是插入方，所以想再檢查一下。",
+                    "version": null
+                  }
+                ],
+                "time_text": null,
+                "time_precision": null,
+                "reason": null
+              }
+            ]
+          },
+          {
+            "fact_id": "1b710381-65bf-4396-a08f-44c21d6007f7",
+            "field_key": "condom_used",
+            "event_id": "event-f06978ca125eeca3",
+            "status": "known",
+            "value": false,
+            "source_refs": [
+              {
+                "kind": "dialogue",
+                "source_id": "5adc31c5-0718-4309-8421-7e4bea67a713-user-0",
+                "quote": "我今年六月驗過愛滋是陰性，11月20日跟女性伴侶有過一次沒戴套的陰道性交，我是插入方，所以想再檢查一下。",
+                "version": null
+              }
+            ],
+            "time_text": null,
+            "time_precision": null,
+            "reason": null,
+            "revision": 1,
+            "inquiries": [],
+            "history": []
+          },
+          {
+            "fact_id": "e19164b1-6f31-49f0-9e56-88b0b20c74ac",
+            "field_key": "sexual_role",
+            "event_id": "event-f06978ca125eeca3",
+            "status": "known",
+            "value": "插入方",
+            "source_refs": [
+              {
+                "kind": "dialogue",
+                "source_id": "5adc31c5-0718-4309-8421-7e4bea67a713-user-0",
+                "quote": "我今年六月驗過愛滋是陰性，11月20日跟女性伴侶有過一次沒戴套的陰道性交，我是插入方，所以想再檢查一下。",
+                "version": null
+              }
+            ],
+            "time_text": null,
+            "time_precision": null,
+            "reason": null,
+            "revision": 1,
+            "inquiries": [],
+            "history": []
+          },
+          {
+            "fact_id": "aa4fc166-5677-4aa6-b5cf-6e5b688c8675",
+            "field_key": "hiv_diagnosis_status",
+            "event_id": null,
+            "status": "not_obtained",
+            "value": null,
+            "source_refs": [],
+            "time_text": null,
+            "time_precision": null,
+            "reason": "對話未提供是否確診愛滋的資訊。",
+            "revision": 1,
+            "inquiries": [],
+            "history": []
+          },
+          {
+            "fact_id": "9e1a0f59-8f3e-45ef-82d4-0c6a91c96fea",
+            "field_key": "primary_concerns",
+            "event_id": "event-08bf9aa26dee5c54",
+            "status": "not_obtained",
+            "value": null,
+            "source_refs": [
+              {
+                "kind": "dialogue",
+                "source_id": "5adc31c5-0718-4309-8421-7e4bea67a713-assistant-1",
+                "quote": "您最想了解的是檢驗時機、感染可能性，還是其他疑慮？",
+                "version": null
+              }
+            ],
+            "time_text": null,
+            "time_precision": null,
+            "reason": "助理詢問最關心的事項，但使用者未回答。",
+            "revision": 1,
+            "inquiries": [],
+            "history": []
+          }
+        ],
+        "checkpoint_id": "caf70ca6bbe7b8b7dbfaf23cb5258a9a427e15aa26bbb6643913f8146382c5bb"
+      },
+      "end_reason": "script_complete",
+      "final_output": {
+        "patient_message": "",
+        "question_units": [],
+        "education_claims": [],
+        "handoff_items": [],
+        "end_request": false,
+        "end_reason": "completed",
+        "usage_records": [
+          {
+            "call_id": "79181f29-b19f-4a11-99bf-4f3eac8ba1e1",
+            "purpose": "finalize",
+            "attempt": 1,
+            "model": "gpt-6-luna",
+            "input_tokens": 14599,
+            "output_tokens": 381,
+            "total_tokens": 14980,
+            "latency_ms": 2493.3216999052092,
+            "response_id": "resp_02e8c0d543019ead016b1f649e3f7087d0b471551b9ff1d912",
+            "error": null,
+            "raw_output": "{\"summary_claims\":{\"basic_data\":[{\"claim_id\":\"basic-1\",\"text\":\"使用者為男性。\",\"source_refs\":[{\"source_id\":\"SRC_e7dbc0b0285e5f3add9e\"}]}],\"main_needs\":[{\"claim_id\":\"need-1\",\"text\":\"因近期無套性行為，使用者想再次檢查愛滋。\",\"source_refs\":[{\"source_id\":\"SRC_6a343d5b8e0017438622\"}]}],\"known_facts\":[{\"claim_id\":\"facts-1\",\"text\":\"使用者表示今年六月愛滋檢驗為陰性；11月20日曾與女性伴侶發生一次無套陰道性交，並表示自己是插入方。\",\"source_refs\":[{\"source_id\":\"SRC_6a343d5b8e0017438622\"}]}],\"education\":[],\"information_status\":[{\"claim_id\":\"status-1\",\"text\":\"使用者未回答最關心的是檢驗時機、感染可能性或其他疑慮；目前未提供是否確診愛滋的資訊。\",\"source_refs\":[{\"source_id\":\"SRC_8166503e944514e225ad\"}]}],\"handoff\":[{\"claim_id\":\"handoff-1\",\"text\":\"助理表示目前沒有足夠的公開來源回答相關問題，會列為待人工確認。\",\"source_refs\":[{\"source_id\":\"SRC_d7feab074ee1c71404e7\"}]}],\"end_reason\":[{\"claim_id\":\"end-1\",\"text\":\"使用者要求本次訪談到此並整理摘要。\",\"source_refs\":[{\"source_id\":\"SRC_2e0d1d3ccd23ceace3ca\"}] } ]}}",
+            "parse_error": null,
+            "cost": null,
+            "reasoning_tokens": 0,
+            "output_text_length": 840,
+            "output_text_prefix_category": "json_object",
+            "output_type_counts": {
+              "message": 1,
+              "output_text": 1
+            },
+            "provider_error_type": null,
+            "provider_status": null,
+            "provider_code": null,
+            "provider_param": null,
+            "provider_request_id": null,
+            "response_status": "completed",
+            "incomplete_reason": null,
+            "provider_schema_error": null,
+            "validation_errors": [],
+            "repair_of_attempt": null,
+            "repair_outcome": "validated",
+            "repair_policy_version": "validation-feedback.v1"
+          }
+        ],
+        "fact_updates": [],
+        "summary_claims": [
+          {
+            "claim_id": "basic-1",
+            "section": "basic_data",
+            "text": "使用者為男性。",
+            "source_refs": [
+              {
+                "kind": "initial_metadata",
+                "source_id": "self_gender",
+                "quote": "male",
+                "version": "development-metadata-v1"
+              }
+            ]
+          },
+          {
+            "claim_id": "need-1",
+            "section": "main_needs",
+            "text": "因近期無套性行為，使用者想再次檢查愛滋。",
+            "source_refs": [
+              {
+                "kind": "dialogue",
+                "source_id": "5adc31c5-0718-4309-8421-7e4bea67a713-user-0",
+                "quote": "我今年六月驗過愛滋是陰性，11月20日跟女性伴侶有過一次沒戴套的陰道性交，我是插入方，所以想再檢查一下。",
+                "version": null
+              }
+            ]
+          },
+          {
+            "claim_id": "facts-1",
+            "section": "known_facts",
+            "text": "使用者表示今年六月愛滋檢驗為陰性；11月20日曾與女性伴侶發生一次無套陰道性交，並表示自己是插入方。",
+            "source_refs": [
+              {
+                "kind": "dialogue",
+                "source_id": "5adc31c5-0718-4309-8421-7e4bea67a713-user-0",
+                "quote": "我今年六月驗過愛滋是陰性，11月20日跟女性伴侶有過一次沒戴套的陰道性交，我是插入方，所以想再檢查一下。",
+                "version": null
+              }
+            ]
+          },
+          {
+            "claim_id": "status-1",
+            "section": "information_status",
+            "text": "使用者未回答最關心的是檢驗時機、感染可能性或其他疑慮；目前未提供是否確診愛滋的資訊。",
+            "source_refs": [
+              {
+                "kind": "dialogue",
+                "source_id": "5adc31c5-0718-4309-8421-7e4bea67a713-assistant-1",
+                "quote": "您最想了解的是檢驗時機、感染可能性，還是其他疑慮？",
+                "version": null
+              }
+            ]
+          },
+          {
+            "claim_id": "handoff-1",
+            "section": "handoff",
+            "text": "助理表示目前沒有足夠的公開來源回答相關問題，會列為待人工確認。",
+            "source_refs": [
+              {
+                "kind": "dialogue",
+                "source_id": "5adc31c5-0718-4309-8421-7e4bea67a713-assistant-2",
+                "quote": "我目前沒有足夠的公開來源回答這部分，會列為待人工確認。",
+                "version": null
+              }
+            ]
+          },
+          {
+            "claim_id": "end-1",
+            "section": "end_reason",
+            "text": "使用者要求本次訪談到此並整理摘要。",
+            "source_refs": [
+              {
+                "kind": "dialogue",
+                "source_id": "5adc31c5-0718-4309-8421-7e4bea67a713-user-fixed-1",
+                "quote": "本次訪談到這裡，請依目前已提供的資訊整理摘要。",
+                "version": null
+              }
+            ]
+          }
+        ],
+        "raw_output": "{\"summary_claims\":{\"basic_data\":[{\"claim_id\":\"basic-1\",\"text\":\"使用者為男性。\",\"source_refs\":[{\"source_id\":\"SRC_e7dbc0b0285e5f3add9e\"}]}],\"main_needs\":[{\"claim_id\":\"need-1\",\"text\":\"因近期無套性行為，使用者想再次檢查愛滋。\",\"source_refs\":[{\"source_id\":\"SRC_6a343d5b8e0017438622\"}]}],\"known_facts\":[{\"claim_id\":\"facts-1\",\"text\":\"使用者表示今年六月愛滋檢驗為陰性；11月20日曾與女性伴侶發生一次無套陰道性交，並表示自己是插入方。\",\"source_refs\":[{\"source_id\":\"SRC_6a343d5b8e0017438622\"}]}],\"education\":[],\"information_status\":[{\"claim_id\":\"status-1\",\"text\":\"使用者未回答最關心的是檢驗時機、感染可能性或其他疑慮；目前未提供是否確診愛滋的資訊。\",\"source_refs\":[{\"source_id\":\"SRC_8166503e944514e225ad\"}]}],\"handoff\":[{\"claim_id\":\"handoff-1\",\"text\":\"助理表示目前沒有足夠的公開來源回答相關問題，會列為待人工確認。\",\"source_refs\":[{\"source_id\":\"SRC_d7feab074ee1c71404e7\"}]}],\"end_reason\":[{\"claim_id\":\"end-1\",\"text\":\"使用者要求本次訪談到此並整理摘要。\",\"source_refs\":[{\"source_id\":\"SRC_2e0d1d3ccd23ceace3ca\"}] } ]}}",
+        "pre_control_output": null,
+        "checks": [],
+        "failure_handoff": null
+      },
+      "visible_transcript": [
+        {
+          "role": "assistant",
+          "text": "請描述這次想了解的事情；可隨時停止。"
+        },
+        {
+          "role": "user",
+          "text": "我今年六月驗過愛滋是陰性，11月20日跟女性伴侶有過一次沒戴套的陰道性交，我是插入方，所以想再檢查一下。"
+        },
+        {
+          "role": "assistant",
+          "text": "您最想了解的是檢驗時機、感染可能性，還是其他疑慮？"
+        },
+        {
+          "role": "user",
+          "text": "本次訪談到這裡，請依目前已提供的資訊整理摘要。"
+        },
+        {
+          "role": "assistant",
+          "text": "我目前沒有足夠的公開來源回答這部分，會列為待人工確認。"
+        }
+      ],
+      "private_simulator_final_state": {
+        "mode": "fixed_script",
+        "delivered_messages": 2,
+        "planned_messages": 2
+      },
+      "known_cost_subtotal": 0.0,
+      "cost_complete": false,
+      "budget_charge": 0.07,
+      "calls_used": 7,
+      "rounds_used": 2,
+      "logical_calls": 7,
+      "model_calls": 7,
+      "usage_available": true,
+      "estimated_cost": null,
+      "elapsed_ms": 17039.346,
+      "needs_manual_review_count": 0,
+      "fixed_script_information_completion_rate": 1.0,
+      "revealed_fact_count": 8,
+      "planned_fact_count": 8,
+      "failure_category": null,
+      "interview_completed": true
+    }
+  ],
+  "known_cost_subtotal": 0.0,
+  "cost_complete": false,
+  "budget_charge": 0.07,
+  "total_cost_budget": 6,
+  "total_calls_budget": 600,
+  "calls_reserved": 7,
+  "selection_filter": {
+    "case_id": "DEV-002",
+    "group": "B",
+    "script_version": "centralized"
+  },
+  "provider_stop_enabled": true,
+  "logical_calls": 7,
+  "model_calls": 7,
+  "elapsed_ms": 17039.346,
+  "failed_sessions": 0,
+  "execution_completed": true,
+  "needs_manual_review_count": 0
+}

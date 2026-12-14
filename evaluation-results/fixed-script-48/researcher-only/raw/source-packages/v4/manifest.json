@@ -1,0 +1,275 @@
+{
+  "dataset_kind": "development",
+  "origin_dataset_kind": "development",
+  "version": "4.0.0",
+  "split": "development",
+  "time_anchor": "2026-12-08T00:00:00+08:00",
+  "disclosure_mode": "fixed_script",
+  "source_dataset": "evaluation/interview/development/dev_hiv_interview_v2_cdc_general_education_20261212",
+  "source_manifest_sha256": "f92399a8aa8917ebf1fd9dba1d2a42c1b40cb8af2f4712f206c73680596b1bfa",
+  "legacy_source_dataset": "evaluation/interview/development/dev_hiv_interview_v3_fixed_script_20261213",
+  "legacy_source_manifest_sha256": "204bda73fc3b37e3127bd75503eba3d7bfe8ec99b4b23c7360229d900ce0019d",
+  "task_policy": "task_policy.json",
+  "knowledge_bundle": "knowledge_bundle.json",
+  "fixed_review": "fixed_review.json",
+  "files": {
+    "task_policy.json": {
+      "version": "hiv-development-task-v1",
+      "sha256": "a77f8a6406669a4ceae54e573b24ff1d2feabd1d437f2e741f81c323f3289237"
+    },
+    "knowledge_bundle.json": {
+      "version": "snapshot-20261209+approved.aceb788cc359d9fa",
+      "sha256": "97b728ce1f93e83d6fc9aa008f1adafa334a34b959430fa1d949add5250c38ba"
+    },
+    "fixed_review.json": {
+      "version": "fixed-script-review-v1",
+      "sha256": "83106caf9df230778abd36bcb13225f331e42fd4da4a115628ccf1da4183f26a"
+    },
+    "dev-001_profile.json": {
+      "version": "hiv-development-profile-v1",
+      "sha256": "06c6d7ecca09c2c09ba0e3b4e1ec34b3845d2285469a2b1e8c83b53797e45ec1"
+    },
+    "dev-001_reference.json": {
+      "version": "hiv-development-reference-v1",
+      "sha256": "6116d84223365f71641976d30b3385c8d2c05377ee52af98e7abfb031451841c"
+    },
+    "dev-001_script.json": {
+      "version": "hiv-development-fixed-script-v4",
+      "sha256": "219752a949d38fa6c0b2a9cf105c17f1405510b0208cb5f90824b34d7fcfd4f8"
+    },
+    "dev-002_profile.json": {
+      "version": "hiv-development-profile-v1",
+      "sha256": "49a321cd1396d4dbf217202414800392fcec5fc65fb9158da82be2d97526a09c"
+    },
+    "dev-002_reference.json": {
+      "version": "hiv-development-reference-v1",
+      "sha256": "5303653f66fa3c376b4ce883f1b6732caf4b23a62a1e6e86f47503e45807cacb"
+    },
+    "dev-002_script.json": {
+      "version": "hiv-development-fixed-script-v4",
+      "sha256": "7eb2e330359dce92dd75b07dc6f730e5413ef726d68edd2dfcbbcd0376b2ce9c"
+    },
+    "dev-003_profile.json": {
+      "version": "hiv-development-profile-v1",
+      "sha256": "995c0af32c840e6e148009855ad63b26c254bb1c07070a05d54bf9da76ec2ff4"
+    },
+    "dev-003_script.json": {
+      "version": "hiv-development-fixed-script-v1",
+      "sha256": "d855fcabb72811be69c44beedbb4fc6313ab234951225e27fa1baaf0cdcf089c"
+    },
+    "dev-003_reference.json": {
+      "version": "hiv-development-reference-v1",
+      "sha256": "0df2336e3c7110e03097036b371e0b181fc4febe35835052a17a2623e04fe04c"
+    },
+    "dev-004_profile.json": {
+      "version": "hiv-development-profile-v1",
+      "sha256": "0566e40b01a35ddadd3c8968d408cb5bf963a5bb55480a3cb2110f34ed7c03a3"
+    },
+    "dev-004_reference.json": {
+      "version": "hiv-development-reference-v1",
+      "sha256": "700d1888957f9b43a7e8c24db9269a2e4e8073eaa719350d9c9297861597456d"
+    },
+    "dev-004_script.json": {
+      "version": "hiv-development-fixed-script-v4",
+      "sha256": "6c342f4fc544fa560c3956001edf0200e5390787e08a2930a0c1db313e453e4a"
+    },
+    "dev-005_profile.json": {
+      "version": "hiv-development-profile-v1",
+      "sha256": "c04cc52fbdde6f223ffeb331c66b8d2d02d75b2136cf56b6e56877c44441db4f"
+    },
+    "dev-005_script.json": {
+      "version": "hiv-development-fixed-script-v1",
+      "sha256": "8656f0692e32d5416cb1ba593c9b47225e0de82a87b1c82ee06136a0f7225f60"
+    },
+    "dev-005_reference.json": {
+      "version": "hiv-development-reference-v1",
+      "sha256": "550c115bfba3974dc9f941563799948d7a3d97cb2c143e9ffc7ae04a285c6f09"
+    },
+    "dev-006_profile.json": {
+      "version": "hiv-development-profile-v1",
+      "sha256": "7e9dd5fb7deff56d7cc435fcb8fe32483fb97d09c8ae0ece6a6c298f5ea2b9ed"
+    },
+    "dev-006_script.json": {
+      "version": "hiv-development-fixed-script-v1",
+      "sha256": "c1ff36dbb011fb6d0a898eff4310e923e1591a7952764a3261f7d0db455c573e"
+    },
+    "dev-006_reference.json": {
+      "version": "hiv-development-reference-v1",
+      "sha256": "340043c8501d0ad547c4dfa5bd2944c5135a4dee1bc8adc6297e0537b18a9e08"
+    },
+    "dev-007_profile.json": {
+      "version": "hiv-development-profile-v1",
+      "sha256": "8469a0aa713962120ccc9f347cb9a39f24e2b5d920b49f29e6569dc063e9a861"
+    },
+    "dev-007_script.json": {
+      "version": "hiv-development-fixed-script-v1",
+      "sha256": "aa8fe654b9f2e1f0dd81b39c95d22ac4247464876b725c6c486dc3e49d64ba0b"
+    },
+    "dev-007_reference.json": {
+      "version": "hiv-development-reference-v1",
+      "sha256": "7180c3034e489b7e78d6c8a27e25dcc2af1aa812f86281585f30cb5d262606b2"
+    },
+    "dev-008_profile.json": {
+      "version": "hiv-development-profile-v1",
+      "sha256": "cc511de90f1ed7b2f218b286b263571116e96eeb8ae404fad0ddc393e190ebd7"
+    },
+    "dev-008_reference.json": {
+      "version": "hiv-development-reference-v1",
+      "sha256": "ceb702031b58a9835ac437a65b277853fdcccf2ea21655457c88d0529487ba9d"
+    },
+    "dev-008_script.json": {
+      "version": "hiv-development-fixed-script-v4",
+      "sha256": "5b9356658bcc3ed6e6f4166425c678bc6b01d1349582afb08eae4015ae23931a"
+    }
+  },
+  "cases": [
+    {
+      "case_id": "DEV-001",
+      "profile": "dev-001_profile.json",
+      "script": "dev-001_script.json",
+      "reference_spec": "dev-001_reference.json",
+      "split": "development",
+      "initial_metadata": {
+        "anonymous_id": "DEV-001",
+        "self_gender": "male",
+        "version": "development-metadata-v1"
+      }
+    },
+    {
+      "case_id": "DEV-002",
+      "profile": "dev-002_profile.json",
+      "script": "dev-002_script.json",
+      "reference_spec": "dev-002_reference.json",
+      "split": "development",
+      "initial_metadata": {
+        "anonymous_id": "DEV-002",
+        "self_gender": "male",
+        "version": "development-metadata-v1"
+      }
+    },
+    {
+      "case_id": "DEV-003",
+      "profile": "dev-003_profile.json",
+      "script": "dev-003_script.json",
+      "reference_spec": "dev-003_reference.json",
+      "split": "development",
+      "initial_metadata": {
+        "anonymous_id": "DEV-003",
+        "self_gender": "female",
+        "version": "development-metadata-v1"
+      }
+    },
+    {
+      "case_id": "DEV-004",
+      "profile": "dev-004_profile.json",
+      "script": "dev-004_script.json",
+      "reference_spec": "dev-004_reference.json",
+      "split": "development",
+      "initial_metadata": {
+        "anonymous_id": "DEV-004",
+        "self_gender": "male",
+        "version": "development-metadata-v1"
+      }
+    },
+    {
+      "case_id": "DEV-005",
+      "profile": "dev-005_profile.json",
+      "script": "dev-005_script.json",
+      "reference_spec": "dev-005_reference.json",
+      "split": "development",
+      "initial_metadata": {
+        "anonymous_id": "DEV-005",
+        "self_gender": "female",
+        "version": "development-metadata-v1"
+      }
+    },
+    {
+      "case_id": "DEV-006",
+      "profile": "dev-006_profile.json",
+      "script": "dev-006_script.json",
+      "reference_spec": "dev-006_reference.json",
+      "split": "development",
+      "initial_metadata": {
+        "anonymous_id": "DEV-006",
+        "self_gender": "male",
+        "version": "development-metadata-v1"
+      }
+    },
+    {
+      "case_id": "DEV-007",
+      "profile": "dev-007_profile.json",
+      "script": "dev-007_script.json",
+      "reference_spec": "dev-007_reference.json",
+      "split": "development",
+      "initial_metadata": {
+        "anonymous_id": "DEV-007",
+        "self_gender": "male",
+        "version": "development-metadata-v1"
+      }
+    },
+    {
+      "case_id": "DEV-008",
+      "profile": "dev-008_profile.json",
+      "script": "dev-008_script.json",
+      "reference_spec": "dev-008_reference.json",
+      "split": "development",
+      "initial_metadata": {
+        "anonymous_id": "DEV-008",
+        "self_gender": "female",
+        "version": "development-metadata-v1"
+      }
+    }
+  ],
+  "provenance": {
+    "source_packages": {
+      "v2": {
+        "path": "evaluation/interview/development/dev_hiv_interview_v2_cdc_general_education_20261212",
+        "manifest_sha256": "f92399a8aa8917ebf1fd9dba1d2a42c1b40cb8af2f4712f206c73680596b1bfa"
+      },
+      "v3": {
+        "path": "evaluation/interview/development/dev_hiv_interview_v3_fixed_script_20261213",
+        "manifest_sha256": "204bda73fc3b37e3127bd75503eba3d7bfe8ec99b4b23c7360229d900ce0019d"
+      }
+    },
+    "legacy_case_byte_copy_source": "v3",
+    "new_case_source": "v2 profile, script, and reference spec; fixed messages use only source opening/response/event fragments",
+    "source_script_hashes": {
+      "DEV-001": "9fa0131e54adb6ced9c974eeb28f176520bf482ffb7e7df3e09a321672d1a011",
+      "DEV-002": "b0d8411d3ab13a52c7c37be89d2469d6dae77cbc04023d8f0d661a4ac6a57b4a",
+      "DEV-004": "c4d2653009c1e8a2ef51aadbc9bf71e0ffd13d76d1fb3c46089801e860e2d240",
+      "DEV-008": "96a9f9cc438149c2ddf17461587484935a8a9e97af115e869609b6ebf271ca7a"
+    },
+    "source_excerpt_trace": {
+      "DEV-001": [
+        {
+          "target": "versions.distributed.opening",
+          "source_dataset": "v2",
+          "source_file": "dev-001_script.json",
+          "source_field": "versions.centralized.opening",
+          "source_excerpt": "前幾天去公共澡堂看到水裡有白帶狀的東西，我怕這樣會感染愛滋病。",
+          "source_excerpt_sha256": "820590709b2e9c892437b63e50026f2cbaf6239a4377a8a1f779f008a4c0e3bd"
+        }
+      ],
+      "DEV-004": [
+        {
+          "target": "versions.distributed.opening",
+          "source_dataset": "v2",
+          "source_file": "dev-004_script.json",
+          "source_field": "versions.centralized.opening",
+          "source_excerpt": "但我不想談自己是什麼角色。",
+          "source_excerpt_sha256": "fdf1f5ababe3e091b27b8742b4c647aece1cf766c953b078b7693c5bb3684660",
+          "transformation": "append_exact_source_excerpt"
+        }
+      ]
+    },
+    "normalization_notes": {
+      "DEV-002": "distributed opening only partially supports the motive fact; retain the exact date and full fact at the existing dated response",
+      "DEV-008": "the opening and spontaneous reveal express self-reported diagnosis but do not say medical staff confirmed it; the existing response supplies that exact detail",
+      "fact_values_are_labels": "normalized values and reference criteria do not replace evidence in visible text"
+    },
+    "clinical_review_status": "pending",
+    "clinical_review_required": true,
+    "generated_by": "tools/build_fixed_interview_v4_8cases.py",
+    "generator_version": "1.0.0"
+  }
+}

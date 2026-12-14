@@ -5,8 +5,10 @@ from typing import Any
 from collections.abc import Callable
 from time import perf_counter
 from uuid import uuid4
+from dataclasses import replace
 
 from clinical_warrant.shared.domain.interview_contracts import AgentTurnOutput, RunConfig, UsageRecord, VisibleContext
+from clinical_warrant.modules.interview.application.recovery import build_failure_handoff, HUMAN_CONTINUATION_MESSAGE
 
 
 class Lifecycle:
@@ -39,11 +41,18 @@ class Lifecycle:
         if self.cost_recorder:
             self.cost_recorder(record)
 
+    def bind_checkpoint(self, recorder) -> None:
+        binder = getattr(self.agent, "bind_checkpoint", None)
+        if callable(binder):
+            binder(recorder)
+
     def _call(self, fn, *args):
         last_error = None
+        usage_start = len(self.usage_records)
         for attempt in range(1, (2 if self._managed_attempts else self.config.max_attempts + 1)):
             if not self._managed_attempts and not self.reserve_attempt(fn.__name__, attempt):
-                return AgentTurnOutput(end_reason="budget_exhausted")
+                return AgentTurnOutput(end_reason="budget_exhausted",
+                                       usage_records=tuple(self.usage_records[usage_start:]))
             started = perf_counter()
             try:
                 result = fn(*args)
@@ -57,7 +66,8 @@ class Lifecycle:
                     self.record_usage(UsageRecord(str(uuid4()), fn.__name__, attempt, self.config.model,
                                                   latency_ms=(perf_counter() - started) * 1000,
                                                   error=type(error).__name__))
-        return AgentTurnOutput(end_reason="technical_failure", raw_output=None)
+        return AgentTurnOutput(end_reason="technical_failure", raw_output=None,
+                               usage_records=tuple(self.usage_records[usage_start:]))
 
     def step(self, context: VisibleContext) -> AgentTurnOutput:
         if self._finalized:
@@ -83,8 +93,17 @@ class Lifecycle:
         if self._finalized:
             return self.finalize_output or AgentTurnOutput(end_reason=end_reason)
         self._finalized = True
-        if self.calls_used >= self.max_calls:
-            self.finalize_output = AgentTurnOutput(end_reason="budget_exhausted")
-            return self.finalize_output
-        self.finalize_output = self._call(self.agent.finalize, context, end_reason)
+        previous = self.last_step_output
+        if previous and previous.end_reason in {"technical_failure", "budget_exhausted"}:
+            result = previous
+        elif end_reason in {"technical_failure", "budget_exhausted"}:
+            result = AgentTurnOutput(end_reason=end_reason)
+        elif self.calls_used >= self.max_calls:
+            result = AgentTurnOutput(end_reason="budget_exhausted")
+        else:
+            result = self._call(self.agent.finalize, context, end_reason)
+        if result.end_reason in {"technical_failure", "budget_exhausted"}:
+            result = replace(result, summary_claims=(), patient_message=HUMAN_CONTINUATION_MESSAGE,
+                             failure_handoff=build_failure_handoff(context, end_reason, result))
+        self.finalize_output = result
         return self.finalize_output

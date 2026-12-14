@@ -8,17 +8,35 @@ import pytest
 from scripts import run_interview_plan as protocol
 
 CURRENT_SOURCE_HASHES = protocol.source_hashes
+CURRENT_SOURCE_PATHS = protocol.SOURCE_PATHS
+HISTORICAL_SOURCE_PATHS = (
+    set(CURRENT_SOURCE_PATHS)
+    - {
+        "src/clinical_warrant/infrastructure/__init__.py",
+        "src/clinical_warrant/infrastructure/openai_adapter.py",
+    }
+    | {
+        "src/clinical_warrant/modules/context_intake/__init__.py",
+        "src/clinical_warrant/modules/context_intake/infrastructure/__init__.py",
+        "src/clinical_warrant/modules/context_intake/infrastructure/openai_adapter.py",
+    }
+)
 
 
 @pytest.fixture(autouse=True)
 def historical_source_snapshot(monkeypatch):
     """Exercise the archived protocol in its own source context, without changing its lock."""
     frozen = json.loads(protocol.PLAN_PATH.read_text(encoding="utf-8"))["source_files"]
+    assert set(frozen) == HISTORICAL_SOURCE_PATHS
+    monkeypatch.setattr(protocol, "SOURCE_PATHS", tuple(frozen))
     monkeypatch.setattr(protocol, "source_hashes", lambda: frozen)
 
 
 def test_historical_plan_rejects_new_runner_source(monkeypatch):
-    monkeypatch.setattr(protocol, "source_hashes", CURRENT_SOURCE_HASHES)
+    monkeypatch.setattr(protocol, "SOURCE_PATHS", CURRENT_SOURCE_PATHS)
+    current_hashes = CURRENT_SOURCE_HASHES()
+    assert "src/clinical_warrant/infrastructure/openai_adapter.py" in current_hashes
+    monkeypatch.setattr(protocol, "source_hashes", lambda: current_hashes)
     with pytest.raises(protocol.PlanError, match="source fingerprint changed"):
         protocol.validate_plan()
 

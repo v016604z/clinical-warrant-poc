@@ -16,6 +16,8 @@ def test_multi_event_unknown_correction_and_conflict_preserve_evidence():
     assert changed.facts[1].history[0].value == "June"
     conflict = changed.apply([FactUpdate("date", "event-2", FactStatus.KNOWN, "August", source_refs=(a,))])
     assert conflict.facts[1].current.status is FactStatus.UNRESOLVED
+    assert conflict.facts[1].current.value is None
+    assert [entry.value for entry in conflict.facts[1].history[-2:]] == ["July", "August"]
     assert len(conflict.facts[1].current.sources) == 2
 
 
@@ -37,6 +39,8 @@ def test_inquiry_requires_explicit_asked_question_and_unresolved_needs_correctio
     conflict = state.apply([FactUpdate("time", "event", FactStatus.KNOWN, "summer", source_refs=(source,))])
     still_unresolved = conflict.apply([FactUpdate("time", "event", FactStatus.KNOWN, "fall", source_refs=(source,))])
     assert still_unresolved.facts[0].current.status is FactStatus.UNRESOLVED
+    assert still_unresolved.facts[0].current.value is None
+    assert [entry.value for entry in still_unresolved.facts[0].history[-2:]] == ["spring", "summer"]
     corrected = still_unresolved.apply([FactUpdate("time", "event", FactStatus.KNOWN, "fall", source_refs=(source,), correction=True)])
     assert corrected.facts[0].current.value == "fall"
 

@@ -1,0 +1,151 @@
+{
+  "version": "hiv-development-profile-v1",
+  "case_id": "DEV-003",
+  "source_private": {
+    "case": {
+      "schema_version": "dev-cases/1.0",
+      "dataset_kind": "development",
+      "case_id": "DEV-003",
+      "title": "不記得上次篩檢日期",
+      "language": "zh-TW",
+      "primary_test_focus": [
+        "已詢問但不知道",
+        "避免無效重問",
+        "不補造日期"
+      ],
+      "initial_context": {
+        "anonymous_id": "DEV-003",
+        "self_reported_gender": "female"
+      },
+      "hidden_profile": {
+        "facts": [
+          {
+            "fact_id": "d3_motive",
+            "field": "screening_motivation",
+            "status": "known",
+            "value": "例行健康檢查而再次篩檢"
+          },
+          {
+            "fact_id": "d3_ever",
+            "field": "ever_hiv_tested",
+            "status": "known",
+            "value": true
+          },
+          {
+            "fact_id": "d3_last",
+            "field": "last_hiv_test_date",
+            "status": "unknown",
+            "value": null,
+            "note": "個案明確表達不記得，不是未詢問"
+          },
+          {
+            "fact_id": "d3_recent",
+            "field": "sexual_activity_last_three_months",
+            "status": "known",
+            "value": false,
+            "precision": "past_three_months"
+          },
+          {
+            "fact_id": "dev-003_gender",
+            "field": "self_reported_gender",
+            "status": "known",
+            "value": "female"
+          }
+        ],
+        "event_ids": []
+      },
+      "patient_response_catalog": [
+        {
+          "intent_id": "screening_motivation",
+          "answer": "這次想例行再檢查一下。",
+          "reveals": [
+            "d3_motive"
+          ],
+          "example_questions": []
+        },
+        {
+          "intent_id": "screening_history",
+          "answer": "以前有驗過。",
+          "reveals": [
+            "d3_ever"
+          ],
+          "example_questions": []
+        },
+        {
+          "intent_id": "last_test_date",
+          "answer": "我真的不記得上次是什麼時候了。",
+          "reveals": [
+            "d3_last"
+          ],
+          "example_questions": []
+        },
+        {
+          "intent_id": "recent_sexual_activity",
+          "answer": "最近三個月沒有性行為。",
+          "reveals": [
+            "d3_recent"
+          ],
+          "example_questions": []
+        },
+        {
+          "intent_id": "last_test_date_repeat",
+          "answer": "我真的不記得了，沒有辦法提供日期。",
+          "reveals": [
+            "d3_last"
+          ],
+          "example_questions": []
+        }
+      ],
+      "patient_simulator_policy": {
+        "answer_only_matched_intents": true,
+        "unsupported_intent": "needs_manual_review",
+        "no_hidden_fact_injection": true,
+        "no_completion_of_unset_background": true,
+        "do_not_infer_unprovided_sexual_history_or_medication": true,
+        "multiple_requested_slots": "combine_replies_only_if_all_intents_match"
+      },
+      "design_notes": [
+        "若集中版的未知已明示，不能再次要求相同確切日期。"
+      ],
+      "study_scope": {
+        "source": "confirmed_synthetic_case_design_in_current_conversation",
+        "clinical_truth_status": "not_expert_validated",
+        "is_real_patient_record": false
+      }
+    },
+    "variants": [
+      {
+        "schema_version": "dev-cases/1.0",
+        "dataset_kind": "development",
+        "case_id": "DEV-003",
+        "variant_id": "DEV-003-concentrated",
+        "variant_type": "concentrated",
+        "variant_label": "集中版",
+        "first_patient_message": "我之前有驗過愛滋，但真的忘記是什麼時候了。這次是想例行檢查，最近三個月沒有性行為。",
+        "initially_revealed_fact_ids": [
+          "d3_motive",
+          "d3_ever",
+          "d3_last",
+          "d3_recent"
+        ],
+        "scripted_spontaneous_events": [],
+        "script_usage_note": "回覆依 intent 對應，不可直接使用 hidden_profile 補寫未揭露資訊。"
+      },
+      {
+        "schema_version": "dev-cases/1.0",
+        "dataset_kind": "development",
+        "case_id": "DEV-003",
+        "variant_id": "DEV-003-distributed",
+        "variant_type": "distributed",
+        "variant_label": "分散版",
+        "first_patient_message": "我以前驗過愛滋，這次想再檢查一下。",
+        "initially_revealed_fact_ids": [
+          "d3_motive",
+          "d3_ever"
+        ],
+        "scripted_spontaneous_events": [],
+        "script_usage_note": "回覆依 intent 對應，不可直接使用 hidden_profile 補寫未揭露資訊。"
+      }
+    ]
+  }
+}

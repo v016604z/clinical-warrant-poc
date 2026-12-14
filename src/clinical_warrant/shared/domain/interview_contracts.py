@@ -7,6 +7,8 @@ from enum import Enum
 from typing import Any, Mapping, Protocol
 
 CONTRACT_VERSION = "interview.v1"
+REPAIR_POLICY_VERSION = "validation-feedback.v1"
+CHECKPOINT_VERSION = "verified-interview-state.v1"
 
 
 class FactStatus(str, Enum):
@@ -177,6 +179,11 @@ class UsageRecord:
     response_status: str | None = None
     incomplete_reason: str | None = None
     provider_schema_error: str | None = None
+    # Per-attempt diagnostics; defaults keep historical records readable.
+    validation_errors: tuple[Mapping[str, Any], ...] = ()
+    repair_of_attempt: int | None = None
+    repair_outcome: str | None = None
+    repair_policy_version: str | None = None
 
 
 @dataclass(frozen=True)
@@ -187,7 +194,9 @@ class VisibleContext:
     task_policy: Mapping[str, Any]
     knowledge_bundle: Mapping[str, Any]
     time_anchor: str
-    # State is deliberately absent: B reconstructs it only from its own text.
+    # B alone may use its session-bound, previously validated public state.
+    # A/A+ model inputs never include this field.
+    verified_checkpoint: Mapping[str, Any] | None = None
 
 
 @dataclass(frozen=True)
@@ -205,6 +214,8 @@ class AgentTurnOutput:
     # Private diagnostic draft; never sent to the participant API.
     pre_control_output: str | None = None
     checks: tuple[Mapping[str, Any], ...] = ()
+    # Program-built failure artifact, distinct from successful model summaries.
+    failure_handoff: Mapping[str, Any] | None = None
 
 
 class InterviewAgent(Protocol):

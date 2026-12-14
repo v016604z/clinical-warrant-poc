@@ -12,8 +12,10 @@ from clinical_warrant.modules.interview_evaluation import DatasetError, load_dat
 
 
 def runtime_versions() -> dict:
-    from clinical_warrant.modules.interview.application.agents import PROMPT_VERSION, prompt_digest
-    from clinical_warrant.shared.domain.interview_contracts import CONTRACT_VERSION, Group
+    from clinical_warrant.modules.interview.application.agents import (
+        EVIDENCE_TRANSPORT_VERSION, prompt_digest, prompt_version,
+    )
+    from clinical_warrant.shared.domain.interview_contracts import CONTRACT_VERSION, CHECKPOINT_VERSION, REPAIR_POLICY_VERSION, Group
     root = Path(__file__).resolve().parents[1]
     digest = hashlib.sha256()
     for path in sorted([*(root / "src").rglob("*.py"), *(root / "scripts").glob("*interview*.py")]):
@@ -25,7 +27,12 @@ def runtime_versions() -> dict:
         sha, dirty = None, None
     return {"program": {"git_sha": sha, "git_dirty": dirty, "source_sha256": digest.hexdigest()},
             "contract_version": CONTRACT_VERSION,
-            "prompts": {"version": PROMPT_VERSION, "sha256_by_group": {g.value: prompt_digest(g) for g in Group}}}
+            "evidence_transport_version": EVIDENCE_TRANSPORT_VERSION,
+            "repair_policy_version": REPAIR_POLICY_VERSION,
+            "checkpoint_version": CHECKPOINT_VERSION,
+            "prompts": {"version": prompt_version(Group.B), "version_by_group": {
+                g.value: prompt_version(g) for g in Group},
+                "sha256_by_group": {g.value: prompt_digest(g) for g in Group}}}
 
 
 def main() -> int:
@@ -35,6 +42,8 @@ def main() -> int:
     parser.add_argument("--output")
     parser.add_argument("--validate-only", action="store_true")
     parser.add_argument("--case-id", help="Run only this case from the immutable package (use a new output path).")
+    parser.add_argument("--group", choices=("A", "A+", "B"), help="Select one existing group; default schedules all groups.")
+    parser.add_argument("--script-version", help="Select an existing disclosure condition; default schedules all conditions.")
     parser.add_argument("--development-smoke", action="store_true",
                         help="Use the visible-context-only offline fake for a development integration run.")
     mode = parser.add_mutually_exclusive_group()
@@ -77,6 +86,7 @@ def main() -> int:
         run = run_experiment(args.dataset, args.output, config=config, lifecycle_factory=factory,
                              dry_run=not args.live, version_metadata=runtime_versions(),
                              case_id=args.case_id, agent=agent,
+                             group=args.group, script_version=args.script_version,
                              provider_error_check=_critical_provider_error if args.live else None)
         print(json.dumps({"run_id": run["run_id"], "status": run["status"], "output": str(Path(args.output).resolve()),
                           "scheduled": len(run["schedule"]), "calls_reserved": run["calls_reserved"]}, ensure_ascii=False))

@@ -160,7 +160,11 @@ def test_stop_during_generation_is_persisted_and_suppresses_new_questions(tmp_pa
     started, release = Event(), Event()
 
     class BlockingAgent:
+        def __init__(self):
+            self.respond_calls = self.finalize_calls = 0
+
         def respond(self, context):
+            self.respond_calls += 1
             started.set()
             assert release.wait(8), "test did not release blocked generation"
             if generation_failure:
@@ -168,10 +172,12 @@ def test_stop_during_generation_is_persisted_and_suppresses_new_questions(tmp_pa
             return AgentTurnOutput(patient_message="請問借用日期？", question_units=(QuestionUnit("請問借用日期？", "date"),))
 
         def finalize(self, context, end_reason):
+            self.finalize_calls += 1
             from clinical_warrant.modules.interview.application.agents import MockInterviewAgent
             return MockInterviewAgent(Group.B).finalize(context, end_reason)
 
-    repository, app = setup_app(tmp_path, BlockingAgent())
+    agent = BlockingAgent()
+    repository, app = setup_app(tmp_path, agent)
     try:
         with TestClient(app, raise_server_exceptions=False) as client, ThreadPoolExecutor(max_workers=1) as workers:
             session, _ = create(client)
@@ -203,7 +209,11 @@ def test_stop_during_generation_is_persisted_and_suppresses_new_questions(tmp_pa
             finished = client.get(f"/api/v1/sessions/{sid}").json()
             check_wire("session", finished)
             assert finished["status"] == "finished"
-            assert finished["summary_status"] == "succeeded"
+            assert finished["summary_status"] == "failed" and finished["summary"] is None
+            handoff = finished["failure_handoff"]
+            assert handoff["kind"] == "partial_handoff" and handoff["needs_human"]
+            assert handoff["end_reason"] == "participant_stop"
+            assert agent.respond_calls == 1 and agent.finalize_calls == 0
             assert not any(m["text"] == "請問借用日期？" for m in finished["messages"])
     finally:
         release.set()

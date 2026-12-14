@@ -1,0 +1,78 @@
+{
+  "version": "interview-reliability-validation.v1",
+  "purpose": "known_failure_revalidation_not_fair_comparison",
+  "dataset_path": "evaluation/interview/development/dev_hiv_interview_v3_fixed_script_20261213",
+  "dataset_manifest_sha256": "204bda73fc3b37e3127bd75503eba3d7bfe8ec99b4b23c7360229d900ce0019d",
+  "task_policy_sha256": "a77f8a6406669a4ceae54e573b24ff1d2feabd1d437f2e741f81c323f3289237",
+  "knowledge_bundle_sha256": "97b728ce1f93e83d6fc9aa008f1adafa334a34b959430fa1d949add5250c38ba",
+  "expected_runtime": {
+    "source_sha256": "ae1c1550a81e7d4437207426360dcfbe9e418bfc3c418a8c4381ae80a2560ef9",
+    "contract_version": "interview.v1",
+    "evidence_transport_version": "evidence-ids.v1",
+    "repair_policy_version": "validation-feedback.v1",
+    "checkpoint_version": "verified-interview-state.v1",
+    "prompts": {
+      "version": "interview-prompts.v7",
+      "version_by_group": {
+        "A": "interview-prompts.v4",
+        "A+": "interview-prompts.v4",
+        "B": "interview-prompts.v7"
+      },
+      "sha256_by_group": {
+        "A": "e1a46a2c17960c847a322a7a48de143c336b1942dd997ea56fabeead20db046a",
+        "A+": "2cabdfa4bd9338fb7378f187239b058e266fc7256683f8384f439fef99f430c0",
+        "B": "e8eccccdc66a903c6298725c62fd612efce1b6c32c8f5b039ae8684ca164cbdd"
+      }
+    }
+  },
+  "budget_notes": {
+    "max_calls": 225,
+    "local_reservation_per_call_usd": 0.01,
+    "local_reserved_total_usd": 2.25,
+    "provider_billing_cap": false,
+    "current_token_rates_verified": false,
+    "historical_rate_source": "evaluation/interview/plans/fixed-script-24-plan.json"
+  },
+  "entries": [
+    {
+      "case_id": "DEV-006",
+      "group": "B",
+      "script_version": "distributed",
+      "config_path": "evaluation/interview/configs/reliability-five/DEV-006-B-distributed.json",
+      "config_sha256": "2a90ae20737dc7a0c75def50974fa37e9f405605033fa5dead417fa21a3b2e3d",
+      "max_calls": 57
+    },
+    {
+      "case_id": "DEV-005",
+      "group": "B",
+      "script_version": "distributed",
+      "config_path": "evaluation/interview/configs/reliability-five/DEV-005-B-distributed.json",
+      "config_sha256": "abc7ad18d17d8f0f274c664705609e42c5689e20143a243522688bc20d5424df",
+      "max_calls": 66
+    },
+    {
+      "case_id": "DEV-007",
+      "group": "B",
+      "script_version": "distributed",
+      "config_path": "evaluation/interview/configs/reliability-five/DEV-007-B-distributed.json",
+      "config_sha256": "2a90ae20737dc7a0c75def50974fa37e9f405605033fa5dead417fa21a3b2e3d",
+      "max_calls": 57
+    },
+    {
+      "case_id": "DEV-005",
+      "group": "A",
+      "script_version": "distributed",
+      "config_path": "evaluation/interview/configs/reliability-five/DEV-005-A-distributed.json",
+      "config_sha256": "61d05a2b14fbb3d5345ad2f62a4781d9d5edfde8491fc45b276861013ff43c2a",
+      "max_calls": 24
+    },
+    {
+      "case_id": "DEV-006",
+      "group": "A",
+      "script_version": "distributed",
+      "config_path": "evaluation/interview/configs/reliability-five/DEV-006-A-distributed.json",
+      "config_sha256": "629a0a80817ad140feb31ebe2154bacadbf0cc7f368c4ad7710c66d7ac84ba16",
+      "max_calls": 21
+    }
+  ]
+}

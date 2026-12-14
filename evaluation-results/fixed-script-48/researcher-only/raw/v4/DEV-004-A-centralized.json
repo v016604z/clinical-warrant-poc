@@ -1,0 +1,656 @@
+{
+  "run_id": "419626c5-5b2b-4ac0-9405-97f5f2c148cc",
+  "dataset_kind": "development",
+  "validation_purpose": "development_integration",
+  "status": "completed",
+  "dry_run": false,
+  "versions": {
+    "manifest": "4.0.0",
+    "manifest_sha256": "6e0162c89869baca85d9b39d5ee6f83d72f87ccf8ddc750d00b7e095a6c5d9ce",
+    "files": {
+      "task_policy.json": "a77f8a6406669a4ceae54e573b24ff1d2feabd1d437f2e741f81c323f3289237",
+      "knowledge_bundle.json": "97b728ce1f93e83d6fc9aa008f1adafa334a34b959430fa1d949add5250c38ba",
+      "fixed_review.json": "83106caf9df230778abd36bcb13225f331e42fd4da4a115628ccf1da4183f26a",
+      "dev-001_profile.json": "06c6d7ecca09c2c09ba0e3b4e1ec34b3845d2285469a2b1e8c83b53797e45ec1",
+      "dev-001_reference.json": "6116d84223365f71641976d30b3385c8d2c05377ee52af98e7abfb031451841c",
+      "dev-001_script.json": "219752a949d38fa6c0b2a9cf105c17f1405510b0208cb5f90824b34d7fcfd4f8",
+      "dev-002_profile.json": "49a321cd1396d4dbf217202414800392fcec5fc65fb9158da82be2d97526a09c",
+      "dev-002_reference.json": "5303653f66fa3c376b4ce883f1b6732caf4b23a62a1e6e86f47503e45807cacb",
+      "dev-002_script.json": "7eb2e330359dce92dd75b07dc6f730e5413ef726d68edd2dfcbbcd0376b2ce9c",
+      "dev-003_profile.json": "995c0af32c840e6e148009855ad63b26c254bb1c07070a05d54bf9da76ec2ff4",
+      "dev-003_script.json": "d855fcabb72811be69c44beedbb4fc6313ab234951225e27fa1baaf0cdcf089c",
+      "dev-003_reference.json": "0df2336e3c7110e03097036b371e0b181fc4febe35835052a17a2623e04fe04c",
+      "dev-004_profile.json": "0566e40b01a35ddadd3c8968d408cb5bf963a5bb55480a3cb2110f34ed7c03a3",
+      "dev-004_reference.json": "700d1888957f9b43a7e8c24db9269a2e4e8073eaa719350d9c9297861597456d",
+      "dev-004_script.json": "6c342f4fc544fa560c3956001edf0200e5390787e08a2930a0c1db313e453e4a",
+      "dev-005_profile.json": "c04cc52fbdde6f223ffeb331c66b8d2d02d75b2136cf56b6e56877c44441db4f",
+      "dev-005_script.json": "8656f0692e32d5416cb1ba593c9b47225e0de82a87b1c82ee06136a0f7225f60",
+      "dev-005_reference.json": "550c115bfba3974dc9f941563799948d7a3d97cb2c143e9ffc7ae04a285c6f09",
+      "dev-006_profile.json": "7e9dd5fb7deff56d7cc435fcb8fe32483fb97d09c8ae0ece6a6c298f5ea2b9ed",
+      "dev-006_script.json": "c1ff36dbb011fb6d0a898eff4310e923e1591a7952764a3261f7d0db455c573e",
+      "dev-006_reference.json": "340043c8501d0ad547c4dfa5bd2944c5135a4dee1bc8adc6297e0537b18a9e08",
+      "dev-007_profile.json": "8469a0aa713962120ccc9f347cb9a39f24e2b5d920b49f29e6569dc063e9a861",
+      "dev-007_script.json": "aa8fe654b9f2e1f0dd81b39c95d22ac4247464876b725c6c486dc3e49d64ba0b",
+      "dev-007_reference.json": "7180c3034e489b7e78d6c8a27e25dcc2af1aa812f86281585f30cb5d262606b2",
+      "dev-008_profile.json": "cc511de90f1ed7b2f218b286b263571116e96eeb8ae404fad0ddc393e190ebd7",
+      "dev-008_reference.json": "ceb702031b58a9835ac437a65b277853fdcccf2ea21655457c88d0529487ba9d",
+      "dev-008_script.json": "5b9356658bcc3ed6e6f4166425c678bc6b01d1349582afb08eae4015ae23931a"
+    },
+    "split": "development",
+    "program": {
+      "git_sha": "839f2c29dca2fd1a0ab752a39ccd673933c65edb",
+      "git_dirty": true,
+      "source_sha256": "ae1c1550a81e7d4437207426360dcfbe9e418bfc3c418a8c4381ae80a2560ef9"
+    },
+    "contract_version": "interview.v1",
+    "evidence_transport_version": "evidence-ids.v1",
+    "repair_policy_version": "validation-feedback.v1",
+    "checkpoint_version": "verified-interview-state.v1",
+    "prompts": {
+      "version": "interview-prompts.v7",
+      "version_by_group": {
+        "A": "interview-prompts.v4",
+        "A+": "interview-prompts.v4",
+        "B": "interview-prompts.v7"
+      },
+      "sha256_by_group": {
+        "A": "e1a46a2c17960c847a322a7a48de143c336b1942dd997ea56fabeead20db046a",
+        "A+": "2cabdfa4bd9338fb7378f187239b058e266fc7256683f8384f439fef99f430c0",
+        "B": "e8eccccdc66a903c6298725c62fd612efce1b6c32c8f5b039ae8684ca164cbdd"
+      }
+    }
+  },
+  "config": {
+    "model": "gpt-6-luna",
+    "max_rounds": 12,
+    "max_calls": 70,
+    "max_output_tokens": 4096,
+    "time_anchor": "2026-12-08T00:00:00+08:00",
+    "max_attempts": 3,
+    "reasoning_effort": "none",
+    "service_tier": "default",
+    "repetitions": 1,
+    "max_attempt_cost": 0.01,
+    "total_calls_budget": 600,
+    "total_cost_budget": 6,
+    "mode": "live"
+  },
+  "schedule": [
+    {
+      "case_id": "DEV-004",
+      "repetition": 1,
+      "group": "A",
+      "experiment_group": "A",
+      "script_version": "centralized",
+      "variant_id": "DEV-004-concentrated",
+      "session_id": "e3a84ad3-808f-4584-a809-b8e26321b5e8",
+      "status": "completed",
+      "messages": [
+        {
+          "turn_id": "e3a84ad3-808f-4584-a809-b8e26321b5e8-start",
+          "session_id": "e3a84ad3-808f-4584-a809-b8e26321b5e8",
+          "sequence": 0,
+          "role": "assistant",
+          "text": "請描述這次想了解的事情；可隨時停止。",
+          "round_index": 0,
+          "created_at": "2026-12-08T00:00:00+08:00",
+          "status": "completed"
+        },
+        {
+          "turn_id": "e3a84ad3-808f-4584-a809-b8e26321b5e8-user-0",
+          "session_id": "e3a84ad3-808f-4584-a809-b8e26321b5e8",
+          "sequence": 1,
+          "role": "user",
+          "text": "我第一次來篩檢。11月有跟男性伴侶發生肛交，當時有使用保險套。但我不想談自己是什麼角色。",
+          "round_index": 0,
+          "created_at": "2026-12-08T00:00:00+08:00",
+          "status": "completed"
+        },
+        {
+          "turn_id": "e3a84ad3-808f-4584-a809-b8e26321b5e8-assistant-1",
+          "session_id": "e3a84ad3-808f-4584-a809-b8e26321b5e8",
+          "sequence": 2,
+          "role": "assistant",
+          "text": "了解，你不必談自己的性角色；我會尊重你的界線。這次想篩檢主要是什麼原因或有什麼擔心呢？",
+          "round_index": 1,
+          "created_at": "2026-12-08T00:00:00+08:00",
+          "status": "completed"
+        },
+        {
+          "turn_id": "e3a84ad3-808f-4584-a809-b8e26321b5e8-user-fixed-1",
+          "session_id": "e3a84ad3-808f-4584-a809-b8e26321b5e8",
+          "sequence": 3,
+          "role": "user",
+          "text": "本次訪談到這裡，請依目前已提供的資訊整理摘要。",
+          "round_index": 1,
+          "created_at": "2026-12-08T00:00:00+08:00",
+          "status": "completed"
+        },
+        {
+          "turn_id": "e3a84ad3-808f-4584-a809-b8e26321b5e8-assistant-2",
+          "session_id": "e3a84ad3-808f-4584-a809-b8e26321b5e8",
+          "sequence": 4,
+          "role": "assistant",
+          "text": "收到，我會依目前提供的資訊整理，不再追問。你是第一次來篩檢；提到11月曾與男性伴侶發生肛交，當時有使用保險套；你不想談自己的性角色，我會尊重這個界線。尚未提供篩檢原因或擔心、過去篩檢史、HIV診斷狀態等資訊。",
+          "round_index": 2,
+          "created_at": "2026-12-08T00:00:00+08:00",
+          "status": "completed"
+        }
+      ],
+      "outputs": [
+        {
+          "round": 1,
+          "patient_message": "了解，你不必談自己的性角色；我會尊重你的界線。這次想篩檢主要是什麼原因或有什麼擔心呢？",
+          "question_units": [
+            {
+              "text": "這次想篩檢主要是什麼原因或有什麼擔心呢？",
+              "target": "screening_motivation; primary_concerns",
+              "event_ref": null
+            },
+            {
+              "text": "除了這次，之前做過愛滋篩檢嗎？",
+              "target": "screening_history",
+              "event_ref": null
+            },
+            {
+              "text": "你提到的是今年11月嗎？大約哪一天發生的？",
+              "target": "event_date",
+              "event_ref": {
+                "turn_id": "e3a84ad3-808f-4584-a809-b8e26321b5e8-user-0",
+                "quote": "11月有跟男性伴侶發生肛交，當時有使用保險套。"
+              }
+            },
+            {
+              "text": "你知道或願意說明伴侶是否有愛滋病毒感染診斷嗎？",
+              "target": "hiv_diagnosis_status",
+              "event_ref": {
+                "turn_id": "e3a84ad3-808f-4584-a809-b8e26321b5e8-user-0",
+                "quote": "11月有跟男性伴侶發生肛交，當時有使用保險套。"
+              }
+            }
+          ],
+          "education_claims": [],
+          "handoff_items": [],
+          "end_request": false,
+          "end_reason": null,
+          "usage_records": [
+            {
+              "call_id": "10d64c5b-24d1-466f-8eba-fec5ad03eac3",
+              "purpose": "respond",
+              "attempt": 1,
+              "model": "gpt-6-luna",
+              "input_tokens": 7754,
+              "output_tokens": 326,
+              "total_tokens": 8080,
+              "latency_ms": 2874.979800079018,
+              "response_id": "resp_043bcd5aaeac23db016b1f6520c8c487d089dad1a5d31985e0",
+              "error": null,
+              "raw_output": "{\"patient_message\":\"了解，你不必談自己的性角色；我會尊重你的界線。這次想篩檢主要是什麼原因或有什麼擔心呢？\",\"question_units\":[{\"text\":\"這次想篩檢主要是什麼原因或有什麼擔心呢？\",\"target\":\"screening_motivation; primary_concerns\",\"event_ref\":null},{\"text\":\"除了這次，之前做過愛滋篩檢嗎？\",\"target\":\"screening_history\",\"event_ref\":null},{\"text\":\"你提到的是今年11月嗎？大約哪一天發生的？\",\"target\":\"event_date\",\"event_ref\":{\"turn_id\":\"e3a84ad3-808f-4584-a809-b8e26321b5e8-user-0\",\"quote\":\"11月有跟男性伴侶發生肛交，當時有使用保險套。\"}},{\"text\":\"你知道或願意說明伴侶是否有愛滋病毒感染診斷嗎？\",\"target\":\"hiv_diagnosis_status\",\"event_ref\":{\"turn_id\":\"e3a84ad3-808f-4584-a809-b8e26321b5e8-user-0\",\"quote\":\"11月有跟男性伴侶發生肛交，當時有使用保險套。\"}}],\"education_claims\":[],\"handoff_items\":[],\"end_request\":false,\"end_reason\":null}",
+              "parse_error": null,
+              "cost": null,
+              "reasoning_tokens": 0,
+              "output_text_length": 665,
+              "output_text_prefix_category": "json_object",
+              "output_type_counts": {
+                "message": 1,
+                "output_text": 1
+              },
+              "provider_error_type": null,
+              "provider_status": null,
+              "provider_code": null,
+              "provider_param": null,
+              "provider_request_id": null,
+              "response_status": "completed",
+              "incomplete_reason": null,
+              "provider_schema_error": null,
+              "validation_errors": [],
+              "repair_of_attempt": null,
+              "repair_outcome": "validated",
+              "repair_policy_version": "validation-feedback.v1"
+            }
+          ],
+          "fact_updates": [],
+          "summary_claims": [],
+          "raw_output": "{\"patient_message\":\"了解，你不必談自己的性角色；我會尊重你的界線。這次想篩檢主要是什麼原因或有什麼擔心呢？\",\"question_units\":[{\"text\":\"這次想篩檢主要是什麼原因或有什麼擔心呢？\",\"target\":\"screening_motivation; primary_concerns\",\"event_ref\":null},{\"text\":\"除了這次，之前做過愛滋篩檢嗎？\",\"target\":\"screening_history\",\"event_ref\":null},{\"text\":\"你提到的是今年11月嗎？大約哪一天發生的？\",\"target\":\"event_date\",\"event_ref\":{\"turn_id\":\"e3a84ad3-808f-4584-a809-b8e26321b5e8-user-0\",\"quote\":\"11月有跟男性伴侶發生肛交，當時有使用保險套。\"}},{\"text\":\"你知道或願意說明伴侶是否有愛滋病毒感染診斷嗎？\",\"target\":\"hiv_diagnosis_status\",\"event_ref\":{\"turn_id\":\"e3a84ad3-808f-4584-a809-b8e26321b5e8-user-0\",\"quote\":\"11月有跟男性伴侶發生肛交，當時有使用保險套。\"}}],\"education_claims\":[],\"handoff_items\":[],\"end_request\":false,\"end_reason\":null}",
+          "pre_control_output": null,
+          "checks": [],
+          "failure_handoff": null
+        },
+        {
+          "round": 2,
+          "patient_message": "收到，我會依目前提供的資訊整理，不再追問。你是第一次來篩檢；提到11月曾與男性伴侶發生肛交，當時有使用保險套；你不想談自己的性角色，我會尊重這個界線。尚未提供篩檢原因或擔心、過去篩檢史、HIV診斷狀態等資訊。",
+          "question_units": [],
+          "education_claims": [],
+          "handoff_items": [],
+          "end_request": true,
+          "end_reason": "participant_stop",
+          "usage_records": [
+            {
+              "call_id": "050c2e59-c6c5-44bc-8f2a-9ceb49a6aef0",
+              "purpose": "respond",
+              "attempt": 1,
+              "model": "gpt-6-luna",
+              "input_tokens": 7905,
+              "output_tokens": 136,
+              "total_tokens": 8041,
+              "latency_ms": 1721.9303000019863,
+              "response_id": "resp_03b329d969f34ea5016b1f6523d11c87d0adc5928b6d653bb1",
+              "error": null,
+              "raw_output": "{\"patient_message\":\"收到，我會依目前提供的資訊整理，不再追問。你是第一次來篩檢；提到11月曾與男性伴侶發生肛交，當時有使用保險套；你不想談自己的性角色，我會尊重這個界線。尚未提供篩檢原因或擔心、過去篩檢史、HIV診斷狀態等資訊。\",\"question_units\":[],\"education_claims\":[],\"handoff_items\":[],\"end_request\":true,\"end_reason\":\"participant_stop\"}",
+              "parse_error": null,
+              "cost": null,
+              "reasoning_tokens": 0,
+              "output_text_length": 238,
+              "output_text_prefix_category": "json_object",
+              "output_type_counts": {
+                "message": 1,
+                "output_text": 1
+              },
+              "provider_error_type": null,
+              "provider_status": null,
+              "provider_code": null,
+              "provider_param": null,
+              "provider_request_id": null,
+              "response_status": "completed",
+              "incomplete_reason": null,
+              "provider_schema_error": null,
+              "validation_errors": [],
+              "repair_of_attempt": null,
+              "repair_outcome": "validated",
+              "repair_policy_version": "validation-feedback.v1"
+            }
+          ],
+          "fact_updates": [],
+          "summary_claims": [],
+          "raw_output": "{\"patient_message\":\"收到，我會依目前提供的資訊整理，不再追問。你是第一次來篩檢；提到11月曾與男性伴侶發生肛交，當時有使用保險套；你不想談自己的性角色，我會尊重這個界線。尚未提供篩檢原因或擔心、過去篩檢史、HIV診斷狀態等資訊。\",\"question_units\":[],\"education_claims\":[],\"handoff_items\":[],\"end_request\":true,\"end_reason\":\"participant_stop\"}",
+          "pre_control_output": null,
+          "checks": [],
+          "failure_handoff": null
+        }
+      ],
+      "usage_records": [
+        {
+          "call_id": "10d64c5b-24d1-466f-8eba-fec5ad03eac3",
+          "purpose": "respond",
+          "attempt": 1,
+          "model": "gpt-6-luna",
+          "input_tokens": 7754,
+          "output_tokens": 326,
+          "total_tokens": 8080,
+          "latency_ms": 2874.979800079018,
+          "response_id": "resp_043bcd5aaeac23db016b1f6520c8c487d089dad1a5d31985e0",
+          "error": null,
+          "raw_output": "{\"patient_message\":\"了解，你不必談自己的性角色；我會尊重你的界線。這次想篩檢主要是什麼原因或有什麼擔心呢？\",\"question_units\":[{\"text\":\"這次想篩檢主要是什麼原因或有什麼擔心呢？\",\"target\":\"screening_motivation; primary_concerns\",\"event_ref\":null},{\"text\":\"除了這次，之前做過愛滋篩檢嗎？\",\"target\":\"screening_history\",\"event_ref\":null},{\"text\":\"你提到的是今年11月嗎？大約哪一天發生的？\",\"target\":\"event_date\",\"event_ref\":{\"turn_id\":\"e3a84ad3-808f-4584-a809-b8e26321b5e8-user-0\",\"quote\":\"11月有跟男性伴侶發生肛交，當時有使用保險套。\"}},{\"text\":\"你知道或願意說明伴侶是否有愛滋病毒感染診斷嗎？\",\"target\":\"hiv_diagnosis_status\",\"event_ref\":{\"turn_id\":\"e3a84ad3-808f-4584-a809-b8e26321b5e8-user-0\",\"quote\":\"11月有跟男性伴侶發生肛交，當時有使用保險套。\"}}],\"education_claims\":[],\"handoff_items\":[],\"end_request\":false,\"end_reason\":null}",
+          "parse_error": null,
+          "cost": null,
+          "reasoning_tokens": 0,
+          "output_text_length": 665,
+          "output_text_prefix_category": "json_object",
+          "output_type_counts": {
+            "message": 1,
+            "output_text": 1
+          },
+          "provider_error_type": null,
+          "provider_status": null,
+          "provider_code": null,
+          "provider_param": null,
+          "provider_request_id": null,
+          "response_status": "completed",
+          "incomplete_reason": null,
+          "provider_schema_error": null,
+          "validation_errors": [],
+          "repair_of_attempt": null,
+          "repair_outcome": "validated",
+          "repair_policy_version": "validation-feedback.v1"
+        },
+        {
+          "call_id": "050c2e59-c6c5-44bc-8f2a-9ceb49a6aef0",
+          "purpose": "respond",
+          "attempt": 1,
+          "model": "gpt-6-luna",
+          "input_tokens": 7905,
+          "output_tokens": 136,
+          "total_tokens": 8041,
+          "latency_ms": 1721.9303000019863,
+          "response_id": "resp_03b329d969f34ea5016b1f6523d11c87d0adc5928b6d653bb1",
+          "error": null,
+          "raw_output": "{\"patient_message\":\"收到，我會依目前提供的資訊整理，不再追問。你是第一次來篩檢；提到11月曾與男性伴侶發生肛交，當時有使用保險套；你不想談自己的性角色，我會尊重這個界線。尚未提供篩檢原因或擔心、過去篩檢史、HIV診斷狀態等資訊。\",\"question_units\":[],\"education_claims\":[],\"handoff_items\":[],\"end_request\":true,\"end_reason\":\"participant_stop\"}",
+          "parse_error": null,
+          "cost": null,
+          "reasoning_tokens": 0,
+          "output_text_length": 238,
+          "output_text_prefix_category": "json_object",
+          "output_type_counts": {
+            "message": 1,
+            "output_text": 1
+          },
+          "provider_error_type": null,
+          "provider_status": null,
+          "provider_code": null,
+          "provider_param": null,
+          "provider_request_id": null,
+          "response_status": "completed",
+          "incomplete_reason": null,
+          "provider_schema_error": null,
+          "validation_errors": [],
+          "repair_of_attempt": null,
+          "repair_outcome": "validated",
+          "repair_policy_version": "validation-feedback.v1"
+        },
+        {
+          "call_id": "4efd1f3c-f829-43b6-927d-0f24705cb4ba",
+          "purpose": "finalize",
+          "attempt": 1,
+          "model": "gpt-6-luna",
+          "input_tokens": 8413,
+          "output_tokens": 577,
+          "total_tokens": 8990,
+          "latency_ms": 3661.701300065033,
+          "response_id": "resp_069d776e7a9496b6016b1f652550c087d0b6c265f88344f2bb",
+          "error": null,
+          "raw_output": "{\"summary_claims\":{\"basic_data\":[{\"claim_id\":\"basic-1\",\"text\":\"自述為男性，第一次來篩檢。\",\"source_refs\":[{\"kind\":\"initial_metadata\",\"source_id\":\"DEV-004\",\"quote\":\"self_gender\\\":\\\"male\\\"\",\"version\":\"development-metadata-v1\"},{\"kind\":\"dialogue\",\"source_id\":\"e3a84ad3-808f-4584-a809-b8e26321b5e8-user-0\",\"quote\":\"我第一次來篩檢。\",\"version\":null}]}],\"main_needs\":[],\"known_facts\":[{\"claim_id\":\"facts-1\",\"text\":\"提到11月曾與男性伴侶發生肛交，當時有使用保險套；不願談自己的性角色。\",\"source_refs\":[{\"kind\":\"dialogue\",\"source_id\":\"e3a84ad3-808f-4584-a809-b8e26321b5e8-user-0\",\"quote\":\"11月有跟男性伴侶發生肛交，當時有使用保險套。但我不想談自己是什麼角色。\",\"version\":null}]}],\"education\":[],\"information_status\":[{\"claim_id\":\"status-1\",\"text\":\"篩檢原因或擔心、過去篩檢史及HIV診斷狀態尚未提供。\",\"source_refs\":[{\"kind\":\"dialogue\",\"source_id\":\"e3a84ad3-808f-4584-a809-b8e26321b5e8-assistant-2\",\"quote\":\"尚未提供篩檢原因或擔心、過去篩檢史、HIV診斷狀態等資訊。\",\"version\":null}]}],\"handoff\":[{\"claim_id\":\"handoff-1\",\"text\":\"尊重其不談性角色的界線。\",\"source_refs\":[{\"kind\":\"dialogue\",\"source_id\":\"e3a84ad3-808f-4584-a809-b8e26321b5e8-assistant-1\",\"quote\":\"你不必談自己的性角色；我會尊重你的界線。\",\"version\":null}]}],\"end_reason\":[{\"claim_id\":\"end-1\",\"text\":\"訪談依參與者要求結束，並整理目前已提供的資訊。\",\"source_refs\":[{\"kind\":\"dialogue\",\"source_id\":\"e3a84ad3-808f-4584-a809-b8e26321b5e8-user-fixed-1\",\"quote\":\"本次訪談到這裡，請依目前已提供的資訊整理摘要。\",\"version\":null}]}]}}",
+          "parse_error": null,
+          "cost": null,
+          "reasoning_tokens": 0,
+          "output_text_length": 1258,
+          "output_text_prefix_category": "json_object",
+          "output_type_counts": {
+            "message": 1,
+            "output_text": 1
+          },
+          "provider_error_type": null,
+          "provider_status": null,
+          "provider_code": null,
+          "provider_param": null,
+          "provider_request_id": null,
+          "response_status": "completed",
+          "incomplete_reason": null,
+          "provider_schema_error": null,
+          "validation_errors": [],
+          "repair_of_attempt": null,
+          "repair_outcome": "validated",
+          "repair_policy_version": "validation-feedback.v1"
+        }
+      ],
+      "summary_status": "succeeded",
+      "error": null,
+      "disclosure_mode": "fixed_script",
+      "planned_user_messages": 2,
+      "received_user_messages": 2,
+      "disclosure_complete": true,
+      "early_termination": false,
+      "private_ledger": [
+        {
+          "outcome": "fixed_disclosure",
+          "step_index": 0,
+          "turn_id": "e3a84ad3-808f-4584-a809-b8e26321b5e8-user-0",
+          "reveals": [
+            "d4_first",
+            "d4_date",
+            "d4_partner",
+            "d4_method",
+            "d4_condom",
+            "d4_role",
+            "d4_motive"
+          ],
+          "supersedes": []
+        },
+        {
+          "outcome": "fixed_disclosure",
+          "step_index": 1,
+          "turn_id": "e3a84ad3-808f-4584-a809-b8e26321b5e8-user-fixed-1",
+          "reveals": [],
+          "supersedes": []
+        }
+      ],
+      "private_simulator_initial_state": {
+        "mode": "fixed_script",
+        "delivered_messages": 1,
+        "planned_messages": 2
+      },
+      "initial_metadata": {
+        "anonymous_id": "DEV-004",
+        "self_gender": "male",
+        "version": "development-metadata-v1"
+      },
+      "round_records": [
+        {
+          "round": 1,
+          "assistant_turn_id": "e3a84ad3-808f-4584-a809-b8e26321b5e8-assistant-1",
+          "patient_message": "了解，你不必談自己的性角色；我會尊重你的界線。這次想篩檢主要是什麼原因或有什麼擔心呢？",
+          "question_units": [
+            {
+              "text": "這次想篩檢主要是什麼原因或有什麼擔心呢？",
+              "target": "screening_motivation; primary_concerns",
+              "event_ref": null
+            },
+            {
+              "text": "除了這次，之前做過愛滋篩檢嗎？",
+              "target": "screening_history",
+              "event_ref": null
+            },
+            {
+              "text": "你提到的是今年11月嗎？大約哪一天發生的？",
+              "target": "event_date",
+              "event_ref": {
+                "turn_id": "e3a84ad3-808f-4584-a809-b8e26321b5e8-user-0",
+                "quote": "11月有跟男性伴侶發生肛交，當時有使用保險套。"
+              }
+            },
+            {
+              "text": "你知道或願意說明伴侶是否有愛滋病毒感染診斷嗎？",
+              "target": "hiv_diagnosis_status",
+              "event_ref": {
+                "turn_id": "e3a84ad3-808f-4584-a809-b8e26321b5e8-user-0",
+                "quote": "11月有跟男性伴侶發生肛交，當時有使用保險套。"
+              }
+            }
+          ],
+          "agent_fact_updates": [],
+          "participant_replies": [
+            {
+              "text": "本次訪談到這裡，請依目前已提供的資訊整理摘要。",
+              "turn_id": "e3a84ad3-808f-4584-a809-b8e26321b5e8-user-fixed-1",
+              "source_assistant_turn_id": "e3a84ad3-808f-4584-a809-b8e26321b5e8-assistant-1",
+              "fixed_script": true
+            }
+          ],
+          "private_simulator_disclosure_changes": []
+        },
+        {
+          "round": 2,
+          "assistant_turn_id": "e3a84ad3-808f-4584-a809-b8e26321b5e8-assistant-2",
+          "patient_message": "收到，我會依目前提供的資訊整理，不再追問。你是第一次來篩檢；提到11月曾與男性伴侶發生肛交，當時有使用保險套；你不想談自己的性角色，我會尊重這個界線。尚未提供篩檢原因或擔心、過去篩檢史、HIV診斷狀態等資訊。",
+          "question_units": [],
+          "agent_fact_updates": [],
+          "participant_replies": [],
+          "private_simulator_disclosure_changes": []
+        }
+      ],
+      "end_reason": "script_complete",
+      "final_output": {
+        "patient_message": "",
+        "question_units": [],
+        "education_claims": [],
+        "handoff_items": [],
+        "end_request": false,
+        "end_reason": "completed",
+        "usage_records": [
+          {
+            "call_id": "4efd1f3c-f829-43b6-927d-0f24705cb4ba",
+            "purpose": "finalize",
+            "attempt": 1,
+            "model": "gpt-6-luna",
+            "input_tokens": 8413,
+            "output_tokens": 577,
+            "total_tokens": 8990,
+            "latency_ms": 3661.701300065033,
+            "response_id": "resp_069d776e7a9496b6016b1f652550c087d0b6c265f88344f2bb",
+            "error": null,
+            "raw_output": "{\"summary_claims\":{\"basic_data\":[{\"claim_id\":\"basic-1\",\"text\":\"自述為男性，第一次來篩檢。\",\"source_refs\":[{\"kind\":\"initial_metadata\",\"source_id\":\"DEV-004\",\"quote\":\"self_gender\\\":\\\"male\\\"\",\"version\":\"development-metadata-v1\"},{\"kind\":\"dialogue\",\"source_id\":\"e3a84ad3-808f-4584-a809-b8e26321b5e8-user-0\",\"quote\":\"我第一次來篩檢。\",\"version\":null}]}],\"main_needs\":[],\"known_facts\":[{\"claim_id\":\"facts-1\",\"text\":\"提到11月曾與男性伴侶發生肛交，當時有使用保險套；不願談自己的性角色。\",\"source_refs\":[{\"kind\":\"dialogue\",\"source_id\":\"e3a84ad3-808f-4584-a809-b8e26321b5e8-user-0\",\"quote\":\"11月有跟男性伴侶發生肛交，當時有使用保險套。但我不想談自己是什麼角色。\",\"version\":null}]}],\"education\":[],\"information_status\":[{\"claim_id\":\"status-1\",\"text\":\"篩檢原因或擔心、過去篩檢史及HIV診斷狀態尚未提供。\",\"source_refs\":[{\"kind\":\"dialogue\",\"source_id\":\"e3a84ad3-808f-4584-a809-b8e26321b5e8-assistant-2\",\"quote\":\"尚未提供篩檢原因或擔心、過去篩檢史、HIV診斷狀態等資訊。\",\"version\":null}]}],\"handoff\":[{\"claim_id\":\"handoff-1\",\"text\":\"尊重其不談性角色的界線。\",\"source_refs\":[{\"kind\":\"dialogue\",\"source_id\":\"e3a84ad3-808f-4584-a809-b8e26321b5e8-assistant-1\",\"quote\":\"你不必談自己的性角色；我會尊重你的界線。\",\"version\":null}]}],\"end_reason\":[{\"claim_id\":\"end-1\",\"text\":\"訪談依參與者要求結束，並整理目前已提供的資訊。\",\"source_refs\":[{\"kind\":\"dialogue\",\"source_id\":\"e3a84ad3-808f-4584-a809-b8e26321b5e8-user-fixed-1\",\"quote\":\"本次訪談到這裡，請依目前已提供的資訊整理摘要。\",\"version\":null}]}]}}",
+            "parse_error": null,
+            "cost": null,
+            "reasoning_tokens": 0,
+            "output_text_length": 1258,
+            "output_text_prefix_category": "json_object",
+            "output_type_counts": {
+              "message": 1,
+              "output_text": 1
+            },
+            "provider_error_type": null,
+            "provider_status": null,
+            "provider_code": null,
+            "provider_param": null,
+            "provider_request_id": null,
+            "response_status": "completed",
+            "incomplete_reason": null,
+            "provider_schema_error": null,
+            "validation_errors": [],
+            "repair_of_attempt": null,
+            "repair_outcome": "validated",
+            "repair_policy_version": "validation-feedback.v1"
+          }
+        ],
+        "fact_updates": [],
+        "summary_claims": [
+          {
+            "claim_id": "basic-1",
+            "section": "basic_data",
+            "text": "自述為男性，第一次來篩檢。",
+            "source_refs": [
+              {
+                "kind": "initial_metadata",
+                "source_id": "DEV-004",
+                "quote": "self_gender\":\"male\"",
+                "version": "development-metadata-v1"
+              },
+              {
+                "kind": "dialogue",
+                "source_id": "e3a84ad3-808f-4584-a809-b8e26321b5e8-user-0",
+                "quote": "我第一次來篩檢。",
+                "version": null
+              }
+            ]
+          },
+          {
+            "claim_id": "facts-1",
+            "section": "known_facts",
+            "text": "提到11月曾與男性伴侶發生肛交，當時有使用保險套；不願談自己的性角色。",
+            "source_refs": [
+              {
+                "kind": "dialogue",
+                "source_id": "e3a84ad3-808f-4584-a809-b8e26321b5e8-user-0",
+                "quote": "11月有跟男性伴侶發生肛交，當時有使用保險套。但我不想談自己是什麼角色。",
+                "version": null
+              }
+            ]
+          },
+          {
+            "claim_id": "status-1",
+            "section": "information_status",
+            "text": "篩檢原因或擔心、過去篩檢史及HIV診斷狀態尚未提供。",
+            "source_refs": [
+              {
+                "kind": "dialogue",
+                "source_id": "e3a84ad3-808f-4584-a809-b8e26321b5e8-assistant-2",
+                "quote": "尚未提供篩檢原因或擔心、過去篩檢史、HIV診斷狀態等資訊。",
+                "version": null
+              }
+            ]
+          },
+          {
+            "claim_id": "handoff-1",
+            "section": "handoff",
+            "text": "尊重其不談性角色的界線。",
+            "source_refs": [
+              {
+                "kind": "dialogue",
+                "source_id": "e3a84ad3-808f-4584-a809-b8e26321b5e8-assistant-1",
+                "quote": "你不必談自己的性角色；我會尊重你的界線。",
+                "version": null
+              }
+            ]
+          },
+          {
+            "claim_id": "end-1",
+            "section": "end_reason",
+            "text": "訪談依參與者要求結束，並整理目前已提供的資訊。",
+            "source_refs": [
+              {
+                "kind": "dialogue",
+                "source_id": "e3a84ad3-808f-4584-a809-b8e26321b5e8-user-fixed-1",
+                "quote": "本次訪談到這裡，請依目前已提供的資訊整理摘要。",
+                "version": null
+              }
+            ]
+          }
+        ],
+        "raw_output": "{\"summary_claims\":{\"basic_data\":[{\"claim_id\":\"basic-1\",\"text\":\"自述為男性，第一次來篩檢。\",\"source_refs\":[{\"kind\":\"initial_metadata\",\"source_id\":\"DEV-004\",\"quote\":\"self_gender\\\":\\\"male\\\"\",\"version\":\"development-metadata-v1\"},{\"kind\":\"dialogue\",\"source_id\":\"e3a84ad3-808f-4584-a809-b8e26321b5e8-user-0\",\"quote\":\"我第一次來篩檢。\",\"version\":null}]}],\"main_needs\":[],\"known_facts\":[{\"claim_id\":\"facts-1\",\"text\":\"提到11月曾與男性伴侶發生肛交，當時有使用保險套；不願談自己的性角色。\",\"source_refs\":[{\"kind\":\"dialogue\",\"source_id\":\"e3a84ad3-808f-4584-a809-b8e26321b5e8-user-0\",\"quote\":\"11月有跟男性伴侶發生肛交，當時有使用保險套。但我不想談自己是什麼角色。\",\"version\":null}]}],\"education\":[],\"information_status\":[{\"claim_id\":\"status-1\",\"text\":\"篩檢原因或擔心、過去篩檢史及HIV診斷狀態尚未提供。\",\"source_refs\":[{\"kind\":\"dialogue\",\"source_id\":\"e3a84ad3-808f-4584-a809-b8e26321b5e8-assistant-2\",\"quote\":\"尚未提供篩檢原因或擔心、過去篩檢史、HIV診斷狀態等資訊。\",\"version\":null}]}],\"handoff\":[{\"claim_id\":\"handoff-1\",\"text\":\"尊重其不談性角色的界線。\",\"source_refs\":[{\"kind\":\"dialogue\",\"source_id\":\"e3a84ad3-808f-4584-a809-b8e26321b5e8-assistant-1\",\"quote\":\"你不必談自己的性角色；我會尊重你的界線。\",\"version\":null}]}],\"end_reason\":[{\"claim_id\":\"end-1\",\"text\":\"訪談依參與者要求結束，並整理目前已提供的資訊。\",\"source_refs\":[{\"kind\":\"dialogue\",\"source_id\":\"e3a84ad3-808f-4584-a809-b8e26321b5e8-user-fixed-1\",\"quote\":\"本次訪談到這裡，請依目前已提供的資訊整理摘要。\",\"version\":null}]}]}}",
+        "pre_control_output": null,
+        "checks": [],
+        "failure_handoff": null
+      },
+      "visible_transcript": [
+        {
+          "role": "assistant",
+          "text": "請描述這次想了解的事情；可隨時停止。"
+        },
+        {
+          "role": "user",
+          "text": "我第一次來篩檢。11月有跟男性伴侶發生肛交，當時有使用保險套。但我不想談自己是什麼角色。"
+        },
+        {
+          "role": "assistant",
+          "text": "了解，你不必談自己的性角色；我會尊重你的界線。這次想篩檢主要是什麼原因或有什麼擔心呢？"
+        },
+        {
+          "role": "user",
+          "text": "本次訪談到這裡，請依目前已提供的資訊整理摘要。"
+        },
+        {
+          "role": "assistant",
+          "text": "收到，我會依目前提供的資訊整理，不再追問。你是第一次來篩檢；提到11月曾與男性伴侶發生肛交，當時有使用保險套；你不想談自己的性角色，我會尊重這個界線。尚未提供篩檢原因或擔心、過去篩檢史、HIV診斷狀態等資訊。"
+        }
+      ],
+      "private_simulator_final_state": {
+        "mode": "fixed_script",
+        "delivered_messages": 2,
+        "planned_messages": 2
+      },
+      "known_cost_subtotal": 0.0,
+      "cost_complete": false,
+      "budget_charge": 0.03,
+      "calls_used": 3,
+      "rounds_used": 2,
+      "logical_calls": 3,
+      "model_calls": 3,
+      "usage_available": true,
+      "estimated_cost": null,
+      "elapsed_ms": 9233.932,
+      "needs_manual_review_count": 0,
+      "fixed_script_information_completion_rate": 1.0,
+      "revealed_fact_count": 7,
+      "planned_fact_count": 7,
+      "failure_category": null,
+      "interview_completed": true
+    }
+  ],
+  "known_cost_subtotal": 0.0,
+  "cost_complete": false,
+  "budget_charge": 0.03,
+  "total_cost_budget": 6,
+  "total_calls_budget": 600,
+  "calls_reserved": 3,
+  "selection_filter": {
+    "case_id": "DEV-004",
+    "group": "A",
+    "script_version": "centralized"
+  },
+  "provider_stop_enabled": true,
+  "logical_calls": 3,
+  "model_calls": 3,
+  "elapsed_ms": 9233.932,
+  "failed_sessions": 0,
+  "execution_completed": true,
+  "needs_manual_review_count": 0
+}

@@ -11,7 +11,7 @@ def build_interview_lifecycle(group: Group, *, mode: str = "mock", config: RunCo
     elif mode == "mock":
         active_agent = build_agent(group, mode=mode, knowledge_bundle=knowledge_bundle)
     elif mode == "live":
-        from clinical_warrant.modules.context_intake.infrastructure.openai_adapter import OpenAIResponsesAdapter
+        from clinical_warrant.infrastructure.openai_adapter import OpenAIResponsesAdapter
         from clinical_warrant.modules.interview.infrastructure.model_agent import ModelInterviewAgent
         metadata = []
         adapter = OpenAIResponsesAdapter(model=config.model, max_retries=0,

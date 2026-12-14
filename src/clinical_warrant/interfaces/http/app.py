@@ -18,9 +18,12 @@ from clinical_warrant.bootstrap.interview import build_interview_lifecycle
 from clinical_warrant.modules.interview.infrastructure.sqlite_repository import (InterviewRepository, OperationInProgress,
     RequestConflict, RevisionConflict)
 from clinical_warrant.modules.interview.application.service import InterviewService
-from clinical_warrant.modules.interview.application.agents import PROMPT_VERSION, prompt_digest
+from clinical_warrant.modules.interview.application.recovery import HUMAN_CONTINUATION_MESSAGE
+from clinical_warrant.modules.interview.application.agents import (
+    EVIDENCE_TRANSPORT_VERSION, prompt_digest, prompt_version,
+)
 from clinical_warrant import __version__
-from clinical_warrant.shared.domain.interview_contracts import CONTRACT_VERSION, Group, RunConfig, SummarySnapshot, to_dict
+from clinical_warrant.shared.domain.interview_contracts import CONTRACT_VERSION, CHECKPOINT_VERSION, REPAIR_POLICY_VERSION, Group, RunConfig, SummarySnapshot, to_dict
 
 
 class ConfigurationConflict(Exception):
@@ -84,8 +87,11 @@ def create_app(*, mode: str = "mock", repository: InterviewRepository | None = N
                if active_config.service_tier is not None else {})},
         "task_policy_sha256": _sha256_json(task_policy or {}),
         "knowledge_bundle_sha256": _sha256_json(knowledge_bundle or {}),
-        "prompt_version": PROMPT_VERSION,
+        "prompt_version": prompt_version(Group.B),
         "prompt_digest": prompt_digest(Group.B),
+        "evidence_transport_version": EVIDENCE_TRANSPORT_VERSION,
+        "checkpoint_version": CHECKPOINT_VERSION,
+        **({"repair_policy_version": REPAIR_POLICY_VERSION} if active_config.max_attempts > 1 else {}),
     }
     repo = repository or InterviewRepository()
     service = InterviewService(repo, mode=mode, config=active_config, task_policy=task_policy,
@@ -96,6 +102,8 @@ def create_app(*, mode: str = "mock", repository: InterviewRepository | None = N
     app.state.session_locks = {}
     app.state.lifecycles = service.lifecycles
     app.state.stop_flags = set()
+    app.state.stop_request_ids = {}
+    service.stop_checker = lambda sid: sid in app.state.stop_flags
     app.add_middleware(CORSMiddleware, allow_origins=["http://localhost:5173", "http://127.0.0.1:5173"],
                        allow_credentials=False, allow_methods=["GET", "POST"], allow_headers=["*"])
 
@@ -107,7 +115,7 @@ def create_app(*, mode: str = "mock", repository: InterviewRepository | None = N
         if isinstance(exc, OperationInProgress) or (isinstance(exc, RuntimeError) and str(exc) == "operation_in_progress"):
             code, status_code, message = "operation_in_progress", 409, "A session operation is already in progress."
         if isinstance(exc, RuntimeError) and str(exc) == "operation_not_retryable": code, status_code, message = "operation_in_progress", 409, "This request is already being processed or requires an explicit retry."
-        if isinstance(exc, RuntimeError) and str(exc) == "model_error": code, status_code, message = "model_error", 502, "Model processing failed."
+        if isinstance(exc, RuntimeError) and str(exc) == "model_error": code, status_code, message = "model_error", 502, HUMAN_CONTINUATION_MESSAGE
         if isinstance(exc, ConfigurationConflict): code, status_code, message = "configuration_conflict", 409, "Session configuration changed; this session cannot resume model processing."
         if isinstance(exc, RuntimeError) and str(exc) == "session_finished": code, status_code, message = "session_finished", 409, "The session has already finished."
         if isinstance(exc, KeyError): code, status_code, message = "session_not_found", 404, "Session not found."
@@ -147,7 +155,7 @@ def create_app(*, mode: str = "mock", repository: InterviewRepository | None = N
 
     def public_session(session):
         keys = ("session_id", "anonymous_id", "self_gender", "revision", "status", "messages", "facts", "operation",
-                "summary_status", "summary", "reviews", "end_reason", "created_at", "updated_at", "stop_requested", "summary_error")
+                "summary_status", "summary", "reviews", "end_reason", "created_at", "updated_at", "stop_requested", "summary_error", "failure_handoff")
         value = {key: session.get(key) for key in keys}
         return value
 
@@ -290,6 +298,11 @@ def create_app(*, mode: str = "mock", repository: InterviewRepository | None = N
             pending_finish_id = persisted["stop_operation_id"]
             session["stop_operation_id"] = pending_finish_id
             session["stop_requested"] = persisted.get("stop_requested", False)
+        if sid in app.state.stop_flags:
+            pending_finish_id = pending_finish_id or app.state.stop_request_ids.get(sid)
+            session["stop_requested"], session["stop_operation_id"] = True, pending_finish_id
+            if session.get("status") != "finished":
+                service.finish(session, lifecycle, "participant_stop")
         stop_completed = bool(session.get("stop_requested") and session.get("status") == "finished")
         if output.end_reason == "technical_failure" and not stop_completed:
             session["status"] = "active"
@@ -312,6 +325,16 @@ def create_app(*, mode: str = "mock", repository: InterviewRepository | None = N
                                  "attempts": lifecycle.calls_used,
                                  **({"error": output.end_reason} if failed_operation else {})}
         persist(session, expected)
+        if sid in app.state.stop_flags and session.get("status") != "finished":
+            # A stop can arrive after the earlier completion check but before
+            # persist. The local flag is set before its DB write; reservation
+            # checks prevent a model call while completing this stop.
+            pending_finish_id = session.get("stop_operation_id") or app.state.stop_request_ids.get(sid)
+            session["stop_requested"], session["stop_operation_id"] = True, pending_finish_id
+            service.finish(session, lifecycle, "participant_stop")
+            session["operation"] = {"client_request_id": pending_finish_id, "status": "succeeded", "attempts": lifecycle.calls_used}
+            persist(session, session["revision"])
+            stop_completed = True
         result = public_session(session)
         repo.save_operation(payload["client_request_id"], sid, operation_digest(sid, "messages", payload),
                             "failed" if failed_operation else "succeeded", result)
@@ -320,6 +343,7 @@ def create_app(*, mode: str = "mock", repository: InterviewRepository | None = N
             if stop_operation:
                 repo.save_operation(pending_finish_id, sid, stop_operation["digest"], "succeeded", result)
             app.state.stop_flags.discard(sid)
+            app.state.stop_request_ids.pop(sid, None)
         lock.release()
         return result
 
@@ -355,12 +379,21 @@ def create_app(*, mode: str = "mock", repository: InterviewRepository | None = N
         lock = app.state.session_locks.setdefault(sid, threading.Lock())
         if not lock.acquire(blocking=False):
             app.state.stop_flags.add(sid)
-            session["stop_requested"] = True
-            session["status"] = "stop_requested"
-            session["stop_operation_id"] = payload["client_request_id"]
-            session["operation"] = {"client_request_id": payload["client_request_id"], "status": "processing", "attempts": 0}
-            repo.save_session(session, expected_revision=expected)
-            return JSONResponse(status_code=202, content=public_session(session))
+            app.state.stop_request_ids[sid] = payload["client_request_id"]
+            session, was_processing = repo.mark_stop(sid, payload["client_request_id"])
+            if was_processing:
+                return JSONResponse(status_code=202, content=public_session(session))
+            # The message may have finished between the failed lock acquisition
+            # and this atomic read. Complete this stop after its short cleanup.
+            lock.acquire()
+            session = repo.get_session(sid)
+            if session.get("status") == "finished":
+                result = public_session(session)
+                repo.save_operation(payload["client_request_id"], sid, operation_digest(sid, "finish", payload), "succeeded", result)
+                app.state.stop_flags.discard(sid)
+                app.state.stop_request_ids.pop(sid, None)
+                lock.release()
+                return result
         if prior and prior["status"] in {"failed", "interrupted"}:
             service.lifecycles.pop(sid, None)
         lifecycle = lifecycle_for(session)

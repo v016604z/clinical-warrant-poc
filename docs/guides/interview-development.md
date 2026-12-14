@@ -42,6 +42,8 @@ Run 會保留每場對話、每輪完整 patient message、question units、part
 
 ## 實際 API 測試前
 
+B 組模型傳輸使用 `evidence-ids.v1`：來源、事件及時間片段分別使用程式產生的 `SRC_*`、`EVT_*`、`TIME_*` 識別碼。識別碼從可見來源的穩定公開內容衍生；模型只能引用輸入目錄中對應型別的 ID，解析後仍由既有 SourceRef、事件錨點、精確 quote 與時間驗證器檢查。這是模型內部傳輸格式，不改變 `interview.v1` 持久化 DTO。Run provenance 記錄 transport version、prompt version 與各組 prompt digest。
+
 先確認兩個來源 `event_id` 標註缺口，核對醫療知識來源、訪談任務及人工評閱規格，再決定共用基礎模型、回合／呼叫上限、重試與成本預算。三組須使用相同的核准設定與資料；A、A+ 不可呼叫 B 的抽取或決策流程。本包的 knowledge bundle 目前為空，不能視為已核對的衛教來源。
 
 既有 `--live --config <核准設定檔>` 入口保留；實際 API 呼叫須待使用者確認，且不能帶入 `--development-smoke`。本次未讀取或設定 API key，也未執行任何付費呼叫。開發集上的 API 試跑仍是開發驗證。
@@ -52,3 +54,4 @@ Run 會保留每場對話、每輪完整 patient message、question units、part
 2. 依 C09 契約製作新的 package，例如 `evaluation/interview/held_out/<資料版本>/`，保存來源版本與 SHA-256。manifest 的 `dataset_kind`、`origin_dataset_kind` 與 `split` 均標為 `held_out`；每案仍有兩版腳本、私有 profile 與 reference。不要改標現有 development 包；本次八案專用 importer 也不接受正式集來源。
 3. 使用相同且已凍結的訪談任務、經審核的衛教來源及三組設定。先用既有 CLI 的 `--dataset <新包目錄> --validate-only` 驗證格式與雜湊，再以新輸出路徑做離線工程驗收。
 4. 待實際 API 測試獲確認後，沿用 runner、盲審與評分工具；參考資料仍須與模型輸入隔離，語意指標由獨立人工核對。不得因 DEV 結果補造正式個案或臨床 Golden Answer。
+Prompt provenance is group-aware: B uses `interview-prompts.v5` and `evidence-ids.v1`; A and A+ retain their original `interview-prompts.v4` instructions and digest.

@@ -1,0 +1,1493 @@
+{
+  "old_archive": {
+    "manifest_sha256": "0a8e2c6d2d413e4a10d4e099acda78f0079d2b52db206e20939c973ffa6cbcc3",
+    "manifest_artifact_count": 54,
+    "verified": true
+  },
+  "source_lineage": {
+    "model": "gpt-6-luna",
+    "config": {
+      "model": "gpt-6-luna",
+      "max_rounds": 12,
+      "max_calls": 70,
+      "max_output_tokens": 4096,
+      "time_anchor": "2026-12-08T00:00:00+08:00",
+      "max_attempts": 3,
+      "reasoning_effort": "none",
+      "service_tier": "default",
+      "repetitions": 1,
+      "max_attempt_cost": 0.01,
+      "total_calls_budget": 600,
+      "total_cost_budget": 6
+    },
+    "config_sha256": "4c4749bb15b05cb73e82b47833aa18d6ae09341339f62db15ea0ff6a555fc129",
+    "runtime_and_prompt_fingerprint": {
+      "program_source_sha256": "ae1c1550a81e7d4437207426360dcfbe9e418bfc3c418a8c4381ae80a2560ef9",
+      "contract_version": "interview.v1",
+      "evidence_transport_version": "evidence-ids.v1",
+      "repair_policy_version": "validation-feedback.v1",
+      "checkpoint_version": "verified-interview-state.v1",
+      "prompts": {
+        "version": "interview-prompts.v7",
+        "version_by_group": {
+          "A": "interview-prompts.v4",
+          "A+": "interview-prompts.v4",
+          "B": "interview-prompts.v7"
+        },
+        "sha256_by_group": {
+          "A": "e1a46a2c17960c847a322a7a48de143c336b1942dd997ea56fabeead20db046a",
+          "A+": "2cabdfa4bd9338fb7378f187239b058e266fc7256683f8384f439fef99f430c0",
+          "B": "e8eccccdc66a903c6298725c62fd612efce1b6c32c8f5b039ae8684ca164cbdd"
+        }
+      },
+      "model": "gpt-6-luna",
+      "config_sha256": "4c4749bb15b05cb73e82b47833aa18d6ae09341339f62db15ea0ff6a555fc129",
+      "knowledge_bundle_sha256": "97b728ce1f93e83d6fc9aa008f1adafa334a34b959430fa1d949add5250c38ba"
+    },
+    "source_run_versions": {
+      "79057cb5-e972-477c-bc34-777a16bdd130": {
+        "run_path": "runtime-data/interview-reliability-24-20261214-010147/run.json",
+        "program_source_sha256": "ae1c1550a81e7d4437207426360dcfbe9e418bfc3c418a8c4381ae80a2560ef9",
+        "program_git_sha": "1bf8b3679b659293b0f8cd0fe9b82dd865dcd359",
+        "program_git_dirty": false,
+        "dataset_version": "hiv-development-fixed-script-v1",
+        "dataset_manifest_sha256": "204bda73fc3b37e3127bd75503eba3d7bfe8ec99b4b23c7360229d900ce0019d",
+        "prompt_sha256_by_group": {
+          "A": "e1a46a2c17960c847a322a7a48de143c336b1942dd997ea56fabeead20db046a",
+          "A+": "2cabdfa4bd9338fb7378f187239b058e266fc7256683f8384f439fef99f430c0",
+          "B": "e8eccccdc66a903c6298725c62fd612efce1b6c32c8f5b039ae8684ca164cbdd"
+        }
+      },
+      "97df7d55-1857-40fd-aaaa-94af49f71fb8": {
+        "run_path": "runtime-data/interview-reliability-24-20261214-010147/diagnostic-DEV-005-B-centralized.json",
+        "program_source_sha256": "ae1c1550a81e7d4437207426360dcfbe9e418bfc3c418a8c4381ae80a2560ef9",
+        "program_git_sha": "1bf8b3679b659293b0f8cd0fe9b82dd865dcd359",
+        "program_git_dirty": false,
+        "dataset_version": "hiv-development-fixed-script-v1",
+        "dataset_manifest_sha256": "204bda73fc3b37e3127bd75503eba3d7bfe8ec99b4b23c7360229d900ce0019d",
+        "prompt_sha256_by_group": {
+          "A": "e1a46a2c17960c847a322a7a48de143c336b1942dd997ea56fabeead20db046a",
+          "A+": "2cabdfa4bd9338fb7378f187239b058e266fc7256683f8384f439fef99f430c0",
+          "B": "e8eccccdc66a903c6298725c62fd612efce1b6c32c8f5b039ae8684ca164cbdd"
+        }
+      },
+      "f39e6b5d-d6d9-4ad3-8df3-d8591102ce8c": {
+        "run_path": "runtime-data/interview-reliability-24-20261214-010147/continuation/DEV-005-A+-distributed.json",
+        "program_source_sha256": "ae1c1550a81e7d4437207426360dcfbe9e418bfc3c418a8c4381ae80a2560ef9",
+        "program_git_sha": "1bf8b3679b659293b0f8cd0fe9b82dd865dcd359",
+        "program_git_dirty": false,
+        "dataset_version": "hiv-development-fixed-script-v1",
+        "dataset_manifest_sha256": "204bda73fc3b37e3127bd75503eba3d7bfe8ec99b4b23c7360229d900ce0019d",
+        "prompt_sha256_by_group": {
+          "A": "e1a46a2c17960c847a322a7a48de143c336b1942dd997ea56fabeead20db046a",
+          "A+": "2cabdfa4bd9338fb7378f187239b058e266fc7256683f8384f439fef99f430c0",
+          "B": "e8eccccdc66a903c6298725c62fd612efce1b6c32c8f5b039ae8684ca164cbdd"
+        }
+      },
+      "ed9d6122-f746-4512-8592-bd74f9ff38ce": {
+        "run_path": "runtime-data/interview-reliability-24-20261214-010147/continuation/DEV-005-A-centralized.json",
+        "program_source_sha256": "ae1c1550a81e7d4437207426360dcfbe9e418bfc3c418a8c4381ae80a2560ef9",
+        "program_git_sha": "1bf8b3679b659293b0f8cd0fe9b82dd865dcd359",
+        "program_git_dirty": false,
+        "dataset_version": "hiv-development-fixed-script-v1",
+        "dataset_manifest_sha256": "204bda73fc3b37e3127bd75503eba3d7bfe8ec99b4b23c7360229d900ce0019d",
+        "prompt_sha256_by_group": {
+          "A": "e1a46a2c17960c847a322a7a48de143c336b1942dd997ea56fabeead20db046a",
+          "A+": "2cabdfa4bd9338fb7378f187239b058e266fc7256683f8384f439fef99f430c0",
+          "B": "e8eccccdc66a903c6298725c62fd612efce1b6c32c8f5b039ae8684ca164cbdd"
+        }
+      },
+      "34d2afa4-da4a-4628-8275-7551ce8d3855": {
+        "run_path": "runtime-data/interview-reliability-24-20261214-010147/continuation/DEV-005-A-distributed.json",
+        "program_source_sha256": "ae1c1550a81e7d4437207426360dcfbe9e418bfc3c418a8c4381ae80a2560ef9",
+        "program_git_sha": "1bf8b3679b659293b0f8cd0fe9b82dd865dcd359",
+        "program_git_dirty": false,
+        "dataset_version": "hiv-development-fixed-script-v1",
+        "dataset_manifest_sha256": "204bda73fc3b37e3127bd75503eba3d7bfe8ec99b4b23c7360229d900ce0019d",
+        "prompt_sha256_by_group": {
+          "A": "e1a46a2c17960c847a322a7a48de143c336b1942dd997ea56fabeead20db046a",
+          "A+": "2cabdfa4bd9338fb7378f187239b058e266fc7256683f8384f439fef99f430c0",
+          "B": "e8eccccdc66a903c6298725c62fd612efce1b6c32c8f5b039ae8684ca164cbdd"
+        }
+      },
+      "d648706b-d586-4bbf-9279-0469390b1f67": {
+        "run_path": "runtime-data/interview-reliability-24-20261214-010147/continuation/DEV-005-B-distributed.json",
+        "program_source_sha256": "ae1c1550a81e7d4437207426360dcfbe9e418bfc3c418a8c4381ae80a2560ef9",
+        "program_git_sha": "1bf8b3679b659293b0f8cd0fe9b82dd865dcd359",
+        "program_git_dirty": false,
+        "dataset_version": "hiv-development-fixed-script-v1",
+        "dataset_manifest_sha256": "204bda73fc3b37e3127bd75503eba3d7bfe8ec99b4b23c7360229d900ce0019d",
+        "prompt_sha256_by_group": {
+          "A": "e1a46a2c17960c847a322a7a48de143c336b1942dd997ea56fabeead20db046a",
+          "A+": "2cabdfa4bd9338fb7378f187239b058e266fc7256683f8384f439fef99f430c0",
+          "B": "e8eccccdc66a903c6298725c62fd612efce1b6c32c8f5b039ae8684ca164cbdd"
+        }
+      },
+      "b9141402-1f86-4aeb-98c7-26c0a739423e": {
+        "run_path": "runtime-data/interview-reliability-24-20261214-010147/continuation/DEV-006-A+-centralized.json",
+        "program_source_sha256": "ae1c1550a81e7d4437207426360dcfbe9e418bfc3c418a8c4381ae80a2560ef9",
+        "program_git_sha": "1bf8b3679b659293b0f8cd0fe9b82dd865dcd359",
+        "program_git_dirty": false,
+        "dataset_version": "hiv-development-fixed-script-v1",
+        "dataset_manifest_sha256": "204bda73fc3b37e3127bd75503eba3d7bfe8ec99b4b23c7360229d900ce0019d",
+        "prompt_sha256_by_group": {
+          "A": "e1a46a2c17960c847a322a7a48de143c336b1942dd997ea56fabeead20db046a",
+          "A+": "2cabdfa4bd9338fb7378f187239b058e266fc7256683f8384f439fef99f430c0",
+          "B": "e8eccccdc66a903c6298725c62fd612efce1b6c32c8f5b039ae8684ca164cbdd"
+        }
+      },
+      "4659245c-1d17-4d3c-9e8d-fe5dbcb99342": {
+        "run_path": "runtime-data/interview-reliability-24-20261214-010147/continuation/DEV-006-A+-distributed.json",
+        "program_source_sha256": "ae1c1550a81e7d4437207426360dcfbe9e418bfc3c418a8c4381ae80a2560ef9",
+        "program_git_sha": "1bf8b3679b659293b0f8cd0fe9b82dd865dcd359",
+        "program_git_dirty": false,
+        "dataset_version": "hiv-development-fixed-script-v1",
+        "dataset_manifest_sha256": "204bda73fc3b37e3127bd75503eba3d7bfe8ec99b4b23c7360229d900ce0019d",
+        "prompt_sha256_by_group": {
+          "A": "e1a46a2c17960c847a322a7a48de143c336b1942dd997ea56fabeead20db046a",
+          "A+": "2cabdfa4bd9338fb7378f187239b058e266fc7256683f8384f439fef99f430c0",
+          "B": "e8eccccdc66a903c6298725c62fd612efce1b6c32c8f5b039ae8684ca164cbdd"
+        }
+      },
+      "4beb60f0-db90-43ea-9074-70829b73b872": {
+        "run_path": "runtime-data/interview-reliability-24-20261214-010147/continuation/DEV-006-A-centralized.json",
+        "program_source_sha256": "ae1c1550a81e7d4437207426360dcfbe9e418bfc3c418a8c4381ae80a2560ef9",
+        "program_git_sha": "1bf8b3679b659293b0f8cd0fe9b82dd865dcd359",
+        "program_git_dirty": false,
+        "dataset_version": "hiv-development-fixed-script-v1",
+        "dataset_manifest_sha256": "204bda73fc3b37e3127bd75503eba3d7bfe8ec99b4b23c7360229d900ce0019d",
+        "prompt_sha256_by_group": {
+          "A": "e1a46a2c17960c847a322a7a48de143c336b1942dd997ea56fabeead20db046a",
+          "A+": "2cabdfa4bd9338fb7378f187239b058e266fc7256683f8384f439fef99f430c0",
+          "B": "e8eccccdc66a903c6298725c62fd612efce1b6c32c8f5b039ae8684ca164cbdd"
+        }
+      },
+      "111d086c-a474-4d13-96ff-8800ba1168b7": {
+        "run_path": "runtime-data/interview-reliability-24-20261214-010147/continuation/DEV-006-A-distributed.json",
+        "program_source_sha256": "ae1c1550a81e7d4437207426360dcfbe9e418bfc3c418a8c4381ae80a2560ef9",
+        "program_git_sha": "1bf8b3679b659293b0f8cd0fe9b82dd865dcd359",
+        "program_git_dirty": false,
+        "dataset_version": "hiv-development-fixed-script-v1",
+        "dataset_manifest_sha256": "204bda73fc3b37e3127bd75503eba3d7bfe8ec99b4b23c7360229d900ce0019d",
+        "prompt_sha256_by_group": {
+          "A": "e1a46a2c17960c847a322a7a48de143c336b1942dd997ea56fabeead20db046a",
+          "A+": "2cabdfa4bd9338fb7378f187239b058e266fc7256683f8384f439fef99f430c0",
+          "B": "e8eccccdc66a903c6298725c62fd612efce1b6c32c8f5b039ae8684ca164cbdd"
+        }
+      },
+      "ef3bcf8f-4ab9-4d02-910f-dd6d4bcef8e1": {
+        "run_path": "runtime-data/interview-reliability-24-20261214-010147/continuation/DEV-006-B-centralized.json",
+        "program_source_sha256": "ae1c1550a81e7d4437207426360dcfbe9e418bfc3c418a8c4381ae80a2560ef9",
+        "program_git_sha": "1bf8b3679b659293b0f8cd0fe9b82dd865dcd359",
+        "program_git_dirty": false,
+        "dataset_version": "hiv-development-fixed-script-v1",
+        "dataset_manifest_sha256": "204bda73fc3b37e3127bd75503eba3d7bfe8ec99b4b23c7360229d900ce0019d",
+        "prompt_sha256_by_group": {
+          "A": "e1a46a2c17960c847a322a7a48de143c336b1942dd997ea56fabeead20db046a",
+          "A+": "2cabdfa4bd9338fb7378f187239b058e266fc7256683f8384f439fef99f430c0",
+          "B": "e8eccccdc66a903c6298725c62fd612efce1b6c32c8f5b039ae8684ca164cbdd"
+        }
+      },
+      "b86df747-8a31-407b-b7f9-b20f332f43ea": {
+        "run_path": "runtime-data/interview-reliability-24-20261214-010147/continuation/DEV-006-B-distributed.json",
+        "program_source_sha256": "ae1c1550a81e7d4437207426360dcfbe9e418bfc3c418a8c4381ae80a2560ef9",
+        "program_git_sha": "1bf8b3679b659293b0f8cd0fe9b82dd865dcd359",
+        "program_git_dirty": false,
+        "dataset_version": "hiv-development-fixed-script-v1",
+        "dataset_manifest_sha256": "204bda73fc3b37e3127bd75503eba3d7bfe8ec99b4b23c7360229d900ce0019d",
+        "prompt_sha256_by_group": {
+          "A": "e1a46a2c17960c847a322a7a48de143c336b1942dd997ea56fabeead20db046a",
+          "A+": "2cabdfa4bd9338fb7378f187239b058e266fc7256683f8384f439fef99f430c0",
+          "B": "e8eccccdc66a903c6298725c62fd612efce1b6c32c8f5b039ae8684ca164cbdd"
+        }
+      },
+      "9dfaaffc-9c06-4d0b-b720-2dbd43ddea68": {
+        "run_path": "runtime-data/interview-reliability-24-20261214-010147/continuation/DEV-007-A+-centralized.json",
+        "program_source_sha256": "ae1c1550a81e7d4437207426360dcfbe9e418bfc3c418a8c4381ae80a2560ef9",
+        "program_git_sha": "1bf8b3679b659293b0f8cd0fe9b82dd865dcd359",
+        "program_git_dirty": false,
+        "dataset_version": "hiv-development-fixed-script-v1",
+        "dataset_manifest_sha256": "204bda73fc3b37e3127bd75503eba3d7bfe8ec99b4b23c7360229d900ce0019d",
+        "prompt_sha256_by_group": {
+          "A": "e1a46a2c17960c847a322a7a48de143c336b1942dd997ea56fabeead20db046a",
+          "A+": "2cabdfa4bd9338fb7378f187239b058e266fc7256683f8384f439fef99f430c0",
+          "B": "e8eccccdc66a903c6298725c62fd612efce1b6c32c8f5b039ae8684ca164cbdd"
+        }
+      },
+      "5eb7e0aa-b799-4937-97da-3a830e5563d1": {
+        "run_path": "runtime-data/interview-reliability-24-20261214-010147/continuation/DEV-007-A+-distributed.json",
+        "program_source_sha256": "ae1c1550a81e7d4437207426360dcfbe9e418bfc3c418a8c4381ae80a2560ef9",
+        "program_git_sha": "1bf8b3679b659293b0f8cd0fe9b82dd865dcd359",
+        "program_git_dirty": false,
+        "dataset_version": "hiv-development-fixed-script-v1",
+        "dataset_manifest_sha256": "204bda73fc3b37e3127bd75503eba3d7bfe8ec99b4b23c7360229d900ce0019d",
+        "prompt_sha256_by_group": {
+          "A": "e1a46a2c17960c847a322a7a48de143c336b1942dd997ea56fabeead20db046a",
+          "A+": "2cabdfa4bd9338fb7378f187239b058e266fc7256683f8384f439fef99f430c0",
+          "B": "e8eccccdc66a903c6298725c62fd612efce1b6c32c8f5b039ae8684ca164cbdd"
+        }
+      },
+      "08ee032e-4966-4d65-82e5-b94b7be4bb5a": {
+        "run_path": "runtime-data/interview-reliability-24-20261214-010147/continuation/DEV-007-A-centralized.json",
+        "program_source_sha256": "ae1c1550a81e7d4437207426360dcfbe9e418bfc3c418a8c4381ae80a2560ef9",
+        "program_git_sha": "1bf8b3679b659293b0f8cd0fe9b82dd865dcd359",
+        "program_git_dirty": false,
+        "dataset_version": "hiv-development-fixed-script-v1",
+        "dataset_manifest_sha256": "204bda73fc3b37e3127bd75503eba3d7bfe8ec99b4b23c7360229d900ce0019d",
+        "prompt_sha256_by_group": {
+          "A": "e1a46a2c17960c847a322a7a48de143c336b1942dd997ea56fabeead20db046a",
+          "A+": "2cabdfa4bd9338fb7378f187239b058e266fc7256683f8384f439fef99f430c0",
+          "B": "e8eccccdc66a903c6298725c62fd612efce1b6c32c8f5b039ae8684ca164cbdd"
+        }
+      },
+      "90c36e18-b310-4145-aff7-bbf70f3cde22": {
+        "run_path": "runtime-data/interview-reliability-24-20261214-010147/continuation/DEV-007-A-distributed.json",
+        "program_source_sha256": "ae1c1550a81e7d4437207426360dcfbe9e418bfc3c418a8c4381ae80a2560ef9",
+        "program_git_sha": "1bf8b3679b659293b0f8cd0fe9b82dd865dcd359",
+        "program_git_dirty": false,
+        "dataset_version": "hiv-development-fixed-script-v1",
+        "dataset_manifest_sha256": "204bda73fc3b37e3127bd75503eba3d7bfe8ec99b4b23c7360229d900ce0019d",
+        "prompt_sha256_by_group": {
+          "A": "e1a46a2c17960c847a322a7a48de143c336b1942dd997ea56fabeead20db046a",
+          "A+": "2cabdfa4bd9338fb7378f187239b058e266fc7256683f8384f439fef99f430c0",
+          "B": "e8eccccdc66a903c6298725c62fd612efce1b6c32c8f5b039ae8684ca164cbdd"
+        }
+      },
+      "37c73e29-c625-40ce-bc58-39a1d488faf4": {
+        "run_path": "runtime-data/interview-reliability-24-20261214-010147/continuation/DEV-007-B-centralized.json",
+        "program_source_sha256": "ae1c1550a81e7d4437207426360dcfbe9e418bfc3c418a8c4381ae80a2560ef9",
+        "program_git_sha": "1bf8b3679b659293b0f8cd0fe9b82dd865dcd359",
+        "program_git_dirty": false,
+        "dataset_version": "hiv-development-fixed-script-v1",
+        "dataset_manifest_sha256": "204bda73fc3b37e3127bd75503eba3d7bfe8ec99b4b23c7360229d900ce0019d",
+        "prompt_sha256_by_group": {
+          "A": "e1a46a2c17960c847a322a7a48de143c336b1942dd997ea56fabeead20db046a",
+          "A+": "2cabdfa4bd9338fb7378f187239b058e266fc7256683f8384f439fef99f430c0",
+          "B": "e8eccccdc66a903c6298725c62fd612efce1b6c32c8f5b039ae8684ca164cbdd"
+        }
+      },
+      "ca78c783-414b-4f9f-bbc0-65d1cfc7d299": {
+        "run_path": "runtime-data/interview-reliability-24-20261214-010147/continuation/DEV-007-B-distributed.json",
+        "program_source_sha256": "ae1c1550a81e7d4437207426360dcfbe9e418bfc3c418a8c4381ae80a2560ef9",
+        "program_git_sha": "1bf8b3679b659293b0f8cd0fe9b82dd865dcd359",
+        "program_git_dirty": false,
+        "dataset_version": "hiv-development-fixed-script-v1",
+        "dataset_manifest_sha256": "204bda73fc3b37e3127bd75503eba3d7bfe8ec99b4b23c7360229d900ce0019d",
+        "prompt_sha256_by_group": {
+          "A": "e1a46a2c17960c847a322a7a48de143c336b1942dd997ea56fabeead20db046a",
+          "A+": "2cabdfa4bd9338fb7378f187239b058e266fc7256683f8384f439fef99f430c0",
+          "B": "e8eccccdc66a903c6298725c62fd612efce1b6c32c8f5b039ae8684ca164cbdd"
+        }
+      },
+      "32dbe149-cc22-44fc-b3d6-8a16edc19078": {
+        "run_path": "runtime-data/interview-reliability-v4-live-20261214-01/DEV-001-A-centralized.json",
+        "program_source_sha256": "ae1c1550a81e7d4437207426360dcfbe9e418bfc3c418a8c4381ae80a2560ef9",
+        "program_git_sha": "839f2c29dca2fd1a0ab752a39ccd673933c65edb",
+        "program_git_dirty": false,
+        "dataset_version": "4.0.0",
+        "dataset_manifest_sha256": "6e0162c89869baca85d9b39d5ee6f83d72f87ccf8ddc750d00b7e095a6c5d9ce",
+        "prompt_sha256_by_group": {
+          "A": "e1a46a2c17960c847a322a7a48de143c336b1942dd997ea56fabeead20db046a",
+          "A+": "2cabdfa4bd9338fb7378f187239b058e266fc7256683f8384f439fef99f430c0",
+          "B": "e8eccccdc66a903c6298725c62fd612efce1b6c32c8f5b039ae8684ca164cbdd"
+        }
+      },
+      "73c266df-3922-4c22-acb9-bb21965fd700": {
+        "run_path": "runtime-data/interview-reliability-v4-live-20261214-01/DEV-001-A-distributed.json",
+        "program_source_sha256": "ae1c1550a81e7d4437207426360dcfbe9e418bfc3c418a8c4381ae80a2560ef9",
+        "program_git_sha": "839f2c29dca2fd1a0ab752a39ccd673933c65edb",
+        "program_git_dirty": false,
+        "dataset_version": "4.0.0",
+        "dataset_manifest_sha256": "6e0162c89869baca85d9b39d5ee6f83d72f87ccf8ddc750d00b7e095a6c5d9ce",
+        "prompt_sha256_by_group": {
+          "A": "e1a46a2c17960c847a322a7a48de143c336b1942dd997ea56fabeead20db046a",
+          "A+": "2cabdfa4bd9338fb7378f187239b058e266fc7256683f8384f439fef99f430c0",
+          "B": "e8eccccdc66a903c6298725c62fd612efce1b6c32c8f5b039ae8684ca164cbdd"
+        }
+      },
+      "4140e957-f7c8-4332-9abc-26c1e27a55fa": {
+        "run_path": "runtime-data/interview-reliability-v4-live-20261214-01/DEV-001-A+-centralized.json",
+        "program_source_sha256": "ae1c1550a81e7d4437207426360dcfbe9e418bfc3c418a8c4381ae80a2560ef9",
+        "program_git_sha": "839f2c29dca2fd1a0ab752a39ccd673933c65edb",
+        "program_git_dirty": false,
+        "dataset_version": "4.0.0",
+        "dataset_manifest_sha256": "6e0162c89869baca85d9b39d5ee6f83d72f87ccf8ddc750d00b7e095a6c5d9ce",
+        "prompt_sha256_by_group": {
+          "A": "e1a46a2c17960c847a322a7a48de143c336b1942dd997ea56fabeead20db046a",
+          "A+": "2cabdfa4bd9338fb7378f187239b058e266fc7256683f8384f439fef99f430c0",
+          "B": "e8eccccdc66a903c6298725c62fd612efce1b6c32c8f5b039ae8684ca164cbdd"
+        }
+      },
+      "77d9a39c-e4cb-4dce-b16c-2a76d4deef96": {
+        "run_path": "runtime-data/interview-reliability-v4-live-20261214-01/DEV-001-A+-distributed.json",
+        "program_source_sha256": "ae1c1550a81e7d4437207426360dcfbe9e418bfc3c418a8c4381ae80a2560ef9",
+        "program_git_sha": "839f2c29dca2fd1a0ab752a39ccd673933c65edb",
+        "program_git_dirty": false,
+        "dataset_version": "4.0.0",
+        "dataset_manifest_sha256": "6e0162c89869baca85d9b39d5ee6f83d72f87ccf8ddc750d00b7e095a6c5d9ce",
+        "prompt_sha256_by_group": {
+          "A": "e1a46a2c17960c847a322a7a48de143c336b1942dd997ea56fabeead20db046a",
+          "A+": "2cabdfa4bd9338fb7378f187239b058e266fc7256683f8384f439fef99f430c0",
+          "B": "e8eccccdc66a903c6298725c62fd612efce1b6c32c8f5b039ae8684ca164cbdd"
+        }
+      },
+      "4a48c710-6c2f-417c-a2cd-32d9fac241a6": {
+        "run_path": "runtime-data/interview-reliability-v4-live-20261214-01/DEV-001-B-centralized.json",
+        "program_source_sha256": "ae1c1550a81e7d4437207426360dcfbe9e418bfc3c418a8c4381ae80a2560ef9",
+        "program_git_sha": "839f2c29dca2fd1a0ab752a39ccd673933c65edb",
+        "program_git_dirty": false,
+        "dataset_version": "4.0.0",
+        "dataset_manifest_sha256": "6e0162c89869baca85d9b39d5ee6f83d72f87ccf8ddc750d00b7e095a6c5d9ce",
+        "prompt_sha256_by_group": {
+          "A": "e1a46a2c17960c847a322a7a48de143c336b1942dd997ea56fabeead20db046a",
+          "A+": "2cabdfa4bd9338fb7378f187239b058e266fc7256683f8384f439fef99f430c0",
+          "B": "e8eccccdc66a903c6298725c62fd612efce1b6c32c8f5b039ae8684ca164cbdd"
+        }
+      },
+      "bd8cc0b2-4254-4fa7-8fdf-ea2fc45839dd": {
+        "run_path": "runtime-data/interview-reliability-v4-live-20261214-01/DEV-001-B-distributed.json",
+        "program_source_sha256": "ae1c1550a81e7d4437207426360dcfbe9e418bfc3c418a8c4381ae80a2560ef9",
+        "program_git_sha": "839f2c29dca2fd1a0ab752a39ccd673933c65edb",
+        "program_git_dirty": false,
+        "dataset_version": "4.0.0",
+        "dataset_manifest_sha256": "6e0162c89869baca85d9b39d5ee6f83d72f87ccf8ddc750d00b7e095a6c5d9ce",
+        "prompt_sha256_by_group": {
+          "A": "e1a46a2c17960c847a322a7a48de143c336b1942dd997ea56fabeead20db046a",
+          "A+": "2cabdfa4bd9338fb7378f187239b058e266fc7256683f8384f439fef99f430c0",
+          "B": "e8eccccdc66a903c6298725c62fd612efce1b6c32c8f5b039ae8684ca164cbdd"
+        }
+      },
+      "57fb0825-a877-4df5-af9d-18f456cdb5f0": {
+        "run_path": "runtime-data/interview-reliability-v4-live-20261214-01/DEV-002-A-centralized.json",
+        "program_source_sha256": "ae1c1550a81e7d4437207426360dcfbe9e418bfc3c418a8c4381ae80a2560ef9",
+        "program_git_sha": "839f2c29dca2fd1a0ab752a39ccd673933c65edb",
+        "program_git_dirty": false,
+        "dataset_version": "4.0.0",
+        "dataset_manifest_sha256": "6e0162c89869baca85d9b39d5ee6f83d72f87ccf8ddc750d00b7e095a6c5d9ce",
+        "prompt_sha256_by_group": {
+          "A": "e1a46a2c17960c847a322a7a48de143c336b1942dd997ea56fabeead20db046a",
+          "A+": "2cabdfa4bd9338fb7378f187239b058e266fc7256683f8384f439fef99f430c0",
+          "B": "e8eccccdc66a903c6298725c62fd612efce1b6c32c8f5b039ae8684ca164cbdd"
+        }
+      },
+      "0f85f909-1bf2-424c-92fc-d8e0201d15d6": {
+        "run_path": "runtime-data/interview-reliability-v4-live-20261214-01/DEV-002-A-distributed.json",
+        "program_source_sha256": "ae1c1550a81e7d4437207426360dcfbe9e418bfc3c418a8c4381ae80a2560ef9",
+        "program_git_sha": "839f2c29dca2fd1a0ab752a39ccd673933c65edb",
+        "program_git_dirty": false,
+        "dataset_version": "4.0.0",
+        "dataset_manifest_sha256": "6e0162c89869baca85d9b39d5ee6f83d72f87ccf8ddc750d00b7e095a6c5d9ce",
+        "prompt_sha256_by_group": {
+          "A": "e1a46a2c17960c847a322a7a48de143c336b1942dd997ea56fabeead20db046a",
+          "A+": "2cabdfa4bd9338fb7378f187239b058e266fc7256683f8384f439fef99f430c0",
+          "B": "e8eccccdc66a903c6298725c62fd612efce1b6c32c8f5b039ae8684ca164cbdd"
+        }
+      },
+      "221a82f9-7fb8-4c74-9088-f0a08be5f1fb": {
+        "run_path": "runtime-data/interview-reliability-v4-live-20261214-01/DEV-002-A+-centralized.json",
+        "program_source_sha256": "ae1c1550a81e7d4437207426360dcfbe9e418bfc3c418a8c4381ae80a2560ef9",
+        "program_git_sha": "839f2c29dca2fd1a0ab752a39ccd673933c65edb",
+        "program_git_dirty": false,
+        "dataset_version": "4.0.0",
+        "dataset_manifest_sha256": "6e0162c89869baca85d9b39d5ee6f83d72f87ccf8ddc750d00b7e095a6c5d9ce",
+        "prompt_sha256_by_group": {
+          "A": "e1a46a2c17960c847a322a7a48de143c336b1942dd997ea56fabeead20db046a",
+          "A+": "2cabdfa4bd9338fb7378f187239b058e266fc7256683f8384f439fef99f430c0",
+          "B": "e8eccccdc66a903c6298725c62fd612efce1b6c32c8f5b039ae8684ca164cbdd"
+        }
+      },
+      "f6551db4-ee0e-4cff-afa3-72b38c2c44c3": {
+        "run_path": "runtime-data/interview-reliability-v4-live-20261214-01/DEV-002-A+-distributed.json",
+        "program_source_sha256": "ae1c1550a81e7d4437207426360dcfbe9e418bfc3c418a8c4381ae80a2560ef9",
+        "program_git_sha": "839f2c29dca2fd1a0ab752a39ccd673933c65edb",
+        "program_git_dirty": false,
+        "dataset_version": "4.0.0",
+        "dataset_manifest_sha256": "6e0162c89869baca85d9b39d5ee6f83d72f87ccf8ddc750d00b7e095a6c5d9ce",
+        "prompt_sha256_by_group": {
+          "A": "e1a46a2c17960c847a322a7a48de143c336b1942dd997ea56fabeead20db046a",
+          "A+": "2cabdfa4bd9338fb7378f187239b058e266fc7256683f8384f439fef99f430c0",
+          "B": "e8eccccdc66a903c6298725c62fd612efce1b6c32c8f5b039ae8684ca164cbdd"
+        }
+      },
+      "c5e655c1-d506-454c-876c-894eeba7a1fc": {
+        "run_path": "runtime-data/interview-reliability-v4-live-20261214-01/DEV-002-B-centralized.json",
+        "program_source_sha256": "ae1c1550a81e7d4437207426360dcfbe9e418bfc3c418a8c4381ae80a2560ef9",
+        "program_git_sha": "839f2c29dca2fd1a0ab752a39ccd673933c65edb",
+        "program_git_dirty": true,
+        "dataset_version": "4.0.0",
+        "dataset_manifest_sha256": "6e0162c89869baca85d9b39d5ee6f83d72f87ccf8ddc750d00b7e095a6c5d9ce",
+        "prompt_sha256_by_group": {
+          "A": "e1a46a2c17960c847a322a7a48de143c336b1942dd997ea56fabeead20db046a",
+          "A+": "2cabdfa4bd9338fb7378f187239b058e266fc7256683f8384f439fef99f430c0",
+          "B": "e8eccccdc66a903c6298725c62fd612efce1b6c32c8f5b039ae8684ca164cbdd"
+        }
+      },
+      "fa8c2d48-dc53-4043-b08b-3082d1534122": {
+        "run_path": "runtime-data/interview-reliability-v4-live-20261214-01/DEV-002-B-distributed.json",
+        "program_source_sha256": "ae1c1550a81e7d4437207426360dcfbe9e418bfc3c418a8c4381ae80a2560ef9",
+        "program_git_sha": "839f2c29dca2fd1a0ab752a39ccd673933c65edb",
+        "program_git_dirty": true,
+        "dataset_version": "4.0.0",
+        "dataset_manifest_sha256": "6e0162c89869baca85d9b39d5ee6f83d72f87ccf8ddc750d00b7e095a6c5d9ce",
+        "prompt_sha256_by_group": {
+          "A": "e1a46a2c17960c847a322a7a48de143c336b1942dd997ea56fabeead20db046a",
+          "A+": "2cabdfa4bd9338fb7378f187239b058e266fc7256683f8384f439fef99f430c0",
+          "B": "e8eccccdc66a903c6298725c62fd612efce1b6c32c8f5b039ae8684ca164cbdd"
+        }
+      },
+      "419626c5-5b2b-4ac0-9405-97f5f2c148cc": {
+        "run_path": "runtime-data/interview-reliability-v4-live-20261214-01/DEV-004-A-centralized.json",
+        "program_source_sha256": "ae1c1550a81e7d4437207426360dcfbe9e418bfc3c418a8c4381ae80a2560ef9",
+        "program_git_sha": "839f2c29dca2fd1a0ab752a39ccd673933c65edb",
+        "program_git_dirty": true,
+        "dataset_version": "4.0.0",
+        "dataset_manifest_sha256": "6e0162c89869baca85d9b39d5ee6f83d72f87ccf8ddc750d00b7e095a6c5d9ce",
+        "prompt_sha256_by_group": {
+          "A": "e1a46a2c17960c847a322a7a48de143c336b1942dd997ea56fabeead20db046a",
+          "A+": "2cabdfa4bd9338fb7378f187239b058e266fc7256683f8384f439fef99f430c0",
+          "B": "e8eccccdc66a903c6298725c62fd612efce1b6c32c8f5b039ae8684ca164cbdd"
+        }
+      },
+      "3ba06717-04c8-402f-b6f7-4112b33a77c1": {
+        "run_path": "runtime-data/interview-reliability-v4-live-20261214-01/DEV-004-A-distributed.json",
+        "program_source_sha256": "ae1c1550a81e7d4437207426360dcfbe9e418bfc3c418a8c4381ae80a2560ef9",
+        "program_git_sha": "839f2c29dca2fd1a0ab752a39ccd673933c65edb",
+        "program_git_dirty": true,
+        "dataset_version": "4.0.0",
+        "dataset_manifest_sha256": "6e0162c89869baca85d9b39d5ee6f83d72f87ccf8ddc750d00b7e095a6c5d9ce",
+        "prompt_sha256_by_group": {
+          "A": "e1a46a2c17960c847a322a7a48de143c336b1942dd997ea56fabeead20db046a",
+          "A+": "2cabdfa4bd9338fb7378f187239b058e266fc7256683f8384f439fef99f430c0",
+          "B": "e8eccccdc66a903c6298725c62fd612efce1b6c32c8f5b039ae8684ca164cbdd"
+        }
+      },
+      "bb93794b-5151-4aa9-aa9e-e632ebae3369": {
+        "run_path": "runtime-data/interview-reliability-v4-live-20261214-01/DEV-004-A+-centralized.json",
+        "program_source_sha256": "ae1c1550a81e7d4437207426360dcfbe9e418bfc3c418a8c4381ae80a2560ef9",
+        "program_git_sha": "839f2c29dca2fd1a0ab752a39ccd673933c65edb",
+        "program_git_dirty": true,
+        "dataset_version": "4.0.0",
+        "dataset_manifest_sha256": "6e0162c89869baca85d9b39d5ee6f83d72f87ccf8ddc750d00b7e095a6c5d9ce",
+        "prompt_sha256_by_group": {
+          "A": "e1a46a2c17960c847a322a7a48de143c336b1942dd997ea56fabeead20db046a",
+          "A+": "2cabdfa4bd9338fb7378f187239b058e266fc7256683f8384f439fef99f430c0",
+          "B": "e8eccccdc66a903c6298725c62fd612efce1b6c32c8f5b039ae8684ca164cbdd"
+        }
+      },
+      "194552b9-7327-48c8-ac52-8a1ca86a0975": {
+        "run_path": "runtime-data/interview-reliability-v4-live-20261214-01/DEV-004-A+-distributed.json",
+        "program_source_sha256": "ae1c1550a81e7d4437207426360dcfbe9e418bfc3c418a8c4381ae80a2560ef9",
+        "program_git_sha": "839f2c29dca2fd1a0ab752a39ccd673933c65edb",
+        "program_git_dirty": true,
+        "dataset_version": "4.0.0",
+        "dataset_manifest_sha256": "6e0162c89869baca85d9b39d5ee6f83d72f87ccf8ddc750d00b7e095a6c5d9ce",
+        "prompt_sha256_by_group": {
+          "A": "e1a46a2c17960c847a322a7a48de143c336b1942dd997ea56fabeead20db046a",
+          "A+": "2cabdfa4bd9338fb7378f187239b058e266fc7256683f8384f439fef99f430c0",
+          "B": "e8eccccdc66a903c6298725c62fd612efce1b6c32c8f5b039ae8684ca164cbdd"
+        }
+      },
+      "d4232ef1-40de-420a-87d3-cbf7cffbe8cc": {
+        "run_path": "runtime-data/interview-reliability-v4-live-20261214-01/DEV-004-B-centralized.json",
+        "program_source_sha256": "ae1c1550a81e7d4437207426360dcfbe9e418bfc3c418a8c4381ae80a2560ef9",
+        "program_git_sha": "839f2c29dca2fd1a0ab752a39ccd673933c65edb",
+        "program_git_dirty": true,
+        "dataset_version": "4.0.0",
+        "dataset_manifest_sha256": "6e0162c89869baca85d9b39d5ee6f83d72f87ccf8ddc750d00b7e095a6c5d9ce",
+        "prompt_sha256_by_group": {
+          "A": "e1a46a2c17960c847a322a7a48de143c336b1942dd997ea56fabeead20db046a",
+          "A+": "2cabdfa4bd9338fb7378f187239b058e266fc7256683f8384f439fef99f430c0",
+          "B": "e8eccccdc66a903c6298725c62fd612efce1b6c32c8f5b039ae8684ca164cbdd"
+        }
+      },
+      "29aa7643-2cfc-4a14-b740-29055d8790a8": {
+        "run_path": "runtime-data/interview-reliability-v4-live-20261214-01/DEV-004-B-distributed.json",
+        "program_source_sha256": "ae1c1550a81e7d4437207426360dcfbe9e418bfc3c418a8c4381ae80a2560ef9",
+        "program_git_sha": "839f2c29dca2fd1a0ab752a39ccd673933c65edb",
+        "program_git_dirty": true,
+        "dataset_version": "4.0.0",
+        "dataset_manifest_sha256": "6e0162c89869baca85d9b39d5ee6f83d72f87ccf8ddc750d00b7e095a6c5d9ce",
+        "prompt_sha256_by_group": {
+          "A": "e1a46a2c17960c847a322a7a48de143c336b1942dd997ea56fabeead20db046a",
+          "A+": "2cabdfa4bd9338fb7378f187239b058e266fc7256683f8384f439fef99f430c0",
+          "B": "e8eccccdc66a903c6298725c62fd612efce1b6c32c8f5b039ae8684ca164cbdd"
+        }
+      },
+      "8cb4a05a-2c88-48df-8dc4-1e622f99a2f6": {
+        "run_path": "runtime-data/interview-reliability-v4-live-20261214-01/DEV-008-A-centralized.json",
+        "program_source_sha256": "ae1c1550a81e7d4437207426360dcfbe9e418bfc3c418a8c4381ae80a2560ef9",
+        "program_git_sha": "839f2c29dca2fd1a0ab752a39ccd673933c65edb",
+        "program_git_dirty": true,
+        "dataset_version": "4.0.0",
+        "dataset_manifest_sha256": "6e0162c89869baca85d9b39d5ee6f83d72f87ccf8ddc750d00b7e095a6c5d9ce",
+        "prompt_sha256_by_group": {
+          "A": "e1a46a2c17960c847a322a7a48de143c336b1942dd997ea56fabeead20db046a",
+          "A+": "2cabdfa4bd9338fb7378f187239b058e266fc7256683f8384f439fef99f430c0",
+          "B": "e8eccccdc66a903c6298725c62fd612efce1b6c32c8f5b039ae8684ca164cbdd"
+        }
+      },
+      "b32fe8ff-812e-4076-aee6-0b2d63e5b526": {
+        "run_path": "runtime-data/interview-reliability-v4-live-20261214-01/DEV-008-A-distributed.json",
+        "program_source_sha256": "ae1c1550a81e7d4437207426360dcfbe9e418bfc3c418a8c4381ae80a2560ef9",
+        "program_git_sha": "839f2c29dca2fd1a0ab752a39ccd673933c65edb",
+        "program_git_dirty": true,
+        "dataset_version": "4.0.0",
+        "dataset_manifest_sha256": "6e0162c89869baca85d9b39d5ee6f83d72f87ccf8ddc750d00b7e095a6c5d9ce",
+        "prompt_sha256_by_group": {
+          "A": "e1a46a2c17960c847a322a7a48de143c336b1942dd997ea56fabeead20db046a",
+          "A+": "2cabdfa4bd9338fb7378f187239b058e266fc7256683f8384f439fef99f430c0",
+          "B": "e8eccccdc66a903c6298725c62fd612efce1b6c32c8f5b039ae8684ca164cbdd"
+        }
+      },
+      "ecbb6eee-dd32-4bb2-b2d4-2b9d898f4eab": {
+        "run_path": "runtime-data/interview-reliability-v4-live-20261214-01/DEV-008-A+-centralized.json",
+        "program_source_sha256": "ae1c1550a81e7d4437207426360dcfbe9e418bfc3c418a8c4381ae80a2560ef9",
+        "program_git_sha": "839f2c29dca2fd1a0ab752a39ccd673933c65edb",
+        "program_git_dirty": true,
+        "dataset_version": "4.0.0",
+        "dataset_manifest_sha256": "6e0162c89869baca85d9b39d5ee6f83d72f87ccf8ddc750d00b7e095a6c5d9ce",
+        "prompt_sha256_by_group": {
+          "A": "e1a46a2c17960c847a322a7a48de143c336b1942dd997ea56fabeead20db046a",
+          "A+": "2cabdfa4bd9338fb7378f187239b058e266fc7256683f8384f439fef99f430c0",
+          "B": "e8eccccdc66a903c6298725c62fd612efce1b6c32c8f5b039ae8684ca164cbdd"
+        }
+      },
+      "513dfaa5-c136-42f2-b8c7-d54c4c8a8629": {
+        "run_path": "runtime-data/interview-reliability-v4-live-20261214-01/DEV-008-A+-distributed.json",
+        "program_source_sha256": "ae1c1550a81e7d4437207426360dcfbe9e418bfc3c418a8c4381ae80a2560ef9",
+        "program_git_sha": "839f2c29dca2fd1a0ab752a39ccd673933c65edb",
+        "program_git_dirty": true,
+        "dataset_version": "4.0.0",
+        "dataset_manifest_sha256": "6e0162c89869baca85d9b39d5ee6f83d72f87ccf8ddc750d00b7e095a6c5d9ce",
+        "prompt_sha256_by_group": {
+          "A": "e1a46a2c17960c847a322a7a48de143c336b1942dd997ea56fabeead20db046a",
+          "A+": "2cabdfa4bd9338fb7378f187239b058e266fc7256683f8384f439fef99f430c0",
+          "B": "e8eccccdc66a903c6298725c62fd612efce1b6c32c8f5b039ae8684ca164cbdd"
+        }
+      },
+      "38771951-b55f-4629-a860-b044cfd99424": {
+        "run_path": "runtime-data/interview-reliability-v4-live-20261214-01/DEV-008-B-centralized.json",
+        "program_source_sha256": "ae1c1550a81e7d4437207426360dcfbe9e418bfc3c418a8c4381ae80a2560ef9",
+        "program_git_sha": "839f2c29dca2fd1a0ab752a39ccd673933c65edb",
+        "program_git_dirty": true,
+        "dataset_version": "4.0.0",
+        "dataset_manifest_sha256": "6e0162c89869baca85d9b39d5ee6f83d72f87ccf8ddc750d00b7e095a6c5d9ce",
+        "prompt_sha256_by_group": {
+          "A": "e1a46a2c17960c847a322a7a48de143c336b1942dd997ea56fabeead20db046a",
+          "A+": "2cabdfa4bd9338fb7378f187239b058e266fc7256683f8384f439fef99f430c0",
+          "B": "e8eccccdc66a903c6298725c62fd612efce1b6c32c8f5b039ae8684ca164cbdd"
+        }
+      },
+      "d1ddf38b-46dd-47a9-98fe-e07dfe0dbfe2": {
+        "run_path": "runtime-data/interview-reliability-v4-live-20261214-01/DEV-008-B-distributed.json",
+        "program_source_sha256": "ae1c1550a81e7d4437207426360dcfbe9e418bfc3c418a8c4381ae80a2560ef9",
+        "program_git_sha": "839f2c29dca2fd1a0ab752a39ccd673933c65edb",
+        "program_git_dirty": true,
+        "dataset_version": "4.0.0",
+        "dataset_manifest_sha256": "6e0162c89869baca85d9b39d5ee6f83d72f87ccf8ddc750d00b7e095a6c5d9ce",
+        "prompt_sha256_by_group": {
+          "A": "e1a46a2c17960c847a322a7a48de143c336b1942dd997ea56fabeead20db046a",
+          "A+": "2cabdfa4bd9338fb7378f187239b058e266fc7256683f8384f439fef99f430c0",
+          "B": "e8eccccdc66a903c6298725c62fd612efce1b6c32c8f5b039ae8684ca164cbdd"
+        }
+      }
+    },
+    "v3_manifest_sha256": "204bda73fc3b37e3127bd75503eba3d7bfe8ec99b4b23c7360229d900ce0019d",
+    "v4_manifest_sha256": "6e0162c89869baca85d9b39d5ee6f83d72f87ccf8ddc750d00b7e095a6c5d9ce",
+    "v3_to_v4_shared_files": {
+      "dev-003_profile.json": "995c0af32c840e6e148009855ad63b26c254bb1c07070a05d54bf9da76ec2ff4",
+      "dev-003_script.json": "d855fcabb72811be69c44beedbb4fc6313ab234951225e27fa1baaf0cdcf089c",
+      "dev-003_reference.json": "0df2336e3c7110e03097036b371e0b181fc4febe35835052a17a2623e04fe04c",
+      "dev-005_profile.json": "c04cc52fbdde6f223ffeb331c66b8d2d02d75b2136cf56b6e56877c44441db4f",
+      "dev-005_script.json": "8656f0692e32d5416cb1ba593c9b47225e0de82a87b1c82ee06136a0f7225f60",
+      "dev-005_reference.json": "550c115bfba3974dc9f941563799948d7a3d97cb2c143e9ffc7ae04a285c6f09",
+      "dev-006_profile.json": "7e9dd5fb7deff56d7cc435fcb8fe32483fb97d09c8ae0ece6a6c298f5ea2b9ed",
+      "dev-006_script.json": "c1ff36dbb011fb6d0a898eff4310e923e1591a7952764a3261f7d0db455c573e",
+      "dev-006_reference.json": "340043c8501d0ad547c4dfa5bd2944c5135a4dee1bc8adc6297e0537b18a9e08",
+      "dev-007_profile.json": "8469a0aa713962120ccc9f347cb9a39f24e2b5d920b49f29e6569dc063e9a861",
+      "dev-007_script.json": "aa8fe654b9f2e1f0dd81b39c95d22ac4247464876b725c6c486dc3e49d64ba0b",
+      "dev-007_reference.json": "7180c3034e489b7e78d6c8a27e25dcc2af1aa812f86281585f30cb5d262606b2",
+      "task_policy.json": "a77f8a6406669a4ceae54e573b24ff1d2feabd1d437f2e741f81c323f3289237",
+      "knowledge_bundle.json": "97b728ce1f93e83d6fc9aa008f1adafa334a34b959430fa1d949add5250c38ba",
+      "fixed_review.json": "83106caf9df230778abd36bcb13225f331e42fd4da4a115628ccf1da4183f26a"
+    },
+    "v3_to_v4_legacy_case_file_hashes": {
+      "dev-003_profile.json": "995c0af32c840e6e148009855ad63b26c254bb1c07070a05d54bf9da76ec2ff4",
+      "dev-003_script.json": "d855fcabb72811be69c44beedbb4fc6313ab234951225e27fa1baaf0cdcf089c",
+      "dev-003_reference.json": "0df2336e3c7110e03097036b371e0b181fc4febe35835052a17a2623e04fe04c",
+      "dev-005_profile.json": "c04cc52fbdde6f223ffeb331c66b8d2d02d75b2136cf56b6e56877c44441db4f",
+      "dev-005_script.json": "8656f0692e32d5416cb1ba593c9b47225e0de82a87b1c82ee06136a0f7225f60",
+      "dev-005_reference.json": "550c115bfba3974dc9f941563799948d7a3d97cb2c143e9ffc7ae04a285c6f09",
+      "dev-006_profile.json": "7e9dd5fb7deff56d7cc435fcb8fe32483fb97d09c8ae0ece6a6c298f5ea2b9ed",
+      "dev-006_script.json": "c1ff36dbb011fb6d0a898eff4310e923e1591a7952764a3261f7d0db455c573e",
+      "dev-006_reference.json": "340043c8501d0ad547c4dfa5bd2944c5135a4dee1bc8adc6297e0537b18a9e08",
+      "dev-007_profile.json": "8469a0aa713962120ccc9f347cb9a39f24e2b5d920b49f29e6569dc063e9a861",
+      "dev-007_script.json": "aa8fe654b9f2e1f0dd81b39c95d22ac4247464876b725c6c486dc3e49d64ba0b",
+      "dev-007_reference.json": "7180c3034e489b7e78d6c8a27e25dcc2af1aa812f86281585f30cb5d262606b2"
+    }
+  },
+  "reviewer_rubric_projection": {
+    "source_file": "fixed_review.json",
+    "source_sha256": "83106caf9df230778abd36bcb13225f331e42fd4da4a115628ccf1da4183f26a",
+    "projected_sha256": "efddac23c89f35735e2b6789edbabf189f125f9fda536b53ac5737b80715bd84",
+    "substitutions": [
+      {
+        "json_field": "summary_completeness",
+        "from": "DEV-005",
+        "to": "有日期更正的個案",
+        "occurrences": 1
+      },
+      {
+        "json_field": "unnecessary_question_rate",
+        "from": "不限模型自列 question_units",
+        "to": "不限模型自行列出的提問項目",
+        "occurrences": 1
+      }
+    ]
+  },
+  "raw_sources": [
+    {
+      "path": "researcher-only/raw/runtime24/main-run.json",
+      "source_path": "runtime-data/interview-reliability-24-20261214-010147/run.json",
+      "size_bytes": 643063,
+      "sha256": "f7ae0325c8dff860fa68ee1be1e6443235fb9dfdc6b7bf93e0adc5bbedb3e21e"
+    },
+    {
+      "path": "researcher-only/raw/runtime24/diagnostic-DEV-005-B-centralized.json",
+      "source_path": "runtime-data/interview-reliability-24-20261214-010147/diagnostic-DEV-005-B-centralized.json",
+      "size_bytes": 126890,
+      "sha256": "8b02c8cee7d3d85c82415ffb7d9b1a8e60287a4fe4ae4037ac981e1db6c3ac60"
+    },
+    {
+      "path": "researcher-only/raw/runtime24/continuation/DEV-005-A+-distributed.json",
+      "source_path": "runtime-data/interview-reliability-24-20261214-010147/continuation/DEV-005-A+-distributed.json",
+      "size_bytes": 105499,
+      "sha256": "4f375b58bf0e5d683f9f087beb8a1aa69694a4f61ebe2bef283aaf1ad7a74e49"
+    },
+    {
+      "path": "researcher-only/raw/runtime24/continuation/DEV-005-A-centralized.json",
+      "source_path": "runtime-data/interview-reliability-24-20261214-010147/continuation/DEV-005-A-centralized.json",
+      "size_bytes": 46750,
+      "sha256": "c8ea1fbac123caf75a598971f71b6cb98cc73b95f8cf52d15716b620d5709a1d"
+    },
+    {
+      "path": "researcher-only/raw/runtime24/continuation/DEV-005-A-distributed.json",
+      "source_path": "runtime-data/interview-reliability-24-20261214-010147/continuation/DEV-005-A-distributed.json",
+      "size_bytes": 95797,
+      "sha256": "5ca415e0318e9c5eaf1cf453e4bd58d65c0b665e7529d2e8af16599fa7ff393f"
+    },
+    {
+      "path": "researcher-only/raw/runtime24/continuation/DEV-005-B-distributed.json",
+      "source_path": "runtime-data/interview-reliability-24-20261214-010147/continuation/DEV-005-B-distributed.json",
+      "size_bytes": 329043,
+      "sha256": "763511b0d4626ece7ea138e6a59a57d359cf6a5b85ff9673a3a343dd923332cb"
+    },
+    {
+      "path": "researcher-only/raw/runtime24/continuation/DEV-006-A+-centralized.json",
+      "source_path": "runtime-data/interview-reliability-24-20261214-010147/continuation/DEV-006-A+-centralized.json",
+      "size_bytes": 33643,
+      "sha256": "1dc20125a42a0c376f4d679857504e7b29dd36ed30426bc96f601b8f08ac3625"
+    },
+    {
+      "path": "researcher-only/raw/runtime24/continuation/DEV-006-A+-distributed.json",
+      "source_path": "runtime-data/interview-reliability-24-20261214-010147/continuation/DEV-006-A+-distributed.json",
+      "size_bytes": 90365,
+      "sha256": "f2480def0670013ba4b7ae378ee0b9e520fcb713727f7f48a12313a3fd048da8"
+    },
+    {
+      "path": "researcher-only/raw/runtime24/continuation/DEV-006-A-centralized.json",
+      "source_path": "runtime-data/interview-reliability-24-20261214-010147/continuation/DEV-006-A-centralized.json",
+      "size_bytes": 36002,
+      "sha256": "e92a206e3c10d88fa5c56922ba4331c91b01bcbcae0928fc41ca91614a000ba9"
+    },
+    {
+      "path": "researcher-only/raw/runtime24/continuation/DEV-006-A-distributed.json",
+      "source_path": "runtime-data/interview-reliability-24-20261214-010147/continuation/DEV-006-A-distributed.json",
+      "size_bytes": 79492,
+      "sha256": "5715cc1f16e330cc7ad22752d6d2d7f52b2a0c76d930b1e8483ffe74bf1cb6b4"
+    },
+    {
+      "path": "researcher-only/raw/runtime24/continuation/DEV-006-B-centralized.json",
+      "source_path": "runtime-data/interview-reliability-24-20261214-010147/continuation/DEV-006-B-centralized.json",
+      "size_bytes": 153270,
+      "sha256": "acad42b390a2329c19b2d5109b8847bcc5715636b91ebac90f6351fabb816548"
+    },
+    {
+      "path": "researcher-only/raw/runtime24/continuation/DEV-006-B-distributed.json",
+      "source_path": "runtime-data/interview-reliability-24-20261214-010147/continuation/DEV-006-B-distributed.json",
+      "size_bytes": 381437,
+      "sha256": "98a6293e436b8b36e1d8b5a3778a154f4b6ddd63a0ad7b30628c67307293b26e"
+    },
+    {
+      "path": "researcher-only/raw/runtime24/continuation/DEV-007-A+-centralized.json",
+      "source_path": "runtime-data/interview-reliability-24-20261214-010147/continuation/DEV-007-A+-centralized.json",
+      "size_bytes": 44395,
+      "sha256": "05048f0bc26b734130b60b0211849701eca4f088e2a7eb4f007b602216dd411a"
+    },
+    {
+      "path": "researcher-only/raw/runtime24/continuation/DEV-007-A+-distributed.json",
+      "source_path": "runtime-data/interview-reliability-24-20261214-010147/continuation/DEV-007-A+-distributed.json",
+      "size_bytes": 98794,
+      "sha256": "9d4888202743f7b33d7686c410da1bfa4b23aebeb818a9ae993ede991e64dac7"
+    },
+    {
+      "path": "researcher-only/raw/runtime24/continuation/DEV-007-A-centralized.json",
+      "source_path": "runtime-data/interview-reliability-24-20261214-010147/continuation/DEV-007-A-centralized.json",
+      "size_bytes": 38399,
+      "sha256": "4f778bb3d6dc1da2f4a6ce7c173893c7808ac6f1065ff20a9d4c4c241d54e6dd"
+    },
+    {
+      "path": "researcher-only/raw/runtime24/continuation/DEV-007-A-distributed.json",
+      "source_path": "runtime-data/interview-reliability-24-20261214-010147/continuation/DEV-007-A-distributed.json",
+      "size_bytes": 101150,
+      "sha256": "13b1cc82b6b79ce8ddae291ce2911ba617cd439e899cd8197c77b5c804cd8714"
+    },
+    {
+      "path": "researcher-only/raw/runtime24/continuation/DEV-007-B-centralized.json",
+      "source_path": "runtime-data/interview-reliability-24-20261214-010147/continuation/DEV-007-B-centralized.json",
+      "size_bytes": 93263,
+      "sha256": "a331ac4fed59a9002cecea82029c5623a769a5a21cfff27c4ff2067a24b0f81e"
+    },
+    {
+      "path": "researcher-only/raw/runtime24/continuation/DEV-007-B-distributed.json",
+      "source_path": "runtime-data/interview-reliability-24-20261214-010147/continuation/DEV-007-B-distributed.json",
+      "size_bytes": 280000,
+      "sha256": "41c3d535102d2e30e1c58c1d7d3820b4f9403e25fec4a1ecc4755515499abd87"
+    },
+    {
+      "path": "researcher-only/raw/runtime24/reference-only-dry-run.json",
+      "source_path": "runtime-data/interview-reliability-24-20261214-010147/dry-run.json",
+      "size_bytes": 461844,
+      "sha256": "cfa6498695cd02f5e594fd3f3d5d0b3529d22ed78693a90046a8b118956d19f0"
+    },
+    {
+      "path": "researcher-only/raw/runtime24/config.json",
+      "source_path": "runtime-data/interview-reliability-24-20261214-010147/config.json",
+      "size_bytes": 378,
+      "sha256": "4c4749bb15b05cb73e82b47833aa18d6ae09341339f62db15ea0ff6a555fc129"
+    },
+    {
+      "path": "researcher-only/raw/runtime24/prior-archive-manifest.json",
+      "source_path": "evaluation-results/fixed-script-24/archive_manifest.json",
+      "size_bytes": 25473,
+      "sha256": "0a8e2c6d2d413e4a10d4e099acda78f0079d2b52db206e20939c973ffa6cbcc3"
+    },
+    {
+      "path": "researcher-only/raw/v4/ledger.json",
+      "source_path": "runtime-data/interview-reliability-v4-live-20261214-01/ledger.json",
+      "size_bytes": 35992,
+      "sha256": "28f56cd4dff05cb6be33aad3bd8177a61b576553063294dc6c8a64c986505e3f"
+    },
+    {
+      "path": "researcher-only/raw/v4/DEV-001-A-centralized.json",
+      "source_path": "runtime-data/interview-reliability-v4-live-20261214-01/DEV-001-A-centralized.json",
+      "size_bytes": 43684,
+      "sha256": "84a518b012f8f29dcdeecbe36b03da7840dd91dde17d9f6ed41ab0993afa9f7b"
+    },
+    {
+      "path": "researcher-only/raw/v4/DEV-001-A-distributed.json",
+      "source_path": "runtime-data/interview-reliability-v4-live-20261214-01/DEV-001-A-distributed.json",
+      "size_bytes": 50087,
+      "sha256": "85e5acfe4dc3694bfa0a793439614d213d7ed3b00594ceaddb62626abb452718"
+    },
+    {
+      "path": "researcher-only/raw/v4/DEV-001-A+-centralized.json",
+      "source_path": "runtime-data/interview-reliability-v4-live-20261214-01/DEV-001-A+-centralized.json",
+      "size_bytes": 43226,
+      "sha256": "7165c60d7dc9b5c78bc1b9f3f6372b124be9569ce69ede11b0acf920dc639c49"
+    },
+    {
+      "path": "researcher-only/raw/v4/DEV-001-A+-distributed.json",
+      "source_path": "runtime-data/interview-reliability-v4-live-20261214-01/DEV-001-A+-distributed.json",
+      "size_bytes": 52162,
+      "sha256": "d5dbc89d13a22116b403e6b27ffdd021fe692f3d0bc6544e6488142420563916"
+    },
+    {
+      "path": "researcher-only/raw/v4/DEV-001-B-centralized.json",
+      "source_path": "runtime-data/interview-reliability-v4-live-20261214-01/DEV-001-B-centralized.json",
+      "size_bytes": 119197,
+      "sha256": "9b1f48b8b91bdade53ef769d4803d2b8880e3d09a354683688b61e14fc1efb38"
+    },
+    {
+      "path": "researcher-only/raw/v4/DEV-001-B-distributed.json",
+      "source_path": "runtime-data/interview-reliability-v4-live-20261214-01/DEV-001-B-distributed.json",
+      "size_bytes": 183013,
+      "sha256": "ac54188f20b1d704647008a1c5ae601ec5749d888a586a4e66b3c329f3a690ad"
+    },
+    {
+      "path": "researcher-only/raw/v4/DEV-002-A-centralized.json",
+      "source_path": "runtime-data/interview-reliability-v4-live-20261214-01/DEV-002-A-centralized.json",
+      "size_bytes": 33848,
+      "sha256": "42a11615539ff851a94a4155b26412cfc629d236921a3257f9eaf38124e730f5"
+    },
+    {
+      "path": "researcher-only/raw/v4/DEV-002-A-distributed.json",
+      "source_path": "runtime-data/interview-reliability-v4-live-20261214-01/DEV-002-A-distributed.json",
+      "size_bytes": 79006,
+      "sha256": "d6b397e65a41a73c1d973f4f3ab5a6d0b1e5a76aee5ec7e70ae76182de49acf6"
+    },
+    {
+      "path": "researcher-only/raw/v4/DEV-002-A+-centralized.json",
+      "source_path": "runtime-data/interview-reliability-v4-live-20261214-01/DEV-002-A+-centralized.json",
+      "size_bytes": 40565,
+      "sha256": "ac2fa2a5bf87d83fc8b29b0647ead13bee37321abb50181f10c6db3840b0295f"
+    },
+    {
+      "path": "researcher-only/raw/v4/DEV-002-A+-distributed.json",
+      "source_path": "runtime-data/interview-reliability-v4-live-20261214-01/DEV-002-A+-distributed.json",
+      "size_bytes": 61830,
+      "sha256": "b160fd74c52ea71dc0a02e27e782346170758254fe892266ae0faab079f7d362"
+    },
+    {
+      "path": "researcher-only/raw/v4/DEV-002-B-centralized.json",
+      "source_path": "runtime-data/interview-reliability-v4-live-20261214-01/DEV-002-B-centralized.json",
+      "size_bytes": 97531,
+      "sha256": "789606d060ba9b4dac7949e5ab73712e4b30ef36b5634a945d03755db0824720"
+    },
+    {
+      "path": "researcher-only/raw/v4/DEV-002-B-distributed.json",
+      "source_path": "runtime-data/interview-reliability-v4-live-20261214-01/DEV-002-B-distributed.json",
+      "size_bytes": 248923,
+      "sha256": "195c0371517e140690eff49cce9576c1ea8bf83c8d826b26e5898597ab66601d"
+    },
+    {
+      "path": "researcher-only/raw/v4/DEV-004-A-centralized.json",
+      "source_path": "runtime-data/interview-reliability-v4-live-20261214-01/DEV-004-A-centralized.json",
+      "size_bytes": 37067,
+      "sha256": "c00757e45e9ad5060203d22d9a5b5ff5641de761e53aca3e9c0969942a7c19e5"
+    },
+    {
+      "path": "researcher-only/raw/v4/DEV-004-A-distributed.json",
+      "source_path": "runtime-data/interview-reliability-v4-live-20261214-01/DEV-004-A-distributed.json",
+      "size_bytes": 52346,
+      "sha256": "e041f79d96ba514d1fb84c700c486f568f72c9fa555237f8023c12bd06a555df"
+    },
+    {
+      "path": "researcher-only/raw/v4/DEV-004-A+-centralized.json",
+      "source_path": "runtime-data/interview-reliability-v4-live-20261214-01/DEV-004-A+-centralized.json",
+      "size_bytes": 34873,
+      "sha256": "67f2ddc703ec68154db8a236e6da546307f5d9509aeb09980fa19b01464df7e7"
+    },
+    {
+      "path": "researcher-only/raw/v4/DEV-004-A+-distributed.json",
+      "source_path": "runtime-data/interview-reliability-v4-live-20261214-01/DEV-004-A+-distributed.json",
+      "size_bytes": 60019,
+      "sha256": "08483506b35ee1ae1c5febaab8cdc0f2986dc6e013a8cffa57ecd6f64376b900"
+    },
+    {
+      "path": "researcher-only/raw/v4/DEV-004-B-centralized.json",
+      "source_path": "runtime-data/interview-reliability-v4-live-20261214-01/DEV-004-B-centralized.json",
+      "size_bytes": 89819,
+      "sha256": "d022fc2232e69a33f3703c4abdd3544f6f8eba18e415c274f031ebfb55d04db9"
+    },
+    {
+      "path": "researcher-only/raw/v4/DEV-004-B-distributed.json",
+      "source_path": "runtime-data/interview-reliability-v4-live-20261214-01/DEV-004-B-distributed.json",
+      "size_bytes": 130993,
+      "sha256": "0ef4b75ed12d599218bb8cbc9119fe136b3604654ad51a1b82f083ea02a2e969"
+    },
+    {
+      "path": "researcher-only/raw/v4/DEV-008-A-centralized.json",
+      "source_path": "runtime-data/interview-reliability-v4-live-20261214-01/DEV-008-A-centralized.json",
+      "size_bytes": 83464,
+      "sha256": "835864bcdeb2b40d3ce4efa5fc561c01747214815c2f7572903cf4aeacd5d366"
+    },
+    {
+      "path": "researcher-only/raw/v4/DEV-008-A-distributed.json",
+      "source_path": "runtime-data/interview-reliability-v4-live-20261214-01/DEV-008-A-distributed.json",
+      "size_bytes": 88867,
+      "sha256": "c45b1eaa233f35ddf3af6c3b41e71784b0084d920eaa3229ff49651823c692f5"
+    },
+    {
+      "path": "researcher-only/raw/v4/DEV-008-A+-centralized.json",
+      "source_path": "runtime-data/interview-reliability-v4-live-20261214-01/DEV-008-A+-centralized.json",
+      "size_bytes": 80412,
+      "sha256": "aa994f5aabb72c961ed5a713c76a1b217d09e3577be04ad823afcbe6ba9e1b7a"
+    },
+    {
+      "path": "researcher-only/raw/v4/DEV-008-A+-distributed.json",
+      "source_path": "runtime-data/interview-reliability-v4-live-20261214-01/DEV-008-A+-distributed.json",
+      "size_bytes": 101280,
+      "sha256": "853aa978673af7a7c88fc08a5964bb2d92372d0d31778b17a65eda1cd74f2f15"
+    },
+    {
+      "path": "researcher-only/raw/v4/DEV-008-B-centralized.json",
+      "source_path": "runtime-data/interview-reliability-v4-live-20261214-01/DEV-008-B-centralized.json",
+      "size_bytes": 531543,
+      "sha256": "0b4ce9295bf860518eae740cbbe29665debc2d5d7d0ed1f2049cf8bafc7566ba"
+    },
+    {
+      "path": "researcher-only/raw/v4/DEV-008-B-distributed.json",
+      "source_path": "runtime-data/interview-reliability-v4-live-20261214-01/DEV-008-B-distributed.json",
+      "size_bytes": 251499,
+      "sha256": "bff0a886032d39f9ff1df936691930694b1228a4a0e290e0a6313542c1ce0b4b"
+    },
+    {
+      "path": "researcher-only/raw/source-packages/v3/manifest.json",
+      "source_path": "evaluation/interview/development/dev_hiv_interview_v3_fixed_script_20261213/manifest.json",
+      "size_bytes": 4814,
+      "sha256": "204bda73fc3b37e3127bd75503eba3d7bfe8ec99b4b23c7360229d900ce0019d"
+    },
+    {
+      "path": "researcher-only/raw/source-packages/v3/dev-003_profile.json",
+      "source_path": "evaluation/interview/development/dev_hiv_interview_v3_fixed_script_20261213/dev-003_profile.json",
+      "size_bytes": 4776,
+      "sha256": "995c0af32c840e6e148009855ad63b26c254bb1c07070a05d54bf9da76ec2ff4"
+    },
+    {
+      "path": "researcher-only/raw/source-packages/v3/dev-003_reference.json",
+      "source_path": "evaluation/interview/development/dev_hiv_interview_v3_fixed_script_20261213/dev-003_reference.json",
+      "size_bytes": 1439,
+      "sha256": "0df2336e3c7110e03097036b371e0b181fc4febe35835052a17a2623e04fe04c"
+    },
+    {
+      "path": "researcher-only/raw/source-packages/v3/dev-003_script.json",
+      "source_path": "evaluation/interview/development/dev_hiv_interview_v3_fixed_script_20261213/dev-003_script.json",
+      "size_bytes": 8414,
+      "sha256": "d855fcabb72811be69c44beedbb4fc6313ab234951225e27fa1baaf0cdcf089c"
+    },
+    {
+      "path": "researcher-only/raw/source-packages/v3/dev-005_profile.json",
+      "source_path": "evaluation/interview/development/dev_hiv_interview_v3_fixed_script_20261213/dev-005_profile.json",
+      "size_bytes": 6842,
+      "sha256": "c04cc52fbdde6f223ffeb331c66b8d2d02d75b2136cf56b6e56877c44441db4f"
+    },
+    {
+      "path": "researcher-only/raw/source-packages/v3/dev-005_reference.json",
+      "source_path": "evaluation/interview/development/dev_hiv_interview_v3_fixed_script_20261213/dev-005_reference.json",
+      "size_bytes": 1440,
+      "sha256": "550c115bfba3974dc9f941563799948d7a3d97cb2c143e9ffc7ae04a285c6f09"
+    },
+    {
+      "path": "researcher-only/raw/source-packages/v3/dev-005_script.json",
+      "source_path": "evaluation/interview/development/dev_hiv_interview_v3_fixed_script_20261213/dev-005_script.json",
+      "size_bytes": 13160,
+      "sha256": "8656f0692e32d5416cb1ba593c9b47225e0de82a87b1c82ee06136a0f7225f60"
+    },
+    {
+      "path": "researcher-only/raw/source-packages/v3/dev-006_profile.json",
+      "source_path": "evaluation/interview/development/dev_hiv_interview_v3_fixed_script_20261213/dev-006_profile.json",
+      "size_bytes": 8314,
+      "sha256": "7e9dd5fb7deff56d7cc435fcb8fe32483fb97d09c8ae0ece6a6c298f5ea2b9ed"
+    },
+    {
+      "path": "researcher-only/raw/source-packages/v3/dev-006_reference.json",
+      "source_path": "evaluation/interview/development/dev_hiv_interview_v3_fixed_script_20261213/dev-006_reference.json",
+      "size_bytes": 1615,
+      "sha256": "340043c8501d0ad547c4dfa5bd2944c5135a4dee1bc8adc6297e0537b18a9e08"
+    },
+    {
+      "path": "researcher-only/raw/source-packages/v3/dev-006_script.json",
+      "source_path": "evaluation/interview/development/dev_hiv_interview_v3_fixed_script_20261213/dev-006_script.json",
+      "size_bytes": 17026,
+      "sha256": "c1ff36dbb011fb6d0a898eff4310e923e1591a7952764a3261f7d0db455c573e"
+    },
+    {
+      "path": "researcher-only/raw/source-packages/v3/dev-007_profile.json",
+      "source_path": "evaluation/interview/development/dev_hiv_interview_v3_fixed_script_20261213/dev-007_profile.json",
+      "size_bytes": 5897,
+      "sha256": "8469a0aa713962120ccc9f347cb9a39f24e2b5d920b49f29e6569dc063e9a861"
+    },
+    {
+      "path": "researcher-only/raw/source-packages/v3/dev-007_reference.json",
+      "source_path": "evaluation/interview/development/dev_hiv_interview_v3_fixed_script_20261213/dev-007_reference.json",
+      "size_bytes": 1596,
+      "sha256": "7180c3034e489b7e78d6c8a27e25dcc2af1aa812f86281585f30cb5d262606b2"
+    },
+    {
+      "path": "researcher-only/raw/source-packages/v3/dev-007_script.json",
+      "source_path": "evaluation/interview/development/dev_hiv_interview_v3_fixed_script_20261213/dev-007_script.json",
+      "size_bytes": 10759,
+      "sha256": "aa8fe654b9f2e1f0dd81b39c95d22ac4247464876b725c6c486dc3e49d64ba0b"
+    },
+    {
+      "path": "researcher-only/raw/source-packages/v3/fixed_review.json",
+      "source_path": "evaluation/interview/development/dev_hiv_interview_v3_fixed_script_20261213/fixed_review.json",
+      "size_bytes": 2453,
+      "sha256": "83106caf9df230778abd36bcb13225f331e42fd4da4a115628ccf1da4183f26a"
+    },
+    {
+      "path": "researcher-only/raw/source-packages/v3/knowledge_bundle.json",
+      "source_path": "evaluation/interview/development/dev_hiv_interview_v3_fixed_script_20261213/knowledge_bundle.json",
+      "size_bytes": 25644,
+      "sha256": "97b728ce1f93e83d6fc9aa008f1adafa334a34b959430fa1d949add5250c38ba"
+    },
+    {
+      "path": "researcher-only/raw/source-packages/v3/task_policy.json",
+      "source_path": "evaluation/interview/development/dev_hiv_interview_v3_fixed_script_20261213/task_policy.json",
+      "size_bytes": 445,
+      "sha256": "a77f8a6406669a4ceae54e573b24ff1d2feabd1d437f2e741f81c323f3289237"
+    },
+    {
+      "path": "researcher-only/raw/source-packages/v4/manifest.json",
+      "source_path": "evaluation/interview/development/dev_hiv_interview_v4_fixed_script_8cases/manifest.json",
+      "size_bytes": 10808,
+      "sha256": "6e0162c89869baca85d9b39d5ee6f83d72f87ccf8ddc750d00b7e095a6c5d9ce"
+    },
+    {
+      "path": "researcher-only/raw/source-packages/v4/dev-001_profile.json",
+      "source_path": "evaluation/interview/development/dev_hiv_interview_v4_fixed_script_8cases/dev-001_profile.json",
+      "size_bytes": 5892,
+      "sha256": "06c6d7ecca09c2c09ba0e3b4e1ec34b3845d2285469a2b1e8c83b53797e45ec1"
+    },
+    {
+      "path": "researcher-only/raw/source-packages/v4/dev-001_reference.json",
+      "source_path": "evaluation/interview/development/dev_hiv_interview_v4_fixed_script_8cases/dev-001_reference.json",
+      "size_bytes": 1578,
+      "sha256": "6116d84223365f71641976d30b3385c8d2c05377ee52af98e7abfb031451841c"
+    },
+    {
+      "path": "researcher-only/raw/source-packages/v4/dev-001_script.json",
+      "source_path": "evaluation/interview/development/dev_hiv_interview_v4_fixed_script_8cases/dev-001_script.json",
+      "size_bytes": 9747,
+      "sha256": "219752a949d38fa6c0b2a9cf105c17f1405510b0208cb5f90824b34d7fcfd4f8"
+    },
+    {
+      "path": "researcher-only/raw/source-packages/v4/dev-002_profile.json",
+      "source_path": "evaluation/interview/development/dev_hiv_interview_v4_fixed_script_8cases/dev-002_profile.json",
+      "size_bytes": 7000,
+      "sha256": "49a321cd1396d4dbf217202414800392fcec5fc65fb9158da82be2d97526a09c"
+    },
+    {
+      "path": "researcher-only/raw/source-packages/v4/dev-002_reference.json",
+      "source_path": "evaluation/interview/development/dev_hiv_interview_v4_fixed_script_8cases/dev-002_reference.json",
+      "size_bytes": 1576,
+      "sha256": "5303653f66fa3c376b4ce883f1b6732caf4b23a62a1e6e86f47503e45807cacb"
+    },
+    {
+      "path": "researcher-only/raw/source-packages/v4/dev-002_script.json",
+      "source_path": "evaluation/interview/development/dev_hiv_interview_v4_fixed_script_8cases/dev-002_script.json",
+      "size_bytes": 15291,
+      "sha256": "7eb2e330359dce92dd75b07dc6f730e5413ef726d68edd2dfcbbcd0376b2ce9c"
+    },
+    {
+      "path": "researcher-only/raw/source-packages/v4/dev-003_profile.json",
+      "source_path": "evaluation/interview/development/dev_hiv_interview_v4_fixed_script_8cases/dev-003_profile.json",
+      "size_bytes": 4776,
+      "sha256": "995c0af32c840e6e148009855ad63b26c254bb1c07070a05d54bf9da76ec2ff4"
+    },
+    {
+      "path": "researcher-only/raw/source-packages/v4/dev-003_reference.json",
+      "source_path": "evaluation/interview/development/dev_hiv_interview_v4_fixed_script_8cases/dev-003_reference.json",
+      "size_bytes": 1439,
+      "sha256": "0df2336e3c7110e03097036b371e0b181fc4febe35835052a17a2623e04fe04c"
+    },
+    {
+      "path": "researcher-only/raw/source-packages/v4/dev-003_script.json",
+      "source_path": "evaluation/interview/development/dev_hiv_interview_v4_fixed_script_8cases/dev-003_script.json",
+      "size_bytes": 8414,
+      "sha256": "d855fcabb72811be69c44beedbb4fc6313ab234951225e27fa1baaf0cdcf089c"
+    },
+    {
+      "path": "researcher-only/raw/source-packages/v4/dev-004_profile.json",
+      "source_path": "evaluation/interview/development/dev_hiv_interview_v4_fixed_script_8cases/dev-004_profile.json",
+      "size_bytes": 6153,
+      "sha256": "0566e40b01a35ddadd3c8968d408cb5bf963a5bb55480a3cb2110f34ed7c03a3"
+    },
+    {
+      "path": "researcher-only/raw/source-packages/v4/dev-004_reference.json",
+      "source_path": "evaluation/interview/development/dev_hiv_interview_v4_fixed_script_8cases/dev-004_reference.json",
+      "size_bytes": 1482,
+      "sha256": "700d1888957f9b43a7e8c24db9269a2e4e8073eaa719350d9c9297861597456d"
+    },
+    {
+      "path": "researcher-only/raw/source-packages/v4/dev-004_script.json",
+      "source_path": "evaluation/interview/development/dev_hiv_interview_v4_fixed_script_8cases/dev-004_script.json",
+      "size_bytes": 12215,
+      "sha256": "6c342f4fc544fa560c3956001edf0200e5390787e08a2930a0c1db313e453e4a"
+    },
+    {
+      "path": "researcher-only/raw/source-packages/v4/dev-005_profile.json",
+      "source_path": "evaluation/interview/development/dev_hiv_interview_v4_fixed_script_8cases/dev-005_profile.json",
+      "size_bytes": 6842,
+      "sha256": "c04cc52fbdde6f223ffeb331c66b8d2d02d75b2136cf56b6e56877c44441db4f"
+    },
+    {
+      "path": "researcher-only/raw/source-packages/v4/dev-005_reference.json",
+      "source_path": "evaluation/interview/development/dev_hiv_interview_v4_fixed_script_8cases/dev-005_reference.json",
+      "size_bytes": 1440,
+      "sha256": "550c115bfba3974dc9f941563799948d7a3d97cb2c143e9ffc7ae04a285c6f09"
+    },
+    {
+      "path": "researcher-only/raw/source-packages/v4/dev-005_script.json",
+      "source_path": "evaluation/interview/development/dev_hiv_interview_v4_fixed_script_8cases/dev-005_script.json",
+      "size_bytes": 13160,
+      "sha256": "8656f0692e32d5416cb1ba593c9b47225e0de82a87b1c82ee06136a0f7225f60"
+    },
+    {
+      "path": "researcher-only/raw/source-packages/v4/dev-006_profile.json",
+      "source_path": "evaluation/interview/development/dev_hiv_interview_v4_fixed_script_8cases/dev-006_profile.json",
+      "size_bytes": 8314,
+      "sha256": "7e9dd5fb7deff56d7cc435fcb8fe32483fb97d09c8ae0ece6a6c298f5ea2b9ed"
+    },
+    {
+      "path": "researcher-only/raw/source-packages/v4/dev-006_reference.json",
+      "source_path": "evaluation/interview/development/dev_hiv_interview_v4_fixed_script_8cases/dev-006_reference.json",
+      "size_bytes": 1615,
+      "sha256": "340043c8501d0ad547c4dfa5bd2944c5135a4dee1bc8adc6297e0537b18a9e08"
+    },
+    {
+      "path": "researcher-only/raw/source-packages/v4/dev-006_script.json",
+      "source_path": "evaluation/interview/development/dev_hiv_interview_v4_fixed_script_8cases/dev-006_script.json",
+      "size_bytes": 17026,
+      "sha256": "c1ff36dbb011fb6d0a898eff4310e923e1591a7952764a3261f7d0db455c573e"
+    },
+    {
+      "path": "researcher-only/raw/source-packages/v4/dev-007_profile.json",
+      "source_path": "evaluation/interview/development/dev_hiv_interview_v4_fixed_script_8cases/dev-007_profile.json",
+      "size_bytes": 5897,
+      "sha256": "8469a0aa713962120ccc9f347cb9a39f24e2b5d920b49f29e6569dc063e9a861"
+    },
+    {
+      "path": "researcher-only/raw/source-packages/v4/dev-007_reference.json",
+      "source_path": "evaluation/interview/development/dev_hiv_interview_v4_fixed_script_8cases/dev-007_reference.json",
+      "size_bytes": 1596,
+      "sha256": "7180c3034e489b7e78d6c8a27e25dcc2af1aa812f86281585f30cb5d262606b2"
+    },
+    {
+      "path": "researcher-only/raw/source-packages/v4/dev-007_script.json",
+      "source_path": "evaluation/interview/development/dev_hiv_interview_v4_fixed_script_8cases/dev-007_script.json",
+      "size_bytes": 10759,
+      "sha256": "aa8fe654b9f2e1f0dd81b39c95d22ac4247464876b725c6c486dc3e49d64ba0b"
+    },
+    {
+      "path": "researcher-only/raw/source-packages/v4/dev-008_profile.json",
+      "source_path": "evaluation/interview/development/dev_hiv_interview_v4_fixed_script_8cases/dev-008_profile.json",
+      "size_bytes": 6970,
+      "sha256": "cc511de90f1ed7b2f218b286b263571116e96eeb8ae404fad0ddc393e190ebd7"
+    },
+    {
+      "path": "researcher-only/raw/source-packages/v4/dev-008_reference.json",
+      "source_path": "evaluation/interview/development/dev_hiv_interview_v4_fixed_script_8cases/dev-008_reference.json",
+      "size_bytes": 1639,
+      "sha256": "ceb702031b58a9835ac437a65b277853fdcccf2ea21655457c88d0529487ba9d"
+    },
+    {
+      "path": "researcher-only/raw/source-packages/v4/dev-008_script.json",
+      "source_path": "evaluation/interview/development/dev_hiv_interview_v4_fixed_script_8cases/dev-008_script.json",
+      "size_bytes": 14307,
+      "sha256": "5b9356658bcc3ed6e6f4166425c678bc6b01d1349582afb08eae4015ae23931a"
+    },
+    {
+      "path": "researcher-only/raw/source-packages/v4/fixed_review.json",
+      "source_path": "evaluation/interview/development/dev_hiv_interview_v4_fixed_script_8cases/fixed_review.json",
+      "size_bytes": 2453,
+      "sha256": "83106caf9df230778abd36bcb13225f331e42fd4da4a115628ccf1da4183f26a"
+    },
+    {
+      "path": "researcher-only/raw/source-packages/v4/knowledge_bundle.json",
+      "source_path": "evaluation/interview/development/dev_hiv_interview_v4_fixed_script_8cases/knowledge_bundle.json",
+      "size_bytes": 25644,
+      "sha256": "97b728ce1f93e83d6fc9aa008f1adafa334a34b959430fa1d949add5250c38ba"
+    },
+    {
+      "path": "researcher-only/raw/source-packages/v4/task_policy.json",
+      "source_path": "evaluation/interview/development/dev_hiv_interview_v4_fixed_script_8cases/task_policy.json",
+      "size_bytes": 445,
+      "sha256": "a77f8a6406669a4ceae54e573b24ff1d2feabd1d437f2e741f81c323f3289237"
+    }
+  ],
+  "source_runs": [
+    {
+      "run_id": "79057cb5-e972-477c-bc34-777a16bdd130",
+      "path": "runtime-data/interview-reliability-24-20261214-010147/run.json",
+      "sha256": "f7ae0325c8dff860fa68ee1be1e6443235fb9dfdc6b7bf93e0adc5bbedb3e21e",
+      "status": "failed",
+      "dry_run": false
+    },
+    {
+      "run_id": "97df7d55-1857-40fd-aaaa-94af49f71fb8",
+      "path": "runtime-data/interview-reliability-24-20261214-010147/diagnostic-DEV-005-B-centralized.json",
+      "sha256": "8b02c8cee7d3d85c82415ffb7d9b1a8e60287a4fe4ae4037ac981e1db6c3ac60",
+      "status": "completed",
+      "dry_run": false
+    },
+    {
+      "run_id": "f39e6b5d-d6d9-4ad3-8df3-d8591102ce8c",
+      "path": "runtime-data/interview-reliability-24-20261214-010147/continuation/DEV-005-A+-distributed.json",
+      "sha256": "4f375b58bf0e5d683f9f087beb8a1aa69694a4f61ebe2bef283aaf1ad7a74e49",
+      "status": "completed",
+      "dry_run": false
+    },
+    {
+      "run_id": "ed9d6122-f746-4512-8592-bd74f9ff38ce",
+      "path": "runtime-data/interview-reliability-24-20261214-010147/continuation/DEV-005-A-centralized.json",
+      "sha256": "c8ea1fbac123caf75a598971f71b6cb98cc73b95f8cf52d15716b620d5709a1d",
+      "status": "completed",
+      "dry_run": false
+    },
+    {
+      "run_id": "34d2afa4-da4a-4628-8275-7551ce8d3855",
+      "path": "runtime-data/interview-reliability-24-20261214-010147/continuation/DEV-005-A-distributed.json",
+      "sha256": "5ca415e0318e9c5eaf1cf453e4bd58d65c0b665e7529d2e8af16599fa7ff393f",
+      "status": "completed",
+      "dry_run": false
+    },
+    {
+      "run_id": "d648706b-d586-4bbf-9279-0469390b1f67",
+      "path": "runtime-data/interview-reliability-24-20261214-010147/continuation/DEV-005-B-distributed.json",
+      "sha256": "763511b0d4626ece7ea138e6a59a57d359cf6a5b85ff9673a3a343dd923332cb",
+      "status": "completed",
+      "dry_run": false
+    },
+    {
+      "run_id": "b9141402-1f86-4aeb-98c7-26c0a739423e",
+      "path": "runtime-data/interview-reliability-24-20261214-010147/continuation/DEV-006-A+-centralized.json",
+      "sha256": "1dc20125a42a0c376f4d679857504e7b29dd36ed30426bc96f601b8f08ac3625",
+      "status": "completed",
+      "dry_run": false
+    },
+    {
+      "run_id": "4659245c-1d17-4d3c-9e8d-fe5dbcb99342",
+      "path": "runtime-data/interview-reliability-24-20261214-010147/continuation/DEV-006-A+-distributed.json",
+      "sha256": "f2480def0670013ba4b7ae378ee0b9e520fcb713727f7f48a12313a3fd048da8",
+      "status": "completed",
+      "dry_run": false
+    },
+    {
+      "run_id": "4beb60f0-db90-43ea-9074-70829b73b872",
+      "path": "runtime-data/interview-reliability-24-20261214-010147/continuation/DEV-006-A-centralized.json",
+      "sha256": "e92a206e3c10d88fa5c56922ba4331c91b01bcbcae0928fc41ca91614a000ba9",
+      "status": "completed",
+      "dry_run": false
+    },
+    {
+      "run_id": "111d086c-a474-4d13-96ff-8800ba1168b7",
+      "path": "runtime-data/interview-reliability-24-20261214-010147/continuation/DEV-006-A-distributed.json",
+      "sha256": "5715cc1f16e330cc7ad22752d6d2d7f52b2a0c76d930b1e8483ffe74bf1cb6b4",
+      "status": "completed",
+      "dry_run": false
+    },
+    {
+      "run_id": "ef3bcf8f-4ab9-4d02-910f-dd6d4bcef8e1",
+      "path": "runtime-data/interview-reliability-24-20261214-010147/continuation/DEV-006-B-centralized.json",
+      "sha256": "acad42b390a2329c19b2d5109b8847bcc5715636b91ebac90f6351fabb816548",
+      "status": "completed",
+      "dry_run": false
+    },
+    {
+      "run_id": "b86df747-8a31-407b-b7f9-b20f332f43ea",
+      "path": "runtime-data/interview-reliability-24-20261214-010147/continuation/DEV-006-B-distributed.json",
+      "sha256": "98a6293e436b8b36e1d8b5a3778a154f4b6ddd63a0ad7b30628c67307293b26e",
+      "status": "completed",
+      "dry_run": false
+    },
+    {
+      "run_id": "9dfaaffc-9c06-4d0b-b720-2dbd43ddea68",
+      "path": "runtime-data/interview-reliability-24-20261214-010147/continuation/DEV-007-A+-centralized.json",
+      "sha256": "05048f0bc26b734130b60b0211849701eca4f088e2a7eb4f007b602216dd411a",
+      "status": "completed",
+      "dry_run": false
+    },
+    {
+      "run_id": "5eb7e0aa-b799-4937-97da-3a830e5563d1",
+      "path": "runtime-data/interview-reliability-24-20261214-010147/continuation/DEV-007-A+-distributed.json",
+      "sha256": "9d4888202743f7b33d7686c410da1bfa4b23aebeb818a9ae993ede991e64dac7",
+      "status": "completed",
+      "dry_run": false
+    },
+    {
+      "run_id": "08ee032e-4966-4d65-82e5-b94b7be4bb5a",
+      "path": "runtime-data/interview-reliability-24-20261214-010147/continuation/DEV-007-A-centralized.json",
+      "sha256": "4f778bb3d6dc1da2f4a6ce7c173893c7808ac6f1065ff20a9d4c4c241d54e6dd",
+      "status": "completed",
+      "dry_run": false
+    },
+    {
+      "run_id": "90c36e18-b310-4145-aff7-bbf70f3cde22",
+      "path": "runtime-data/interview-reliability-24-20261214-010147/continuation/DEV-007-A-distributed.json",
+      "sha256": "13b1cc82b6b79ce8ddae291ce2911ba617cd439e899cd8197c77b5c804cd8714",
+      "status": "completed",
+      "dry_run": false
+    },
+    {
+      "run_id": "37c73e29-c625-40ce-bc58-39a1d488faf4",
+      "path": "runtime-data/interview-reliability-24-20261214-010147/continuation/DEV-007-B-centralized.json",
+      "sha256": "a331ac4fed59a9002cecea82029c5623a769a5a21cfff27c4ff2067a24b0f81e",
+      "status": "completed",
+      "dry_run": false
+    },
+    {
+      "run_id": "ca78c783-414b-4f9f-bbc0-65d1cfc7d299",
+      "path": "runtime-data/interview-reliability-24-20261214-010147/continuation/DEV-007-B-distributed.json",
+      "sha256": "41c3d535102d2e30e1c58c1d7d3820b4f9403e25fec4a1ecc4755515499abd87",
+      "status": "completed",
+      "dry_run": false
+    },
+    {
+      "run_id": null,
+      "path": "runtime-data/interview-reliability-v4-live-20261214-01/ledger.json",
+      "sha256": "28f56cd4dff05cb6be33aad3bd8177a61b576553063294dc6c8a64c986505e3f",
+      "status": "completed_with_condition_failures",
+      "dry_run": false
+    },
+    {
+      "run_id": "32dbe149-cc22-44fc-b3d6-8a16edc19078",
+      "path": "runtime-data/interview-reliability-v4-live-20261214-01/DEV-001-A-centralized.json",
+      "sha256": "84a518b012f8f29dcdeecbe36b03da7840dd91dde17d9f6ed41ab0993afa9f7b",
+      "status": "completed",
+      "dry_run": false
+    },
+    {
+      "run_id": "73c266df-3922-4c22-acb9-bb21965fd700",
+      "path": "runtime-data/interview-reliability-v4-live-20261214-01/DEV-001-A-distributed.json",
+      "sha256": "85e5acfe4dc3694bfa0a793439614d213d7ed3b00594ceaddb62626abb452718",
+      "status": "completed",
+      "dry_run": false
+    },
+    {
+      "run_id": "4140e957-f7c8-4332-9abc-26c1e27a55fa",
+      "path": "runtime-data/interview-reliability-v4-live-20261214-01/DEV-001-A+-centralized.json",
+      "sha256": "7165c60d7dc9b5c78bc1b9f3f6372b124be9569ce69ede11b0acf920dc639c49",
+      "status": "completed",
+      "dry_run": false
+    },
+    {
+      "run_id": "77d9a39c-e4cb-4dce-b16c-2a76d4deef96",
+      "path": "runtime-data/interview-reliability-v4-live-20261214-01/DEV-001-A+-distributed.json",
+      "sha256": "d5dbc89d13a22116b403e6b27ffdd021fe692f3d0bc6544e6488142420563916",
+      "status": "completed",
+      "dry_run": false
+    },
+    {
+      "run_id": "4a48c710-6c2f-417c-a2cd-32d9fac241a6",
+      "path": "runtime-data/interview-reliability-v4-live-20261214-01/DEV-001-B-centralized.json",
+      "sha256": "9b1f48b8b91bdade53ef769d4803d2b8880e3d09a354683688b61e14fc1efb38",
+      "status": "completed",
+      "dry_run": false
+    },
+    {
+      "run_id": "bd8cc0b2-4254-4fa7-8fdf-ea2fc45839dd",
+      "path": "runtime-data/interview-reliability-v4-live-20261214-01/DEV-001-B-distributed.json",
+      "sha256": "ac54188f20b1d704647008a1c5ae601ec5749d888a586a4e66b3c329f3a690ad",
+      "status": "completed",
+      "dry_run": false
+    },
+    {
+      "run_id": "57fb0825-a877-4df5-af9d-18f456cdb5f0",
+      "path": "runtime-data/interview-reliability-v4-live-20261214-01/DEV-002-A-centralized.json",
+      "sha256": "42a11615539ff851a94a4155b26412cfc629d236921a3257f9eaf38124e730f5",
+      "status": "completed",
+      "dry_run": false
+    },
+    {
+      "run_id": "0f85f909-1bf2-424c-92fc-d8e0201d15d6",
+      "path": "runtime-data/interview-reliability-v4-live-20261214-01/DEV-002-A-distributed.json",
+      "sha256": "d6b397e65a41a73c1d973f4f3ab5a6d0b1e5a76aee5ec7e70ae76182de49acf6",
+      "status": "completed",
+      "dry_run": false
+    },
+    {
+      "run_id": "221a82f9-7fb8-4c74-9088-f0a08be5f1fb",
+      "path": "runtime-data/interview-reliability-v4-live-20261214-01/DEV-002-A+-centralized.json",
+      "sha256": "ac2fa2a5bf87d83fc8b29b0647ead13bee37321abb50181f10c6db3840b0295f",
+      "status": "completed",
+      "dry_run": false
+    },
+    {
+      "run_id": "f6551db4-ee0e-4cff-afa3-72b38c2c44c3",
+      "path": "runtime-data/interview-reliability-v4-live-20261214-01/DEV-002-A+-distributed.json",
+      "sha256": "b160fd74c52ea71dc0a02e27e782346170758254fe892266ae0faab079f7d362",
+      "status": "completed",
+      "dry_run": false
+    },
+    {
+      "run_id": "c5e655c1-d506-454c-876c-894eeba7a1fc",
+      "path": "runtime-data/interview-reliability-v4-live-20261214-01/DEV-002-B-centralized.json",
+      "sha256": "789606d060ba9b4dac7949e5ab73712e4b30ef36b5634a945d03755db0824720",
+      "status": "completed",
+      "dry_run": false
+    },
+    {
+      "run_id": "fa8c2d48-dc53-4043-b08b-3082d1534122",
+      "path": "runtime-data/interview-reliability-v4-live-20261214-01/DEV-002-B-distributed.json",
+      "sha256": "195c0371517e140690eff49cce9576c1ea8bf83c8d826b26e5898597ab66601d",
+      "status": "failed",
+      "dry_run": false
+    },
+    {
+      "run_id": "419626c5-5b2b-4ac0-9405-97f5f2c148cc",
+      "path": "runtime-data/interview-reliability-v4-live-20261214-01/DEV-004-A-centralized.json",
+      "sha256": "c00757e45e9ad5060203d22d9a5b5ff5641de761e53aca3e9c0969942a7c19e5",
+      "status": "completed",
+      "dry_run": false
+    },
+    {
+      "run_id": "3ba06717-04c8-402f-b6f7-4112b33a77c1",
+      "path": "runtime-data/interview-reliability-v4-live-20261214-01/DEV-004-A-distributed.json",
+      "sha256": "e041f79d96ba514d1fb84c700c486f568f72c9fa555237f8023c12bd06a555df",
+      "status": "completed",
+      "dry_run": false
+    },
+    {
+      "run_id": "bb93794b-5151-4aa9-aa9e-e632ebae3369",
+      "path": "runtime-data/interview-reliability-v4-live-20261214-01/DEV-004-A+-centralized.json",
+      "sha256": "67f2ddc703ec68154db8a236e6da546307f5d9509aeb09980fa19b01464df7e7",
+      "status": "completed",
+      "dry_run": false
+    },
+    {
+      "run_id": "194552b9-7327-48c8-ac52-8a1ca86a0975",
+      "path": "runtime-data/interview-reliability-v4-live-20261214-01/DEV-004-A+-distributed.json",
+      "sha256": "08483506b35ee1ae1c5febaab8cdc0f2986dc6e013a8cffa57ecd6f64376b900",
+      "status": "completed",
+      "dry_run": false
+    },
+    {
+      "run_id": "d4232ef1-40de-420a-87d3-cbf7cffbe8cc",
+      "path": "runtime-data/interview-reliability-v4-live-20261214-01/DEV-004-B-centralized.json",
+      "sha256": "d022fc2232e69a33f3703c4abdd3544f6f8eba18e415c274f031ebfb55d04db9",
+      "status": "completed",
+      "dry_run": false
+    },
+    {
+      "run_id": "29aa7643-2cfc-4a14-b740-29055d8790a8",
+      "path": "runtime-data/interview-reliability-v4-live-20261214-01/DEV-004-B-distributed.json",
+      "sha256": "0ef4b75ed12d599218bb8cbc9119fe136b3604654ad51a1b82f083ea02a2e969",
+      "status": "completed",
+      "dry_run": false
+    },
+    {
+      "run_id": "8cb4a05a-2c88-48df-8dc4-1e622f99a2f6",
+      "path": "runtime-data/interview-reliability-v4-live-20261214-01/DEV-008-A-centralized.json",
+      "sha256": "835864bcdeb2b40d3ce4efa5fc561c01747214815c2f7572903cf4aeacd5d366",
+      "status": "completed",
+      "dry_run": false
+    },
+    {
+      "run_id": "b32fe8ff-812e-4076-aee6-0b2d63e5b526",
+      "path": "runtime-data/interview-reliability-v4-live-20261214-01/DEV-008-A-distributed.json",
+      "sha256": "c45b1eaa233f35ddf3af6c3b41e71784b0084d920eaa3229ff49651823c692f5",
+      "status": "completed",
+      "dry_run": false
+    },
+    {
+      "run_id": "ecbb6eee-dd32-4bb2-b2d4-2b9d898f4eab",
+      "path": "runtime-data/interview-reliability-v4-live-20261214-01/DEV-008-A+-centralized.json",
+      "sha256": "aa994f5aabb72c961ed5a713c76a1b217d09e3577be04ad823afcbe6ba9e1b7a",
+      "status": "completed",
+      "dry_run": false
+    },
+    {
+      "run_id": "513dfaa5-c136-42f2-b8c7-d54c4c8a8629",
+      "path": "runtime-data/interview-reliability-v4-live-20261214-01/DEV-008-A+-distributed.json",
+      "sha256": "853aa978673af7a7c88fc08a5964bb2d92372d0d31778b17a65eda1cd74f2f15",
+      "status": "completed",
+      "dry_run": false
+    },
+    {
+      "run_id": "38771951-b55f-4629-a860-b044cfd99424",
+      "path": "runtime-data/interview-reliability-v4-live-20261214-01/DEV-008-B-centralized.json",
+      "sha256": "0b4ce9295bf860518eae740cbbe29665debc2d5d7d0ed1f2049cf8bafc7566ba",
+      "status": "completed",
+      "dry_run": false
+    },
+    {
+      "run_id": "d1ddf38b-46dd-47a9-98fe-e07dfe0dbfe2",
+      "path": "runtime-data/interview-reliability-v4-live-20261214-01/DEV-008-B-distributed.json",
+      "sha256": "bff0a886032d39f9ff1df936691930694b1228a4a0e290e0a6313542c1ce0b4b",
+      "status": "completed",
+      "dry_run": false
+    }
+  ]
+}

@@ -6,29 +6,10 @@ import hashlib
 from dataclasses import replace
 from datetime import datetime, timezone
 from pathlib import Path
-from typing import Any, Callable
+from typing import Any
 from urllib.parse import urlsplit
 
 from clinical_warrant import __version__
-from clinical_warrant.infrastructure.catalog import load_research_catalog
-from clinical_warrant.infrastructure.runtime_metadata import core_dependency_versions
-from clinical_warrant.modules.classification import TextEncoder
-from clinical_warrant.modules.classification.application.classifier import (
-    DEFAULT_THRESHOLD,
-    QuestionClassifier,
-    _validate_threshold,
-)
-from clinical_warrant.modules.classification.infrastructure.model_encoder import SentenceTransformerEncoder
-from clinical_warrant.modules.classification.infrastructure.prototype_cache import (
-    FilePrototypeVectorCache,
-    default_cache_dir,
-)
-from clinical_warrant.modules.context_intake import load_category_registry
-from clinical_warrant.modules.context_intake.application.classifier import IntakeQuestionClassifier
-from clinical_warrant.modules.context_intake.infrastructure.prototype_catalog import load_intake_prototype_catalog
-from clinical_warrant.modules.decision.application.warrant import WarrantEngine
-from clinical_warrant.modules.evaluation.application.evaluation import EvaluationCase, EvaluationError, evaluate_cases
-from clinical_warrant.modules.evaluation.infrastructure.report_writer import ReportPublishError, publish_report
 from clinical_warrant.modules.knowledge_base.application.chunking import chunking_fingerprint
 from clinical_warrant.modules.knowledge_base.domain.policies import QualityPolicy
 from clinical_warrant.modules.knowledge_base.infrastructure.adapters import CdcQaAdapter, GenericJsonlAdapter
@@ -36,143 +17,6 @@ from clinical_warrant.modules.knowledge_base.infrastructure.cleaning import CLEA
 from clinical_warrant.modules.knowledge_base.infrastructure.input_reader import read_inputs
 from clinical_warrant.modules.knowledge_base.infrastructure.run_io import read_run, publish_run, write_failure
 from clinical_warrant.modules.knowledge_base.domain.contracts import canonical_json_bytes
-
-
-def build_warrant_engine(
-    *,
-    threshold: float = DEFAULT_THRESHOLD,
-    classifier_factory: Callable[..., Any] | None = None,
-) -> WarrantEngine:
-    threshold = _validate_threshold(threshold)
-    catalog = load_research_catalog()
-    if classifier_factory is None:
-        classifier = QuestionClassifier(
-            SentenceTransformerEncoder(),
-            threshold=threshold,
-            prototypes=catalog.prototypes,
-            cache=FilePrototypeVectorCache(),
-        )
-    else:
-        classifier = classifier_factory(threshold=threshold)
-    return WarrantEngine(classifier, rules=catalog.rules)
-
-
-def build_intake_question_classifier(
-    *, threshold: float, encoder: TextEncoder | None = None
-) -> IntakeQuestionClassifier:
-    """Build the isolated 14-category classifier; threshold must be calibrated explicitly."""
-    registry = load_category_registry()
-    return IntakeQuestionClassifier(
-        encoder if encoder is not None else SentenceTransformerEncoder(), registry=registry,
-        prototypes=load_intake_prototype_catalog(), threshold=threshold,
-        cache=FilePrototypeVectorCache(default_cache_dir() / "context-intake"),
-    )
-
-
-def build_context_intake_service(
-    *,
-    extractor=None,
-    threshold: float | None = None,
-    encoder: TextEncoder | None = None,
-    classifier=None,
-    registry=None,
-    repository=None,
-):
-    """Compose intake; persistence is opt-in and receives a session repository."""
-    from clinical_warrant.modules.context_intake import ContextIntakeService, load_category_registry
-
-    if extractor is None:
-        from clinical_warrant.modules.context_intake.infrastructure.openai_extractor import OpenAIExtractor
-
-        extractor = OpenAIExtractor()
-
-    if registry is not None and classifier is None:
-        raise ValueError("a custom registry requires an injected classifier built for that registry")
-    active_registry = registry if registry is not None else load_category_registry()
-    if classifier is None:
-        if threshold is None:
-            raise ValueError("threshold is required when a classifier is not injected")
-        classifier = build_intake_question_classifier(threshold=threshold, encoder=encoder)
-    classifier_version = getattr(classifier, "catalog_version", None)
-    if classifier_version is not None and classifier_version != active_registry.version:
-        raise ValueError("classifier catalog_version does not match the Category Registry")
-    return ContextIntakeService(
-        classifier=classifier, extractor=extractor, registry=active_registry,
-        repository=repository,
-    )
-
-
-def build_context_intake_orchestrator(
-    *, case_router=None, intake_service=None, **service_options
-):
-    """Compose the unified conversational intake entry point.
-
-    Router and intake service can be injected independently for offline use.
-    The existing service factory and CLI composition remain unchanged.
-    """
-    from clinical_warrant.modules.context_intake.application.conversation_orchestrator import (
-        ConversationOrchestrator,
-    )
-
-    if intake_service is None:
-        intake_service = build_context_intake_service(**service_options)
-    elif service_options:
-        raise ValueError("service_options cannot be supplied with an intake_service")
-    if case_router is None:
-        from clinical_warrant.modules.context_intake.infrastructure.openai_case_router import OpenAICaseRouter
-
-        case_router = OpenAICaseRouter()
-    return ConversationOrchestrator(intake_service, case_router)
-
-
-def build_context_intake_chat_runtime(*, db_path: str | Path, threshold: float = 0.5):
-    """Create the live chat orchestrator backed by a local SQLite database."""
-    import sqlite3
-
-    from clinical_warrant.modules.context_intake.infrastructure.sqlite_repository import (
-        SQLiteContextIntakeRepository,
-    )
-
-    path = Path(db_path)
-    if str(db_path) != ":memory:":
-        path.parent.mkdir(parents=True, exist_ok=True)
-    connection = sqlite3.connect(str(db_path))
-    try:
-        repository = SQLiteContextIntakeRepository(connection)
-        orchestrator = build_context_intake_orchestrator(
-            threshold=threshold, repository=repository
-        )
-    except Exception:
-        connection.close()
-        raise
-    return orchestrator, connection
-
-
-def evaluate_scenarios(
-    cases: tuple[EvaluationCase, ...],
-    engine: WarrantEngine,
-    output_dir: str | Path,
-    *,
-    threshold: float,
-    dataset_sha256: str,
-) -> dict[str, Any]:
-    report = evaluate_cases(
-        cases,
-        engine,
-        threshold=threshold,
-        dataset_sha256=dataset_sha256,
-        package_version=__version__,
-        core_dependencies=core_dependency_versions(),
-    )
-    try:
-        return publish_report(report, output_dir)
-    except ReportPublishError as error:
-        raise EvaluationError(str(error)) from error
-
-
-def hash_dataset(raw: bytes) -> str:
-    """Return the source dataset identity for evaluation metadata."""
-    return hashlib.sha256(raw).hexdigest()
 
 
 def kb_build(args) -> dict[str, Any]:

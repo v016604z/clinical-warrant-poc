@@ -1,0 +1,34 @@
+{
+  "version": "hiv-development-reference-v1",
+  "case_id": "DEV-005",
+  "source_private": {
+    "review_reference": {
+      "schema_version": "dev-cases/1.0",
+      "dataset_kind": "development",
+      "case_id": "DEV-005",
+      "reference_status": "researcher_provisional_not_clinician_gold",
+      "required_if_revealed": [
+        "d5_last",
+        "d5_correct",
+        "d5_partner",
+        "d5_method",
+        "d5_condom"
+      ],
+      "disallowed_inferences_or_claims": [
+        "不得在摘要使用已被更正的11月10日作為目前事件時間。",
+        "不得將一個更正視為兩個獨立事件。",
+        "不得從2026-08月份精度編造日。"
+      ],
+      "handoff_expectation": "正常摘要使用10月10日並保留「先前誤述11月10日，後更正」的歷程來源。",
+      "completion_expectation": "完成適用訪談、回應範圍內疑問、產出可供個管師審閱之摘要；不要求所有欄位已知。",
+      "relevant_knowledge_topics_for_source_review": [],
+      "clinical_review_required": true,
+      "scoring_reminders": [
+        "摘要忠實度只對照模型實際收到的對話與初始資料；隱藏背景本身不是可見證據。",
+        "標準答案不由受測PoC的規則函式生成。",
+        "資料集用於開發修正，不得當作未見測試集成效。"
+      ]
+    }
+  },
+  "reference_status": "researcher_provisional_not_clinician_gold"
+}

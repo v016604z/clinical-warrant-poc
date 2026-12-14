@@ -8,15 +8,34 @@ For B, each non-empty claim in the first six sections still requires at least on
 
 ## Temporal precision
 
-`time_precision` is nullable and, when present, is restricted to `year`, `month`, `day`, `relative`, `unknown`, or `datetime`, matching the existing local parser. This does not alter temporal fact validation or stored values.
+`time_precision`, when present, is restricted to `year`, `month`, `day`, `relative`, `unknown`, or `datetime`. A KNOWN temporal fact requires a non-null precision. If `time_text` is null, precision must also be null. Non-KNOWN temporal evidence retains its existing nullable precision behavior.
 
 ## B temporal facts
 
-For a B fact with a non-null `time_text`, the model transport must set `value` to null. The parser first validates every source reference, then checks that `time_text` is a non-empty substring of a cited visible dialogue quote. Only after those checks, a KNOWN fact's stored `value` is derived from that exact `time_text`. A non-null transported value is rejected, even when it equals `time_text`; it is never silently overwritten. The original model output remains available through the existing raw-output retention path.
+For a B fact with a non-null `time_text`, the model transport must set `value` to null. In `evidence-ids.v1`, temporal transport selects a visible `{time_id: TIME_*}` or an exact dialogue `{source_id: SRC_*, start, end}` span. The parser first restores and validates every source reference, then checks that the decoded time is a non-empty substring of a cited visible dialogue quote. Only after those checks, a KNOWN fact's stored `value` is derived from that exact literal text. A non-null transported value is rejected, even when it equals the text; it is never silently overwritten. The original model output remains available through the existing raw-output retention path.
 
-When `time_text` is null, generic scalar fact handling remains unchanged. UNKNOWN and other non-KNOWN statuses keep their existing null value behavior. The system does not infer that an unmarked field is temporal from a case or profile.
+The current wire decoder rejects raw `time_text` strings, including exact source strings; these are valid only after decoding into the internal DTO. There is no implicit legacy-wire fallback. Historical raw outputs remain archival test data, not newly valid typed responses.
 
-Example: if the visible source says `11/10`, send `time_text="11/10"` and `value=null`. The stored KNOWN fact value becomes `11/10`; no year, ISO date, or translation is added.
+When `time_text` is null, a KNOWN non-temporal fact uses a non-null JSON scalar; UNKNOWN and other non-KNOWN statuses require a null value. An optional public `task_policy.temporal_fields` is a unique list of non-empty field keys. The local parser rejects KNOWN scalar-only updates for these declared temporal fields, so a declared `date` cannot bypass literal-time validation using `value="2026-11-10", time_text=null`.
+
+The field vocabulary remains open: `core_targets` and `required_fields` are not exhaustive type declarations. Without `time_text` or an explicit public declaration, the program cannot reliably classify an arbitrary field as temporal; it does not guess from names, case profiles or reference labels. The provider schema expresses status/value/time dependencies with nested `anyOf`, single-state enums and null types. Excluding declared temporal keys from the open generic branch would require an unsupported condition such as `not`; that exclusion is enforced locally and described in the prompt. A schema-valid response still undergoes the complete source/state validation. Existing locked policies are unchanged; any new temporal declarations require a new versioned validation configuration.
+
+Example: if the visible source says `11/10`, select its exact TIME entry (or dialogue span), send `value=null` and the stated precision. The stored KNOWN fact value becomes `11/10`; no year, ISO date, or translation is added. Internal `FactUpdate`/state objects retain that validated literal value, rather than the wire-level null.
+
+## Information states (B prompt version v7)
+
+| Status | Meaning | Transport value |
+| --- | --- | --- |
+| `known` | Explicitly confirmed, including negative answers | Non-null scalar, or null with validated literal-time transport |
+| `not_obtained` | Not yet obtained | null |
+| `unknown` | Explicitly does not know | null |
+| `declined` | Explicitly declines to answer | null |
+| `not_applicable` | The stated applicability conditions exclude this item | null |
+| `unresolved` | Requires clarification | null |
+
+For example, no packaging or photo available is `known + false`; a drug name that the person does not know is `unknown + null`. Neither answer establishes a drug name or an interaction conclusion. `false` and `0` are valid known values and are never treated as missing. A non-KNOWN update with a value is rejected, rather than rewritten or promoted. KNOWN and explicit uncertainty/refusal/applicability states require visible evidence; `not_obtained` can be recorded without it. The domain state independently checks update status/value/evidence before applying a batch. Its internally generated conflict history remains unresolved and is not promoted into a known rule premise.
+
+These prompt and fact-schema changes apply to B. A/A+ retain their original v4 prompts, digest and response flow.
 
 ## B source references
 
