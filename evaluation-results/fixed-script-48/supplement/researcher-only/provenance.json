@@ -1,0 +1,9 @@
+{
+  "protocol": "fixed-script-48.supplement.v1",
+  "baseline_archive_manifest_sha256": "89998547e4c5d4179377f9610a2179cbc362820df375952987e01e634465952a",
+  "baseline_artifact_count": 151,
+  "baseline_statistics_sha256": "6966ce267519b8eeeb4d3d1b937710ea45f12201e918a880a761d8508101ff3d",
+  "original_failure_sha256": "195c0371517e140690eff49cce9576c1ea8bf83c8d826b26e5898597ab66601d",
+  "diagnostic_run_sha256": "5651ad33cdba33926eda5b891e58830937163c01b910634e09499ffff3f46ec4",
+  "config_file_sha256": "4c4749bb15b05cb73e82b47833aa18d6ae09341339f62db15ea0ff6a555fc129"
+}

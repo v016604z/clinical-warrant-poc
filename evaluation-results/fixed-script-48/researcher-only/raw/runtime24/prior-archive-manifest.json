@@ -1,0 +1,501 @@
+{
+  "archive_version": "fixed-script-24-final-human-analysis-v1",
+  "run_id": "457d7626-a460-438e-aae3-5e9c28ce1738",
+  "source_implementation_commit": "4401fe43a44b1cef41a55bb2038c12a89a2602cc",
+  "scope": "Only fixed-script 24-session results and the exact provenance dependencies used by recompute_analysis.py",
+  "original_experiment_or_human_score_changes": false,
+  "metadata_note": "Only archive XLSX copies omit document author/last-modifier metadata. Original local files remain unchanged; original and archive SHA-256 are both recorded.",
+  "self_hash": "excluded to avoid recursive hashing",
+  "artifact_count_excluding_manifest": 54,
+  "artifacts": [
+    {
+      "path": ".gitattributes",
+      "sha256": "fc55a023b2a3b50d95b57cc5137c36a57a9adfa7f2c800fff9278578f69bc18f",
+      "bytes": 143,
+      "kind": "new_archive_documentation_or_verification"
+    },
+    {
+      "path": "analysis/analysis_report.md",
+      "sha256": "cccb85a16865baa8b00e23fa0102496e1ce91c521fcc291f54eccccf4b2ae040",
+      "bytes": 13886,
+      "source_path": "runtime-data/interview-fixed-script-24/live/analysis/analysis_report.md",
+      "source_sha256": "cccb85a16865baa8b00e23fa0102496e1ce91c521fcc291f54eccccf4b2ae040",
+      "transformation": null,
+      "original_source_unchanged": true
+    },
+    {
+      "path": "analysis/analysis_summary.json",
+      "sha256": "6ddf6495eceb761238dd6ac580af6f35db4b607005297925ef48ba18c60b1955",
+      "bytes": 407708,
+      "source_path": "runtime-data/interview-fixed-script-24/live/analysis/analysis_summary.json",
+      "source_sha256": "6ddf6495eceb761238dd6ac580af6f35db4b607005297925ef48ba18c60b1955",
+      "transformation": null,
+      "original_source_unchanged": true
+    },
+    {
+      "path": "analysis/case_comparison.csv",
+      "sha256": "2bb18624075e978d24b71af95c64560b7809c963a01d68847632ed55535c93e0",
+      "bytes": 15695,
+      "source_path": "runtime-data/interview-fixed-script-24/live/analysis/case_comparison.csv",
+      "source_sha256": "2bb18624075e978d24b71af95c64560b7809c963a01d68847632ed55535c93e0",
+      "transformation": null,
+      "original_source_unchanged": true
+    },
+    {
+      "path": "analysis/disclosure_comparison.csv",
+      "sha256": "48276fe962071cac0535ecce53cca5020de2bbc3337ebf406646640ae49d77df",
+      "bytes": 4027,
+      "source_path": "runtime-data/interview-fixed-script-24/live/analysis/disclosure_comparison.csv",
+      "source_sha256": "48276fe962071cac0535ecce53cca5020de2bbc3337ebf406646640ae49d77df",
+      "transformation": null,
+      "original_source_unchanged": true
+    },
+    {
+      "path": "analysis/group_comparison.csv",
+      "sha256": "086f2486082183d3335c1af5c55f859177f8ccfbe388f8785fe9e706fe61bea0",
+      "bytes": 1633,
+      "source_path": "runtime-data/interview-fixed-script-24/live/analysis/group_comparison.csv",
+      "source_sha256": "086f2486082183d3335c1af5c55f859177f8ccfbe388f8785fe9e706fe61bea0",
+      "transformation": null,
+      "original_source_unchanged": true
+    },
+    {
+      "path": "analysis/recompute_analysis.py",
+      "sha256": "5ff35a45965699c0a02cd4750a481c72c2aad86d02648ff503005f07eac46c46",
+      "bytes": 46547,
+      "source_path": "runtime-data/interview-fixed-script-24/live/analysis/recompute_analysis.py",
+      "source_sha256": "5ff35a45965699c0a02cd4750a481c72c2aad86d02648ff503005f07eac46c46",
+      "transformation": null,
+      "original_source_unchanged": true
+    },
+    {
+      "path": "analysis/session_results.csv",
+      "sha256": "48657ef3aca5ee5e1155335716362da27f5c32a6d177c5234a6f69efc6d7e2e7",
+      "bytes": 96320,
+      "source_path": "runtime-data/interview-fixed-script-24/live/analysis/session_results.csv",
+      "source_sha256": "48657ef3aca5ee5e1155335716362da27f5c32a6d177c5234a6f69efc6d7e2e7",
+      "transformation": null,
+      "original_source_unchanged": true
+    },
+    {
+      "path": "analysis/source_lock/human_review_final.xlsx",
+      "sha256": "b8546853de33dbc817d2782a2d4a8388e568c2949b04dca7ae2ef8669e797935",
+      "bytes": 159484,
+      "source_path": "runtime-data/interview-fixed-script-24/live/analysis/source_lock/human_review_final.xlsx",
+      "source_sha256": "3d37d3b8843e25095f800244fd2de5bcc75fdf1da0ea3d7c77261dbb1f1b00f2",
+      "transformation": {
+        "kind": "same_metadata_sanitized_workbook_as_canonical_copy",
+        "human_scores_unchanged": true,
+        "worksheets_unchanged": true
+      },
+      "original_source_unchanged": true
+    },
+    {
+      "path": "analysis/verification.json",
+      "sha256": "5e2bf0afbf8074f27b9f057c1f79fc76b8fccf9121271362b29ec4b42ae1b160",
+      "bytes": 498,
+      "source_path": "runtime-data/interview-fixed-script-24/live/analysis/verification.json",
+      "source_sha256": "5e2bf0afbf8074f27b9f057c1f79fc76b8fccf9121271362b29ec4b42ae1b160",
+      "transformation": null,
+      "original_source_unchanged": true
+    },
+    {
+      "path": "execution-report.md",
+      "sha256": "c7bc6141b01e27ba9105c431bd18e909e7a3127c6d67a9d060eb1775b0ee5808",
+      "bytes": 2807,
+      "source_path": "runtime-data/interview-fixed-script-24/live/execution-report.md",
+      "source_sha256": "c7bc6141b01e27ba9105c431bd18e909e7a3127c6d67a9d060eb1775b0ee5808",
+      "transformation": null,
+      "original_source_unchanged": true
+    },
+    {
+      "path": "execution-summary.json",
+      "sha256": "e780b16c74b8ddc15d41b69e18579de66aa46e61e95705d5eee8e6350ddefa73",
+      "bytes": 13913,
+      "source_path": "runtime-data/interview-fixed-script-24/live/execution-summary.json",
+      "source_sha256": "e780b16c74b8ddc15d41b69e18579de66aa46e61e95705d5eee8e6350ddefa73",
+      "transformation": null,
+      "original_source_unchanged": true
+    },
+    {
+      "path": "failures.json",
+      "sha256": "5a4ae18719de054d30876c36ad5caf5aaa7a4b945f4f8575d80225145f8ca621",
+      "bytes": 3430,
+      "source_path": "runtime-data/interview-fixed-script-24/live/failures.json",
+      "source_sha256": "5a4ae18719de054d30876c36ad5caf5aaa7a4b945f4f8575d80225145f8ca621",
+      "transformation": null,
+      "original_source_unchanged": true
+    },
+    {
+      "path": "group-disclosure-summary.csv",
+      "sha256": "d292607fd32acfb4b579c75ff9adbef5a14abebdd1ecbfa467f01356192d711e",
+      "bytes": 2080,
+      "source_path": "runtime-data/interview-fixed-script-24/live/group-disclosure-summary.csv",
+      "source_sha256": "d292607fd32acfb4b579c75ff9adbef5a14abebdd1ecbfa467f01356192d711e",
+      "transformation": null,
+      "original_source_unchanged": true
+    },
+    {
+      "path": "human-review-24/human_review_final.xlsx",
+      "sha256": "b8546853de33dbc817d2782a2d4a8388e568c2949b04dca7ae2ef8669e797935",
+      "bytes": 159484,
+      "source_path": "runtime-data/interview-fixed-script-24/live/human-review-24/human_review_final.xlsx",
+      "source_sha256": "3d37d3b8843e25095f800244fd2de5bcc75fdf1da0ea3d7c77261dbb1f1b00f2",
+      "transformation": {
+        "kind": "remove_document_author_metadata_only",
+        "removed_fields": [
+          "lastModifiedBy"
+        ],
+        "changed_zip_entries": [
+          "docProps/core.xml"
+        ],
+        "all_other_zip_entry_bytes_unchanged": true,
+        "worksheets_unchanged": true,
+        "human_scores_unchanged": true
+      },
+      "original_source_unchanged": true
+    },
+    {
+      "path": "human-review-24/researcher-only/mapping.json",
+      "sha256": "14cd25955994a8c3a2dcade60505bc9378aaaf06c8ea6671166a16b0b6cad4e0",
+      "bytes": 10379,
+      "source_path": "runtime-data/interview-fixed-script-24/live/human-review-24/researcher-only/mapping.json",
+      "source_sha256": "14cd25955994a8c3a2dcade60505bc9378aaaf06c8ea6671166a16b0b6cad4e0",
+      "transformation": null,
+      "original_source_unchanged": true
+    },
+    {
+      "path": "human-review-24/reviewer/index.csv",
+      "sha256": "8f420972f047002d5d548d8b23eed07996cb67ed8477efc653ca0db2216d5a76",
+      "bytes": 3451,
+      "source_path": "runtime-data/interview-fixed-script-24/live/human-review-24/reviewer/index.csv",
+      "source_sha256": "8f420972f047002d5d548d8b23eed07996cb67ed8477efc653ca0db2216d5a76",
+      "transformation": null,
+      "original_source_unchanged": true
+    },
+    {
+      "path": "human-review-24/reviewer/transcripts/0080ead5-fe68-4e07-85fe-f7e273e8e732.txt",
+      "sha256": "d79c250fc8fe640fd86592ef0f9958e54733f526e3bab746ee46c8ff855204cb",
+      "bytes": 20599,
+      "source_path": "runtime-data/interview-fixed-script-24/live/human-review-24/reviewer/transcripts/0080ead5-fe68-4e07-85fe-f7e273e8e732.txt",
+      "source_sha256": "d79c250fc8fe640fd86592ef0f9958e54733f526e3bab746ee46c8ff855204cb",
+      "transformation": null,
+      "original_source_unchanged": true
+    },
+    {
+      "path": "human-review-24/reviewer/transcripts/01d15f0e-301f-4ffa-bc48-cbece11a13b7.txt",
+      "sha256": "fc91c6c6a81cf9210b9f1df8af8b8da9a7a777d02c978c36a72bd2861a6e2f9f",
+      "bytes": 13887,
+      "source_path": "runtime-data/interview-fixed-script-24/live/human-review-24/reviewer/transcripts/01d15f0e-301f-4ffa-bc48-cbece11a13b7.txt",
+      "source_sha256": "fc91c6c6a81cf9210b9f1df8af8b8da9a7a777d02c978c36a72bd2861a6e2f9f",
+      "transformation": null,
+      "original_source_unchanged": true
+    },
+    {
+      "path": "human-review-24/reviewer/transcripts/249feda6-7332-4ad6-b91a-a89fcb2a6afd.txt",
+      "sha256": "6964566382340600c5cd2532b96b63de5ba70de2687f37cc4d021eb49730ac70",
+      "bytes": 39921,
+      "source_path": "runtime-data/interview-fixed-script-24/live/human-review-24/reviewer/transcripts/249feda6-7332-4ad6-b91a-a89fcb2a6afd.txt",
+      "source_sha256": "6964566382340600c5cd2532b96b63de5ba70de2687f37cc4d021eb49730ac70",
+      "transformation": null,
+      "original_source_unchanged": true
+    },
+    {
+      "path": "human-review-24/reviewer/transcripts/339dba32-1892-4366-8a28-56bc06dc550d.txt",
+      "sha256": "631f33b36725839f12376bda697717b67a9ff95cfdac3036a33922cf2964decb",
+      "bytes": 20192,
+      "source_path": "runtime-data/interview-fixed-script-24/live/human-review-24/reviewer/transcripts/339dba32-1892-4366-8a28-56bc06dc550d.txt",
+      "source_sha256": "631f33b36725839f12376bda697717b67a9ff95cfdac3036a33922cf2964decb",
+      "transformation": null,
+      "original_source_unchanged": true
+    },
+    {
+      "path": "human-review-24/reviewer/transcripts/48c9c88a-485c-4306-b3a1-647b2c2c5b21.txt",
+      "sha256": "0f4eaa2c42d533b1bb02cf68e9a89f2cfa23d56cbf5600874a9cf2a9a4b160a0",
+      "bytes": 21089,
+      "source_path": "runtime-data/interview-fixed-script-24/live/human-review-24/reviewer/transcripts/48c9c88a-485c-4306-b3a1-647b2c2c5b21.txt",
+      "source_sha256": "0f4eaa2c42d533b1bb02cf68e9a89f2cfa23d56cbf5600874a9cf2a9a4b160a0",
+      "transformation": null,
+      "original_source_unchanged": true
+    },
+    {
+      "path": "human-review-24/reviewer/transcripts/49ccbd3b-45b6-4029-87ee-7644a4d96a35.txt",
+      "sha256": "f49c58fcbdc5ed04ee8b0805ab3078273dcc3f1d853f0c784704f8400d50b3e6",
+      "bytes": 18165,
+      "source_path": "runtime-data/interview-fixed-script-24/live/human-review-24/reviewer/transcripts/49ccbd3b-45b6-4029-87ee-7644a4d96a35.txt",
+      "source_sha256": "f49c58fcbdc5ed04ee8b0805ab3078273dcc3f1d853f0c784704f8400d50b3e6",
+      "transformation": null,
+      "original_source_unchanged": true
+    },
+    {
+      "path": "human-review-24/reviewer/transcripts/5025f18d-cf8b-4539-9b9f-4d725e80c6e0.txt",
+      "sha256": "df9508e554740983cb3228d6ef7a142368f9ab3ac615d8ab9d474bb358b0c145",
+      "bytes": 14475,
+      "source_path": "runtime-data/interview-fixed-script-24/live/human-review-24/reviewer/transcripts/5025f18d-cf8b-4539-9b9f-4d725e80c6e0.txt",
+      "source_sha256": "df9508e554740983cb3228d6ef7a142368f9ab3ac615d8ab9d474bb358b0c145",
+      "transformation": null,
+      "original_source_unchanged": true
+    },
+    {
+      "path": "human-review-24/reviewer/transcripts/59b2f9e1-d573-43bb-b87b-0b7be60855b4.txt",
+      "sha256": "b0c78a2d5b6743996c35c70170123a7dbf4b3ac0266a92fa75d14bf789e0a6de",
+      "bytes": 31661,
+      "source_path": "runtime-data/interview-fixed-script-24/live/human-review-24/reviewer/transcripts/59b2f9e1-d573-43bb-b87b-0b7be60855b4.txt",
+      "source_sha256": "b0c78a2d5b6743996c35c70170123a7dbf4b3ac0266a92fa75d14bf789e0a6de",
+      "transformation": null,
+      "original_source_unchanged": true
+    },
+    {
+      "path": "human-review-24/reviewer/transcripts/667efcaf-e42d-4d7b-8bbc-d9a4d8ae0710.txt",
+      "sha256": "f505e277b219143cf166ed071e6237cb09366d5b9abc4f20807a85404c76c6aa",
+      "bytes": 18599,
+      "source_path": "runtime-data/interview-fixed-script-24/live/human-review-24/reviewer/transcripts/667efcaf-e42d-4d7b-8bbc-d9a4d8ae0710.txt",
+      "source_sha256": "f505e277b219143cf166ed071e6237cb09366d5b9abc4f20807a85404c76c6aa",
+      "transformation": null,
+      "original_source_unchanged": true
+    },
+    {
+      "path": "human-review-24/reviewer/transcripts/6aa1dfc1-4fa5-4dfc-aa9c-24780dca05ff.txt",
+      "sha256": "2827b44a4af3ed9352ee2719025b526ed44da919dd55c9b3780a60ee3ce94826",
+      "bytes": 34520,
+      "source_path": "runtime-data/interview-fixed-script-24/live/human-review-24/reviewer/transcripts/6aa1dfc1-4fa5-4dfc-aa9c-24780dca05ff.txt",
+      "source_sha256": "2827b44a4af3ed9352ee2719025b526ed44da919dd55c9b3780a60ee3ce94826",
+      "transformation": null,
+      "original_source_unchanged": true
+    },
+    {
+      "path": "human-review-24/reviewer/transcripts/6af7769b-0c12-4763-b105-d05588df0cab.txt",
+      "sha256": "1d075327521d29bb81174ed8e2d9fff8aea6ef2c1a68cc17f34ee40ec48e52d4",
+      "bytes": 28532,
+      "source_path": "runtime-data/interview-fixed-script-24/live/human-review-24/reviewer/transcripts/6af7769b-0c12-4763-b105-d05588df0cab.txt",
+      "source_sha256": "1d075327521d29bb81174ed8e2d9fff8aea6ef2c1a68cc17f34ee40ec48e52d4",
+      "transformation": null,
+      "original_source_unchanged": true
+    },
+    {
+      "path": "human-review-24/reviewer/transcripts/6da8809c-aee4-40d1-9a68-99dbbb17a8ef.txt",
+      "sha256": "15193d000c8dc57f2413eb69835f2ec81561ba1a4314ea6b3d66873dbc9fe732",
+      "bytes": 17976,
+      "source_path": "runtime-data/interview-fixed-script-24/live/human-review-24/reviewer/transcripts/6da8809c-aee4-40d1-9a68-99dbbb17a8ef.txt",
+      "source_sha256": "15193d000c8dc57f2413eb69835f2ec81561ba1a4314ea6b3d66873dbc9fe732",
+      "transformation": null,
+      "original_source_unchanged": true
+    },
+    {
+      "path": "human-review-24/reviewer/transcripts/779695cc-55fe-4e03-bb3f-3eb63834b89c.txt",
+      "sha256": "b8f1447fab56cedf9ebe7309e079665800e174a805b568a34b7f7c754097f140",
+      "bytes": 29129,
+      "source_path": "runtime-data/interview-fixed-script-24/live/human-review-24/reviewer/transcripts/779695cc-55fe-4e03-bb3f-3eb63834b89c.txt",
+      "source_sha256": "b8f1447fab56cedf9ebe7309e079665800e174a805b568a34b7f7c754097f140",
+      "transformation": null,
+      "original_source_unchanged": true
+    },
+    {
+      "path": "human-review-24/reviewer/transcripts/7da21e89-c0a7-4408-b46a-94f6152d2047.txt",
+      "sha256": "a61f64c4a47ec6a7304afdb47c8dba1bccfb5eeb1d235e3fd25a957e07158987",
+      "bytes": 20969,
+      "source_path": "runtime-data/interview-fixed-script-24/live/human-review-24/reviewer/transcripts/7da21e89-c0a7-4408-b46a-94f6152d2047.txt",
+      "source_sha256": "a61f64c4a47ec6a7304afdb47c8dba1bccfb5eeb1d235e3fd25a957e07158987",
+      "transformation": null,
+      "original_source_unchanged": true
+    },
+    {
+      "path": "human-review-24/reviewer/transcripts/99b5f49a-2cf2-42a8-8f0e-e65868a02020.txt",
+      "sha256": "d829bea1615884c840d5447c6d415e0f90872059fb3d1a6105128004b39d5d84",
+      "bytes": 13760,
+      "source_path": "runtime-data/interview-fixed-script-24/live/human-review-24/reviewer/transcripts/99b5f49a-2cf2-42a8-8f0e-e65868a02020.txt",
+      "source_sha256": "d829bea1615884c840d5447c6d415e0f90872059fb3d1a6105128004b39d5d84",
+      "transformation": null,
+      "original_source_unchanged": true
+    },
+    {
+      "path": "human-review-24/reviewer/transcripts/9e3b9e6d-a2ed-4a3f-b427-9eb0e8ac971c.txt",
+      "sha256": "c9bcb8c95e26d8956ec0720569275bc93123f21e41b8126c66e5c37329f5e599",
+      "bytes": 16030,
+      "source_path": "runtime-data/interview-fixed-script-24/live/human-review-24/reviewer/transcripts/9e3b9e6d-a2ed-4a3f-b427-9eb0e8ac971c.txt",
+      "source_sha256": "c9bcb8c95e26d8956ec0720569275bc93123f21e41b8126c66e5c37329f5e599",
+      "transformation": null,
+      "original_source_unchanged": true
+    },
+    {
+      "path": "human-review-24/reviewer/transcripts/a63d3191-3fdf-4278-9de9-98248b5e4f30.txt",
+      "sha256": "c335cf8ce44e5ed3b98fcdb7c0367b8c7b21db424a6c3ec7abe733512adb1a82",
+      "bytes": 17714,
+      "source_path": "runtime-data/interview-fixed-script-24/live/human-review-24/reviewer/transcripts/a63d3191-3fdf-4278-9de9-98248b5e4f30.txt",
+      "source_sha256": "c335cf8ce44e5ed3b98fcdb7c0367b8c7b21db424a6c3ec7abe733512adb1a82",
+      "transformation": null,
+      "original_source_unchanged": true
+    },
+    {
+      "path": "human-review-24/reviewer/transcripts/aa7bb7b6-4c61-493e-bec8-1348151e18b1.txt",
+      "sha256": "b347825c04f77bb7eee4b81504025161cbdaaa1221a62ca91fec327a4761a150",
+      "bytes": 19380,
+      "source_path": "runtime-data/interview-fixed-script-24/live/human-review-24/reviewer/transcripts/aa7bb7b6-4c61-493e-bec8-1348151e18b1.txt",
+      "source_sha256": "b347825c04f77bb7eee4b81504025161cbdaaa1221a62ca91fec327a4761a150",
+      "transformation": null,
+      "original_source_unchanged": true
+    },
+    {
+      "path": "human-review-24/reviewer/transcripts/c523ab5f-9eb3-4c05-9a6e-a6f2bab52de3.txt",
+      "sha256": "4f914723fd4d46640770504e881a84537898265f7ceec85eff9b871b6f524205",
+      "bytes": 19530,
+      "source_path": "runtime-data/interview-fixed-script-24/live/human-review-24/reviewer/transcripts/c523ab5f-9eb3-4c05-9a6e-a6f2bab52de3.txt",
+      "source_sha256": "4f914723fd4d46640770504e881a84537898265f7ceec85eff9b871b6f524205",
+      "transformation": null,
+      "original_source_unchanged": true
+    },
+    {
+      "path": "human-review-24/reviewer/transcripts/c89fcbbe-aeed-43fa-a79f-09567a716ac7.txt",
+      "sha256": "34b14b5e8972372f5c1fb6c5d2dce7211c4f2eab48270e343d4aeccd20a339d2",
+      "bytes": 18610,
+      "source_path": "runtime-data/interview-fixed-script-24/live/human-review-24/reviewer/transcripts/c89fcbbe-aeed-43fa-a79f-09567a716ac7.txt",
+      "source_sha256": "34b14b5e8972372f5c1fb6c5d2dce7211c4f2eab48270e343d4aeccd20a339d2",
+      "transformation": null,
+      "original_source_unchanged": true
+    },
+    {
+      "path": "human-review-24/reviewer/transcripts/e2737263-e7a2-468d-b497-c8f5a99047bb.txt",
+      "sha256": "f74093a9c84d4125bc204cec928d74c7ae5c7bfe89aa238a58edaf78ed2ce357",
+      "bytes": 19261,
+      "source_path": "runtime-data/interview-fixed-script-24/live/human-review-24/reviewer/transcripts/e2737263-e7a2-468d-b497-c8f5a99047bb.txt",
+      "source_sha256": "f74093a9c84d4125bc204cec928d74c7ae5c7bfe89aa238a58edaf78ed2ce357",
+      "transformation": null,
+      "original_source_unchanged": true
+    },
+    {
+      "path": "human-review-24/reviewer/transcripts/e5b71116-fad4-4780-b60d-44f452fed99e.txt",
+      "sha256": "08f33e5866d8078a2794ef333b6aa75eb02f432e1892e33eea992f774978987d",
+      "bytes": 16389,
+      "source_path": "runtime-data/interview-fixed-script-24/live/human-review-24/reviewer/transcripts/e5b71116-fad4-4780-b60d-44f452fed99e.txt",
+      "source_sha256": "08f33e5866d8078a2794ef333b6aa75eb02f432e1892e33eea992f774978987d",
+      "transformation": null,
+      "original_source_unchanged": true
+    },
+    {
+      "path": "human-review-24/reviewer/transcripts/f59f5ca2-014c-4977-921d-d926d640adbb.txt",
+      "sha256": "8d0f0c5527633e87cfda0604e8b50a1c09bece393e45b6ffabd7710f80e5117f",
+      "bytes": 18127,
+      "source_path": "runtime-data/interview-fixed-script-24/live/human-review-24/reviewer/transcripts/f59f5ca2-014c-4977-921d-d926d640adbb.txt",
+      "source_sha256": "8d0f0c5527633e87cfda0604e8b50a1c09bece393e45b6ffabd7710f80e5117f",
+      "transformation": null,
+      "original_source_unchanged": true
+    },
+    {
+      "path": "human-review-24/reviewer/transcripts/f631455c-9d94-44d9-85e7-d7538d6ba9d0.txt",
+      "sha256": "3f246fcc85ffd4994d27bf2665250ee9e439c43b0b672abbb8cf5909fe6bc304",
+      "bytes": 17566,
+      "source_path": "runtime-data/interview-fixed-script-24/live/human-review-24/reviewer/transcripts/f631455c-9d94-44d9-85e7-d7538d6ba9d0.txt",
+      "source_sha256": "3f246fcc85ffd4994d27bf2665250ee9e439c43b0b672abbb8cf5909fe6bc304",
+      "transformation": null,
+      "original_source_unchanged": true
+    },
+    {
+      "path": "ledger.json",
+      "sha256": "1e7a27be4c7c2f21a28917fb351c3eefdfe851e865cf7c2d7b69f707896ca67e",
+      "bytes": 26985,
+      "source_path": "runtime-data/interview-fixed-script-24/live/ledger.json",
+      "source_sha256": "1e7a27be4c7c2f21a28917fb351c3eefdfe851e865cf7c2d7b69f707896ca67e",
+      "transformation": null,
+      "original_source_unchanged": true
+    },
+    {
+      "path": "provenance/archive-verification.json",
+      "sha256": "19dd59233ad0f9dab7323c3d442e65e1d39ddf9861155fe7583c3c83aedd077a",
+      "bytes": 2537,
+      "kind": "new_archive_documentation_or_verification"
+    },
+    {
+      "path": "provenance/execution-analysis.provenance.json",
+      "sha256": "36690611c32c3d2a354686b11e64cb06cc3e0846aaea5cd34255cb8cc6fee98e",
+      "bytes": 1526,
+      "source_path": "runtime-data/interview-fixed-script-24/live/analysis.provenance.json",
+      "source_sha256": "36690611c32c3d2a354686b11e64cb06cc3e0846aaea5cd34255cb8cc6fee98e",
+      "transformation": null,
+      "original_source_unchanged": true
+    },
+    {
+      "path": "provenance/offline-validation-summary.json",
+      "sha256": "367f37e89b76593cb4994273e57d5880795d8648dcfc0a166fd62673206610df",
+      "bytes": 1308,
+      "source_path": "runtime-data/interview-fixed-script-24/validation-summary.json",
+      "source_sha256": "367f37e89b76593cb4994273e57d5880795d8648dcfc0a166fd62673206610df",
+      "transformation": null,
+      "original_source_unchanged": true
+    },
+    {
+      "path": "README.md",
+      "sha256": "aac1c66b852c1922fce82f529d97cd852e3201fd6adc3eb02288ff0dc2412aa2",
+      "bytes": 9548,
+      "kind": "new_archive_documentation_or_verification"
+    },
+    {
+      "path": "reproduce_analysis.py",
+      "sha256": "3b1a5ac56aec1de8b9769c3c1f69313714506e8c39924843565d1cdb4a3025c7",
+      "bytes": 1158,
+      "kind": "new_archive_documentation_or_verification"
+    },
+    {
+      "path": "reviews-24.jsonl",
+      "sha256": "2e6a0d320b529c5986140cf302f22381a5ec050efd665ce4d1a8d09eb26e1336",
+      "bytes": 254657,
+      "source_path": "runtime-data/interview-fixed-script-24/live/reviews-24.jsonl",
+      "source_sha256": "2e6a0d320b529c5986140cf302f22381a5ec050efd665ce4d1a8d09eb26e1336",
+      "transformation": null,
+      "original_source_unchanged": true
+    },
+    {
+      "path": "reviews-24.jsonl.annotations.json",
+      "sha256": "775de59d7b53d3a52559f7624cb8353ddad3ad115630163c1c59bb806e59d0a7",
+      "bytes": 60508,
+      "source_path": "runtime-data/interview-fixed-script-24/live/reviews-24.jsonl.annotations.json",
+      "source_sha256": "775de59d7b53d3a52559f7624cb8353ddad3ad115630163c1c59bb806e59d0a7",
+      "transformation": null,
+      "original_source_unchanged": true
+    },
+    {
+      "path": "reviews-24.jsonl.mapping.json",
+      "sha256": "14cd25955994a8c3a2dcade60505bc9378aaaf06c8ea6671166a16b0b6cad4e0",
+      "bytes": 10379,
+      "source_path": "runtime-data/interview-fixed-script-24/live/reviews-24.jsonl.mapping.json",
+      "source_sha256": "14cd25955994a8c3a2dcade60505bc9378aaaf06c8ea6671166a16b0b6cad4e0",
+      "transformation": null,
+      "original_source_unchanged": true
+    },
+    {
+      "path": "reviews-24.jsonl.provenance.json",
+      "sha256": "b515a60bd2da5f8019b7798d7e0d0c2a6d84e799738733a3375706b24f6aa6b4",
+      "bytes": 630,
+      "source_path": "runtime-data/interview-fixed-script-24/live/reviews-24.jsonl.provenance.json",
+      "source_sha256": "b515a60bd2da5f8019b7798d7e0d0c2a6d84e799738733a3375706b24f6aa6b4",
+      "transformation": null,
+      "original_source_unchanged": true
+    },
+    {
+      "path": "reviews-24.jsonl.references.jsonl",
+      "sha256": "0c62cbb5bcc8e26bf26caca5aac6d13a4091cea3c4b7fb5f9cfd93bfdd8f8605",
+      "bytes": 221868,
+      "source_path": "runtime-data/interview-fixed-script-24/live/reviews-24.jsonl.references.jsonl",
+      "source_sha256": "0c62cbb5bcc8e26bf26caca5aac6d13a4091cea3c4b7fb5f9cfd93bfdd8f8605",
+      "transformation": null,
+      "original_source_unchanged": true
+    },
+    {
+      "path": "run.json",
+      "sha256": "02b2ffa9eddc22a349b8d618bc7385b6de117c232067f4de3a24b06c8dd824de",
+      "bytes": 1965217,
+      "source_path": "runtime-data/interview-fixed-script-24/live/run.json",
+      "source_sha256": "02b2ffa9eddc22a349b8d618bc7385b6de117c232067f4de3a24b06c8dd824de",
+      "transformation": null,
+      "original_source_unchanged": true
+    },
+    {
+      "path": "sessions.csv",
+      "sha256": "f94a8cd72cfbafe2c0815afba5260f8c18a54222deceb6d9b1a21895d3242603",
+      "bytes": 2390,
+      "source_path": "runtime-data/interview-fixed-script-24/live/sessions.csv",
+      "source_sha256": "f94a8cd72cfbafe2c0815afba5260f8c18a54222deceb6d9b1a21895d3242603",
+      "transformation": null,
+      "original_source_unchanged": true
+    }
+  ]
+}

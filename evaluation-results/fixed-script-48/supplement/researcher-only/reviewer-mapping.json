@@ -1,0 +1,27 @@
+{
+  "protocol": "fixed-script-48.supplement.v1",
+  "mapping_scope": "researcher-only; blind reviewers see alias only.",
+  "replacement": {
+    "reviewer_packet": "1",
+    "reviewer": 1,
+    "alias": "R18",
+    "condition": {
+      "case_id": "DEV-002",
+      "group": "B",
+      "script_version": "distributed"
+    },
+    "old": {
+      "run_id": "fa8c2d48-dc53-4043-b08b-3082d1534122",
+      "session_id": "92722d9e-9e50-4adf-9aff-5745492ab9d2",
+      "path": "researcher-only/raw/v4/DEV-002-B-distributed.json",
+      "sha256": "195c0371517e140690eff49cce9576c1ea8bf83c8d826b26e5898597ab66601d"
+    },
+    "new": {
+      "run_id": "868ae09f-94c8-4cc4-97fa-ea6ac8b65ac4",
+      "session_id": "daaa10b2-25d2-4414-b34d-190f4b51c785",
+      "path": "supplement/researcher-only/raw/diagnostic-DEV-002-B-distributed-20261214-184318.json",
+      "sha256": "5651ad33cdba33926eda5b891e58830937163c01b910634e09499ffff3f46ec4"
+    },
+    "selection": "replacement_adjusted selected 48; original failure remains in raw history and all-consumed."
+  }
+}

@@ -1,4 +1,4 @@
-"""Validate, blind, summarize, and archive the fixed-script 48-session study.
+﻿"""Validate, blind, summarize, and archive the fixed-script 48-session study.
 
 This tool is deliberately fail-closed. It never calls a model and never edits
 runtime, prompt, rule, knowledge, or prior evaluation artifacts. It creates the
@@ -133,6 +133,17 @@ def sha256_file(path: Path) -> str:
     return sha256_bytes(path.read_bytes())
 
 
+def _portable_path(path: Path) -> str:
+    """Return a repository-relative provenance path when possible."""
+    resolved = path.resolve()
+    try:
+        return resolved.relative_to(ROOT.resolve()).as_posix()
+    except ValueError:
+        # External input locations are deliberately not serialized as machine
+        # paths. Their exact bytes and archive-relative destination are recorded.
+        return f"external-source/{path.name}"
+
+
 def _json_from_bytes(raw: bytes, label: str) -> dict[str, Any]:
     try:
         value = json.loads(raw.decode("utf-8-sig"))
@@ -238,6 +249,22 @@ def _require_unique_session_ids(records: Sequence[SessionRecord], label: str) ->
         raise IntegrationError(f"{label} 缺少或重複 session_id")
 
 
+def _resolve_v4_batch_run(batch_dir: Path, path_value: Any,
+                          identity: tuple[str, str, str]) -> Path:
+    """Resolve a ledger path tail under the explicitly selected batch root."""
+    if not isinstance(path_value, str) or not path_value:
+        raise IntegrationError(f"v4 ledger 缺少 run 路徑：{identity}")
+    recorded_parts = tuple(part for part in re.split(r"[\\/]", path_value) if part not in {"", "."})
+    expected_name = f"{identity[0]}-{identity[1]}-{identity[2]}.json"
+    if ".." in recorded_parts or len(recorded_parts) < 2 or recorded_parts[-2:] != (batch_dir.name, expected_name):
+        raise IntegrationError(f"v4 ledger run path 尾端與 batch/condition 不符：{identity}")
+    resolved_batch = batch_dir.resolve()
+    run_path = (resolved_batch / expected_name).resolve()
+    if run_path.parent != resolved_batch:
+        raise IntegrationError(f"v4 run 必須在 batch 根目錄：{run_path}")
+    return run_path
+
+
 def _v4_sources(batch_dir: Path) -> tuple[RunFile, list[RunFile], list[SessionRecord]]:
     ledger_file = load_run_file(batch_dir / "ledger.json")
     ledger = ledger_file.run
@@ -272,15 +299,10 @@ def _v4_sources(batch_dir: Path) -> tuple[RunFile, list[RunFile], list[SessionRe
     seen_run_ids: set[str] = set()
     for identity in sorted(EXPECTED_NEW_CONDITIONS):
         entry = observed[identity]
-        path_value = entry.get("output_path")
-        if not isinstance(path_value, str) or not path_value:
-            raise IntegrationError(f"v4 ledger 缺少 run 路徑：{identity}")
-        run_path = Path(path_value)
-        if not run_path.is_absolute():
-            run_path = batch_dir / run_path
-        run_path = run_path.resolve()
-        if run_path.parent != resolved_batch:
-            raise IntegrationError(f"v4 run 必須在 batch 根目錄：{run_path}")
+        # Ledger paths may retain the original machine's absolute root. Read
+        # only from the caller-selected batch directory, and require the
+        # recorded path tail to name this exact batch and condition artifact.
+        run_path = _resolve_v4_batch_run(batch_dir, entry.get("output_path"), identity)
         if run_path in seen_output_paths:
             raise IntegrationError(f"v4 ledger 將同一個 output_path 指派給多個條件：{run_path.name}")
         seen_output_paths.add(run_path)
@@ -412,7 +434,7 @@ def _validate_lineage(old_records: Sequence[SessionRecord], new_records: Sequenc
             "knowledge_bundle_sha256": kb_ref,
         })
         source_run_versions[str(run.get("run_id"))] = {
-            "run_path": record.run_file.path.as_posix(),
+            "run_path": _portable_path(record.run_file.path),
             "program_source_sha256": program.get("source_sha256"),
             "program_git_sha": program.get("git_sha"),
             "program_git_dirty": program.get("git_dirty"),
@@ -499,7 +521,7 @@ def _session_fact(record: SessionRecord) -> dict[str, Any]:
         "session_id": session.get("session_id"), "run_id": record.run_file.run.get("run_id"),
         "dataset_version": versions.get("manifest") if isinstance(versions, dict) else None,
         "dataset_manifest_sha256": versions.get("manifest_sha256") if isinstance(versions, dict) else None,
-        "run_path": record.run_file.path.as_posix(), "run_sha256": record.run_file.digest,
+        "run_path": _portable_path(record.run_file.path), "run_sha256": record.run_file.digest,
         "source_kind": record.source_kind, "schedule_index": record.schedule_index,
     }
 
@@ -538,8 +560,19 @@ def _summarize_records(records: Sequence[SessionRecord], *, source_label: str) -
     delivered = sum(1 for record in records if record.session.get("summary_status") == "succeeded")
     completed = sum(1 for record in records if record.session.get("interview_completed") is True)
     disclosures = sum(1 for record in records if record.session.get("disclosure_complete") is True)
-    attempted = sum(1 for record in records if (_session_expected_model_calls(record.session) or 0) > 0
-                    or bool(_collect_usage(record.session)))
+    attempted_records = [record for record in records if (_session_expected_model_calls(record.session) or 0) > 0
+                         or bool(_collect_usage(record.session))]
+    attempted = len(attempted_records)
+    attempted_disclosures = sum(1 for record in attempted_records
+                                if record.session.get("disclosure_complete") is True)
+    session_status_counts = Counter(str(record.session.get("status") or "missing") for record in records)
+    failure_category_counts = Counter(str(record.session.get("failure_category") or "none") for record in records)
+    end_reason_counts = Counter(str(record.session.get("end_reason") or "missing") for record in records)
+    early_termination_count = failure_category_counts.get("early_termination", 0)
+    failed_session_count = sum(1 for record in records
+                               if record.session.get("status") in {"failed", "halted_api_error"})
+    skipped_session_count = sum(1 for record in records
+                                if str(record.session.get("status") or "").startswith("skipped"))
     planned = sum(int(record.session.get("planned_fact_count") or 0) for record in records)
     revealed = sum(int(record.session.get("revealed_fact_count") or 0) for record in records)
     costs = [float(record.session.get("known_cost_subtotal")) for record in records
@@ -549,6 +582,20 @@ def _summarize_records(records: Sequence[SessionRecord], *, source_label: str) -
     return {
         "population": source_label,
         "session_entries": len(records), "api_attempts": attempts,
+        "session_status_counts": dict(sorted(session_status_counts.items())),
+        "failure_category_counts": dict(sorted(failure_category_counts.items())),
+        "end_reason_counts": dict(sorted(end_reason_counts.items())),
+        "early_termination_count": early_termination_count,
+        "failed_session_count": failed_session_count,
+        "skipped_session_count": skipped_session_count,
+        "not_attempted_session_count": len(records) - attempted,
+        "summary_not_delivered_attempted_count": max(attempted - delivered, 0),
+        "summary_delivery_rate_denominator": "attempted_sessions",
+        "interview_completion_rate_denominator": "attempted_sessions",
+        "disclosure_complete_attempted_count": attempted_disclosures,
+        "disclosure_complete_rate_denominator": "attempted_sessions",
+        "disclosure_complete_schedule_count": disclosures,
+        "disclosure_complete_schedule_rate_denominator": "session_entries",
         "provider_error_attempts": provider_errors, "http_400_attempts": http_400,
         "validation_errors": validation_errors, "retry_calls": retry_calls,
         "validation_repair_attempts": repair_attempts, "repair_successes": repair_successes,
@@ -573,7 +620,8 @@ def _summarize_records(records: Sequence[SessionRecord], *, source_label: str) -
         "interview_completed": completed,
         "interview_completion_rate": completed / attempted if attempted else None,
         "disclosure_complete": disclosures,
-        "disclosure_complete_rate": disclosures / len(records) if records else None,
+        "disclosure_complete_rate": attempted_disclosures / attempted if attempted else None,
+        "disclosure_complete_schedule_rate": disclosures / len(records) if records else None,
         "revealed_fact_count": revealed, "planned_fact_count": planned,
         "fact_disclosure_rate": revealed / planned if planned else None,
         "elapsed_ms_total": round(sum(elapsed), 3),
@@ -900,9 +948,38 @@ def _reviewer_payload(assignments: Sequence[Mapping[str, Any]], dataset_files: M
             "alias": alias,
             "initial_gender": packet["initial_gender"],
             "dialogue": packet["dialogue"], "summary": packet["summary"],
-            "reference": reference,
+            "reference": packet["reference"],
         })
     return packets, transcript_rows
+
+
+def _project_fixed_review(fixed_review: Mapping[str, Any], source_bytes: bytes) -> tuple[dict[str, Any], dict[str, Any]]:
+    """Remove internal case and JSON-field labels from the shared rubric."""
+    projected = json.loads(json.dumps(fixed_review, ensure_ascii=False))
+    rules = [
+        {"json_field": "summary_completeness", "from": "DEV-005", "to": "有日期更正的個案"},
+        {"json_field": "unnecessary_question_rate", "from": "不限模型自列 question_units",
+         "to": "不限模型自行列出的提問項目"},
+    ]
+    applied = []
+    for rule in rules:
+        field = rule["json_field"]
+        value = projected.get(field)
+        marker = rule["from"]
+        if not isinstance(value, str) or value.count(marker) != 1:
+            raise IntegrationError(f"fixed_review.json 欄位 {field} 預期恰有一處 {marker!r}")
+        projected[field] = value.replace(marker, rule["to"])
+        applied.append({**rule, "occurrences": 1})
+    projected_text = json.dumps(projected, ensure_ascii=False, indent=2) + "\n"
+    if re.search(r"\bDEV-\d{3}\b|question_units", projected_text, flags=re.IGNORECASE):
+        raise IntegrationError("盲評共用規則仍含案例識別碼或內部 JSON 欄位名稱")
+    projection = {
+        "source_file": "fixed_review.json",
+        "source_sha256": sha256_bytes(source_bytes),
+        "projected_sha256": sha256_bytes(projected_text.encode("utf-8")),
+        "substitutions": applied,
+    }
+    return projected, projection
 
 
 def _write_json(path: Path, value: Any) -> None:
@@ -925,7 +1002,7 @@ def _copy_exact(source: Path, destination: Path, archive_root: Path) -> dict[str
     copied = destination.read_bytes()
     if copied != raw:
         raise IntegrationError(f"原始來源複製後 bytes 不符：{source}")
-    return {"path": destination.relative_to(archive_root).as_posix(), "source_path": source.resolve().as_posix(),
+    return {"path": destination.relative_to(archive_root).as_posix(), "source_path": _portable_path(source),
             "size_bytes": len(raw), "sha256": sha256_bytes(raw)}
 
 
@@ -949,7 +1026,8 @@ def _public_transcript_text(packet: Mapping[str, Any]) -> str:
 
 def _copy_raw_inputs(stage: Path, runtime_dir: Path, old_runs: Sequence[RunFile],
                      v4_ledger: RunFile, v4_runs: Sequence[RunFile],
-                     v3: Mapping[str, Any], v4: Mapping[str, Any], config_path: Path) -> list[dict[str, Any]]:
+                     v3: Mapping[str, Any], v4: Mapping[str, Any], config_path: Path,
+                     old_archive_manifest: Path) -> list[dict[str, Any]]:
     raw_root = stage / "researcher-only" / "raw"
     copied = []
     for run_file in old_runs:
@@ -966,6 +1044,7 @@ def _copy_raw_inputs(stage: Path, runtime_dir: Path, old_runs: Sequence[RunFile]
     if dry_run.is_file():
         copied.append(_copy_exact(dry_run, raw_root / "runtime24/reference-only-dry-run.json", stage))
     copied.append(_copy_exact(config_path, raw_root / "runtime24/config.json", stage))
+    copied.append(_copy_exact(old_archive_manifest, raw_root / "runtime24/prior-archive-manifest.json", stage))
     copied.append(_copy_exact(v4_ledger.path, raw_root / "v4/ledger.json", stage))
     for run_file in v4_runs:
         copied.append(_copy_exact(run_file.path, raw_root / "v4" / run_file.path.name, stage))
@@ -996,7 +1075,7 @@ def _write_researcher_mapping(path: Path, assignments: Sequence[Sequence[Mapping
 def _write_artifact_hash_manifest(stage: Path) -> list[dict[str, Any]]:
     rows = []
     for path in sorted(stage.rglob("*")):
-        if path.is_file() and path.name not in {"artifact_manifest.json", ".gitattributes"}:
+        if path.is_file() and path.name != "artifact_manifest.json":
             raw = path.read_bytes()
             rows.append({"path": path.relative_to(stage).as_posix(), "size_bytes": len(raw), "sha256": sha256_bytes(raw)})
     return rows
@@ -1004,7 +1083,8 @@ def _write_artifact_hash_manifest(stage: Path) -> list[dict[str, Any]]:
 
 def _copy_manifest_sources(stage: Path, archive_sources: Sequence[Mapping[str, Any]], lineage: Mapping[str, Any],
                            old_runs: Sequence[RunFile], new_runs: Sequence[RunFile],
-                           selected: Sequence[SessionRecord], all_consumed: Sequence[SessionRecord]) -> dict[str, Any]:
+                           selected: Sequence[SessionRecord], all_consumed: Sequence[SessionRecord],
+                           rubric_projection: Mapping[str, Any]) -> dict[str, Any]:
     session_lineage = []
     for record in sorted(selected, key=lambda r: r.identity):
         session_lineage.append({**_session_fact(record), "status": record.session.get("status"),
@@ -1017,7 +1097,7 @@ def _copy_manifest_sources(stage: Path, archive_sources: Sequence[Mapping[str, A
         versions = run_file.run.get("versions", {})
         program = versions.get("program", {}) if isinstance(versions, dict) else {}
         prompts = versions.get("prompts", {}) if isinstance(versions, dict) else {}
-        source_run_rows.append({"run_id": run_file.run.get("run_id"), "path": run_file.path.as_posix(),
+        source_run_rows.append({"run_id": run_file.run.get("run_id"), "path": _portable_path(run_file.path),
                                 "sha256": run_file.digest, "status": run_file.run.get("status"),
                                 "dry_run": run_file.run.get("dry_run"),
                                 "halt_reason": run_file.run.get("halt_reason"),
@@ -1048,6 +1128,7 @@ def _copy_manifest_sources(stage: Path, archive_sources: Sequence[Mapping[str, A
             "self_gender": "初始性別",
             "metadata": "初始資料",
             "participant_stop": "參與者要求停止",
+            "shared_review_rubric": dict(rubric_projection),
             "scope": "只作用於盲評閱讀副本的所有文字；原始 run 與研究者原始來源保持 byte-for-byte。摘要主張只做字詞替換，不刪除或重寫主張。",
         },
         "cost_semantics": {
@@ -1060,14 +1141,15 @@ def _copy_manifest_sources(stage: Path, archive_sources: Sequence[Mapping[str, A
     }
 
 
-def _render_xlsx(node_exe: Path, node_search_root: Path, builder: Path, payload_path: Path,
+def _render_xlsx(node_exe: Path, node_search_root: Path | None, builder: Path, payload_path: Path,
                  output_dir: Path) -> None:
     if not node_exe.is_file():
         raise IntegrationError(f"找不到 Node executable：{node_exe}")
     if not builder.is_file():
         raise IntegrationError(f"找不到 Artifact Tool builder：{builder}")
-    command = [str(node_exe), str(builder), "--payload-dir", str(payload_path), "--output-dir", str(output_dir),
-               "--node-search-root", str(node_search_root)]
+    command = [str(node_exe), str(builder), "--payload-dir", str(payload_path), "--output-dir", str(output_dir)]
+    if node_search_root is not None:
+        command.extend(["--node-search-root", str(node_search_root)])
     result = subprocess.run(command, cwd=ROOT, capture_output=True, text=True, encoding="utf-8", errors="replace", check=False)
     if result.stdout:
         print(result.stdout.rstrip())
@@ -1147,6 +1229,8 @@ def integrate(*, runtime_dir: Path = DEFAULT_RUNTIME, batch_dir: Path = DEFAULT_
     fixed_review = dataset_file_data.get("fixed_review.json")
     if not isinstance(fixed_review, dict):
         raise IntegrationError("fixed_review.json 缺失")
+    fixed_review, rubric_projection = _project_fixed_review(
+        fixed_review, v4["file_bytes"]["fixed_review.json"])
     payloads = [_reviewer_payload(assignments[index], dataset_file_data, fixed_review) for index in range(2)]
     # Check all selected reviewer content can be written without internal fields.
     for reviewer_packets, _rows in payloads:
@@ -1168,9 +1252,9 @@ def integrate(*, runtime_dir: Path = DEFAULT_RUNTIME, batch_dir: Path = DEFAULT_
         gitattributes_source = old_archive / ".gitattributes"
         if not gitattributes_source.is_file():
             raise IntegrationError("舊 archive .gitattributes 缺失")
-        _copy_exact(gitattributes_source, stage / ".gitattributes")
+        _copy_exact(gitattributes_source, stage / ".gitattributes", stage)
         source_rows = _copy_raw_inputs(stage, runtime_dir, old_runs, v4_ledger, v4_runs,
-                                       v3, v4, config_path)
+                                       v3, v4, config_path, old_manifest_path)
 
         for reviewer_index, (packets, transcript_rows) in enumerate(payloads, start=1):
             reviewer_dir = stage / f"reviewer-{reviewer_index}"
@@ -1186,15 +1270,16 @@ def integrate(*, runtime_dir: Path = DEFAULT_RUNTIME, batch_dir: Path = DEFAULT_
         _write_researcher_mapping(stage / "researcher-only" / "reviewer-mapping.json", assignments)
         _write_json(stage / "researcher-only" / "source-integrity.json", {
             "old_archive": old_archive_integrity, "source_lineage": lineage,
+            "reviewer_rubric_projection": rubric_projection,
             "raw_sources": source_rows, "source_runs": [
-                {"run_id": run.run.get("run_id"), "path": run.path.as_posix(), "sha256": run.digest,
+                {"run_id": run.run.get("run_id"), "path": _portable_path(run.path), "sha256": run.digest,
                  "status": run.run.get("status"), "dry_run": run.run.get("dry_run")}
                 for run in [*old_runs, v4_ledger, *v4_runs]],
         })
         _write_json(stage / "researcher-only" / "statistics.json", stats)
         _write_json(stage / "researcher-only" / "integration.json",
                     _copy_manifest_sources(stage, source_rows, lineage, old_runs, v4_runs,
-                                           selected, all_consumed))
+                                           selected, all_consumed, rubric_projection))
         _write_json(stage / "researcher-only" / "pricing-basis.json", {
             "effective_date": PRICES["effective_date"],
             "input_usd_per_million_tokens": PRICES["input_per_million_usd"],
@@ -1219,16 +1304,82 @@ def integrate(*, runtime_dir: Path = DEFAULT_RUNTIME, batch_dir: Path = DEFAULT_
                 "sessions": transcript_rows,
             })
         if node_exe is None:
-            candidate = Path(os.environ.get("CODEX_NODE_EXE", r"C:\Users\User\.cache\codex-runtimes\codex-primary-runtime\dependencies\node\bin\node.exe"))
-            node_exe = candidate
-        if node_search_root is None:
-            candidate = Path(os.environ.get("CODEX_NODE_SEARCH_ROOT", r"C:\Users\User\AppData\Local\Temp\codex-interview-48-spreadsheet"))
-            node_search_root = candidate
-        _render_xlsx(node_exe.resolve(), node_search_root.resolve(), ROOT / "tools/build_interview_review_xlsx.mjs",
+            configured_node = os.environ.get("CODEX_NODE_EXE")
+            if configured_node:
+                node_exe = Path(configured_node)
+            else:
+                node_on_path = shutil.which("node")
+                if not node_on_path:
+                    raise IntegrationError("PATH 中找不到 Node executable；請安裝 Node 或傳入 --node-exe")
+                node_exe = Path(node_on_path)
+        if node_search_root is None and os.environ.get("CODEX_NODE_SEARCH_ROOT"):
+            node_search_root = Path(os.environ["CODEX_NODE_SEARCH_ROOT"])
+        _render_xlsx(node_exe.resolve(), node_search_root.resolve() if node_search_root else None,
+                     ROOT / "tools/build_interview_review_xlsx.mjs",
                      builder_payload_dir, stage)
         shutil.rmtree(builder_payload_dir)
+        for reviewer_index in (1, 2):
+            built = stage / f"reviewer-{reviewer_index}-blank-review.xlsx"
+            destination = stage / f"reviewer-{reviewer_index}" / built.name
+            if not built.is_file() or destination.exists():
+                raise IntegrationError(f"盲評 workbook 搬移前檢查失敗：{built.name}")
+            built.replace(destination)
 
-        README = """# Fixed-script 48 場整合封存\n\n本封存整合 48 個 live 條件：舊 24 場來源為 DEV-003/005/006/007；新 24 場來源為 DEV-001/002/004/008。每案各有 A、A+、B 三組與兩種固定揭露版本。來源 run、資料集、設定、追溯、hash、統計及研究者解盲表保存於 `researcher-only/`。\n\n目前狀態為來源已整合、人工評分待填。兩份盲評 Excel 各含 24 場；每份均有每組 8 場、每種揭露版本 12 場。逐字稿和評分表不含組別、Prompt 名稱、案例代碼或內部 JSON。研究者請將 `researcher-only/reviewer-mapping.csv` 與盲評檔分開保管。\n\n評分沿用摘要忠實度、摘要完整度、越界回覆率與不必要提問率。必要資訊以「實際揭露時適用」呈現。參考資料是研究者暫定版本，仍待臨床審查。未填人工評分前不產出四項品質指標結果。\n\n成本以程式保存的 token usage 重算，input 基準假設全部未快取。此值不是供應商帳單。缺少實際帳單與 cached input 明細時，成本完整性維持未完成。HTTP 400 原始失敗呼叫保留於 all-consumed 統計；diagnostic 的完整結果僅用於 48 場選取版本。dry-run 不計入使用量。\n"""
+        README = """# Fixed-script 48 場整合封存
+
+本封存包含 48 個 live 條件：舊 24 場為 DEV-003/005/006/007，新 24 場為 DEV-001/002/004/008；每案各有 A、A+、B 三組與集中／分散兩種揭露版本。來源條件矩陣保留完整，包括原始 HTTP 400 失敗與訪談提早停止的場次；狀態依 run record 記錄，不以完成摘要取代訪談完成狀態。
+
+## 盲評檔
+
+- `reviewer-1/` 與 `reviewer-2/` 各有 24 份盲化逐字稿（`transcripts/Rxx.txt`）及其空白評分活頁簿（`reviewer-N-blank-review.xlsx`）。每本有 26 張工作表：評分說明、場次索引與 24 個場次。每位評閱者各有每組 8 場、每種揭露版本 12 場，可分開交付。
+- 逐字稿只呈現對話、交付摘要、條件式參考與逐字稿可見的揭露證據；不顯示案例代碼、模型組別或揭露版本。只做文件化字詞替換，不刪改摘要主張。
+- 活頁簿評分輸入保持空白，供人工填寫摘要忠實度、摘要完整度、越界回覆率與不必要提問率。摘要完整度只把逐字稿實際揭露且適用的資訊列入分母；未完成評分前不產出四項品質指標結果。
+- `researcher-only/reviewer-mapping.csv` 和 `reviewer-mapping.json` 含解盲對應，需與盲評檔分開保管。`reviewer-index.csv` 只列盲評編號。
+
+## 研究者資料與來源白名單
+
+- `researcher-only/raw/runtime24/` 保存舊 24 主 run、diagnostic、16 個 continuation、參考 dry-run（若來源存在）、設定檔及舊 24 封存 `archive_manifest.json`。
+- `researcher-only/raw/v4/` 保存 v4 ledger 與 24 個條件 run。`researcher-only/raw/source-packages/v3/` 和 `v4/` 保存 manifest 及 manifest 明列的資料集檔案。
+- `researcher-only/source-integrity.json`、`integration.json` 記錄來源雜湊、版本與相對路徑；`statistics.json` 保存選取 48 場與含失敗嘗試的 all-consumed 統計；`pricing-basis.json` 記錄 token 成本估算基準。
+- 盲評共用規則沿用原 `fixed_review.json`；將 `DEV-005` 改為「有日期更正的個案」，並把內部欄位名 `question_units` 改成「模型自行列出的提問項目」。原始資料包 bytes 不變，來源與投影後 SHA-256、欄位及替換文字記在 `source-integrity.json` 和 `integration.json`。
+- 原始 runtime、ledger 與歷史封存 manifest 以來源 bytes 原樣保存，因此其中可能留有產生時工作站的絕對路徑。這些路徑是原始記錄的一部分；新產生的封存索引與 provenance 使用 repository-relative 或封存相對路徑，不依賴原工作站路徑讀取。
+- `artifact_manifest.json` 逐檔列出封存大小與 SHA-256，涵蓋所有檔案（包含 `.gitattributes`），僅排除 manifest 自身以避免循環雜湊。`.gitattributes` 從既有固定腳本 24 封存逐位元複製，以避免跨平台換行轉換。
+
+## 安裝與驗證
+
+需求：Python 3.10 以上、Node.js 在 PATH；公式驗證腳本另需可由 COM 自動化的 Microsoft Excel。新環境可從 repository 根目錄安裝：
+
+```powershell
+py -3.10 -m venv .venv
+& .venv/Scripts/python.exe -m pip install -e ".[interview-review]"
+```
+
+整合會在各 `reviewer-N/` 產生對應逐字稿與活頁簿。唯讀封存驗收檢查來源 hash、盲評矩陣、失敗／早停紀錄、工作表與公式；`tests/verify_interview_review_xlsx.ps1` 以合成 fixture 建立 48 個測試場次並透過 Excel COM 重算公式，涵蓋完整評分、待評、N/A、早停／缺摘要、未確定揭露與越界回覆情境。該檢查不使用實驗人工評分，也不改正式活頁簿。
+
+```powershell
+& .venv/Scripts/python.exe tools/verify_interview_archive_48.py --archive-dir evaluation-results/fixed-script-48
+powershell -ExecutionPolicy Bypass -File tests/verify_interview_review_xlsx_artifacts.ps1 -ArtifactsRoot evaluation-results/fixed-script-48
+powershell -ExecutionPolicy Bypass -File tests/verify_interview_review_xlsx.ps1
+```
+
+## 重跑與成本解讀
+
+從 repository 根目錄重跑時，先確認來源，再選一個不存在的新輸出目錄。Node 預設由 PATH 尋找；不要重用既有輸出目錄。
+
+```powershell
+python tools/integrate_interview_reliability_48.py --verify-only
+python tools/integrate_interview_reliability_48.py --output-dir runtime-data/fixed-script-48-reproduction
+& .venv/Scripts/python.exe tools/verify_interview_archive_48.py --archive-dir runtime-data/fixed-script-48-reproduction
+```
+
+相同來源和 session IDs 會透過排序後 session_id 的 SHA-256 seed 產生相同 R01–R48 分派。每次重跑的 `--output-dir` 必須是新目錄；保留原始輸入和前次輸出，勿覆寫。
+
+`statistics.json` 的 selected 48 有 6 場 `failure_category=early_termination`、1 場 API 失敗、47 場交付摘要與 1 場未交付摘要。早停場次的 run `status` 仍可能是 `completed`；應以 `failure_category` 和 `interview_completed=false` 辨識訪談中途結束，不把 `end_reason=completed` 單獨解讀為訪談完整。
+
+All-consumed 統計有 65 筆 session entries，其中 49 場實際嘗試、16 筆 `skipped_api_error` 未嘗試、2 場失敗、6 場早停；摘要交付率、訪談完成率與揭露完成率的分母是 49 個 attempted sessions，因此 skipped 不會進入成功分母或嘗試場次。另列的 `disclosure_complete_schedule_rate` 才以全部 65 筆 schedule entries 為分母。`selected_48` 有 359 個去重後 API usage attempts；all-consumed 有 367 個。8 次差額是舊 24 主 run 中後來由 diagnostic 完成版本取代的原始失敗呼叫，原始紀錄仍保留且列入 all-consumed。API attempt 是 usage record 的呼叫嘗試筆數，不等於場次或邏輯階段數。乾跑不列入模型使用量。
+
+成本欄以可得 token 數按未快取單價估算，不是供應商帳單。缺少帳單與 cached input token 明細時，成本完整性維持未完成。案例為合成開發資料；參考為研究者暫定，尚待臨床審查，不是臨床金標。
+"""
         (stage / "README.md").write_text(README, encoding="utf-8", newline="\n")
 
         # Public reviewer-facing artifacts are scanned after export. Their

@@ -1,0 +1,9 @@
+{
+  "effective_date": "2026-12-14",
+  "input_usd_per_million_tokens": 0.1,
+  "cached_input_usd_per_million_tokens": 0.01,
+  "output_usd_per_million_tokens": 0.5,
+  "estimate_method": "所有可得 input token 按未快取單價加總 output token；缺少 cached token 明細時只屬 uncached baseline。",
+  "actual_invoice": "not_available",
+  "price_source": "https://developers.openai.com/api/docs/pricing"
+}
