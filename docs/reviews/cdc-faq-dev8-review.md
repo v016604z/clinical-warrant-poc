@@ -23,7 +23,7 @@
 | Coverage | `evaluation-runs/interview-knowledge/snapshot-20261209-verified/coverage_report.json` |
 | Review queue | `evaluation-runs/interview-knowledge/snapshot-20261209-verified/review_queue.jsonl` |
 | Provenance | `evaluation-runs/interview-knowledge/snapshot-20261209-verified/provenance_manifest.json` |
-| 八案原始需求 | `data/incoming/dev_hiv_interview_cases_v1/`；歷史正規化 package `dev_hiv_interview_v1` 已不在工作樹 |
+| 八案原始需求 | `data/incoming/dev_hiv_interview_cases_v1/` |
 
 Bundle 有 119 個候選來源、0 條規則、0 個 chunk；來源均未核准。已知品質旗標摘要：`rights_unknown` 119、`staleness_review` 112、`time_sensitive` 58、`attachment_dependency` 1。以上是來源層級旗標的數量，彼此可重疊，不可相加當作來源總數。
 

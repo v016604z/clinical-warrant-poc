@@ -6,7 +6,7 @@
 
 - [系統架構](design/architecture.md)：三個業務模組、HTTP／CLI 邊界、A／A+／B 執行差異與資料流。
 - [訪談 API 契約](design/interview-api.md)：HTTP 請求、回應與版本化 JSON 契約。
-- [訪談開發資料集](design/interview-development-dataset.md)：開發資料包的欄位與建置規格。
+- [訪談開發資料集](design/interview-development-dataset.md)：原始來源格式、v2／v4 來源關係與資料隔離設計。
 - [Knowledge Base 資料契約](design/rag-kb-schema.md)：來源、文件、區塊、權利與 review 記錄。
 
 ## 操作指南
