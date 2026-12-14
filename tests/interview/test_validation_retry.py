@@ -9,7 +9,7 @@ from jsonschema import Draft202012Validator
 from fastapi.testclient import TestClient
 
 from clinical_warrant.interfaces.http.app import create_app
-from clinical_warrant.modules.context_intake.infrastructure.openai_adapter import ProviderRefusalError
+from clinical_warrant.infrastructure.openai_adapter import ProviderRefusalError
 from clinical_warrant.modules.interview.application.lifecycle import Lifecycle
 from clinical_warrant.modules.interview.infrastructure.model_agent import ModelInterviewAgent
 from clinical_warrant.modules.interview.infrastructure.sqlite_repository import InterviewRepository

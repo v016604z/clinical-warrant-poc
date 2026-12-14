@@ -40,7 +40,7 @@ def test_live_bootstrap_passes_same_explicit_generation_settings_for_every_group
 
     monkeypatch.setattr(bootstrap, "OpenAIResponsesAdapter", Adapter, raising=False)
     # The adapter is imported inside the factory, so patch its source module too.
-    import clinical_warrant.modules.context_intake.infrastructure.openai_adapter as adapter_module
+    import clinical_warrant.infrastructure.openai_adapter as adapter_module
     monkeypatch.setattr(adapter_module, "OpenAIResponsesAdapter", Adapter)
     monkeypatch.setattr("clinical_warrant.modules.interview.infrastructure.model_agent.ModelInterviewAgent", Agent)
 

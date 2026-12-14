@@ -7,7 +7,7 @@ import pytest
 from jsonschema import Draft202012Validator, ValidationError
 
 from clinical_warrant.modules.interview.application.agents import MockInterviewAgent, PROMPT_VERSION, prompt_digest
-from clinical_warrant.modules.context_intake.infrastructure.openai_adapter import OpenAIResponsesAdapter
+from clinical_warrant.infrastructure.openai_adapter import OpenAIResponsesAdapter
 from clinical_warrant.modules.interview.infrastructure.model_agent import ModelInterviewAgent, validate_strict_schema
 from clinical_warrant.shared.domain.interview_contracts import EndReason, Group, Message, RunConfig, VisibleContext
 
