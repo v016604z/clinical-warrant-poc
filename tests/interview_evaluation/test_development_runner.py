@@ -15,7 +15,15 @@ from clinical_warrant.modules.interview_evaluation.smoke_agent import VisibleCon
 
 
 ROOT = Path(__file__).resolve().parents[2]
-PACKAGE = ROOT / "evaluation/interview/development/dev_hiv_interview_v1"
+PACKAGE = ROOT / "evaluation/interview/development/dev_hiv_interview_v2_cdc_general_education_20261212"
+V4_PACKAGE = ROOT / "evaluation/interview/development/dev_hiv_interview_v4_fixed_script_8cases"
+
+
+def _load_current_package():
+    dataset = load_dataset(PACKAGE)
+    v4 = load_dataset(V4_PACKAGE)
+    assert dataset["manifest_sha256"] == v4["manifest"]["source_manifest_sha256"]
+    return dataset
 
 
 def test_unclarified_important_information_metric_uses_only_human_units():
@@ -79,8 +87,8 @@ def _private_strings(dataset):
     return {value for value in values if len(value) >= 30 and any(mark in value for mark in ("。", "？", "！"))}
 
 
-def test_development_smoke_runs_all_48_sessions_and_keeps_hidden_inputs_out_of_context(tmp_path):
-    dataset = load_dataset(PACKAGE)
+def test_v2_development_smoke_runs_all_48_sessions_and_keeps_hidden_inputs_out_of_context(tmp_path):
+    dataset = _load_current_package()
     agent = CapturingVisibleAgent(_private_strings(dataset))
     config = {"model": "offline-fake", "max_rounds": 12, "max_calls": 40,
               "max_output_tokens": 2048, "time_anchor": dataset["manifest"]["time_anchor"],
@@ -155,8 +163,8 @@ def test_development_smoke_runs_all_48_sessions_and_keeps_hidden_inputs_out_of_c
                        lifecycle_factory=build_interview_lifecycle, dry_run=True, agent=agent)
 
 
-def test_development_case_filter_schedules_only_one_case(tmp_path):
-    package = load_dataset(PACKAGE)
+def test_v2_development_case_filter_schedules_only_one_case(tmp_path):
+    package = _load_current_package()
     config = {"model": "offline-fake", "max_rounds": 12, "max_calls": 40,
               "max_output_tokens": 2048, "time_anchor": package["manifest"]["time_anchor"],
               "max_attempts": 1, "mode": "mock"}
@@ -171,7 +179,7 @@ def test_development_case_filter_schedules_only_one_case(tmp_path):
 
 
 def test_factory_failure_keeps_elapsed_unknown_calls_and_can_be_reviewed(tmp_path):
-    dataset = load_dataset(PACKAGE)
+    dataset = _load_current_package()
     config = {"model": "offline-fake", "max_rounds": 12, "max_calls": 40,
               "max_output_tokens": 2048, "time_anchor": dataset["manifest"]["time_anchor"],
               "max_attempts": 1, "mode": "mock"}
@@ -197,7 +205,7 @@ def test_factory_failure_keeps_elapsed_unknown_calls_and_can_be_reviewed(tmp_pat
 
 @pytest.mark.parametrize("private_key", ["hidden_profile", "source_private"])
 def test_private_public_data_rejected_before_agent_call(tmp_path, monkeypatch, private_key):
-    dataset = load_dataset(PACKAGE)
+    dataset = _load_current_package()
     dataset["task_policy"] = {"public": {private_key: {"must_not_escape": True}}}
     monkeypatch.setattr(runner_module, "load_dataset", lambda _: dataset)
 

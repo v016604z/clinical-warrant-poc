@@ -1,6 +1,6 @@
 # 訪談可靠性離線驗收與後續驗證
 
-固定腳本測試使用[八案 v4 資料包](../../evaluation/interview/development/dev_hiv_interview_v4_fixed_script_8cases/)。[48 場封存原始資料](../../evaluation-results/fixed-script-48/researcher-only/raw/)保留兩批執行紀錄與 v3、v4 來源包。完整重現較早的四案 24 場獨立實驗時，請使用保留該實驗的 Git 版本 `881d1a9` 和對應版本鎖。封存中的 `runtime24/main-run.json` 屬於另一批執行，不能替代該獨立實驗。
+固定腳本研究與補充結果見[48 場封存](../../evaluation-results/fixed-script-48/README.md)及[八案 v4 資料包](../../evaluation/interview/development/dev_hiv_interview_v4_fixed_script_8cases/)。封存的 24 場 v3 baseline 是目前研究比較的一部分，與已淘汰的舊 v2 pilot plan 不同；baseline 原始來源與 run 保存在封存的 `researcher-only/raw/runtime24/`。
 
 ## 驗證錯誤修復
 
@@ -19,17 +19,21 @@
 ```powershell
 .\.venv-interview\Scripts\python.exe -m pytest tests/interview/test_reliability_regressions.py tests/interview/test_fact_status_contract.py tests/interview/test_validation_retry.py -q
 .\.venv-interview\Scripts\python.exe -m pytest tests/interview tests/interview_evaluation tests/test_interview_contracts.py tests/test_interview_integration.py tests/test_architecture.py tests/test_package_interview_review.py tests/test_interview_knowledge_bundle_exporter.py -q
-.\.venv-interview\Scripts\python.exe -m pytest tests/interview/test_validation_retry.py -vv -k all_five_archived
-.\.venv-interview\Scripts\python.exe -m pytest tests/test_interview_plan.py -q
 ```
 
-舊失敗案例的回歸測試需要本機 Git 歷史。測試從 `881d1a9` 讀取原始 run，核對 48 場封存所留的舊清單後，使用五場失敗的 raw output 與當時可見對話，區分原始輸出非法、新 typed transport 阻止混用，以及 mock 合法修復能繼續三件事。R20 的明確否定修復為同一原句支持的 `known + false`，不猜測藥名或併用結論。來源／時間、六態與回應範圍驗證均維持；公開 `temporal_fields` 的能力及未宣告欄位限制見 [來源契約](../validation/interview-source-contract.md)。
+回歸測試涵蓋驗證修復、事實狀態、來源證據與訪談整合。`temporal_fields` 的能力及未宣告欄位限制見[來源契約](../validation/interview-source-contract.md)。
+
+五個既有 sidecar 條件另有版本鎖定的離線重驗：設定位於 `evaluation/interview/configs/reliability-five/`，條件索引為 `evaluation/interview/plans/reliability-validation-five.json`。測試會從 48 場封存載入 v3 資料包，核對 manifest SHA-256，並以離線 runner 對五個條件各做一次零模型呼叫 dry-run；這不是重新執行舊 live 批次。
+
+```powershell
+.\.venv-interview\Scripts\python.exe -m pytest -q tests/interview_evaluation/test_reliability_validation.py::test_five_sidecar_conditions_have_exact_dry_run_schedules_and_zero_model_calls
+```
 
 ## 後續實機驗證
 
-本次未授權呼叫付費模型，開發及測試均使用本地 mock。未來需另行授權 API 與預算，再使用新設定和新的 runtime 輸出目錄。上述新設定的 `max_attempt_cost=0.05` 是本地每次呼叫的預留額，並非供應商費用的硬上限；`total_calls_budget=200`／`total_cost_budget=10` 是本地驗證限制，也不是報價或實際成本估計。執行前應確認當時的正式費率與足夠的每次保留額；若加入價格，另存新版設定，不改原實驗鎖。沒有價格時成本完整性應維持 incomplete。
+Live 執行須另有明確授權、設定及預算，並使用新的 runtime 輸出路徑。設定中的預留額與停止門檻是本機 accounting controls，不是供應商費率、硬性支出上限或實際帳單；執行前應核對當時的模型設定與價格，保留原有實驗鎖。沒有足夠 usage 時成本完整性應維持 incomplete。
 
-新設定沒有改動原公開 task policy 的時間欄位型別；若另加 `temporal_fields`，需建立新的公開 policy 版本並記錄 hash。針對已知五場失敗的再驗證不屬新的公平對照；若要研究比較，須採共同政策執行完整對照並另行盲評，保留原結果。
+公開 task policy 的欄位若有變更，需建立新版本並記錄 hash；不得回寫已封存實驗使用的政策或結果。
 
 ## 已驗證 checkpoint 與失敗交接
 
@@ -44,13 +48,3 @@ extract/generate/control 耗盡後停止自動流程，不再多呼叫模型 fin
 API 的 `summary` 為 null、`summary_status` 為 failed，交接另標 `kind=partial_handoff`、`status=requires_human`。個案只收到安全的人工接續提示，內部驗證訊息留在 usage。既有明確 request retry 路徑保留；沒有背景自動恢復。GET session、handoff 與 export 的 session 物件提供獨立交接資料。finish request 重播及程序重啟後重播返回原 artifact，不再次呼叫模型或寫入摘要。runner 同樣把人工交接視為失敗／待人工，不計入正常 summary success。
 
 停止要求優先於後續抽取、補問或模型摘要。stop 已生效而不能接受新的 reservation，或 in-flight 階段本身失敗時，直接提供程式交接；不能因訪談已停止就把它標為摘要成功。
-
-## 五個歷史條件的離線驗證
-
-[五場計畫](../../evaluation/interview/plans/reliability-validation-five.json)保留當時的路徑和版本鎖。下列測試使用[封存的 v3 來源包](../../evaluation-results/fixed-script-48/researcher-only/raw/source-packages/v3/)檢查排程、腳本揭露和零模型呼叫。這項檢查無法證明目前程式符合舊版 live 執行鎖。
-
-```powershell
-.\.venv-interview\Scripts\python.exe -m pytest -q tests/interview_evaluation/test_reliability_validation.py
-```
-
-歷史驗收結果與限制見[訪談可靠性驗收紀錄](../validation/interview-reliability-acceptance.md)。其他歷史計畫若缺少雜湊相符的 ledger 或 run 檔案，必須保留驗證失敗，不得用固定腳本結果替代。

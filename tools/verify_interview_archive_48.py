@@ -8,8 +8,10 @@ from __future__ import annotations
 import argparse
 import csv
 import hashlib
+import io
 import json
 import re
+import subprocess
 import sys
 import zipfile
 from collections import Counter
@@ -20,7 +22,9 @@ from xml.etree import ElementTree
 
 ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_ARCHIVE = ROOT / "evaluation-results/fixed-script-48"
-DEFAULT_HANDOFF_ZIP = ROOT / "handoff/interview-experiment-48.zip"
+HANDOFF_ZIP_REPOSITORY_PATH = "handoff/interview-experiment-48.zip"
+HANDOFF_ZIP_SOURCE_COMMIT = "14d33516e42d2828b73c9c778648dba42dd9e94c"
+EXPECTED_HANDOFF_ZIP_SHA256 = "56ad1c8a0193d0d6c292eb6d3f5fe7898650fa131cc2957f58cb025a839780a0"
 DEFAULT_V3_RUNTIME = ROOT / "runtime-data/interview-reliability-24-20261214-010147"
 DEFAULT_V4_RUNTIME = ROOT / "runtime-data/interview-reliability-v4-live-20261214-01"
 DEFAULT_V4_DATASET = ROOT / "evaluation/interview/development/dev_hiv_interview_v4_fixed_script_8cases"
@@ -552,13 +556,42 @@ def _verify_archived_v3(archive: Path) -> int:
     return len(archived_v3_files)
 
 
-def verify_source_copies(archive: Path, handoff_zip: Path, v3_runtime: Path, v4_runtime: Path,
+def _handoff_zip_bytes(handoff_zip: Path | None) -> bytes:
+    """Read the pinned handoff ZIP from an explicit file or its trusted Git blob."""
+    if handoff_zip is None:
+        spec = f"{HANDOFF_ZIP_SOURCE_COMMIT}:{HANDOFF_ZIP_REPOSITORY_PATH}"
+        try:
+            result = subprocess.run(
+                ["git", "-C", str(ROOT), "cat-file", "blob", spec],
+                check=False, capture_output=True,
+            )
+        except OSError:
+            raise VerificationError("無法讀取固定提交中的 handoff ZIP Git blob") from None
+        if result.returncode != 0:
+            raise VerificationError("固定提交中的 handoff ZIP Git blob 缺漏或無法讀取")
+        payload = result.stdout
+    else:
+        if not handoff_zip.is_file():
+            raise VerificationError(f"找不到交接 ZIP：{handoff_zip}")
+        try:
+            payload = handoff_zip.read_bytes()
+        except OSError:
+            raise VerificationError(f"無法讀取交接 ZIP：{handoff_zip}") from None
+
+    actual_sha256 = sha256(payload)
+    if actual_sha256 != EXPECTED_HANDOFF_ZIP_SHA256:
+        raise VerificationError(
+            f"交接 ZIP SHA-256 不符：預期={EXPECTED_HANDOFF_ZIP_SHA256}，實際={actual_sha256}"
+        )
+    return payload
+
+
+def verify_source_copies(archive: Path, handoff_zip: Path | None, v3_runtime: Path, v4_runtime: Path,
                          v3_dataset: Path | None, v4_dataset: Path) -> dict[str, Any]:
     """Compare all 45 handoff ZIP members byte-for-byte with runtime and archive copies."""
-    if not handoff_zip.is_file():
-        raise VerificationError(f"找不到交接 ZIP：{handoff_zip}")
+    zip_payload = _handoff_zip_bytes(handoff_zip)
     try:
-        zf = zipfile.ZipFile(handoff_zip)
+        zf = zipfile.ZipFile(io.BytesIO(zip_payload))
     except zipfile.BadZipFile:
         raise VerificationError("交接 ZIP 損毀") from None
     with zf:
@@ -615,7 +648,7 @@ def verify_source_copies(archive: Path, handoff_zip: Path, v3_runtime: Path, v4_
             if source_path.read_bytes() != archived_files[relative].read_bytes():
                 raise VerificationError(f"{label} source package bytes 不符：{relative}")
         package_rows.append({"dataset": label, "files": len(source_files), "verified": True})
-    return {"zip_sha256": sha256(handoff_zip.read_bytes()), "zip_entries": 45,
+    return {"zip_sha256": sha256(zip_payload), "zip_entries": 45,
             "zip_runtime_archive_bytes_match": True, "source_packages": package_rows}
 
 
@@ -1159,7 +1192,7 @@ def verify_supplement(archive: Path, supplement_dir: Path | None = None) -> dict
     return print_result
 
 
-def verify_archive(archive_dir: Path, *, handoff_zip: Path = DEFAULT_HANDOFF_ZIP,
+def verify_archive(archive_dir: Path, *, handoff_zip: Path | None = None,
                    v3_runtime: Path = DEFAULT_V3_RUNTIME, v4_runtime: Path = DEFAULT_V4_RUNTIME,
                    v3_dataset: Path | None = None, v4_dataset: Path = DEFAULT_V4_DATASET,
                    supplement_dir: Path | None = None) -> dict[str, Any]:
@@ -1358,7 +1391,8 @@ def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--archive-dir", type=Path, default=DEFAULT_ARCHIVE,
                         help="整合封存資料夾（唯讀）")
-    parser.add_argument("--handoff-zip", type=Path, default=DEFAULT_HANDOFF_ZIP)
+    parser.add_argument("--handoff-zip", type=Path,
+                        help="外部 handoff ZIP（必須是固定 SHA-256；未指定時使用固定 Git blob）")
     parser.add_argument("--v3-runtime-dir", type=Path, default=DEFAULT_V3_RUNTIME)
     parser.add_argument("--v4-runtime-dir", type=Path, default=DEFAULT_V4_RUNTIME)
     parser.add_argument("--v3-dataset-dir", type=Path)

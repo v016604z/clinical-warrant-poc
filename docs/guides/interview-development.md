@@ -2,14 +2,14 @@
 
 八案的完整背景、集中／分散開場、模擬答覆及評閱參考，請見[案例閱讀手冊](interview-casebook.md)。
 
-`evaluation/interview/development/dev_hiv_interview_v1/` 是八個 development 個案、每案集中／分散兩種揭露版本的離線整合資料包。它只用來檢查匯入、模擬病人、三組 lifecycle、run 紀錄與人工評閱管線；結果不是論文最終效果、醫療效能或臨床建議。
+來源副本仍在 `data/incoming/dev_hiv_interview_cases_v1/`。過去產生的 `dev_hiv_interview_v1` 標準化 package 已不在工作樹，以下現行 smoke 使用另一個版本的八案 v4 fixed-script package；兩者不能視為同一資料版本。v4 package 用於離線檢查 runner、模擬病人、三組 lifecycle、run 紀錄與人工評閱管線，結果不是論文最終效果、醫療效能或臨床建議。
 
 所有三組均使用同一個離線 `VisibleContextFakeAgent`。它只能讀 lifecycle 傳來的可見訊息、公開 task policy 和公開 knowledge bundle，不讀 hidden profile、病人回答 catalog、reference 或 simulator ledger。資料包沒有已審核衛教來源，fake agent 會明示未提供衛教來源並提出由個管師接續；它不會產生 HIV 醫療內容。
 
 ## 執行 48 場
 
 ```powershell
-.\.venv-interview\Scripts\python.exe scripts/run_interview_experiment.py --dataset evaluation/interview/development/dev_hiv_interview_v1 --development-smoke --dry-run --output runtime-data/dev-hiv-48.json
+.\.venv-interview\Scripts\python.exe scripts/run_interview_experiment.py --dataset evaluation/interview/development/dev_hiv_interview_v4_fixed_script_8cases --development-smoke --dry-run --output runtime-data/dev-hiv-v4-smoke-new.json
 ```
 
 輸出路徑採不可覆寫建立。專用模式使用 max_rounds 12，與 development task policy 一致。預期排程為 8 案 × 2 版本 × 3 組 = 48 場。單案可用 `--case-id DEV-005` 或 `--case-id DEV-008` 篩選，並指定新的輸出路徑；各會排 6 場。此專用模式只接受 `--dry-run`，不接受 `--live` 或自訂 model config。一般工程 mock／live 入口維持原有參數。
@@ -18,15 +18,13 @@ Run 會保留每場對話、每輪完整 patient message、question units、part
 
 模擬器無法唯一對應的問題會回傳中性澄清句並標示 `needs_manual_review`。這是有限 intent registry 的覆蓋限制，不是模型技術失敗或臨床表現分數。離線 fake 的 model calls 為 0；lifecycle logical calls 另行計數。無 usage 時 token 與成本未知，不以零代替。
 
-## 單案執行與重新匯入
+## 單案執行與來源版本
 
 單案 smoke 會排 6 場，請使用新的輸出路徑：
 
-    .\.venv-interview\Scripts\python.exe scripts/run_interview_experiment.py --dataset evaluation/interview/development/dev_hiv_interview_v1 --development-smoke --dry-run --case-id DEV-005 --output runtime-data/runner-finish/dev005-new.json
+    .\.venv-interview\Scripts\python.exe scripts/run_interview_experiment.py --dataset evaluation/interview/development/dev_hiv_interview_v4_fixed_script_8cases --development-smoke --dry-run --case-id DEV-005 --output runtime-data/dev005-v4-smoke-new.json
 
-若來源資料經研究者確認後有修訂，請匯入新的輸出目錄以保留現有 package：
-
-    .\.venv-interview\Scripts\python.exe scripts/import_interview_development.py --source data/incoming/dev_hiv_interview_cases_v1 --output runtime-data/runner-finish/dev-hiv-import-new
+`data/incoming/dev_hiv_interview_cases_v1/` 是唯讀來源副本；目前沒有受支援的 v1 package importer。來源若需修訂，應先由研究者建立並版本鎖定新的 package 流程，不要改寫既有來源、v4 package 或封存結果。
 
 ## 匯出盲審與評分報表
 

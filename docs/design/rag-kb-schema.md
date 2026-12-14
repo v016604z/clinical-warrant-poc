@@ -125,7 +125,7 @@ dataset_id 不含冒號，因此組合 ID 無歧義；禁止以輸入順序、Py
 
 ### 4.1 CDC 既有輸入
 
-以取得後的 `data/archive/datasets/tw_cdc_hiv_qa/qa.jsonl`、同一 source root 的 manifest 和 raw 為輸入，不重新爬取。此快照目前未包含在 checkout。保留原始 119 筆；計數須執行時讀取，不能硬編碼通用邏輯。
+以封存的 `data/archive/datasets/tw_cdc_hiv_qa/snapshot-20261209/qa.jsonl`、同一 source root 的 manifest 和 raw 為輸入，不重新爬取。此快照目前包含於 repository。保留原始內容；計數須執行時讀取，不能硬編碼通用邏輯。
 
 | CDC 欄位／資料 | SourceRecord 目的欄位 |
 | --- | --- |
@@ -300,9 +300,9 @@ generic = GenericJsonlAdapter(
     document_type="article", language="zh-Hant",
 )
 examples = list(generic.read_jsonl("tests/fixtures/kb_generic.jsonl"))
-manifest = json.loads(Path("data/archive/datasets/tw_cdc_hiv_qa/manifest.json").read_text(encoding="utf-8"))
+manifest = json.loads(Path("data/archive/datasets/tw_cdc_hiv_qa/snapshot-20261209/manifest.json").read_text(encoding="utf-8"))
 cdc = CdcQaAdapter(manifest, intended_use="research_reference", usage_decision="unknown")
-source_records = list(cdc.read_jsonl("data/archive/datasets/tw_cdc_hiv_qa/qa.jsonl"))
+source_records = list(cdc.read_jsonl("data/archive/datasets/tw_cdc_hiv_qa/snapshot-20261209/qa.jsonl"))
 ```
 
 可將 mapping 檔以公開 `parse_json_object` 解析後傳入 GenericJsonlAdapter 的 `mapping`。CDC 保留 `metadata.policy_provenance`、原 `metadata.source_attachments` 及未映射的 `metadata.source_fields`；來源或政策內容不因適配而遺失。`usage_decision="unknown"` 明確表示尚未完成用途判定，不會由 recorded 自動放行。這些 API 不執行清洗、品質狀態判定、切分或 KB CLI。
@@ -390,6 +390,6 @@ Commit 1 原先驗證文件範例、hash/offset 與連結；KB CLI、run IO 與 
 CLI 會先比對 CDC manifest 所列頁面與政策快照的實際 bytes hash，並將驗證過的 evidence hash 記入 run。Document 的 `snapshot_not_verified` 仍表示 preparation 不自行讀取快照 artifact；這與 CLI 的來源證據驗證分屬不同階段。
 
 ```powershell
-clinical-warrant kb build --adapter cdc_qa --source-root data/archive/datasets/tw_cdc_hiv_qa --input data/archive/datasets/tw_cdc_hiv_qa/qa.jsonl --output-dir evaluation-runs/kb-cdc --intended-use local_reference --usage-decision unknown --as-of 2026-11-22 --stale-after-days 1095
+clinical-warrant kb build --adapter cdc_qa --source-root data/archive/datasets/tw_cdc_hiv_qa/snapshot-20261209 --input data/archive/datasets/tw_cdc_hiv_qa/snapshot-20261209/qa.jsonl --output-dir evaluation-runs/kb-cdc --intended-use local_reference --usage-decision unknown --as-of 2026-12-09 --stale-after-days 1095
 clinical-warrant kb validate --dataset evaluation-runs/kb-cdc
 ```

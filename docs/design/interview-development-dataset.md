@@ -1,8 +1,8 @@
 # HIV 訪談開發資料匯入
 
-`data/incoming/dev_hiv_interview_cases_v1/` 是來源副本的唯讀輸入位置。執行 `scripts/import_interview_development.py` 會將八個基本個案轉成 C09 dataset package，集中版映射為 `centralized`、分散版映射為 `distributed`，並保留原 `variant_id` 與 `variant_type`。
+`data/incoming/dev_hiv_interview_cases_v1/` 是來源副本的唯讀輸入位置。歷史 v1 package 由已移除的 importer 轉換而來；本文件保留該資料格式與隔離設計的沿革，不提供已失效的匯入入口。來源八案含集中／分散版本，分別映射為 `centralized`、`distributed`，並保留原 `variant_id` 與 `variant_type`。
 
-標準化包位於 `evaluation/interview/development/dev_hiv_interview_v1/`。每個個案有獨立 profile、script、reference JSON；profile/reference 的 `source_private` 保存來源原始物件，模擬回答全文與來源 event ID 留在 script。受測模型只應收到 task、knowledge、初始 metadata、開場，以及模擬對話中實際揭露的回覆。reference 與 profile 不可放入模型上下文。
+歷史標準化包 `evaluation/interview/development/dev_hiv_interview_v1/` 已不在工作樹；其來源副本仍位於 `data/incoming/dev_hiv_interview_cases_v1/`。目前保留的八案包是 `evaluation/interview/development/dev_hiv_interview_v4_fixed_script_8cases/`，使用 fixed-script v4 並有不同版本來源，不可當作 v1 package 的 byte-identical 替代品。現行 package 內每案有獨立 profile、script、reference JSON；profile/reference 的 `source_private` 保存來源原始物件，模擬回答全文與來源 event ID 留在 script。受測模型只應收到 task、knowledge、初始 metadata、開場，以及模擬對話中實際揭露的回覆。reference 與 profile 不可放入模型上下文。
 
 來源 `not_defined` facts 不進入模擬 facts；原始資料仍由私有 profile 保存。`superseded` fact 轉成當時已知的 `known` 值，另以 `source_status: superseded` 保留原狀態；更正事件原樣保留 `supersedes` 關係。`unknown`、`declined`、`not_applicable`、`not_obtained`、`unresolved` 狀態不互相轉換。性別由 `initial_metadata.self_gender` 公開，並透過 `metadata_fact_map` 記錄來源 fact ID，不當成 opening 揭露。
 

@@ -4,7 +4,7 @@
 
 ## 環境
 
-原 `.venv` 的 Python 3.14 路徑已失效，保留原狀。另於 `.tools/python-official/tools/` 使用 Python 官方 NuGet 3.12.10 發行版，標準庫 `venv` 建立 `.venv-interview`。uv standalone Python 的 DLL 及 uv venv launcher 曾被 Windows 應用程式控制封鎖，已改用官方 runtime 與標準 venv；未調整系統安全原則。
+原 `.venv` 的 Python 3.14 路徑已失效，保留原狀。當時於 `.tools/python-official/tools/` 使用 Python 官方 NuGet 3.12.10 發行版，標準庫 `venv` 建立 `.venv-interview`；該 runtime 位置是 2026-12-08 的環境紀錄，不是目前可用路徑。uv standalone Python 的 DLL 及 uv venv launcher 曾被 Windows 應用程式控制封鎖，已改用官方 runtime 與標準 venv；未調整系統安全原則。
 
 驗收版本：Python 3.12.10、pytest 8.4.2、FastAPI 0.165.2、Uvicorn 0.56.0、HTTPX 0.29.0、Pydantic 2.14.4、jsonschema 4.26.0、OpenAI 3.66.0。所有依賴安裝在新 venv。沒有使用真實模型呼叫或執行付費批次。
 
@@ -19,7 +19,7 @@ New-Item -ItemType Directory -Force runtime-data | Out-Null
 
 C01 `4b532f1`：JSON Schema 語法、共用範例、六態與 VisibleContext 白名單，以及既有架構測試，9 passed，exit 0。第一次使用預設 pytest cache 出現既有目錄不可寫警告，後續改指定 runtime-data。
 
-新模組實作前完整舊測試加 C01：700 passed、5 skipped、7 failed、115 errors，exit 1，詳細本機紀錄 `runtime-data/baseline-tests.log`。既有 KB 測試仍引用不存在的 CDC QA 快照 `src/clinical_warrant/data/tw_cdc_hiv_qa/manifest.json`，以及搬移前的 `docs/rag-kb-schema.md`，造成失敗。README 已說明 CDC 快照不在這份 checkout。本輪不重抓資料、不修無關 KB。最初一次測試另因 basetemp 父目錄不存在而產生 setup errors，建立目錄後已重新跑出上述基準。
+新模組實作前完整舊測試加 C01：700 passed、5 skipped、7 failed、115 errors，exit 1，詳細本機紀錄 `runtime-data/baseline-tests.log`。當時既有 KB 測試引用不在該 checkout 的 CDC QA 快照路徑 `src/clinical_warrant/data/tw_cdc_hiv_qa/manifest.json`，以及搬移前的 `docs/rag-kb-schema.md`，造成失敗。CDC 快照現已保存在 `data/archive/datasets/tw_cdc_hiv_qa/snapshot-20261209/`；舊測試結果只描述當時狀態，不代表目前資料封存狀況。本輪不重抓資料、不改寫來源。最初一次測試另因 basetemp 父目錄不存在而產生 setup errors，建立目錄後已重新跑出上述基準。
 
 相關舊回歸集合實際執行：CLI、公開 API、架構、Context Intake 狀態／SQLite／持久化／對話／模擬 CLI／錯誤、空窗期 agents／policy／runner／evaluation、既有 adapter、C01 契約，共 330 passed、1 skipped，exit 0。略過項目是需明確 opt-in 的付費 OpenAI smoke test。
 

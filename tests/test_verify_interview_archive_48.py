@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import hashlib
+import io
 import json
 import shutil
 import sys
@@ -15,6 +16,33 @@ import verify_interview_archive_48 as verify  # noqa: E402
 
 def _hash(path: Path) -> str:
     return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def test_default_handoff_zip_uses_pinned_git_blob_without_restoring_worktree_file(tmp_path):
+    handoff_path = verify.ROOT / verify.HANDOFF_ZIP_REPOSITORY_PATH
+    assert not handoff_path.exists()
+
+    payload = verify._handoff_zip_bytes(None)
+
+    assert hashlib.sha256(payload).hexdigest() == verify.EXPECTED_HANDOFF_ZIP_SHA256
+    with zipfile.ZipFile(io.BytesIO(payload)) as handoff:
+        assert len(handoff.namelist()) == 45
+    assert not handoff_path.exists()
+
+    explicit = tmp_path / "handoff.zip"
+    explicit.write_bytes(payload)
+    assert verify._handoff_zip_bytes(explicit) == payload
+
+
+def test_explicit_missing_or_wrong_handoff_zip_fails_closed(tmp_path):
+    missing = tmp_path / "missing.zip"
+    with pytest.raises(verify.VerificationError, match="找不到交接 ZIP"):
+        verify._handoff_zip_bytes(missing)
+
+    wrong = tmp_path / "wrong.zip"
+    wrong.write_bytes(b"not the pinned handoff archive")
+    with pytest.raises(verify.VerificationError, match="SHA-256 不符"):
+        verify._handoff_zip_bytes(wrong)
 
 
 def test_archived_sources_cover_48_without_certifying_the_removed_archive(tmp_path):

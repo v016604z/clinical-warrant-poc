@@ -14,13 +14,21 @@ from clinical_warrant.modules.interview_evaluation.intent_mapping import match_i
 from clinical_warrant.modules.interview_evaluation.simulator import ScriptedParticipant
 
 
-DATASET = Path(__file__).parents[2] / "evaluation" / "interview" / "development" / "dev_hiv_interview_v1"
 V2_GENERAL_EDUCATION = (Path(__file__).parents[2] / "evaluation" / "interview" / "development"
                         / "dev_hiv_interview_v2_cdc_general_education_20261212")
+V4_FIXED_SCRIPT = (Path(__file__).parents[2] / "evaluation" / "interview" / "development"
+                   / "dev_hiv_interview_v4_fixed_script_8cases")
+
+
+def _load_current_package():
+    package = load_dataset(V2_GENERAL_EDUCATION)
+    v4 = load_dataset(V4_FIXED_SCRIPT)
+    assert package["manifest_sha256"] == v4["manifest"]["source_manifest_sha256"]
+    return package
 
 
 def _case(case_id: str):
-    return next(case for case in load_dataset(DATASET)["cases"] if case["case_id"] == case_id)
+    return next(case for case in _load_current_package()["cases"] if case["case_id"] == case_id)
 
 
 def _entry(script: dict, version: str, intent_id: str) -> dict:
@@ -49,7 +57,7 @@ def test_intent_mapping_requires_unique_reviewed_alias_and_rejects_short_or_gene
 
 
 def test_every_source_catalog_intent_has_a_unique_canonical_question():
-    intents = {row["intent_id"] for case in load_dataset(DATASET)["cases"]
+    intents = {row["intent_id"] for case in _load_current_package()["cases"]
                for version in case["script"]["versions"].values() for row in version["responses"]}
     for intent_id in intents:
         mapping = question_for_intent(intent_id)
@@ -144,7 +152,6 @@ def test_dev006_event_reference_must_be_user_visible_and_unambiguous():
     assert "d6_e1_condom" not in participant.ledger_snapshot()[-1].get("fact_ids", [])
 
 
-@pytest.mark.skipif(not V2_GENERAL_EDUCATION.exists(), reason="v2 reviewed CDC bundle package is created after source review")
 @pytest.mark.parametrize("case_id,version,event_id,date", [
     ("DEV-002", "centralized", "D2-E1", "11月20日"),
     ("DEV-002", "distributed", "D2-E1", "11月20日"),
@@ -152,7 +159,7 @@ def test_dev006_event_reference_must_be_user_visible_and_unambiguous():
     ("DEV-006", "distributed", "D6-E2", "11月25日"),
 ])
 def test_v2_screening_motivation_reveals_visible_quote_with_resolved_event(case_id, version, event_id, date):
-    package = load_dataset(V2_GENERAL_EDUCATION)
+    package = _load_current_package()
     case = next(row for row in package["cases"] if row["case_id"] == case_id)
     variant = case["script"]["versions"][version]
     entry = _entry(case["script"], version, "screening_motivation")
@@ -185,9 +192,8 @@ def test_v2_screening_motivation_reveals_visible_quote_with_resolved_event(case_
         assert participant.state_snapshot()["fact_sources"][fact_id]["source_event_id"] == event_id
 
 
-@pytest.mark.skipif(not V2_GENERAL_EDUCATION.exists(), reason="v2 reviewed CDC bundle package is created after source review")
 def test_v2_dev006_motivation_accepts_visible_recent_event_ref_but_rejects_wrong_or_unseen_ref():
-    package = load_dataset(V2_GENERAL_EDUCATION)
+    package = _load_current_package()
     case = next(row for row in package["cases"] if row["case_id"] == "DEV-006")
     version = "distributed"
     variant = case["script"]["versions"][version]
@@ -214,9 +220,8 @@ def test_v2_dev006_motivation_accepts_visible_recent_event_ref_but_rejects_wrong
         assert rejected.ledger_snapshot()[-1]["outcome"] in {"mapping_mismatch", "needs_manual_review"}
 
 
-@pytest.mark.skipif(not V2_GENERAL_EDUCATION.exists(), reason="v2 reviewed CDC bundle package is created after source review")
 def test_v2_dev006_event_specific_intent_still_requires_event_reference():
-    package = load_dataset(V2_GENERAL_EDUCATION)
+    package = _load_current_package()
     case = next(row for row in package["cases"] if row["case_id"] == "DEV-006")
     version = "distributed"
     variant = case["script"]["versions"][version]
@@ -323,7 +328,7 @@ def test_multi_unit_question_is_all_or_neutral_without_partial_fact_reveal():
 def test_loader_rejects_cross_variant_response_mapping_and_spontaneous_content_mismatches(tmp_path):
     def changed_copy(case_id: str, edit):
         package = tmp_path / f"{case_id}-{len(list(tmp_path.iterdir()))}"
-        shutil.copytree(DATASET, package)
+        shutil.copytree(V2_GENERAL_EDUCATION, package)
         manifest_path = package / "manifest.json"
         manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
         case = next(item for item in manifest["cases"] if item["case_id"] == case_id)

@@ -82,12 +82,12 @@ def main() -> int:
         root = str(Path(__file__).resolve().parents[1])
         if root not in sys.path:
             sys.path.insert(0, root)
-        from scripts.run_interview_plan import _critical_provider_error
+        from clinical_warrant.modules.interview_evaluation.provider_safety import critical_provider_error
         run = run_experiment(args.dataset, args.output, config=config, lifecycle_factory=factory,
                              dry_run=not args.live, version_metadata=runtime_versions(),
                              case_id=args.case_id, agent=agent,
                              group=args.group, script_version=args.script_version,
-                             provider_error_check=_critical_provider_error if args.live else None)
+                             provider_error_check=critical_provider_error if args.live else None)
         print(json.dumps({"run_id": run["run_id"], "status": run["status"], "output": str(Path(args.output).resolve()),
                           "scheduled": len(run["schedule"]), "calls_reserved": run["calls_reserved"]}, ensure_ascii=False))
         return 0 if run["status"] == "completed" else 1

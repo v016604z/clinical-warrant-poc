@@ -26,8 +26,7 @@
 - [訪談 PoC 驗收](validation/interview-poc-acceptance.md)
 - [訪談開發驗收](validation/interview-development-acceptance.md)
 - [訪談來源契約檢查](validation/interview-source-contract.md)
-- [訪談可靠性驗收](validation/interview-reliability-acceptance.md)
 - [生成設定紀錄](validation/interview-generation-settings.md)
 - [CDC Knowledge Base 報告](reports/cdc-knowledge-pipeline-20261209.md)
 
-已封存的資料包、計畫、執行紀錄及人工評閱結果保存在 `evaluation/interview/` 與 `evaluation-results/`。這些歷史證據應依各自的版本鎖解讀，不應以新程式碼回寫或取代。
+版本鎖定的訪談資料包保存在 `evaluation/interview/`；48 場原始與補充封存及人工評閱材料保存在 `evaluation-results/fixed-script-48/`。它們按封存版本與 manifest 解讀，不應以新程式碼回寫或取代。
