@@ -386,20 +386,28 @@ def build(payload_dir: Path, output_dir: Path) -> list[dict]:
     if len(a | b) != 48:
         raise ValueError("兩份 Excel 的別名必須全域唯一。")
     output_dir.mkdir(parents=True, exist_ok=True)
-    results = []
-    for number, payload in [(1, p1), (2, p2)]:
-        sheets = []
-        _add_instructions(sheets, payload.get("rubric") or {})
-        for session in sorted(payload["sessions"], key=lambda item: item["alias"]):
-            sheets.append(_session(session["alias"], session, session.get("rubric") or payload.get("rubric") or {}))
-        sheets.insert(1, _add_index([session for session in sheets if session.name != "評分說明"]))
-        out = output_dir / f"reviewer-{number}-blank-review.xlsx"
-        _save_xlsx(out, sheets)
-        with zipfile.ZipFile(out) as z:
-            bad = z.testzip()
-            if bad: raise ValueError(f"XLSX 內容損毀：{bad}")
-        results.append({"path": str(out), "worksheets": len(sheets), "inspected_sheets": len(sheets), "size_bytes": out.stat().st_size})
-    return results
+    return [build_one(p1, 1, output_dir / "reviewer-1-blank-review.xlsx"),
+            build_one(p2, 2, output_dir / "reviewer-2-blank-review.xlsx")]
+
+
+def build_one(payload: dict, reviewer: int, output_path: Path) -> dict:
+    """Build one 24-session workbook for a supplement while keeping its aliases."""
+    validate_payload(payload, reviewer)
+    rubric = payload.get("rubric") or payload.get("fixed_review") or {}
+    sheets = []
+    _add_instructions(sheets, rubric)
+    for session in sorted(payload["sessions"], key=lambda item: item["alias"]):
+        sheets.append(_session(session["alias"], session, session.get("rubric") or rubric))
+    sheets.insert(1, _add_index([session for session in sheets if session.name != "評分說明"]))
+    output_path = Path(output_path)
+    output_path.parent.mkdir(parents=True, exist_ok=True)
+    _save_xlsx(output_path, sheets)
+    with zipfile.ZipFile(output_path) as z:
+        bad = z.testzip()
+        if bad:
+            raise ValueError(f"XLSX 內容損毀：{bad}")
+    return {"path": str(output_path), "worksheets": len(sheets),
+            "inspected_sheets": len(sheets), "size_bytes": output_path.stat().st_size}
 
 
 def main() -> int:

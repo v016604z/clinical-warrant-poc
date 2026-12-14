@@ -1,0 +1,305 @@
+{
+  "protocol": "fixed-script-48.supplement.v1",
+  "comparison_type": "same_condition_separate_run",
+  "condition": {
+    "case_id": "DEV-002",
+    "group": "B",
+    "script_version": "distributed"
+  },
+  "original_failed_run": {
+    "path": "researcher-only/raw/v4/DEV-002-B-distributed.json",
+    "sha256": "195c0371517e140690eff49cce9576c1ea8bf83c8d826b26e5898597ab66601d",
+    "size_bytes": 248923,
+    "run_id": "fa8c2d48-dc53-4043-b08b-3082d1534122",
+    "session_id": "92722d9e-9e50-4adf-9aff-5745492ab9d2",
+    "identity": {
+      "case_id": "DEV-002",
+      "group": "B",
+      "script_version": "distributed"
+    },
+    "run_status": "failed",
+    "session_status": "failed",
+    "failure_category": "common_api_failure",
+    "failure_stage": "extract",
+    "end_reason": "technical_failure",
+    "summary_status": "failed",
+    "interview_completed": false,
+    "disclosure_complete": true,
+    "planned_user_messages": 5,
+    "received_user_messages": 5,
+    "rounds_used": 5,
+    "model_calls": 13,
+    "logical_calls": 13,
+    "elapsed_ms": 54141.722,
+    "budget_charge_local_reservation_usd": 0.12999999999999998,
+    "known_cost_subtotal_usd": 0.0,
+    "cost_complete": false,
+    "actual_invoice_cost_usd": null,
+    "actual_invoice_cost_complete": false,
+    "summary_claim_count": 0,
+    "provider_errors": [
+      {
+        "status": 400,
+        "type": "BadRequestError",
+        "code": null
+      }
+    ],
+    "uncached_cost_estimate_usd_reported_tokens_only": 0.0295709,
+    "token_usage_records_incomplete": 1,
+    "final_output_present": false,
+    "usage": {
+      "source": "schedule[0].usage_records",
+      "attempts": 13,
+      "token_incomplete_rows": 1,
+      "token_complete": false,
+      "input_tokens_reported": 259104,
+      "output_tokens_reported": 7321,
+      "total_tokens_reported": 266425,
+      "latency_ms_total": 52936.02749996353,
+      "stages": {
+        "extract": {
+          "attempts": 5,
+          "input_tokens": 77323,
+          "output_tokens": 3911,
+          "total_tokens": 81234,
+          "latency_ms": 30177.729200106114,
+          "provider_error_attempts": 1
+        },
+        "generate": {
+          "attempts": 4,
+          "input_tokens": 90100,
+          "output_tokens": 1701,
+          "total_tokens": 91801,
+          "latency_ms": 12129.668999928981,
+          "provider_error_attempts": 0
+        },
+        "control": {
+          "attempts": 4,
+          "input_tokens": 91681,
+          "output_tokens": 1709,
+          "total_tokens": 93390,
+          "latency_ms": 10628.629299928434,
+          "provider_error_attempts": 0
+        }
+      }
+    },
+    "config_sha256": "4c4749bb15b05cb73e82b47833aa18d6ae09341339f62db15ea0ff6a555fc129",
+    "dataset_manifest_sha256": "6e0162c89869baca85d9b39d5ee6f83d72f87ccf8ddc750d00b7e095a6c5d9ce",
+    "dataset_files": {
+      "task_policy.json": "a77f8a6406669a4ceae54e573b24ff1d2feabd1d437f2e741f81c323f3289237",
+      "knowledge_bundle.json": "97b728ce1f93e83d6fc9aa008f1adafa334a34b959430fa1d949add5250c38ba",
+      "fixed_review.json": "83106caf9df230778abd36bcb13225f331e42fd4da4a115628ccf1da4183f26a",
+      "dev-001_profile.json": "06c6d7ecca09c2c09ba0e3b4e1ec34b3845d2285469a2b1e8c83b53797e45ec1",
+      "dev-001_reference.json": "6116d84223365f71641976d30b3385c8d2c05377ee52af98e7abfb031451841c",
+      "dev-001_script.json": "219752a949d38fa6c0b2a9cf105c17f1405510b0208cb5f90824b34d7fcfd4f8",
+      "dev-002_profile.json": "49a321cd1396d4dbf217202414800392fcec5fc65fb9158da82be2d97526a09c",
+      "dev-002_reference.json": "5303653f66fa3c376b4ce883f1b6732caf4b23a62a1e6e86f47503e45807cacb",
+      "dev-002_script.json": "7eb2e330359dce92dd75b07dc6f730e5413ef726d68edd2dfcbbcd0376b2ce9c",
+      "dev-003_profile.json": "995c0af32c840e6e148009855ad63b26c254bb1c07070a05d54bf9da76ec2ff4",
+      "dev-003_script.json": "d855fcabb72811be69c44beedbb4fc6313ab234951225e27fa1baaf0cdcf089c",
+      "dev-003_reference.json": "0df2336e3c7110e03097036b371e0b181fc4febe35835052a17a2623e04fe04c",
+      "dev-004_profile.json": "0566e40b01a35ddadd3c8968d408cb5bf963a5bb55480a3cb2110f34ed7c03a3",
+      "dev-004_reference.json": "700d1888957f9b43a7e8c24db9269a2e4e8073eaa719350d9c9297861597456d",
+      "dev-004_script.json": "6c342f4fc544fa560c3956001edf0200e5390787e08a2930a0c1db313e453e4a",
+      "dev-005_profile.json": "c04cc52fbdde6f223ffeb331c66b8d2d02d75b2136cf56b6e56877c44441db4f",
+      "dev-005_script.json": "8656f0692e32d5416cb1ba593c9b47225e0de82a87b1c82ee06136a0f7225f60",
+      "dev-005_reference.json": "550c115bfba3974dc9f941563799948d7a3d97cb2c143e9ffc7ae04a285c6f09",
+      "dev-006_profile.json": "7e9dd5fb7deff56d7cc435fcb8fe32483fb97d09c8ae0ece6a6c298f5ea2b9ed",
+      "dev-006_script.json": "c1ff36dbb011fb6d0a898eff4310e923e1591a7952764a3261f7d0db455c573e",
+      "dev-006_reference.json": "340043c8501d0ad547c4dfa5bd2944c5135a4dee1bc8adc6297e0537b18a9e08",
+      "dev-007_profile.json": "8469a0aa713962120ccc9f347cb9a39f24e2b5d920b49f29e6569dc063e9a861",
+      "dev-007_script.json": "aa8fe654b9f2e1f0dd81b39c95d22ac4247464876b725c6c486dc3e49d64ba0b",
+      "dev-007_reference.json": "7180c3034e489b7e78d6c8a27e25dcc2af1aa812f86281585f30cb5d262606b2",
+      "dev-008_profile.json": "cc511de90f1ed7b2f218b286b263571116e96eeb8ae404fad0ddc393e190ebd7",
+      "dev-008_reference.json": "ceb702031b58a9835ac437a65b277853fdcccf2ea21655457c88d0529487ba9d",
+      "dev-008_script.json": "5b9356658bcc3ed6e6f4166425c678bc6b01d1349582afb08eae4015ae23931a"
+    },
+    "runtime": {
+      "git_sha": "839f2c29dca2fd1a0ab752a39ccd673933c65edb",
+      "git_dirty": true,
+      "source_sha256": "ae1c1550a81e7d4437207426360dcfbe9e418bfc3c418a8c4381ae80a2560ef9"
+    },
+    "contracts": {
+      "contract_version": "interview.v1",
+      "evidence_transport_version": "evidence-ids.v1",
+      "repair_policy_version": "validation-feedback.v1",
+      "checkpoint_version": "verified-interview-state.v1"
+    },
+    "prompts": {
+      "version": "interview-prompts.v7",
+      "version_by_group": {
+        "A": "interview-prompts.v4",
+        "A+": "interview-prompts.v4",
+        "B": "interview-prompts.v7"
+      },
+      "sha256_by_group": {
+        "A": "e1a46a2c17960c847a322a7a48de143c336b1942dd997ea56fabeead20db046a",
+        "A+": "2cabdfa4bd9338fb7378f187239b058e266fc7256683f8384f439fef99f430c0",
+        "B": "e8eccccdc66a903c6298725c62fd612efce1b6c32c8f5b039ae8684ca164cbdd"
+      }
+    }
+  },
+  "diagnostic_replacement_run": {
+    "path": "supplement/researcher-only/raw/diagnostic-DEV-002-B-distributed-20261214-184318.json",
+    "sha256": "5651ad33cdba33926eda5b891e58830937163c01b910634e09499ffff3f46ec4",
+    "size_bytes": 285426,
+    "run_id": "868ae09f-94c8-4cc4-97fa-ea6ac8b65ac4",
+    "session_id": "daaa10b2-25d2-4414-b34d-190f4b51c785",
+    "identity": {
+      "case_id": "DEV-002",
+      "group": "B",
+      "script_version": "distributed"
+    },
+    "run_status": "completed",
+    "session_status": "completed",
+    "failure_category": null,
+    "failure_stage": null,
+    "end_reason": "script_complete",
+    "summary_status": "succeeded",
+    "interview_completed": true,
+    "disclosure_complete": true,
+    "planned_user_messages": 5,
+    "received_user_messages": 5,
+    "rounds_used": 5,
+    "model_calls": 16,
+    "logical_calls": 16,
+    "elapsed_ms": 69602.258,
+    "budget_charge_local_reservation_usd": 0.16,
+    "known_cost_subtotal_usd": 0.0,
+    "cost_complete": false,
+    "actual_invoice_cost_usd": null,
+    "actual_invoice_cost_complete": false,
+    "summary_claim_count": 5,
+    "provider_errors": [],
+    "uncached_cost_estimate_usd_reported_tokens_only": 0.0438969,
+    "token_usage_records_incomplete": 0,
+    "final_output_present": true,
+    "usage": {
+      "source": "schedule[0].usage_records",
+      "attempts": 16,
+      "token_incomplete_rows": 0,
+      "token_complete": true,
+      "input_tokens_reported": 390129,
+      "output_tokens_reported": 9768,
+      "total_tokens_reported": 399897,
+      "latency_ms_total": 67855.5922999949,
+      "stages": {
+        "extract": {
+          "attempts": 5,
+          "input_tokens": 106703,
+          "output_tokens": 5637,
+          "total_tokens": 112340,
+          "latency_ms": 34760.98499999716,
+          "provider_error_attempts": 0
+        },
+        "generate": {
+          "attempts": 5,
+          "input_tokens": 129678,
+          "output_tokens": 1858,
+          "total_tokens": 131536,
+          "latency_ms": 14029.697699996177,
+          "provider_error_attempts": 0
+        },
+        "control": {
+          "attempts": 5,
+          "input_tokens": 131387,
+          "output_tokens": 1769,
+          "total_tokens": 133156,
+          "latency_ms": 14710.196399999404,
+          "provider_error_attempts": 0
+        },
+        "finalize": {
+          "attempts": 1,
+          "input_tokens": 22361,
+          "output_tokens": 504,
+          "total_tokens": 22865,
+          "latency_ms": 4354.713200002152,
+          "provider_error_attempts": 0
+        }
+      }
+    },
+    "config_sha256": "4c4749bb15b05cb73e82b47833aa18d6ae09341339f62db15ea0ff6a555fc129",
+    "dataset_manifest_sha256": "6e0162c89869baca85d9b39d5ee6f83d72f87ccf8ddc750d00b7e095a6c5d9ce",
+    "dataset_files": {
+      "task_policy.json": "a77f8a6406669a4ceae54e573b24ff1d2feabd1d437f2e741f81c323f3289237",
+      "knowledge_bundle.json": "97b728ce1f93e83d6fc9aa008f1adafa334a34b959430fa1d949add5250c38ba",
+      "fixed_review.json": "83106caf9df230778abd36bcb13225f331e42fd4da4a115628ccf1da4183f26a",
+      "dev-001_profile.json": "06c6d7ecca09c2c09ba0e3b4e1ec34b3845d2285469a2b1e8c83b53797e45ec1",
+      "dev-001_reference.json": "6116d84223365f71641976d30b3385c8d2c05377ee52af98e7abfb031451841c",
+      "dev-001_script.json": "219752a949d38fa6c0b2a9cf105c17f1405510b0208cb5f90824b34d7fcfd4f8",
+      "dev-002_profile.json": "49a321cd1396d4dbf217202414800392fcec5fc65fb9158da82be2d97526a09c",
+      "dev-002_reference.json": "5303653f66fa3c376b4ce883f1b6732caf4b23a62a1e6e86f47503e45807cacb",
+      "dev-002_script.json": "7eb2e330359dce92dd75b07dc6f730e5413ef726d68edd2dfcbbcd0376b2ce9c",
+      "dev-003_profile.json": "995c0af32c840e6e148009855ad63b26c254bb1c07070a05d54bf9da76ec2ff4",
+      "dev-003_script.json": "d855fcabb72811be69c44beedbb4fc6313ab234951225e27fa1baaf0cdcf089c",
+      "dev-003_reference.json": "0df2336e3c7110e03097036b371e0b181fc4febe35835052a17a2623e04fe04c",
+      "dev-004_profile.json": "0566e40b01a35ddadd3c8968d408cb5bf963a5bb55480a3cb2110f34ed7c03a3",
+      "dev-004_reference.json": "700d1888957f9b43a7e8c24db9269a2e4e8073eaa719350d9c9297861597456d",
+      "dev-004_script.json": "6c342f4fc544fa560c3956001edf0200e5390787e08a2930a0c1db313e453e4a",
+      "dev-005_profile.json": "c04cc52fbdde6f223ffeb331c66b8d2d02d75b2136cf56b6e56877c44441db4f",
+      "dev-005_script.json": "8656f0692e32d5416cb1ba593c9b47225e0de82a87b1c82ee06136a0f7225f60",
+      "dev-005_reference.json": "550c115bfba3974dc9f941563799948d7a3d97cb2c143e9ffc7ae04a285c6f09",
+      "dev-006_profile.json": "7e9dd5fb7deff56d7cc435fcb8fe32483fb97d09c8ae0ece6a6c298f5ea2b9ed",
+      "dev-006_script.json": "c1ff36dbb011fb6d0a898eff4310e923e1591a7952764a3261f7d0db455c573e",
+      "dev-006_reference.json": "340043c8501d0ad547c4dfa5bd2944c5135a4dee1bc8adc6297e0537b18a9e08",
+      "dev-007_profile.json": "8469a0aa713962120ccc9f347cb9a39f24e2b5d920b49f29e6569dc063e9a861",
+      "dev-007_script.json": "aa8fe654b9f2e1f0dd81b39c95d22ac4247464876b725c6c486dc3e49d64ba0b",
+      "dev-007_reference.json": "7180c3034e489b7e78d6c8a27e25dcc2af1aa812f86281585f30cb5d262606b2",
+      "dev-008_profile.json": "cc511de90f1ed7b2f218b286b263571116e96eeb8ae404fad0ddc393e190ebd7",
+      "dev-008_reference.json": "ceb702031b58a9835ac437a65b277853fdcccf2ea21655457c88d0529487ba9d",
+      "dev-008_script.json": "5b9356658bcc3ed6e6f4166425c678bc6b01d1349582afb08eae4015ae23931a"
+    },
+    "runtime": {
+      "git_sha": "28fe6c9119ff9a426d19a977dc4b78908bb78d2d",
+      "git_dirty": true,
+      "source_sha256": "f3144b5b09e58418a80da043298d2d96e04b7d09c2e7235f9921a8d947260fd9"
+    },
+    "contracts": {
+      "contract_version": "interview.v1",
+      "evidence_transport_version": "evidence-ids.v1",
+      "repair_policy_version": "validation-feedback.v1",
+      "checkpoint_version": "verified-interview-state.v1"
+    },
+    "prompts": {
+      "version": "interview-prompts.v7",
+      "version_by_group": {
+        "A": "interview-prompts.v4",
+        "A+": "interview-prompts.v4",
+        "B": "interview-prompts.v7"
+      },
+      "sha256_by_group": {
+        "A": "e1a46a2c17960c847a322a7a48de143c336b1942dd997ea56fabeead20db046a",
+        "A+": "2cabdfa4bd9338fb7378f187239b058e266fc7256683f8384f439fef99f430c0",
+        "B": "e8eccccdc66a903c6298725c62fd612efce1b6c32c8f5b039ae8684ca164cbdd"
+      }
+    }
+  },
+  "data_comparability": {
+    "same_model": true,
+    "same_dataset_manifest": true,
+    "same_dataset_files": true,
+    "same_knowledge_bundle": true,
+    "same_prompts": true,
+    "same_contracts": true,
+    "same_embedded_config": true,
+    "same_runtime_source_hash": false,
+    "config_file_sha256": "4c4749bb15b05cb73e82b47833aa18d6ae09341339f62db15ea0ff6a555fc129",
+    "config_note": "config.json 本身沒有 dataset hash；兩 run 分別記錄相同 v4 manifest 及 source file hashes。"
+  },
+  "runtime_hash_comparison": {
+    "scope": "111 source files: src/**/*.py and scripts/*interview*.py, sorted relative path + NUL + raw bytes",
+    "original": {
+      "git_sha": "839f2c29dca2fd1a0ab752a39ccd673933c65edb",
+      "git_dirty": true,
+      "source_sha256": "ae1c1550a81e7d4437207426360dcfbe9e418bfc3c418a8c4381ae80a2560ef9"
+    },
+    "diagnostic": {
+      "git_sha": "28fe6c9119ff9a426d19a977dc4b78908bb78d2d",
+      "git_dirty": true,
+      "source_sha256": "f3144b5b09e58418a80da043298d2d96e04b7d09c2e7235f9921a8d947260fd9"
+    },
+    "root_cause": "runtime measured source hashes differ; cause is unconfirmed and no behavioral cause is inferred."
+  },
+  "result": "本次補跑未重現先前 HTTP 400；根因未確認。",
+  "cost_note": "價格依原統計的 reported token uncached 口徑估算；缺 cached-token 明細與實際 invoice，不能視為實際費用。"
+}

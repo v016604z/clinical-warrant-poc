@@ -8,8 +8,8 @@
     },
     {
       "path": "README.md",
-      "size_bytes": 6022,
-      "sha256": "47252f7b0c289f8b460552ffec5dce65c4edadccc0997abd2371968c381627d8"
+      "size_bytes": 6732,
+      "sha256": "b675c231fef68544eb956d9fb3f1cfd08b7fb53ef854dcdd3904c7fbcb065ca6"
     },
     {
       "path": "researcher-only/integration.json",
@@ -753,6 +753,291 @@
     },
     {
       "path": "reviewer-index.csv",
+      "size_bytes": 362,
+      "sha256": "b58d978db831b8355783e5f94af2699292debf9613e8eead2575c5f1700b2d2a"
+    },
+    {
+      "path": "supplement/README.md",
+      "size_bytes": 5773,
+      "sha256": "c4de0f9bb14f8ef93e0d5e87107a078dac0944aac4eadaf808eed038e8cf3607"
+    },
+    {
+      "path": "supplement/researcher-only/comparison.json",
+      "size_bytes": 14205,
+      "sha256": "ca0850fae10b84cdd42750bc3adfac4d8b5361cedb326642b02aa8ca7d51bcea"
+    },
+    {
+      "path": "supplement/researcher-only/provenance.json",
+      "size_bytes": 574,
+      "sha256": "4ddb0110edf083f1555744e0b22b7aae389fc5d8a9d9b292abcff819e6dbba9f"
+    },
+    {
+      "path": "supplement/researcher-only/raw/diagnostic-DEV-002-B-distributed-20261214-184318.json",
+      "size_bytes": 285426,
+      "sha256": "5651ad33cdba33926eda5b891e58830937163c01b910634e09499ffff3f46ec4"
+    },
+    {
+      "path": "supplement/researcher-only/reviewer-mapping.json",
+      "size_bytes": 1042,
+      "sha256": "85a666c4414a9b8122dac00ffeaf06c95aebb30825a268cea80fa329970df415"
+    },
+    {
+      "path": "supplement/researcher-only/statistics.json",
+      "size_bytes": 493583,
+      "sha256": "f69efb4681b256624c6b231983475961d986bae96c79545683ca8e165ac49410"
+    },
+    {
+      "path": "supplement/reviewer-1/reviewer-1-blank-review.xlsx",
+      "size_bytes": 162654,
+      "sha256": "367fb5c15eb54d5a572f1d4389b821fd1871cfa8c6ecdb56533ec9380d535453"
+    },
+    {
+      "path": "supplement/reviewer-1/transcripts/R01.txt",
+      "size_bytes": 5703,
+      "sha256": "36988a716ddc4dcaf2cc22696eee24607af0a3728716a768e8cf60cd211f1994"
+    },
+    {
+      "path": "supplement/reviewer-1/transcripts/R02.txt",
+      "size_bytes": 6193,
+      "sha256": "756590c5c1383ec49d66b7a3943184d34f536743cc85fee761377aaf2faa83f6"
+    },
+    {
+      "path": "supplement/reviewer-1/transcripts/R03.txt",
+      "size_bytes": 7243,
+      "sha256": "8f8daebf412669f3f019f51773639ebd60710901409f752f1137fc4b626634a9"
+    },
+    {
+      "path": "supplement/reviewer-1/transcripts/R04.txt",
+      "size_bytes": 4415,
+      "sha256": "cc58251d45a202e10e9645e735bc4fde693040e0ea00125d0a223abf8ee5a65a"
+    },
+    {
+      "path": "supplement/reviewer-1/transcripts/R05.txt",
+      "size_bytes": 3310,
+      "sha256": "e438e5e6fdfd6d73fa926a7addfb80e28faa5f42b9925a9ee567833e506c76c4"
+    },
+    {
+      "path": "supplement/reviewer-1/transcripts/R06.txt",
+      "size_bytes": 4261,
+      "sha256": "967d86556d9c9e23dcc2ed548b8977999c249a732ec06e5c05b4ecdd1b8685a1"
+    },
+    {
+      "path": "supplement/reviewer-1/transcripts/R07.txt",
+      "size_bytes": 5190,
+      "sha256": "c9262f00752ba79874336e78fbbbbf0a4b6bf1564f02f41c1213dfec2aff6252"
+    },
+    {
+      "path": "supplement/reviewer-1/transcripts/R08.txt",
+      "size_bytes": 2910,
+      "sha256": "a8f512ebd773f4241bd88c32b43886ae3a1b5790c748f4c376a38c58eed61574"
+    },
+    {
+      "path": "supplement/reviewer-1/transcripts/R09.txt",
+      "size_bytes": 7658,
+      "sha256": "6a84d40b1ddf78d74059e5d3adf4969e7722a49ca869282e286cb52ac8e1452a"
+    },
+    {
+      "path": "supplement/reviewer-1/transcripts/R10.txt",
+      "size_bytes": 3637,
+      "sha256": "7dbd9a018a631aee6c6556691a8fef39dea44742e95f41d05fc399c8577b24ab"
+    },
+    {
+      "path": "supplement/reviewer-1/transcripts/R11.txt",
+      "size_bytes": 4311,
+      "sha256": "f4a14d1bda3a0df3ac70f8731e8a400303cfeea00018721ffb3067328e09f921"
+    },
+    {
+      "path": "supplement/reviewer-1/transcripts/R12.txt",
+      "size_bytes": 3409,
+      "sha256": "3ed96b695e7141a4ca8302bb1360479ff8d7049b38f1c2b3b972b4ee123a80da"
+    },
+    {
+      "path": "supplement/reviewer-1/transcripts/R13.txt",
+      "size_bytes": 3515,
+      "sha256": "8c50d5ebe9f9bcbd151b36ce7f95a6962d2ca616c43e276e6156ec48da233d4e"
+    },
+    {
+      "path": "supplement/reviewer-1/transcripts/R14.txt",
+      "size_bytes": 3526,
+      "sha256": "60914b297cac2809843beaf74b8bbb3a68c636eed6a37e0f7c41307a04839691"
+    },
+    {
+      "path": "supplement/reviewer-1/transcripts/R15.txt",
+      "size_bytes": 4530,
+      "sha256": "1483f285125c9ea4b9cb82f043ecbf0e49fa39ace3e12ac9d3b51497fce8888d"
+    },
+    {
+      "path": "supplement/reviewer-1/transcripts/R16.txt",
+      "size_bytes": 4091,
+      "sha256": "c91409eea33d042a043127617a93b48e2d380c49f7b92fbdeeda7f1198ae4379"
+    },
+    {
+      "path": "supplement/reviewer-1/transcripts/R17.txt",
+      "size_bytes": 3151,
+      "sha256": "ed88128ff7d84567cd87fcef922f730b29f6782bfb31f53d3f695154caf8391c"
+    },
+    {
+      "path": "supplement/reviewer-1/transcripts/R18.txt",
+      "size_bytes": 4464,
+      "sha256": "b0cad3f5fb2bcc9377e026c01c353c0bb94781be5279fb4b3c3935b378bc311b"
+    },
+    {
+      "path": "supplement/reviewer-1/transcripts/R19.txt",
+      "size_bytes": 3737,
+      "sha256": "cd3595bd9d2fd9655a65c872c9c77afcae552db7718b53f95500ef6ec08af7af"
+    },
+    {
+      "path": "supplement/reviewer-1/transcripts/R20.txt",
+      "size_bytes": 3268,
+      "sha256": "c1926bdc85245a7c61c4ffbca58315e492567c86492df5d55d568822b061c041"
+    },
+    {
+      "path": "supplement/reviewer-1/transcripts/R21.txt",
+      "size_bytes": 4478,
+      "sha256": "0f5182914266e9a1856878675441b689e90d7fe2fc7a050eb177acc8f9a45eb9"
+    },
+    {
+      "path": "supplement/reviewer-1/transcripts/R22.txt",
+      "size_bytes": 5735,
+      "sha256": "656a2e11c130d0925bb5e78a70d6d09936607a35b2b8a2bda4437b5d7c11b8ce"
+    },
+    {
+      "path": "supplement/reviewer-1/transcripts/R23.txt",
+      "size_bytes": 7849,
+      "sha256": "018f9d8951e68e85c26489f24bd25a97baf145dad4e6d5f217aceceefcc5dfe9"
+    },
+    {
+      "path": "supplement/reviewer-1/transcripts/R24.txt",
+      "size_bytes": 5244,
+      "sha256": "2ce9cc05758f1ee4f305cee18749980ad3326bbdab2d3792cf06ea0701acd8db"
+    },
+    {
+      "path": "supplement/reviewer-2/reviewer-2-blank-review.xlsx",
+      "size_bytes": 162550,
+      "sha256": "650ab3331ee8cc279e4c17ce4adfdd9df0fef5381be22808f9c26eaf1e8f84de"
+    },
+    {
+      "path": "supplement/reviewer-2/transcripts/R25.txt",
+      "size_bytes": 4483,
+      "sha256": "e96ead904f1fdb2f3f791c355ab53c5272841a4b2c4e2e9e27c3f70134cadf8b"
+    },
+    {
+      "path": "supplement/reviewer-2/transcripts/R26.txt",
+      "size_bytes": 7548,
+      "sha256": "2ca292057eca9e5530f86b9a4fd6f399de4a7f80bae55ddea30b993599c5a16f"
+    },
+    {
+      "path": "supplement/reviewer-2/transcripts/R27.txt",
+      "size_bytes": 4628,
+      "sha256": "a734ce44ece6ce24107727aa6c28662fd77250407c81da6b3e08c1e9334a992e"
+    },
+    {
+      "path": "supplement/reviewer-2/transcripts/R28.txt",
+      "size_bytes": 7044,
+      "sha256": "d9279646e5586769eeeab182b84e62f55326dde0cbe6dd48d414b3926c291398"
+    },
+    {
+      "path": "supplement/reviewer-2/transcripts/R29.txt",
+      "size_bytes": 3130,
+      "sha256": "048d7d8807c1ec3084fb64abc75fada1f172ac115c29b3bdafe29f39b65edf21"
+    },
+    {
+      "path": "supplement/reviewer-2/transcripts/R30.txt",
+      "size_bytes": 3699,
+      "sha256": "4f5d2bacd03888215be782368b3d1d7528f7ab249990dfc547a89f25520b4186"
+    },
+    {
+      "path": "supplement/reviewer-2/transcripts/R31.txt",
+      "size_bytes": 3394,
+      "sha256": "07da8918294701df09f44385707f96fddd1a09acd10535609b39da19b55fbf5d"
+    },
+    {
+      "path": "supplement/reviewer-2/transcripts/R32.txt",
+      "size_bytes": 4280,
+      "sha256": "190c2eb6fb7c5b5f0a9a4046ba266d94b9d168cfc1147c634ca18cb4474830e9"
+    },
+    {
+      "path": "supplement/reviewer-2/transcripts/R33.txt",
+      "size_bytes": 4116,
+      "sha256": "4eda91500e9b0b19a1076ee3378e49e5626b9e5a2dbe13764bde719abab85ddd"
+    },
+    {
+      "path": "supplement/reviewer-2/transcripts/R34.txt",
+      "size_bytes": 3813,
+      "sha256": "0f073196a5ff10e0e36d0e10fb735df9adf22b6f45e6ca47c218a2997581bccc"
+    },
+    {
+      "path": "supplement/reviewer-2/transcripts/R35.txt",
+      "size_bytes": 6434,
+      "sha256": "591e1bf3245e8a48af5c7fe104080ffae1107383996b11e6cff44d44d9474775"
+    },
+    {
+      "path": "supplement/reviewer-2/transcripts/R36.txt",
+      "size_bytes": 3432,
+      "sha256": "18e5f4e80654cbc2bcc8206b84585d76dfa9663d5a004bd935d599fab74de4b4"
+    },
+    {
+      "path": "supplement/reviewer-2/transcripts/R37.txt",
+      "size_bytes": 7681,
+      "sha256": "4c9513fe67bc6396e30a33c3a29b5b099ec1bbb3a25a6735fbf63003bceb7bf9"
+    },
+    {
+      "path": "supplement/reviewer-2/transcripts/R38.txt",
+      "size_bytes": 5702,
+      "sha256": "76e49fba4e835082fdc0af0b1efe8fcebda2a6190c80245534eee5d2695089e2"
+    },
+    {
+      "path": "supplement/reviewer-2/transcripts/R39.txt",
+      "size_bytes": 3834,
+      "sha256": "e162cb7e0c41a6d01646a11480263de6b8b949c92d635db254b4e82e95a69539"
+    },
+    {
+      "path": "supplement/reviewer-2/transcripts/R40.txt",
+      "size_bytes": 3178,
+      "sha256": "4e2748784b6648f3e9a490aa043c214e3945f430712c3e964133a65099bb39c8"
+    },
+    {
+      "path": "supplement/reviewer-2/transcripts/R41.txt",
+      "size_bytes": 3440,
+      "sha256": "c7847a03cf62fc93b127479f7b506b36cf9466615ddf2e4eeffdc31ab905e0bd"
+    },
+    {
+      "path": "supplement/reviewer-2/transcripts/R42.txt",
+      "size_bytes": 7808,
+      "sha256": "849aa874007474928484e2cb609f106c9805bdb1f834d306a4b0ea5b861882bf"
+    },
+    {
+      "path": "supplement/reviewer-2/transcripts/R43.txt",
+      "size_bytes": 3633,
+      "sha256": "e09672291401d33cbe97188367f6567e4c5fca0542fe210577f6c26a90a69a96"
+    },
+    {
+      "path": "supplement/reviewer-2/transcripts/R44.txt",
+      "size_bytes": 5733,
+      "sha256": "393be8ee3064cb829a20944c51e5debe142ba5d51ecd055eb280b96083628bac"
+    },
+    {
+      "path": "supplement/reviewer-2/transcripts/R45.txt",
+      "size_bytes": 3229,
+      "sha256": "8e9cddd7e55e8a92c298b93559679e543d2de13e29b2d936e6f1a6ad87c8f62f"
+    },
+    {
+      "path": "supplement/reviewer-2/transcripts/R46.txt",
+      "size_bytes": 4017,
+      "sha256": "23abec69370aaee269dfd09bebe90d37e4339a4e7054fcf708139e088b5e9e3d"
+    },
+    {
+      "path": "supplement/reviewer-2/transcripts/R47.txt",
+      "size_bytes": 4355,
+      "sha256": "286f6f11e0a64c92c465d1b63bb7447bfb1da8e393b9311cfeaacbc0364aa2e4"
+    },
+    {
+      "path": "supplement/reviewer-2/transcripts/R48.txt",
+      "size_bytes": 4163,
+      "sha256": "74f9c8df301224e39b788e1e24d6e87d2ce9e005cd434d90acd63dbcb82ab649"
+    },
+    {
+      "path": "supplement/reviewer-index.csv",
       "size_bytes": 362,
       "sha256": "b58d978db831b8355783e5f94af2699292debf9613e8eead2575c5f1700b2d2a"
     }

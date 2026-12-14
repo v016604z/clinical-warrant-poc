@@ -25,6 +25,7 @@ DEFAULT_V3_RUNTIME = ROOT / "runtime-data/interview-reliability-24-20261214-0101
 DEFAULT_V4_RUNTIME = ROOT / "runtime-data/interview-reliability-v4-live-20261214-01"
 DEFAULT_V3_DATASET = ROOT / "evaluation/interview/development/dev_hiv_interview_v3_fixed_script_20261213"
 DEFAULT_V4_DATASET = ROOT / "evaluation/interview/development/dev_hiv_interview_v4_fixed_script_8cases"
+EXPECTED_SUPPLEMENT_RUN_SHA256 = "5651ad33cdba33926eda5b891e58830937163c01b910634e09499ffff3f46ec4"
 CASES = ("DEV-001", "DEV-002", "DEV-003", "DEV-004", "DEV-005", "DEV-006", "DEV-007", "DEV-008")
 GROUPS = ("A", "A+", "B")
 VERSIONS = ("centralized", "distributed")
@@ -71,6 +72,31 @@ def _safe_manifest_path(value: Any) -> str:
     return value
 
 
+def _is_excel_owner_lock(relative: str, archive: Path) -> bool:
+    """Recognize only Excel's temporary owner lock beside an archived workbook.
+
+    Owner files are ephemeral and must never be hashed into an archive. Do not
+    broadly ignore all ``~$`` files: accept the two fixed workbook names at the
+    original and supplemental reviewer locations only.
+    """
+    match = re.fullmatch(
+        r"(?:(supplement)/)?reviewer-([12])/~\$reviewer-([12])-blank-review\.xlsx",
+        relative,
+    )
+    if not match or match.group(2) != match.group(3):
+        return False
+    workbook_relative = relative.removeprefix("supplement/").replace("/~$", "/")
+    workbook = archive / ("supplement/" + workbook_relative if match.group(1) else workbook_relative)
+    lock = archive / relative
+    try:
+        size = lock.stat().st_size
+    except OSError:
+        return False
+    # Excel owner files are tiny and are not OOXML workbooks. Requiring the
+    # paired real workbook avoids ignoring an arbitrary similarly named file.
+    return workbook.is_file() and 0 < size <= 4096 and lock.read_bytes()[:2] != b"PK"
+
+
 def verify_artifact_manifest(archive: Path) -> dict[str, Any]:
     manifest_path = archive / "artifact_manifest.json"
     if not manifest_path.is_file():
@@ -98,7 +124,8 @@ def verify_artifact_manifest(archive: Path) -> dict[str, Any]:
             raise VerificationError(f"artifact_manifest SHA-256 無效：{relative}")
         listed[relative] = (row["size_bytes"], row["sha256"])
 
-    actual = {p.relative_to(archive).as_posix(): p for p in archive.rglob("*") if p.is_file()}
+    actual = {p.relative_to(archive).as_posix(): p for p in archive.rglob("*") if p.is_file()
+              and not _is_excel_owner_lock(p.relative_to(archive).as_posix(), archive)}
     if "artifact_manifest.json" in listed:
         raise VerificationError("artifact_manifest 不應包含自身")
     expected_listed = set(actual) - {"artifact_manifest.json"}
@@ -556,9 +583,550 @@ def verify_source_copies(archive: Path, handoff_zip: Path, v3_runtime: Path, v4_
             "zip_runtime_archive_bytes_match": True, "source_packages": package_rows}
 
 
+def _supplement_usage(session: dict[str, Any]) -> list[dict[str, Any]]:
+    rows = session.get("usage_records")
+    if not isinstance(rows, list):
+        rows = [row for output in session.get("outputs", []) if isinstance(output, dict)
+                for row in output.get("usage_records", []) if isinstance(row, dict)]
+    return [row for row in rows if isinstance(row, dict)]
+
+
+def _supplement_summary(sessions: list[dict[str, Any]], label: str, pricing: dict[str, Any],
+                        cost_note: str) -> dict[str, Any]:
+    usage = [row for session in sessions for row in _supplement_usage(session)]
+    complete_row = lambda row: all(isinstance(row.get(key), int) and not isinstance(row.get(key), bool)
+                                   and row[key] >= 0 for key in ("input_tokens", "output_tokens"))
+    incomplete = sum(not complete_row(row) for row in usage)
+    expected = []
+    for session in sessions:
+        calls = session.get("model_calls")
+        if calls is None:
+            calls = session.get("calls_used")
+        expected.append(calls if isinstance(calls, int) and not isinstance(calls, bool) and calls >= 0 else None)
+    missing = sum(max(calls - len(_supplement_usage(session)), 0)
+                  for session, calls in zip(sessions, expected) if calls is not None)
+    unknown_counts = sum(calls is None and bool(_supplement_usage(session))
+                         for session, calls in zip(sessions, expected))
+    complete = incomplete == 0 and missing == 0 and unknown_counts == 0
+    input_tokens = sum(row["input_tokens"] for row in usage if isinstance(row.get("input_tokens"), int)
+                       and not isinstance(row.get("input_tokens"), bool))
+    output_tokens = sum(row["output_tokens"] for row in usage if isinstance(row.get("output_tokens"), int)
+                        and not isinstance(row.get("output_tokens"), bool))
+    repair_rows = [row for row in usage if row.get("repair_of_attempt") is not None]
+    repair_attempts = len(repair_rows)
+    repair_successes = sum(row.get("repair_outcome") == "repaired" for row in repair_rows)
+    delivered = sum(session.get("summary_status") == "succeeded" for session in sessions)
+    completed = sum(session.get("interview_completed") is True for session in sessions)
+    disclosures = sum(session.get("disclosure_complete") is True for session in sessions)
+    attempted_mask = [((calls or 0) > 0 or bool(_supplement_usage(session)))
+                      for session, calls in zip(sessions, expected)]
+    attempted = sum(attempted_mask)
+    attempted_disclosures = sum(session.get("disclosure_complete") is True
+                                for session, attempted_row in zip(sessions, attempted_mask) if attempted_row)
+    status_counts = Counter(str(session.get("status") or "missing") for session in sessions)
+    failure_counts = Counter(str(session.get("failure_category") or "none") for session in sessions)
+    end_counts = Counter(str(session.get("end_reason") or "missing") for session in sessions)
+    provider_errors = sum(row.get("provider_status") is not None or bool(row.get("provider_error_type")
+                            or row.get("provider_code")) for row in usage)
+    validation_errors = sum(len(row.get("validation_errors") or [])
+                            for row in usage if isinstance(row.get("validation_errors") or [], list))
+    retry_calls = sum((isinstance(row.get("attempt"), int) and row.get("attempt", 1) > 1)
+                      or row.get("repair_of_attempt") is not None for row in usage)
+    token_cost_partial = 0.0
+    for row in usage:
+        if not complete_row(row):
+            continue
+        long_context = row["input_tokens"] > pricing["long_context_threshold_input_tokens"]
+        input_rate = pricing["long_context_input_per_million_usd"] if long_context else pricing["input_per_million_usd"]
+        output_rate = pricing["long_context_output_per_million_usd"] if long_context else pricing["output_per_million_usd"]
+        token_cost_partial += (row["input_tokens"] * input_rate + row["output_tokens"] * output_rate) / 1_000_000
+    elapsed = [float(session["elapsed_ms"]) for session in sessions
+               if isinstance(session.get("elapsed_ms"), (int, float)) and not isinstance(session.get("elapsed_ms"), bool)]
+    planned = sum(int(session.get("planned_fact_count") or 0) for session in sessions)
+    revealed = sum(int(session.get("revealed_fact_count") or 0) for session in sessions)
+    reservations = [float(session["budget_charge"]) for session in sessions
+                   if isinstance(session.get("budget_charge"), (int, float)) and not isinstance(session.get("budget_charge"), bool)]
+    costs = [float(session["known_cost_subtotal"]) for session in sessions
+             if isinstance(session.get("known_cost_subtotal"), (int, float)) and not isinstance(session.get("known_cost_subtotal"), bool)]
+    return {
+        "population": label, "session_entries": len(sessions), "api_attempts": len(usage),
+        "session_status_counts": dict(sorted(status_counts.items())),
+        "failure_category_counts": dict(sorted(failure_counts.items())),
+        "end_reason_counts": dict(sorted(end_counts.items())),
+        "early_termination_count": failure_counts.get("early_termination", 0),
+        "failed_session_count": sum(session.get("status") in {"failed", "halted_api_error"} for session in sessions),
+        "skipped_session_count": sum(str(session.get("status") or "").startswith("skipped") for session in sessions),
+        "not_attempted_session_count": len(sessions) - attempted,
+        "summary_not_delivered_attempted_count": max(attempted - delivered, 0),
+        "summary_delivery_rate_denominator": "attempted_sessions",
+        "interview_completion_rate_denominator": "attempted_sessions",
+        "disclosure_complete_attempted_count": attempted_disclosures,
+        "disclosure_complete_rate_denominator": "attempted_sessions",
+        "disclosure_complete_schedule_count": disclosures,
+        "disclosure_complete_schedule_rate_denominator": "session_entries",
+        "provider_error_attempts": provider_errors,
+        "http_400_attempts": sum(row.get("provider_status") == 400 for row in usage),
+        "validation_errors": validation_errors, "retry_calls": retry_calls,
+        "validation_repair_attempts": repair_attempts, "repair_successes": repair_successes,
+        "repair_success_rate": repair_successes / repair_attempts if repair_attempts else None,
+        "input_tokens": input_tokens if complete else None, "output_tokens": output_tokens if complete else None,
+        "input_tokens_reported": input_tokens, "output_tokens_reported": output_tokens,
+        "usage_complete": complete, "token_usage_complete": complete,
+        "token_usage_records_incomplete": incomplete, "token_usage_attempts_missing": missing,
+        "token_usage_records_missing": incomplete + missing,
+        "uncached_cost_estimate_usd_reported_tokens_only": round(token_cost_partial, 9),
+        "uncached_cost_estimate_complete": complete, "actual_invoice_cost_usd": None,
+        "actual_cost_complete": False, "local_budget_reservation_usd": round(sum(reservations), 9),
+        "reported_known_cost_subtotal_usd": round(sum(costs), 9), "attempted_sessions": attempted,
+        "summary_delivered": delivered, "summary_delivery_rate": delivered / attempted if attempted else None,
+        "interview_completed": completed, "interview_completion_rate": completed / attempted if attempted else None,
+        "disclosure_complete": disclosures,
+        "disclosure_complete_rate": attempted_disclosures / attempted if attempted else None,
+        "disclosure_complete_schedule_rate": disclosures / len(sessions) if sessions else None,
+        "revealed_fact_count": revealed, "planned_fact_count": planned,
+        "fact_disclosure_rate": revealed / planned if planned else None,
+        "elapsed_ms_total": round(sum(elapsed), 3),
+        "elapsed_ms_mean": round(sum(elapsed) / len(elapsed), 3) if elapsed else None,
+        "pricing_basis": pricing, "cost_completeness_note": cost_note,
+    }
+
+
+def _supplement_group_stats(sessions: list[dict[str, Any]], dimensions: tuple[str, ...],
+                            pricing: dict[str, Any], cost_note: str) -> list[dict[str, Any]]:
+    buckets: dict[tuple[Any, ...], list[dict[str, Any]]] = {}
+    for session in sessions:
+        key_values = tuple(("集中揭露" if session.get("script_version") == "centralized" else "分散揭露")
+                           if key == "disclosure_style" else session.get(key) for key in dimensions)
+        buckets.setdefault(key_values, []).append(session)
+    rows = []
+    for key_values, members in sorted(buckets.items(), key=lambda item: tuple(str(v) for v in item[0])):
+        row = dict(zip(dimensions, key_values))
+        row.update(_supplement_summary(members, "group", pricing, cost_note))
+        rows.append(row)
+    return rows
+
+
+def _supplement_records(archive: Path) -> tuple[list[dict[str, Any]], dict[tuple[str, str], dict[str, Any]]]:
+    raw_root = archive / "researcher-only/raw"
+    paths = [raw_root / "runtime24/main-run.json",
+             raw_root / "runtime24/diagnostic-DEV-005-B-centralized.json",
+             *sorted((raw_root / "runtime24/continuation").glob("*.json")),
+             *sorted(p for p in (raw_root / "v4").glob("*.json") if p.name != "ledger.json")]
+    consumed: list[dict[str, Any]] = []
+    selected: dict[tuple[str, str], dict[str, Any]] = {}
+    for path in paths:
+        run, sessions = _schedule(path)
+        for session in sessions:
+            item = {"run": run, "session": session}
+            consumed.append(item)
+            run_id, session_id = run.get("run_id"), session.get("session_id")
+            if run_id and session_id:
+                key = (str(run_id), str(session_id))
+                if key in selected:
+                    raise VerificationError(f"supplement raw source run/session 重複：{key}")
+                selected[key] = item
+    if len(consumed) != 65:
+        raise VerificationError(f"supplement baseline all-consumed 應有65筆，實際={len(consumed)}")
+    return consumed, selected
+
+
+def _supplement_usage_summary(session: dict[str, Any]) -> dict[str, Any]:
+    usage = _supplement_usage(session)
+    stages: dict[str, dict[str, Any]] = {}
+    for row in usage:
+        name = str(row.get("purpose") or "missing")
+        bucket = stages.setdefault(name, {"attempts": 0, "input_tokens": 0, "output_tokens": 0,
+                                         "total_tokens": 0, "latency_ms": 0.0,
+                                         "provider_error_attempts": 0})
+        bucket["attempts"] += 1
+        for target, key in (("input_tokens", "input_tokens"), ("output_tokens", "output_tokens"),
+                            ("total_tokens", "total_tokens")):
+            value = row.get(key)
+            if isinstance(value, int) and not isinstance(value, bool):
+                bucket[target] += value
+        latency = row.get("latency_ms")
+        if isinstance(latency, (int, float)) and not isinstance(latency, bool):
+            bucket["latency_ms"] += float(latency)
+        if row.get("provider_status") is not None or row.get("provider_error_type") or row.get("provider_code"):
+            bucket["provider_error_attempts"] += 1
+    input_reported = sum(row.get("input_tokens") for row in usage
+                         if isinstance(row.get("input_tokens"), int) and not isinstance(row.get("input_tokens"), bool))
+    output_reported = sum(row.get("output_tokens") for row in usage
+                          if isinstance(row.get("output_tokens"), int) and not isinstance(row.get("output_tokens"), bool))
+    total_reported = sum(row.get("total_tokens") for row in usage
+                         if isinstance(row.get("total_tokens"), int) and not isinstance(row.get("total_tokens"), bool))
+    return {"source": "schedule[0].usage_records", "attempts": len(usage),
+            "token_incomplete_rows": sum(not all(isinstance(row.get(k), int) and not isinstance(row.get(k), bool)
+                                                 for k in ("input_tokens", "output_tokens")) for row in usage),
+            "token_complete": all(isinstance(row.get(k), int) and not isinstance(row.get(k), bool)
+                                  for row in usage for k in ("input_tokens", "output_tokens")),
+            "input_tokens_reported": input_reported, "output_tokens_reported": output_reported,
+            "total_tokens_reported": total_reported,
+            "latency_ms_total": sum(float(row.get("latency_ms") or 0) for row in usage),
+            "stages": stages}
+
+
+def _same_number(actual: Any, expected: Any) -> bool:
+    if isinstance(expected, bool) or not isinstance(expected, (int, float)):
+        return actual == expected
+    # Stored elapsed means are rounded to milliseconds. Different stable input
+    # orders can move a half-way binary float by one displayed millisecond.
+    return isinstance(actual, (int, float)) and not isinstance(actual, bool) and abs(actual - expected) < 0.0011
+
+
+def _same_structure(actual: Any, expected: Any) -> bool:
+    if isinstance(expected, dict):
+        return (isinstance(actual, dict) and set(actual) == set(expected)
+                and all(_same_structure(actual[key], value) for key, value in expected.items()))
+    if isinstance(expected, list):
+        return isinstance(actual, list) and len(actual) == len(expected) and all(
+            _same_structure(left, right) for left, right in zip(actual, expected))
+    if isinstance(expected, (int, float)) and not isinstance(expected, bool):
+        return _same_number(actual, expected)
+    return actual == expected
+
+
+def _xlsx_sheet_xml(path: Path) -> dict[str, bytes]:
+    try:
+        with zipfile.ZipFile(path, "r") as workbook:
+            data = workbook.read("xl/workbook.xml")
+            book = ElementTree.fromstring(data)
+            relroot = ElementTree.fromstring(workbook.read("xl/_rels/workbook.xml.rels"))
+            relations = {row.attrib["Id"]: row.attrib["Target"].replace("\\", "/")
+                         for row in relroot}
+            result = {}
+            for sheet in book.findall("m:sheets/m:sheet", NS):
+                target = relations[sheet.attrib["{" + NS["r"] + "}id"]].lstrip("/")
+                if not target.startswith("xl/"):
+                    target = "xl/" + target
+                result[sheet.attrib["name"]] = workbook.read(target)
+            return result
+    except (OSError, KeyError, zipfile.BadZipFile, ElementTree.ParseError):
+        raise VerificationError(f"XLSX工作表讀取失敗：{path.name}") from None
+
+
+def verify_supplement(archive: Path, supplement_dir: Path | None = None) -> dict[str, Any]:
+    """Independently reconcile the single-run replacement supplement to raw sources."""
+    archive = archive.resolve()
+    supplement = (supplement_dir or archive / "supplement").resolve()
+    if not supplement.is_dir():
+        raise VerificationError(f"supplement 目錄不存在：{supplement}")
+    required = {
+        "researcher-only/raw/diagnostic-DEV-002-B-distributed-20261214-184318.json",
+        "researcher-only/statistics.json", "researcher-only/comparison.json",
+        "researcher-only/reviewer-mapping.json", "researcher-only/provenance.json",
+        "reviewer-index.csv", "reviewer-1/reviewer-1-blank-review.xlsx",
+        "reviewer-2/reviewer-2-blank-review.xlsx",
+    }
+    missing = sorted(rel for rel in required if not (supplement / rel).is_file())
+    if missing:
+        raise VerificationError(f"supplement 缺必要產物：{missing}")
+    supplement_raw = supplement / "researcher-only/raw/diagnostic-DEV-002-B-distributed-20261214-184318.json"
+    new_bytes = supplement_raw.read_bytes()
+    new_sha = sha256(new_bytes)
+    if new_sha != EXPECTED_SUPPLEMENT_RUN_SHA256:
+        raise VerificationError("supplement raw diagnostic SHA-256 不符交接原件")
+    if EMAIL.search(new_bytes) or any(pattern.search(new_bytes) for pattern in SECRET_PATTERNS):
+        raise VerificationError("supplement raw diagnostic 命中 email 或機密憑證樣式")
+    external_source = ROOT / "runtime-data/diagnostic-DEV-002-B-distributed-20261214-184318.json"
+    if external_source.is_file() and external_source.read_bytes() != new_bytes:
+        raise VerificationError("supplement raw diagnostic 與 runtime-data 原件 bytes 不同")
+    new_run = json.loads(new_bytes.decode("utf-8-sig"))
+    if new_run.get("run_id") != "868ae09f-94c8-4cc4-97fa-ea6ac8b65ac4":
+        raise VerificationError("supplement diagnostic run_id 不符")
+    new_sessions = new_run.get("schedule")
+    if not isinstance(new_sessions, list) or len(new_sessions) != 1:
+        raise VerificationError("supplement diagnostic 應只有一個 schedule session")
+    new_session = new_sessions[0]
+    if (new_session.get("case_id"), new_session.get("group"), new_session.get("script_version")) != (
+            "DEV-002", "B", "distributed"):
+        raise VerificationError("supplement diagnostic condition 不符 DEV-002/B/distributed")
+    if (new_run.get("status"), new_session.get("status"), new_session.get("end_reason"),
+            new_session.get("summary_status"), new_session.get("interview_completed")) != (
+            "completed", "completed", "script_complete", "succeeded", True):
+        raise VerificationError("supplement diagnostic execution outcome 不符")
+    if (new_session.get("planned_user_messages"), new_session.get("received_user_messages"),
+            new_session.get("disclosure_complete"), new_session.get("early_termination")) != (5, 5, True, False):
+        raise VerificationError("supplement diagnostic 固定腳本揭露/早停狀態不符")
+
+    base_map = read_json(archive / "researcher-only/reviewer-mapping.json")
+    old_rows = [row for row in base_map if row.get("alias") == "R18"]
+    if len(old_rows) != 1:
+        raise VerificationError("原 reviewer mapping 中 R18 應恰一筆")
+    old_row = old_rows[0]
+    old_path = archive / "researcher-only/raw/v4/DEV-002-B-distributed.json"
+    old_bytes = old_path.read_bytes()
+    old_sha = sha256(old_bytes)
+    if old_sha != old_row.get("run_sha256"):
+        raise VerificationError("原始失敗 run bytes/hash 與原 R18 mapping 不符")
+    old_run = json.loads(old_bytes.decode("utf-8-sig"))
+    old_sessions = old_run.get("schedule", [])
+    if len(old_sessions) != 1:
+        raise VerificationError("原始失敗 run schedule 應恰一筆")
+    old_session = old_sessions[0]
+    if (old_run.get("run_id"), old_session.get("session_id"), old_run.get("status"),
+            old_session.get("status"), old_session.get("failure_category"),
+            old_session.get("end_reason"), old_session.get("summary_status")) != (
+            old_row.get("run_id"), old_row.get("session_id"), "failed", "failed",
+            "common_api_failure", "technical_failure", "failed"):
+        raise VerificationError("原始 R18 失敗 run identity/outcome 不符")
+    old_use = _supplement_usage(old_session)
+    if not any(row.get("provider_status") == 400 and row.get("provider_error_type") == "BadRequestError"
+               for row in old_use):
+        raise VerificationError("原始失敗 run 缺少 HTTP 400 BadRequestError 原始呼叫紀錄")
+
+    config = old_run.get("config")
+    if config != new_run.get("config"):
+        raise VerificationError("兩次 run embedded config 不同")
+    old_versions, new_versions = old_run.get("versions", {}), new_run.get("versions", {})
+    if {k: v for k, v in old_versions.items() if k != "program"} != {
+            k: v for k, v in new_versions.items() if k != "program"}:
+        raise VerificationError("兩次 run 除程式來源 fingerprint 外的資料/Prompt/契約版本不同")
+    old_program, new_program = old_versions.get("program", {}), new_versions.get("program", {})
+    if (old_program.get("source_sha256") == new_program.get("source_sha256")
+            or old_program.get("git_dirty") is not True or new_program.get("git_dirty") is not True):
+        raise VerificationError("兩次執行的 runtime hash/dirty 狀態與原始結果不符")
+    if old_run.get("versions", {}).get("manifest_sha256") != "6e0162c89869baca85d9b39d5ee6f83d72f87ccf8ddc750d00b7e095a6c5d9ce":
+        raise VerificationError("補充 run dataset manifest hash 不符")
+
+    comparison = read_json(supplement / "researcher-only/comparison.json")
+    expected_condition = {"case_id": "DEV-002", "group": "B", "script_version": "distributed"}
+    if comparison.get("protocol") != "fixed-script-48.supplement.v1" or comparison.get("condition") != expected_condition:
+        raise VerificationError("comparison protocol/condition 不符")
+    if comparison.get("comparison_type") != "same_condition_separate_run":
+        raise VerificationError("comparison 應註明是同一條件的不同 run")
+    sides = (("original_failed_run", old_run, old_session, old_sha, old_path),
+             ("diagnostic_replacement_run", new_run, new_session, new_sha, supplement_raw))
+    for key, run, session, digest, path in sides:
+        row = comparison.get(key)
+        if not isinstance(row, dict):
+            raise VerificationError(f"comparison 缺少 {key}")
+        if path.is_relative_to(archive):
+            rel = path.relative_to(archive).as_posix()
+        else:
+            rel = "supplement/" + path.relative_to(supplement).as_posix()
+        if (row.get("sha256"), row.get("run_id"), row.get("session_id"), row.get("path")) != (
+                digest, run.get("run_id"), session.get("session_id"), rel):
+            raise VerificationError(f"comparison {key} source identity/hash/path 不符")
+        if row.get("usage") != _supplement_usage_summary(session):
+            if not _same_structure(row.get("usage"), _supplement_usage_summary(session)):
+                raise VerificationError(f"comparison {key} token/call stage totals 與 raw usage 不符")
+        expected_runtime = run.get("versions", {}).get("program", {})
+        if row.get("runtime") != expected_runtime:
+            raise VerificationError(f"comparison {key} runtime fingerprint 與 raw run 不符")
+        expected_contracts = {field: run["versions"].get(field) for field in
+                              ("contract_version", "evidence_transport_version", "repair_policy_version", "checkpoint_version")}
+        if (row.get("contracts") != expected_contracts
+                or row.get("prompts") != run["versions"].get("prompts")
+                or row.get("dataset_manifest_sha256") != run["versions"].get("manifest_sha256")
+                or row.get("dataset_files") != run["versions"].get("files")):
+            raise VerificationError(f"comparison {key} dataset/Prompt/contracts 與 raw run 不符")
+        usage_models = {record.get("model") for record in _supplement_usage(session) if record.get("model")}
+        if usage_models != {run.get("config", {}).get("model")}:
+            raise VerificationError(f"comparison {key} 實際模型與 run 設定不符")
+        if row.get("config_sha256") != "4c4749bb15b05cb73e82b47833aa18d6ae09341339f62db15ea0ff6a555fc129":
+            raise VerificationError(f"comparison {key} shared config hash 不符")
+        expected_top = {
+            "run_status": run.get("status"), "session_status": session.get("status"),
+            "failure_category": session.get("failure_category"), "failure_stage": session.get("failure_stage"),
+            "end_reason": session.get("end_reason"), "summary_status": session.get("summary_status"),
+            "interview_completed": session.get("interview_completed"),
+            "disclosure_complete": session.get("disclosure_complete"),
+            "planned_user_messages": session.get("planned_user_messages"),
+            "received_user_messages": session.get("received_user_messages"),
+            "rounds_used": session.get("rounds_used"), "model_calls": session.get("model_calls"),
+            "elapsed_ms": session.get("elapsed_ms"),
+            "budget_charge_local_reservation_usd": run.get("budget_charge"),
+            "known_cost_subtotal_usd": session.get("known_cost_subtotal"),
+            "cost_complete": session.get("cost_complete"),
+            "actual_invoice_cost_usd": None, "actual_invoice_cost_complete": False,
+            "summary_claim_count": len((session.get("final_output") or {}).get("summary_claims") or []),
+            "final_output_present": isinstance(session.get("final_output"), dict),
+        }
+        if any(not _same_number(row.get(field), value) for field, value in expected_top.items()):
+            raise VerificationError(f"comparison {key} execution/cost/outcome summary 與 raw run 不符")
+    comp_old, comp_new = comparison["original_failed_run"], comparison["diagnostic_replacement_run"]
+    for key, expected in (("run_status", "failed"), ("session_status", "failed"),
+                          ("failure_category", "common_api_failure"), ("failure_stage", "extract"),
+                          ("end_reason", "technical_failure"), ("summary_status", "failed"),
+                          ("interview_completed", False), ("disclosure_complete", True),
+                          ("planned_user_messages", 5), ("received_user_messages", 5),
+                          ("rounds_used", 5), ("model_calls", 13)):
+        if comp_old.get(key) != expected:
+            raise VerificationError(f"comparison old run {key} differs from raw failure")
+    for key, expected in (("run_status", "completed"), ("session_status", "completed"),
+                          ("failure_category", None), ("failure_stage", None),
+                          ("end_reason", "script_complete"), ("summary_status", "succeeded"),
+                          ("interview_completed", True), ("disclosure_complete", True),
+                          ("planned_user_messages", 5), ("received_user_messages", 5),
+                          ("rounds_used", 5), ("model_calls", 16)):
+        if comp_new.get(key) != expected:
+            raise VerificationError(f"comparison replacement run {key} differs from raw run")
+    if comparison.get("data_comparability", {}).get("same_runtime_source_hash") is not False:
+        raise VerificationError("comparison 未明示兩次 runtime source hashes 不同")
+    comparable = comparison.get("data_comparability", {})
+    for key in ("same_model", "same_dataset_manifest", "same_dataset_files", "same_knowledge_bundle",
+                "same_prompts", "same_contracts", "same_embedded_config"):
+        if comparable.get(key) is not True:
+            raise VerificationError(f"comparison 缺少可比性證據：{key}")
+    runtime_hash = comparison.get("runtime_hash_comparison", {})
+    if (runtime_hash.get("scope") != "111 source files: src/**/*.py and scripts/*interview*.py, sorted relative path + NUL + raw bytes"
+            or runtime_hash.get("original") != old_program or runtime_hash.get("diagnostic") != new_program
+            or "unconfirmed" not in str(runtime_hash.get("root_cause", "")).lower()):
+        raise VerificationError("comparison runtime-hash scope/change/root-cause caveat 不符")
+    result_text = str(comparison.get("result", ""))
+    if result_text.strip().rstrip("。") != "本次補跑未重現先前 HTTP 400；根因未確認":
+        raise VerificationError("comparison 結論須限定未重現且根因未確認")
+
+    statistics = read_json(supplement / "researcher-only/statistics.json")
+    base_stats = read_json(archive / "researcher-only/statistics.json")
+    provenance = read_json(supplement / "researcher-only/provenance.json")
+    if statistics.get("protocol") != "fixed-script-48.supplement.v1":
+        raise VerificationError("supplement statistics protocol 不符")
+    if (statistics.get("baseline_statistics", {}).get("path") != "researcher-only/statistics.json"
+            or statistics.get("baseline_statistics", {}).get("sha256") != sha256((archive / "researcher-only/statistics.json").read_bytes())):
+        raise VerificationError("supplement statistics 未連結原始48場統計 bytes/hash")
+    if (provenance.get("baseline_statistics_sha256") != statistics["baseline_statistics"]["sha256"]
+            or provenance.get("original_failure_sha256") != old_sha
+            or provenance.get("diagnostic_run_sha256") != new_sha):
+        raise VerificationError("supplement provenance hash 對帳失敗")
+    manifest_sha = sha256((archive / "artifact_manifest.json").read_bytes())
+    baseline_manifest_sha = str(provenance.get("baseline_archive_manifest_sha256", ""))
+    config_sha = sha256((archive / "researcher-only/raw/runtime24/config.json").read_bytes())
+    if (not re.fullmatch(r"[0-9a-f]{64}", baseline_manifest_sha)
+            or provenance.get("baseline_artifact_count") != 151
+            or provenance.get("config_file_sha256") != config_sha
+            or not re.fullmatch(r"[0-9a-f]{64}", manifest_sha)):
+        raise VerificationError("supplement provenance baseline/config/manifest 引用無效")
+    scoring = statistics.get("scoring", {})
+    if scoring.get("four_metric_manual_scores") != "pending" or scoring.get("formal_outcome_rates") is not None:
+        raise VerificationError("supplement statistics 不得改人工評分狀態或產生正式結果")
+    selected = statistics.get("selected_48", {})
+    all_consumed = statistics.get("all_consumed", {})
+    if selected.get("baseline") != base_stats.get("selected_48"):
+        raise VerificationError("supplement selected_48 baseline 與原始統計不完全相同")
+    if all_consumed.get("baseline") != base_stats.get("all_consumed_including_failed_attempts"):
+        raise VerificationError("supplement all_consumed baseline 與原始統計不完全相同")
+
+    all_rows, source_sessions = _supplement_records(archive)
+    mapping = read_json(supplement / "researcher-only/reviewer-mapping.json")
+    replacement = mapping.get("replacement") if isinstance(mapping, dict) else None
+    if not isinstance(replacement, dict):
+        raise VerificationError("supplement reviewer-mapping replacement row 缺漏")
+    if (replacement.get("reviewer_packet"), replacement.get("reviewer"), replacement.get("alias"),
+            replacement.get("condition")) != ("1", 1, "R18", expected_condition):
+        raise VerificationError("supplement mapping 盲評分派/條件不符原 reviewer-1 R18")
+    old_ref, new_ref = replacement.get("old", {}), replacement.get("new", {})
+    if (old_ref.get("run_id"), old_ref.get("session_id"), old_ref.get("path"), old_ref.get("sha256")) != (
+            old_run.get("run_id"), old_session.get("session_id"), "researcher-only/raw/v4/DEV-002-B-distributed.json", old_sha):
+        raise VerificationError("supplement mapping 未保留原失敗 run 的連結")
+    new_rel = "supplement/researcher-only/raw/diagnostic-DEV-002-B-distributed-20261214-184318.json"
+    if (new_ref.get("run_id"), new_ref.get("session_id"), new_ref.get("path"), new_ref.get("sha256")) != (
+            new_run.get("run_id"), new_session.get("session_id"), new_rel, new_sha):
+        raise VerificationError("supplement mapping replacement source identity/hash 不符")
+    selected_rows = []
+    for row in base_map:
+        item = source_sessions.get((str(row.get("run_id")), str(row.get("session_id"))))
+        if item is None:
+            raise VerificationError(f"無法由原始來源還原 selected session：{row.get('alias')}")
+        selected_rows.append(item["session"])
+    if len(selected_rows) != 48 or len({row.get("session_id") for row in selected_rows}) != 48:
+        raise VerificationError("supplement baseline selected cohort 不完整/重複")
+    adjusted_rows = [row for row in selected_rows if row.get("session_id") != old_session.get("session_id")]
+    adjusted_rows.append(new_session)
+    all_consumed_rows = [item["session"] for item in all_rows]
+    all_with_diagnostic = [*all_consumed_rows, new_session]
+    pricing = base_stats["selected_48"]["pricing_basis"]
+    note = base_stats["selected_48"]["cost_completeness_note"]
+    expected_selected = _supplement_summary(adjusted_rows, "selected_48", pricing, note)
+    expected_selected["api_attempts_unique"] = expected_selected["api_attempts"]
+    expected_all = _supplement_summary(all_with_diagnostic, "all_consumed", pricing, note)
+    expected_all["api_attempts_unique"] = expected_all["api_attempts"]
+    if not _same_structure(selected.get("replacement_adjusted"), expected_selected):
+        raise VerificationError("replacement-adjusted selected_48 statistics 與 raw runs 重算不符")
+    if not _same_structure(all_consumed.get("with_diagnostic"), expected_all):
+        raise VerificationError("all_consumed with_diagnostic statistics 與 raw runs 重算不符")
+
+    strat = statistics.get("stratified", {})
+    expected_strat = {
+        "selected_by_group": (base_stats["selected_by_group"], _supplement_group_stats(adjusted_rows, ("group",), pricing, note)),
+        "selected_by_case": (base_stats["selected_by_case"], _supplement_group_stats(adjusted_rows, ("case_id",), pricing, note)),
+        "selected_by_disclosure_style": (base_stats["selected_by_disclosure_style"], _supplement_group_stats(adjusted_rows, ("disclosure_style",), pricing, note)),
+        "selected_by_group_case_disclosure_style": (base_stats["selected_by_group_case_disclosure_style"], _supplement_group_stats(adjusted_rows, ("group", "case_id", "disclosure_style"), pricing, note)),
+        "all_consumed_by_group": (base_stats["all_consumed_by_group"], _supplement_group_stats(all_with_diagnostic, ("group",), pricing, note)),
+        "all_consumed_by_case": (base_stats["all_consumed_by_case"], _supplement_group_stats(all_with_diagnostic, ("case_id",), pricing, note)),
+        "all_consumed_by_disclosure_style": (base_stats["all_consumed_by_disclosure_style"], _supplement_group_stats(all_with_diagnostic, ("disclosure_style",), pricing, note)),
+    }
+    for key, (baseline, adjusted) in expected_strat.items():
+        if strat.get(key, {}).get("baseline") != baseline or not _same_structure(strat.get(key, {}).get(
+                "replacement_adjusted" if key.startswith("selected_") else "with_diagnostic"), adjusted):
+            raise VerificationError(f"supplement stratified statistics 與 raw run 重算不符：{key}")
+
+    # Reviewer-facing files may change only the replacement alias. Reviewer 2
+    # and all other transcripts remain byte-exact; workbook inputs stay blank.
+    if (supplement / "reviewer-index.csv").read_bytes() != (archive / "reviewer-index.csv").read_bytes():
+        raise VerificationError("supplement reviewer-index.csv 不應改變盲碼索引")
+    reviewer_transcripts = {}
+    for reviewer in (1, 2):
+        base_dir = archive / f"reviewer-{reviewer}/transcripts"
+        new_dir = supplement / f"reviewer-{reviewer}/transcripts"
+        expected_aliases = {f"R{i:02d}" for i in range((reviewer - 1) * 24 + 1, reviewer * 24 + 1)}
+        files = {path.stem: path for path in new_dir.glob("*.txt")} if new_dir.is_dir() else {}
+        if set(files) != expected_aliases:
+            raise VerificationError(f"supplement reviewer-{reviewer} transcript alias 集合不符")
+        changed = []
+        for alias, path in files.items():
+            source = base_dir / path.name
+            if not source.is_file():
+                raise VerificationError(f"supplement transcript 缺原始檔：{reviewer}/{alias}")
+            if path.read_bytes() != source.read_bytes():
+                changed.append(alias)
+            content = path.read_text(encoding="utf-8")
+            for phrase in BLIND_FORBIDDEN:
+                if phrase.casefold() in content.casefold():
+                    raise VerificationError(f"supplement transcript {alias} 洩漏盲化字串：{phrase}")
+            if any(pattern.search(content) for pattern in BLIND_LABEL_PATTERNS) or LOCAL_PATH.search(content):
+                raise VerificationError(f"supplement transcript {alias} 洩漏組別、prompt版本或本機路徑")
+            if EMAIL.search(content.encode("utf-8")):
+                raise VerificationError(f"supplement transcript {alias} 含 email")
+        if reviewer == 1 and changed != ["R18"]:
+            raise VerificationError(f"supplement reviewer-1 除 R18 外不得改逐字稿：{changed}")
+        if reviewer == 2 and changed:
+            raise VerificationError(f"supplement reviewer-2 transcripts 必須全部 byte-exact：{changed}")
+        reviewer_transcripts[reviewer] = files
+    new_transcript = reviewer_transcripts[1]["R18"].read_text(encoding="utf-8")
+    for turn in new_session.get("visible_transcript", []):
+        text = turn.get("text")
+        if not isinstance(text, str) or text not in new_transcript:
+            raise VerificationError("supplement R18 transcript 與 diagnostic visible_transcript 不符")
+    workbooks = []
+    for reviewer in (1, 2):
+        path = supplement / f"reviewer-{reviewer}/reviewer-{reviewer}-blank-review.xlsx"
+        workbooks.append(verify_workbook(path, reviewer))
+    if ((supplement / "reviewer-2/reviewer-2-blank-review.xlsx").read_bytes()
+            != (archive / "reviewer-2/reviewer-2-blank-review.xlsx").read_bytes()):
+        raise VerificationError("supplement reviewer-2 workbook 必須 byte-exact 保留")
+    old_sheets = _xlsx_sheet_xml(archive / "reviewer-1/reviewer-1-blank-review.xlsx")
+    new_sheets = _xlsx_sheet_xml(supplement / "reviewer-1/reviewer-1-blank-review.xlsx")
+    if set(old_sheets) != set(new_sheets) or {name for name in old_sheets if old_sheets[name] != new_sheets[name]} != {"R18"}:
+        raise VerificationError("supplement reviewer-1 workbook 只能更新 R18 worksheet")
+
+    print_result = {"status": "verified", "replacement_run_sha256": new_sha,
+                    "old_failure_sha256": old_sha, "selected_sessions": 48,
+                    "all_consumed_baseline": 65, "reviewer_1_replaced_alias": "R18",
+                    "reviewer_1_unchanged_aliases": 23, "reviewer_2_byte_exact": True,
+                    "workbooks": workbooks,
+                    "selected_calls_baseline": base_stats["selected_48"]["api_attempts"],
+                    "selected_calls_adjusted": expected_selected["api_attempts"],
+                    "all_consumed_calls_baseline": base_stats["all_consumed_including_failed_attempts"]["api_attempts"],
+                    "all_consumed_calls_with_diagnostic": expected_all["api_attempts"]}
+    return print_result
+
+
 def verify_archive(archive_dir: Path, *, handoff_zip: Path = DEFAULT_HANDOFF_ZIP,
                    v3_runtime: Path = DEFAULT_V3_RUNTIME, v4_runtime: Path = DEFAULT_V4_RUNTIME,
-                   v3_dataset: Path = DEFAULT_V3_DATASET, v4_dataset: Path = DEFAULT_V4_DATASET) -> dict[str, Any]:
+                   v3_dataset: Path = DEFAULT_V3_DATASET, v4_dataset: Path = DEFAULT_V4_DATASET,
+                   supplement_dir: Path | None = None) -> dict[str, Any]:
     archive = archive_dir.resolve()
     if not archive.is_dir():
         raise VerificationError(f"封存目錄不存在：{archive}")
@@ -726,6 +1294,10 @@ def verify_archive(archive_dir: Path, *, handoff_zip: Path = DEFAULT_HANDOFF_ZIP
         raw = path.read_bytes()
         if EMAIL.search(raw) or any(pattern.search(raw) for pattern in SECRET_PATTERNS):
             raise VerificationError(f"raw source 命中 email 或機密憑證樣式：{path.relative_to(archive)}")
+    supplement_result = None
+    supplement_path = supplement_dir or (archive / "supplement")
+    if supplement_path.is_dir():
+        supplement_result = verify_supplement(archive, supplement_path)
     readme = (archive / "README.md").read_text(encoding="utf-8")
     if "raw" not in readme.lower() or "路徑" not in readme:
         raise VerificationError("README 應說明原始來源檔保留其內嵌路徑")
@@ -735,13 +1307,15 @@ def verify_archive(archive_dir: Path, *, handoff_zip: Path = DEFAULT_HANDOFF_ZIP
         raise VerificationError("README 未明示目前人工評分仍待評")
     if not all(phrase in readme for phrase in ("研究者暫定", "臨床審查", "臨床金標")):
         raise VerificationError("README 未明示參考資料的暫定與非臨床金標狀態")
+    if supplement_result is not None and not all(phrase in readme for phrase in ("補充診斷封存", "兩次 runtime source hash 不同", "根因未確認", "實際供應商費用不明")):
+        raise VerificationError("README 未說明補充 cohort、runtime hash 差異、未確認根因與費用限制")
     if not all(metric in readme for metric in METRICS):
         raise VerificationError("README 未列出沿用的四項人工指標")
     workbook_results = [verify_workbook(archive / f"reviewer-{n}/reviewer-{n}-blank-review.xlsx", n) for n in (1, 2)]
     return {"status": "verified", "archive_dir": archive.as_posix(), "manifest": manifest_result,
             "selected_sessions": 48, "new_conditions": 24, "run_statistics": run_statistics,
             "review_assignment": assignment_result, "source_copies": source_copy_result,
-            "workbooks": workbook_results}
+            "workbooks": workbook_results, "supplement": supplement_result}
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -753,11 +1327,14 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--v4-runtime-dir", type=Path, default=DEFAULT_V4_RUNTIME)
     parser.add_argument("--v3-dataset-dir", type=Path, default=DEFAULT_V3_DATASET)
     parser.add_argument("--v4-dataset-dir", type=Path, default=DEFAULT_V4_DATASET)
+    parser.add_argument("--supplement-dir", type=Path,
+                        help="獨立補充 reviewer package 位置（預覽驗收；基準 archive 仍由 --archive-dir 指定）")
     args = parser.parse_args(argv)
     try:
         result = verify_archive(args.archive_dir, handoff_zip=args.handoff_zip,
                                v3_runtime=args.v3_runtime_dir, v4_runtime=args.v4_runtime_dir,
-                               v3_dataset=args.v3_dataset_dir, v4_dataset=args.v4_dataset_dir)
+                               v3_dataset=args.v3_dataset_dir, v4_dataset=args.v4_dataset_dir,
+                               supplement_dir=args.supplement_dir)
     except (VerificationError, OSError, KeyError, TypeError, ValueError) as exc:
         print(json.dumps({"status": "blocked", "reason": str(exc)}, ensure_ascii=False), file=sys.stderr)
         return 2

@@ -18,6 +18,13 @@
 - 原始 runtime、ledger 與歷史封存 manifest 以來源 bytes 原樣保存，因此其中可能留有產生時工作站的絕對路徑。這些路徑是原始記錄的一部分；新產生的封存索引與 provenance 使用 repository-relative 或封存相對路徑，不依賴原工作站路徑讀取。
 - `artifact_manifest.json` 逐檔列出封存大小與 SHA-256，涵蓋所有檔案（包含 `.gitattributes`），僅排除 manifest 自身以避免循環雜湊。`.gitattributes` 從既有固定腳本 24 封存逐位元複製，以避免跨平台換行轉換。
 
+
+## 補充診斷封存
+
+`supplement/` 保存單一條件的診斷補充。原始 48 場產物（包含 `researcher-only/statistics.json`）保持原 bytes；補充目錄另存診斷 run、替換後 selected 48 與 all-consumed 統計、分層比較，以及 reviewer-1/2 的獨立交付目錄。補充統計保留原失敗 run，並另列以成功補跑取代該場次的分析 cohort。兩次 runtime source hash 不同；本次未重現先前 HTTP 400，根因未確認。實際供應商費用不明。
+
+盲評補充與研究者資料分開位於 `supplement/reviewer-N/` 和 `supplement/researcher-only/`；解盲映射不得隨 reviewer 檔案交付。完整檔案雜湊列於 `artifact_manifest.json`。
+
 ## 安裝與驗證
 
 需求：Python 3.10 以上、Node.js 在 PATH；公式驗證腳本另需可由 COM 自動化的 Microsoft Excel。新環境可從 repository 根目錄安裝：

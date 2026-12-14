@@ -36,17 +36,63 @@ def test_artifact_manifest_verifies_every_file_and_detects_mutation(tmp_path):
     (archive / ".gitattributes").write_bytes((verify.ROOT / "evaluation-results/fixed-script-24/.gitattributes").read_bytes())
     content = archive / "README.md"
     content.write_text("archive", encoding="utf-8")
+    reviewer_dir = archive / "reviewer-1"
+    reviewer_dir.mkdir()
+    workbook = reviewer_dir / "reviewer-1-blank-review.xlsx"
+    workbook.write_bytes(b"PK test workbook")
+    # Excel owner locks are temporary, excluded from the archive manifest.
+    (reviewer_dir / "~$reviewer-1-blank-review.xlsx").write_bytes(b"Excel owner lock")
     manifest = {"algorithm": "sha256", "artifacts": [
         {"path": "README.md", "size_bytes": content.stat().st_size, "sha256": _hash(content)},
         {"path": ".gitattributes", "size_bytes": (archive / ".gitattributes").stat().st_size,
          "sha256": _hash(archive / ".gitattributes")},
+        {"path": "reviewer-1/reviewer-1-blank-review.xlsx", "size_bytes": workbook.stat().st_size,
+         "sha256": _hash(workbook)},
     ]}
     (archive / "artifact_manifest.json").write_text(json.dumps(manifest), encoding="utf-8")
-    assert verify.verify_artifact_manifest(archive) == {"count": 2, "verified": True}
+    assert verify.verify_artifact_manifest(archive) == {"count": 3, "verified": True}
 
     content.write_text("changed", encoding="utf-8")
     with pytest.raises(verify.VerificationError, match="bytes/hash 不符"):
         verify.verify_artifact_manifest(archive)
+
+
+def test_manifest_does_not_ignore_arbitrary_tilde_dollar_file(tmp_path):
+    archive = tmp_path / "archive"
+    archive.mkdir()
+    (archive / ".gitattributes").write_bytes((verify.ROOT / "evaluation-results/fixed-script-24/.gitattributes").read_bytes())
+    (archive / "README.md").write_text("archive", encoding="utf-8")
+    (archive / "~$not-an-excel-review-lock.xlsx").write_bytes(b"arbitrary")
+    manifest = {"algorithm": "sha256", "artifacts": [
+        {"path": "README.md", "size_bytes": (archive / "README.md").stat().st_size,
+         "sha256": _hash(archive / "README.md")},
+        {"path": ".gitattributes", "size_bytes": (archive / ".gitattributes").stat().st_size,
+         "sha256": _hash(archive / ".gitattributes")},
+    ]}
+    (archive / "artifact_manifest.json").write_text(json.dumps(manifest), encoding="utf-8")
+    with pytest.raises(verify.VerificationError, match="覆蓋不完整"):
+        verify.verify_artifact_manifest(archive)
+
+
+def test_supplement_usage_summary_counts_finalize_and_incomplete_failure_rows():
+    session = {"usage_records": [
+        {"purpose": "generate", "input_tokens": 10, "output_tokens": 2, "total_tokens": 12,
+         "latency_ms": 1.25, "provider_status": None},
+        {"purpose": "finalize", "input_tokens": 20, "output_tokens": 4, "total_tokens": 24,
+         "latency_ms": 3.5, "provider_status": None},
+        {"purpose": "extract", "input_tokens": None, "output_tokens": None, "total_tokens": None,
+         "latency_ms": 5.0, "provider_status": 400},
+    ]}
+    result = verify._supplement_usage_summary(session)
+    assert result["source"] == "schedule[0].usage_records"
+    assert result["attempts"] == 3
+    assert result["token_incomplete_rows"] == 1
+    assert result["token_complete"] is False
+    assert result["input_tokens_reported"] == 30
+    assert result["output_tokens_reported"] == 6
+    assert result["total_tokens_reported"] == 36
+    assert result["stages"]["finalize"]["total_tokens"] == 24
+    assert result["stages"]["extract"]["provider_error_attempts"] == 1
 
 
 def test_blind_assignment_checks_balanced_strata_and_unique_sessions():
