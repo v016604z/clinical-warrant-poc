@@ -1,6 +1,6 @@
 # 訪談契約 v1
 
-正式 wire contract：`contracts/interview/v1/schema.json`；可直接供 mock transport 使用的範例：`examples.json`。Python port 位於 `shared/domain/interview_contracts.py`，不依賴 HTTP 或模型 SDK。既有完整計畫在 `docs/plans/Clinical_Warrant_PoC_Codex_Implementation_Plan_v1.md`。
+前後端共用 [JSON Schema](../../contracts/interview/v1/schema.json)、[模擬資料](../../contracts/interview/v1/examples.json)與 [HTTP 範例](../../contracts/interview/v1/http-examples.json)。[Python 訪談契約](../../src/clinical_warrant/shared/domain/interview_contracts.py)不依賴 HTTP 或模型 SDK。前端串接方式見 [API 交接指南](../guides/frontend-api-handoff.md)。
 
 ## 識別與來源
 
