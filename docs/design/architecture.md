@@ -56,6 +56,8 @@ Knowledge Base CLI 由 `clinical-warrant kb build`、`kb merge`、`kb validate` 
 
 ## 實驗與評閱
 
-`scripts/run_interview_experiment.py` 驗證資料包並執行指定條件；預設及 `--dry-run` 使用 mock。只有明確指定 live 設定才會建立模型呼叫。`scripts/run_interview_plan.py` 與 `scripts/run_fixed_interview_plan.py` 執行版本鎖定計畫；`tools/run_interview_reliability_batch.py` 管理固定批次。這些工具檢查案例、提示與來源指紋，保存完整排程、執行狀態及 provenance；歷史鎖不應為了配合新版程式而重算或改寫。
+`scripts/run_interview_experiment.py` 是目前通用實驗 CLI，驗證指定資料包並執行條件；預設及 `--dry-run` 使用 mock，只有明確指定 live 設定才會建立模型呼叫。`tools/run_interview_reliability_batch.py` 按歷史來源雜湊鎖定，僅用於相符版本的既有批次，不是重跑原始 live 批次或新實驗的通用入口。
+
+目前固定腳本封存位於 [`evaluation-results/fixed-script-48/`](../../evaluation-results/fixed-script-48/README.md)，合併 24 場 v3 baseline 與 24 場 v4 新增案例條件；v3 baseline 是現行比較研究來源，與已淘汰的舊 v2 pilot plan 不同。原始 48 場資料與補充診斷、替換後 selected 48/all-consumed 統計分開保存於 [`supplement/`](../../evaluation-results/fixed-script-48/supplement/README.md)，不覆寫原統計。原始實驗 run 由封存保存；當前離線再現整合作業使用 `tools/integrate_interview_reliability_48.py`，封存完整性由 `tools/verify_interview_archive_48.py` 檢查，兩者均不發出模型呼叫。48 場設計與嚴格驗證命令見[固定腳本研究指南](../guides/interview-fixed-script-48.md)。
 
 盲評流程由 `scripts/export_interview_review.py` 匯出評閱材料，再由研究端保存 mapping 與 annotation，最後使用 `scripts/score_interview_experiment.py` 產生報告。受評材料不應帶入組別或內部欄位。人工評分留白表示尚待評閱；合成資料或 fake agent 的 dry-run 只證明工程流程可執行，不能當作模型表現或研究成效。

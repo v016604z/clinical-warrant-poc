@@ -23,7 +23,7 @@
 | Coverage | `evaluation-runs/interview-knowledge/snapshot-20261209-verified/coverage_report.json` |
 | Review queue | `evaluation-runs/interview-knowledge/snapshot-20261209-verified/review_queue.jsonl` |
 | Provenance | `evaluation-runs/interview-knowledge/snapshot-20261209-verified/provenance_manifest.json` |
-| 八案原始需求 | `evaluation/interview/development/dev_hiv_interview_v1/` |
+| 八案原始需求 | `data/incoming/dev_hiv_interview_cases_v1/` |
 
 Bundle 有 119 個候選來源、0 條規則、0 個 chunk；來源均未核准。已知品質旗標摘要：`rights_unknown` 119、`staleness_review` 112、`time_sensitive` 58、`attachment_dependency` 1。以上是來源層級旗標的數量，彼此可重疊，不可相加當作來源總數。
 
@@ -135,4 +135,3 @@ DEV-005 日期採修正後 10/10，不採初始誤述的 11/10。DEV-006 的兩�
 
 - [CDC knowledge pipeline run report](../reports/cdc-knowledge-pipeline-20261209.md)
 - [RAG KB usage guide](../guides/rag-kb-usage.md)
-- [CDC HIV FAQ source mapping](../../data/archive/taxonomy/CDC_HIV_FAQ_Problem/FAQ_SOURCE_MAPPING.md)

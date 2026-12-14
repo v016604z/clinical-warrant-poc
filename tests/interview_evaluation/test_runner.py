@@ -8,6 +8,7 @@ import pytest
 
 from clinical_warrant.modules.interview_evaluation import runner as runner_module
 from clinical_warrant.modules.interview_evaluation.runner import run_experiment
+from clinical_warrant.modules.interview_evaluation.provider_safety import critical_provider_error
 from clinical_warrant.shared.domain.interview_contracts import AgentTurnOutput, Group, QuestionUnit, UsageRecord
 
 
@@ -71,7 +72,6 @@ class FakeLifecycle:
 
 @pytest.mark.parametrize("diagnostic", ["provider=BadRequestError, status=400", "code=invalid_request_error"])
 def test_provider_error_stops_same_session_calls_and_preserves_unexecuted_sessions(tmp_path, diagnostic):
-    from scripts.run_interview_plan import _critical_provider_error
     paid_calls = []
 
     class FailingLifecycle(FakeLifecycle):
@@ -93,7 +93,7 @@ def test_provider_error_stops_same_session_calls_and_preserves_unexecuted_sessio
     run = run_experiment(FIXTURE, out, config=CONFIG, dry_run=False,
                          lifecycle_factory=lambda group, **kw: FailingLifecycle(
                              group, kw["config"], kw["cost_guard"], kw["cost_recorder"], []),
-                         provider_error_check=_critical_provider_error)
+                         provider_error_check=critical_provider_error)
     assert paid_calls == ["respond"]
     assert run["status"] == "failed" and run["calls_reserved"] == 1
     assert run["budget_charge"] == pytest.approx(0.01)
@@ -103,6 +103,33 @@ def test_provider_error_stops_same_session_calls_and_preserves_unexecuted_sessio
     assert len(run["schedule"][0]["usage_records"]) == 1
     assert all(task["status"] == "skipped_api_error" for task in run["schedule"][1:])
     assert json.loads(out.read_text(encoding="utf-8")) == run
+
+
+@pytest.mark.parametrize("diagnostic,expected", [
+    ("provider=APIStatusError, status=401, code=invalid_api_key",
+     {"provider_type": "APIStatusError", "http_status": 401, "provider_code": "invalid_api_key"}),
+    ("provider=APIStatusError, status=400",
+     {"provider_type": "APIStatusError", "http_status": 400, "provider_code": None}),
+    ("provider=BadRequestError",
+     {"provider_type": "BadRequestError", "http_status": None, "provider_code": None}),
+    ("code=invalid_request_error",
+     {"provider_type": None, "http_status": None, "provider_code": "invalid_request_error"}),
+])
+def test_critical_provider_error_extracts_allowlisted_diagnostics(diagnostic, expected):
+    run = {"schedule": [{"usage_records": [{"error": f"OpenAIAdapterError ({diagnostic})"}]}]}
+
+    assert critical_provider_error(run) == expected
+
+
+@pytest.mark.parametrize("diagnostic", [
+    "provider=APIConnectionError",
+    "provider=APITimeoutError",
+    "status=503",
+])
+def test_critical_provider_error_recognizes_shared_api_faults(diagnostic):
+    run = {"schedule": [{"usage_records": [{"error": f"OpenAIAdapterError ({diagnostic})"}]}]}
+
+    assert critical_provider_error(run) is not None
 
 
 def test_runner_schedules_every_group_and_version_blinds_context_and_keeps_budget_skips(tmp_path):

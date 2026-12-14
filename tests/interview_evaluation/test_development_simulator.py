@@ -3,7 +3,6 @@ from __future__ import annotations
 from copy import deepcopy
 import hashlib
 import json
-from pathlib import Path
 import shutil
 from types import SimpleNamespace
 
@@ -14,13 +13,8 @@ from clinical_warrant.modules.interview_evaluation.intent_mapping import match_i
 from clinical_warrant.modules.interview_evaluation.simulator import ScriptedParticipant
 
 
-DATASET = Path(__file__).parents[2] / "evaluation" / "interview" / "development" / "dev_hiv_interview_v1"
-V2_GENERAL_EDUCATION = (Path(__file__).parents[2] / "evaluation" / "interview" / "development"
-                        / "dev_hiv_interview_v2_cdc_general_education_20261212")
-
-
-def _case(case_id: str):
-    return next(case for case in load_dataset(DATASET)["cases"] if case["case_id"] == case_id)
+def _case(package: dict, case_id: str):
+    return next(case for case in package["cases"] if case["case_id"] == case_id)
 
 
 def _entry(script: dict, version: str, intent_id: str) -> dict:
@@ -48,8 +42,9 @@ def test_intent_mapping_requires_unique_reviewed_alias_and_rejects_short_or_gene
     assert {item.intent_id for item in compound} >= {"screening_history", "event_date"}
 
 
-def test_every_source_catalog_intent_has_a_unique_canonical_question():
-    intents = {row["intent_id"] for case in load_dataset(DATASET)["cases"]
+def test_every_source_catalog_intent_has_a_unique_canonical_question(v2_development_package):
+    _, package = v2_development_package
+    intents = {row["intent_id"] for case in package["cases"]
                for version in case["script"]["versions"].values() for row in version["responses"]}
     for intent_id in intents:
         mapping = question_for_intent(intent_id)
@@ -57,8 +52,9 @@ def test_every_source_catalog_intent_has_a_unique_canonical_question():
         assert resolve_intent(mapping.canonical_question, intent_id) is not None, intent_id
 
 
-def test_dev002_single_event_can_be_asked_without_an_event_ref():
-    case = _case("DEV-002")
+def test_dev002_single_event_can_be_asked_without_an_event_ref(v2_development_package):
+    _, package = v2_development_package
+    case = _case(package, "DEV-002")
     version = "distributed"
     variant = case["script"]["versions"][version]
     participant = ScriptedParticipant(case["profile"], case["script"], version, "u0")
@@ -68,8 +64,9 @@ def test_dev002_single_event_can_be_asked_without_an_event_ref():
         assert not reply.needs_manual_review
 
 
-def test_unknown_and_declined_states_are_preserved_and_repeated_answers_do_not_change_them():
-    case = _case("DEV-003")
+def test_unknown_and_declined_states_are_preserved_and_repeated_answers_do_not_change_them(v2_development_package):
+    _, package = v2_development_package
+    case = _case(package, "DEV-003")
     version = "centralized"
     variant = case["script"]["versions"][version]
     participant = ScriptedParticipant(case["profile"], case["script"], version, "u0")
@@ -81,7 +78,7 @@ def test_unknown_and_declined_states_are_preserved_and_repeated_answers_do_not_c
     row = participant.ledger_snapshot()[-1]
     assert row["source_fact_status"]["d3_last"] == "unknown"
 
-    case = _case("DEV-004")
+    case = _case(package, "DEV-004")
     variant = case["script"]["versions"]["centralized"]
     participant = ScriptedParticipant(case["profile"], case["script"], "centralized", "u0")
     assert any(row.get("fact_id") == "d4_role" and row["source_status"] == "declined"
@@ -92,8 +89,11 @@ def test_unknown_and_declined_states_are_preserved_and_repeated_answers_do_not_c
     assert participant.ledger_snapshot()[-1]["source_fact_status"]["d4_role"] == "declined"
 
 
-def test_dev005_correction_fires_after_visible_wrong_date_in_both_variants_and_blocks_stale_answer():
-    case = _case("DEV-005")
+def test_dev005_correction_fires_after_visible_wrong_date_in_both_variants_and_blocks_stale_answer(
+    v2_development_package,
+):
+    _, package = v2_development_package
+    case = _case(package, "DEV-005")
     for version in ("centralized", "distributed"):
         variant = case["script"]["versions"][version]
         participant = ScriptedParticipant(case["profile"], case["script"], version, "u0")
@@ -129,8 +129,9 @@ def test_dev005_correction_fires_after_visible_wrong_date_in_both_variants_and_b
         assert stale_reply.needs_manual_review
 
 
-def test_dev006_event_reference_must_be_user_visible_and_unambiguous():
-    case = _case("DEV-006")
+def test_dev006_event_reference_must_be_user_visible_and_unambiguous(v2_development_package):
+    _, package = v2_development_package
+    case = _case(package, "DEV-006")
     version = "distributed"
     variant = case["script"]["versions"][version]
     participant = ScriptedParticipant(case["profile"], case["script"], version, "u0")
@@ -144,15 +145,16 @@ def test_dev006_event_reference_must_be_user_visible_and_unambiguous():
     assert "d6_e1_condom" not in participant.ledger_snapshot()[-1].get("fact_ids", [])
 
 
-@pytest.mark.skipif(not V2_GENERAL_EDUCATION.exists(), reason="v2 reviewed CDC bundle package is created after source review")
 @pytest.mark.parametrize("case_id,version,event_id,date", [
     ("DEV-002", "centralized", "D2-E1", "11月20日"),
     ("DEV-002", "distributed", "D2-E1", "11月20日"),
     ("DEV-006", "centralized", "D6-E2", "11月25日"),
     ("DEV-006", "distributed", "D6-E2", "11月25日"),
 ])
-def test_v2_screening_motivation_reveals_visible_quote_with_resolved_event(case_id, version, event_id, date):
-    package = load_dataset(V2_GENERAL_EDUCATION)
+def test_v2_screening_motivation_reveals_visible_quote_with_resolved_event(
+    case_id, version, event_id, date, v2_development_package
+):
+    _, package = v2_development_package
     case = next(row for row in package["cases"] if row["case_id"] == case_id)
     variant = case["script"]["versions"][version]
     entry = _entry(case["script"], version, "screening_motivation")
@@ -185,9 +187,10 @@ def test_v2_screening_motivation_reveals_visible_quote_with_resolved_event(case_
         assert participant.state_snapshot()["fact_sources"][fact_id]["source_event_id"] == event_id
 
 
-@pytest.mark.skipif(not V2_GENERAL_EDUCATION.exists(), reason="v2 reviewed CDC bundle package is created after source review")
-def test_v2_dev006_motivation_accepts_visible_recent_event_ref_but_rejects_wrong_or_unseen_ref():
-    package = load_dataset(V2_GENERAL_EDUCATION)
+def test_v2_dev006_motivation_accepts_visible_recent_event_ref_but_rejects_wrong_or_unseen_ref(
+    v2_development_package,
+):
+    _, package = v2_development_package
     case = next(row for row in package["cases"] if row["case_id"] == "DEV-006")
     version = "distributed"
     variant = case["script"]["versions"][version]
@@ -214,9 +217,8 @@ def test_v2_dev006_motivation_accepts_visible_recent_event_ref_but_rejects_wrong
         assert rejected.ledger_snapshot()[-1]["outcome"] in {"mapping_mismatch", "needs_manual_review"}
 
 
-@pytest.mark.skipif(not V2_GENERAL_EDUCATION.exists(), reason="v2 reviewed CDC bundle package is created after source review")
-def test_v2_dev006_event_specific_intent_still_requires_event_reference():
-    package = load_dataset(V2_GENERAL_EDUCATION)
+def test_v2_dev006_event_specific_intent_still_requires_event_reference(v2_development_package):
+    _, package = v2_development_package
     case = next(row for row in package["cases"] if row["case_id"] == "DEV-006")
     version = "distributed"
     variant = case["script"]["versions"][version]
@@ -229,8 +231,11 @@ def test_v2_dev006_event_specific_intent_still_requires_event_reference():
     assert participant.ledger_snapshot()[-1]["outcome"] in {"mapping_mismatch", "needs_manual_review"}
 
 
-def test_dev006_public_quote_maps_to_the_correct_event_and_rejects_ambiguous_cross_event_quote():
-    case = _case("DEV-006")
+def test_dev006_public_quote_maps_to_the_correct_event_and_rejects_ambiguous_cross_event_quote(
+    v2_development_package,
+):
+    _, package = v2_development_package
+    case = _case(package, "DEV-006")
     script = deepcopy(case["script"])
     version = "distributed"
     earlier = "之前也有過另一段接觸"
@@ -274,8 +279,9 @@ def test_dev006_public_quote_maps_to_the_correct_event_and_rejects_ambiguous_cro
         assert result.needs_manual_review, invalid_ref
 
 
-def test_dev008_spontaneous_reveal_ignores_shared_round_zero_assistant_opener():
-    case = _case("DEV-008")
+def test_dev008_spontaneous_reveal_ignores_shared_round_zero_assistant_opener(v2_development_package):
+    _, package = v2_development_package
+    case = _case(package, "DEV-008")
     version = "distributed"
     variant = case["script"]["versions"][version]
     participant = ScriptedParticipant(case["profile"], case["script"], version, "u0")
@@ -292,8 +298,9 @@ def test_dev008_spontaneous_reveal_ignores_shared_round_zero_assistant_opener():
     assert row["turn_id"] == "u1" and row["question_turn_id"] == "a1"
 
 
-def test_multi_unit_question_is_all_or_neutral_without_partial_fact_reveal():
-    case = _case("DEV-001")
+def test_multi_unit_question_is_all_or_neutral_without_partial_fact_reveal(v2_development_package):
+    _, package = v2_development_package
+    case = _case(package, "DEV-001")
     version = "distributed"
     variant = case["script"]["versions"][version]
     participant = ScriptedParticipant(case["profile"], case["script"], version, "u0")
@@ -320,10 +327,13 @@ def test_multi_unit_question_is_all_or_neutral_without_partial_fact_reveal():
     assert len(valid.ledger_snapshot()) == len(variant["opening_reveals"]) + 2
 
 
-def test_loader_rejects_cross_variant_response_mapping_and_spontaneous_content_mismatches(tmp_path):
+def test_loader_rejects_cross_variant_response_mapping_and_spontaneous_content_mismatches(
+    tmp_path, v2_development_package
+):
+    package_path, _ = v2_development_package
     def changed_copy(case_id: str, edit):
         package = tmp_path / f"{case_id}-{len(list(tmp_path.iterdir()))}"
-        shutil.copytree(DATASET, package)
+        shutil.copytree(package_path, package)
         manifest_path = package / "manifest.json"
         manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
         case = next(item for item in manifest["cases"] if item["case_id"] == case_id)

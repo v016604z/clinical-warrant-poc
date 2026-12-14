@@ -6,7 +6,25 @@
 
 固定腳本資料包：[dev_hiv_interview_v4_fixed_script_8cases](../../evaluation/interview/development/dev_hiv_interview_v4_fixed_script_8cases/)。完整設計為 8 案 × centralized／distributed 兩版 × A／A+／B 三組，共 48 個條件。每案兩版最終揭露 facts 相同，但把資料放在不同時間；同一案例及版本的三組收到相同的預定個案訊息，不會依模型提問改變。腳本只使用既有開場、回答、事件片段及中性結束句。
 
-v4 內的 DEV-003、DEV-005、DEV-006、DEV-007 profile、script、reference spec 逐位元複製自 v3；v3 原始資料與已封存結果維持原樣。新增的 DEV-001、DEV-002、DEV-004、DEV-008 可作為舊 24 條件設計的追加四案，對應新增 24 個條件；新增八個腳本版本共有 32 則固定訊息，含開場及中性結束訊息。v4 仍收錄八案，若完整執行即排程 48 個條件。
+v4 內的 DEV-003、DEV-005、DEV-006、DEV-007 profile、script、reference spec 逐位元複製自 v3；v3 原始資料與已封存結果維持原樣。新增的 DEV-001、DEV-002、DEV-004、DEV-008 延伸 v3 baseline 的 24 個條件，新增八個腳本版本共有 32 則固定訊息，含開場及中性結束訊息。v4 資料包定義八案完整矩陣；目前 48 場合併封存實際由 v3 baseline 舊四案 24 場，加上 v4 新增四案 24 場組成，不代表 v4 八案全矩陣都已執行。
+
+## 目前 48 場封存與補充分析
+
+目前固定腳本封存位於 [`evaluation-results/fixed-script-48/`](../../evaluation-results/fixed-script-48/README.md)。24 場 v3 baseline 是現行研究比較來源；它不是已淘汰的舊 v2 pilot plan。封存保留 48 場原始 run、逐字稿、盲評活頁簿、source packages、manifest 與原始 selected/all-consumed 統計。單場 DEV-002/B/distributed 補跑另存於 [`supplement/`](../../evaluation-results/fixed-script-48/supplement/README.md)，補充頁並列原 selected 48、替換後 selected 48、原 all-consumed 及保留原失敗後加入補跑的 all-consumed 統計，不覆寫 baseline。原 selected 48 有 47/48 摘要交付、41/48 訪談完成、42/48 揭露完成及 6 場早停；替換後 selected 48 有 48/48 摘要交付、42/48 訪談完成、42/48 揭露完成及 6 場早停。費用估算與限制以補充 README 的逐層統計為準；實際供應商費用不明。
+
+當前一般執行入口是 `scripts/run_interview_experiment.py`，以指定 dataset/config 執行 A/A+/B；既有 archive 的原始 run 不會由此重新產生。封存檔案驗證入口是 `tools/verify_interview_archive_48.py`；來源整合與再現工具見 archive README。工作樹中 reviewer-2 活頁簿含已保存的人工評分進度，與原 manifest 鎖定的空白活頁簿不同；不得覆寫評分或自動更新 manifest。嚴格驗證現行工作副本會如預期報 hash mismatch。需要重現原始 48 場封存驗證時，可從原始基底 `14d33516e42d2828b73c9c778648dba42dd9e94c` 匯出到獨立暫存目錄，再跑既有 verifier：
+
+```powershell
+$gitArchiveRoot = Join-Path $env:TEMP ('clinical-warrant-fixed48-baseline-14d3351-' + [guid]::NewGuid().ToString('N'))
+New-Item -ItemType Directory -Path $gitArchiveRoot | Out-Null
+$zip = Join-Path $gitArchiveRoot 'fixed-script-48.zip'
+git archive --format=zip --output=$zip 14d33516e42d2828b73c9c778648dba42dd9e94c -- evaluation-results/fixed-script-48
+Expand-Archive -LiteralPath $zip -DestinationPath $gitArchiveRoot
+$archive = Join-Path $gitArchiveRoot 'evaluation-results/fixed-script-48'
+& .\.venv\Scripts\python.exe tools\verify_interview_archive_48.py --archive-dir $archive --v3-runtime-dir runtime-data\interview-reliability-24-20261214-010147 --v4-runtime-dir runtime-data\interview-reliability-v4-live-20261214-01 --v4-dataset-dir evaluation\interview\development\dev_hiv_interview_v4_fixed_script_8cases
+```
+
+此指令從 Git 只讀匯出封存到新的 `%TEMP%` 目錄；不會接觸目前的人工評分檔。原始基底的完整 48 場封存已由同一 verifier 驗證通過。預設驗證會呼叫本機 Git，從固定 commit `14d33516e42d2828b73c9c778648dba42dd9e94c` 讀取 handoff ZIP blob 至記憶體，核對固定 SHA-256 `56ad1c8a0193d0d6c292eb6d3f5fe7898650fa131cc2957f58cb025a839780a0`；不會尋找工作樹 ZIP 或落盤。執行需 Python 3.10 以上、Git CLI，以及本機 object database 保有該 commit 和 blob；不要求完整 ref history，精簡 clone 若缺少這些物件則須先取得該固定 commit/blob。驗證器只使用 Python 標準函式庫；命令也需所列 v3/v4 runtime 目錄與 v4 dataset 存在。若另有合法外部 ZIP，可用可選 `--handoff-zip <path>` 指定，但內容仍須符合上述固定 hash。不要用未知來源或不同 commit 的 ZIP 替代原始基準。
 
 ## 三組固定配置
 
@@ -16,7 +34,7 @@ v4 內的 DEV-003、DEV-005、DEV-006、DEV-007 profile、script、reference spe
 | A+ | prompt `interview-prompts.v4`（SHA-256 `2cabdfa4bd9338fb7378f187239b058e266fc7256683f8384f439fef99f430c0`）；使用共同任務及公開來源；回答前檢查資料是否足夠、規則是否適用及回應範圍；不使用 B 的結構化抽取或語意修正。 | 加入來源與範圍檢查後的表現。 |
 | B | prompt `interview-prompts.v7`（SHA-256 `e8eccccdc66a903c6298725c62fd612efce1b6c32c8f5b039ae8684ca164cbdd`）；從可見對話抽取明確資訊，保留未知、拒答、矛盾及更正，不推測。 | 使用抽取及控制步驟的完整機制。 |
 
-實際執行設定見 `runtime-data/interview-reliability-24-20261214-010147/config.json`：gpt-6-luna、每場最多 12 回合、70 次呼叫、最多輸出 4096 tokens、固定時間錨點 `2026-12-08T00:00:00+08:00`、單次 repetition、`max_attempts=3`、reasoning effort `none`、service tier `default`、`max_attempt_cost=$0.01`、總預留上限 600 calls／`$6`。設定檔 SHA-256 為 `4c4749bb15b05cb73e82b47833aa18d6ae09341339f62db15ea0ff6a555fc129`。
+v3 baseline 執行設定保存在封存 [`config.json`](../../evaluation-results/fixed-script-48/researcher-only/raw/runtime24/config.json)：gpt-6-luna、每場最多 12 回合、70 次呼叫、最多輸出 4096 tokens、固定時間錨點 `2026-12-08T00:00:00+08:00`、單次 repetition、`max_attempts=3`、reasoning effort `none`、service tier `default`、`max_attempt_cost=$0.01`、總預留上限 600 calls／`$6`。設定檔 SHA-256 為 `4c4749bb15b05cb73e82b47833aa18d6ae09341339f62db15ea0ff6a555fc129`。
 
 固定揭露能比較不同組別在相同可見資料下的處理方式；它不能衡量模型能否透過自己的追問取得個案資訊。固定腳本的 `effective_followup` 不適用，不能把自動揭露算成模型有效追問。
 
@@ -60,11 +78,11 @@ manifest 記錄 v2／v3 來源 manifest SHA-256、每個資料檔的 bytes SHA-2
 
 DEV-008 分散版 opening 只是假設性詢問，不能視作確診自述；其 spontaneous event 才部分支持個案自述已確診、在看醫生及對工作、人際與生活的擔憂。該 event 沒有說醫療人員已確認；原 response 片段後續才明示「也有跟醫療人員確認」。集中版開場亦只說「最近確診」及「開始看醫生」，同樣由 response 片段補上醫療人員確認的明文。兩版都保留這個可見順序。新增案例的評閱參考標示 `researcher_provisional_not_clinician_gold`，臨床審查仍 pending。
 
-實際 v3 baseline live run artifact：`runtime-data/interview-reliability-24-20261214-010147/run.json`，SHA-256 `f7ae0325c8dff860fa68ee1be1e6443235fb9dfdc6b7bf93e0adc5bbedb3e21e`。這次 run 使用 v3 manifest（SHA-256 `204bda73fc3b37e3127bd75503eba3d7bfe8ec99b4b23c7360229d900ce0019d`），24 個排程條件中 7 場完成、DEV-005／B／centralized 失敗、其餘 16 場因 common API failure 跳過；失敗為 `BadRequestError` HTTP 400。主 run 記錄 49 次呼叫預留、`$0.49` reserve，其中失敗條件消耗 8 次、`$0.08` reserve。`continuation/` 內另有 16 個單場 artifact，全部 completed，共 135 次呼叫預留、`$1.35` reserve。另有 `diagnostic-DEV-005-B-centralized.json` 一場 completed、10 次呼叫、`$0.10` reserve；因此正式比較集合是主 run 的 7 場 + diagnostic 1 場 + continuation 16 場，共 24 場、186 次呼叫／`$1.86` reserve。若把失敗條件的 8 次呼叫也計入，則共 194 次／`$1.94` reserve。這些狀態只描述 v3 baseline，不代表 v4 新案已執行或完成。
+v3 baseline live run 保存在 [`main-run.json`](../../evaluation-results/fixed-script-48/researcher-only/raw/runtime24/main-run.json)，SHA-256 `f7ae0325c8dff860fa68ee1be1e6443235fb9dfdc6b7bf93e0adc5bbedb3e21e`。這次 run 使用 v3 manifest（SHA-256 `204bda73fc3b37e3127bd75503eba3d7bfe8ec99b4b23c7360229d900ce0019d`），24 個排程條件中 7 場完成、DEV-005／B／centralized 失敗、其餘 16 場因 common API failure 跳過；失敗為 `BadRequestError` HTTP 400。主 run 記錄 49 次呼叫預留、`$0.49` reserve，其中失敗條件消耗 8 次、`$0.08` reserve。封存的 `runtime24/continuation/` 內另有 16 個單場 artifact，全部 completed，共 135 次呼叫預留、`$1.35` reserve。另有 [`diagnostic-DEV-005-B-centralized.json`](../../evaluation-results/fixed-script-48/researcher-only/raw/runtime24/diagnostic-DEV-005-B-centralized.json) 一場 completed、10 次呼叫、`$0.10` reserve；因此正式比較集合是主 run 的 7 場 + diagnostic 1 場 + continuation 16 場，共 24 場、186 次呼叫／`$1.86` reserve。若把失敗條件的 8 次呼叫也計入，則共 194 次／`$1.94` reserve。這些狀態只描述 v3 baseline，不代表 v4 新案已執行或完成。
 
 該 run 記錄的 runtime source SHA-256 為 `ae1c1550a81e7d4437207426360dcfbe9e418bfc3c418a8c4381ae80a2560ef9`，Git revision `1bf8b3679b659293b0f8cd0fe9b82dd865dcd359`；contract `interview.v1`、evidence transport `evidence-ids.v1`、repair policy `validation-feedback.v1`、checkpoint `verified-interview-state.v1`。A／A+ prompt 為 v4，B prompt 為 v7，逐組版本及 SHA 列於上方。
 
-`diagnostic-DEV-005-B-centralized.json` 是單獨的診斷重跑，SHA-256 `8b02c8cee7d3d85c82415ffb7d9b1a8e60287a4fe4ae4037ac981e1db6c3ac60`，一場 completed、10 次模型呼叫、reserve `$0.10`；該場納入正式比較，原始失敗紀錄另外保留。`dry-run.json` SHA-256 `cfa6498695cd02f5e594fd3f3d5d0b3529d22ed78693a90046a8b118956d19f0`，24 場全部 completed、0 次模型呼叫，僅驗證排程與固定訊息流程。以上 run、diagnostic 與 continuation 都不提供完整 token 成本或 cache token 明細。
+診斷重跑 SHA-256 `8b02c8cee7d3d85c82415ffb7d9b1a8e60287a4fe4ae4037ac981e1db6c3ac60`，一場 completed、10 次模型呼叫、reserve `$0.10`；該場納入正式比較，原始失敗紀錄另外保留。[`reference-only-dry-run.json`](../../evaluation-results/fixed-script-48/researcher-only/raw/runtime24/reference-only-dry-run.json) SHA-256 `cfa6498695cd02f5e594fd3f3d5d0b3529d22ed78693a90046a8b118956d19f0`，24 場全部 completed、0 次模型呼叫，僅驗證排程與固定訊息流程。以上 run、diagnostic 與 continuation 都不提供完整 token 成本或 cache token 明細。
 
 ## 凍結舊案的可見性限制
 

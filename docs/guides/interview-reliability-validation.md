@@ -1,6 +1,6 @@
 # 訪談可靠性離線驗收與後續驗證
 
-本次四階段開發使用既有 Python、Responses Structured Outputs、validator 和 Lifecycle。原 `evaluation-results/fixed-script-24/`、資料包、評分與鎖定計畫保持不變。以下離線結果不表示真實模型一定能完成修復。
+固定腳本研究與補充結果見[48 場封存](../../evaluation-results/fixed-script-48/README.md)及[八案 v4 資料包](../../evaluation/interview/development/dev_hiv_interview_v4_fixed_script_8cases/)。封存的 24 場 v3 baseline 是目前研究比較的一部分，與已淘汰的舊 v2 pilot plan 不同；baseline 原始來源與 run 保存在封存的 `researcher-only/raw/runtime24/`。
 
 ## 驗證錯誤修復
 
@@ -19,17 +19,21 @@
 ```powershell
 .\.venv-interview\Scripts\python.exe -m pytest tests/interview/test_reliability_regressions.py tests/interview/test_fact_status_contract.py tests/interview/test_validation_retry.py -q
 .\.venv-interview\Scripts\python.exe -m pytest tests/interview tests/interview_evaluation tests/test_interview_contracts.py tests/test_interview_integration.py tests/test_architecture.py tests/test_package_interview_review.py tests/test_interview_knowledge_bundle_exporter.py -q
-.\.venv-interview\Scripts\python.exe -m pytest tests/interview/test_validation_retry.py -vv -k all_five_archived
-.\.venv-interview\Scripts\python.exe -m pytest tests/test_interview_plan.py -q
 ```
 
-回歸直接讀封存五場失敗的 raw output 與當時可見對話，區分原始輸出非法、新 typed transport 阻止混用，以及 mock 合法修復能繼續三件事。R20 的明確否定修復為同一原句支持的 `known + false`，不猜測藥名或併用結論。來源／時間、六態與回應範圍驗證均維持；公開 `temporal_fields` 的能力及未宣告欄位限制見 [來源契約](../validation/interview-source-contract.md)。
+回歸測試涵蓋驗證修復、事實狀態、來源證據與訪談整合。`temporal_fields` 的能力及未宣告欄位限制見[來源契約](../validation/interview-source-contract.md)。
+
+五個既有 sidecar 條件另有版本鎖定的離線重驗：設定位於 `evaluation/interview/configs/reliability-five/`，條件索引為 `evaluation/interview/plans/reliability-validation-five.json`。測試會從 48 場封存載入 v3 資料包，核對 manifest SHA-256，並以離線 runner 對五個條件各做一次零模型呼叫 dry-run；這不是重新執行舊 live 批次。
+
+```powershell
+.\.venv-interview\Scripts\python.exe -m pytest -q tests/interview_evaluation/test_reliability_validation.py::test_five_sidecar_conditions_have_exact_dry_run_schedules_and_zero_model_calls
+```
 
 ## 後續實機驗證
 
-本次未授權呼叫付費模型，開發及測試均使用本地 mock。未來需另行授權 API 與預算，再使用新設定和新的 runtime 輸出目錄。上述新設定的 `max_attempt_cost=0.05` 是本地每次呼叫的預留額，並非供應商費用的硬上限；`total_calls_budget=200`／`total_cost_budget=10` 是本地驗證限制，也不是報價或實際成本估計。執行前應確認當時的正式費率與足夠的每次保留額；若加入價格，另存新版設定，不改原實驗鎖。沒有價格時成本完整性應維持 incomplete。
+Live 執行須另有明確授權、設定及預算，並使用新的 runtime 輸出路徑。設定中的預留額與停止門檻是本機 accounting controls，不是供應商費率、硬性支出上限或實際帳單；執行前應核對當時的模型設定與價格，保留原有實驗鎖。沒有足夠 usage 時成本完整性應維持 incomplete。
 
-新設定沒有改動原公開 task policy 的時間欄位型別；若另加 `temporal_fields`，需建立新的公開 policy 版本並記錄 hash。針對已知五場失敗的再驗證不屬新的公平對照；若要研究比較，須採共同政策重新執行完整 24 場並另行盲評，保留原結果。
+公開 task policy 的欄位若有變更，需建立新版本並記錄 hash；不得回寫已封存實驗使用的政策或結果。
 
 ## 已驗證 checkpoint 與失敗交接
 
@@ -44,64 +48,3 @@ extract/generate/control 耗盡後停止自動流程，不再多呼叫模型 fin
 API 的 `summary` 為 null、`summary_status` 為 failed，交接另標 `kind=partial_handoff`、`status=requires_human`。個案只收到安全的人工接續提示，內部驗證訊息留在 usage。既有明確 request retry 路徑保留；沒有背景自動恢復。GET session、handoff 與 export 的 session 物件提供獨立交接資料。finish request 重播及程序重啟後重播返回原 artifact，不再次呼叫模型或寫入摘要。runner 同樣把人工交接視為失敗／待人工，不計入正常 summary success。
 
 停止要求優先於後續抽取、補問或模型摘要。stop 已生效而不能接受新的 reservation，或 in-flight 階段本身失敗時，直接提供程式交接；不能因訪談已停止就把它標為摘要成功。
-
-## 五個單條件驗證設定與命令
-
-[reliability-validation-five.json](../../evaluation/interview/plans/reliability-validation-five.json) 是新驗證 sidecar，保留原資料包與 CDC 知識包 hash，另外固定 runtime source fingerprint、B v7／A v4 prompt digests、repair/checkpoint/transport 版本及五份新 config hash。它不走舊 24／48 場鎖定計畫的執行入口，也不修改其排程語意。一般 runner 新增選填 `--group`／`--script-version`；不指定時維持原全部排程，指定時在 run 記錄 `selection_filter`。
-
-| 順序 | 條件 | 最大 rounds | 最大呼叫數 | 本地預留估值（USD） |
-| --- | --- | --- | --- | --- |
-| 1 | DEV-006 / B / distributed | 6 | 57 | 0.57 |
-| 2 | DEV-005 / B / distributed | 7 | 66 | 0.66 |
-| 3 | DEV-007 / B / distributed | 6 | 57 | 0.57 |
-| 4 | DEV-005 / A / distributed | 7 | 24 | 0.24 |
-| 5 | DEV-006 / A / distributed | 6 | 21 | 0.21 |
-
-合計最多 225 次呼叫；每次本地預留 0.01 美元，合計 2.25 美元。B 的上界為 rounds × 3 stages × 3 attempts + 3 finalize attempts；A 為 rounds × 3 attempts + 3 finalize attempts。這是本地保留估值，不是供應商帳單上限。五份 config 刻意不填 token 費率；原鎖定計畫的費率只屬歷史估值，未當成最新定價。真實執行前須另確認授權、正式現行費率、模型可用性與預留額；缺少價格仍須標成本 incomplete。
-
-在 repository root 執行以下離線 preflight，先核對新 sidecar 鎖定的公開資料、程式與設定：
-
-```powershell
-$python = '.\.venv-interview\Scripts\python.exe'
-@'
-import hashlib, json
-from pathlib import Path
-from scripts.run_interview_experiment import runtime_versions
-p = json.loads(Path('evaluation/interview/plans/reliability-validation-five.json').read_text(encoding='utf-8'))
-r = runtime_versions()
-actual = {'source_sha256': r['program']['source_sha256'], **{k: r[k] for k in
-    ('contract_version', 'evidence_transport_version', 'repair_policy_version', 'checkpoint_version', 'prompts')}}
-assert actual == p['expected_runtime'], 'runtime changed: create and review a new validation sidecar'
-for name, key in [('manifest.json', 'dataset_manifest_sha256'), ('task_policy.json', 'task_policy_sha256'),
-                  ('knowledge_bundle.json', 'knowledge_bundle_sha256')]:
-    assert hashlib.sha256((Path(p['dataset_path']) / name).read_bytes()).hexdigest() == p[key]
-for e in p['entries']:
-    assert hashlib.sha256(Path(e['config_path']).read_bytes()).hexdigest() == e['config_sha256']
-print('validation inputs and runtime match')
-'@ | & $python -
-if ($LASTEXITCODE -ne 0) { throw 'Preflight failed' }
-```
-
-接著執行五場 mock 乾跑。每場應為 schedule=1、model_calls=0，且 disclosure_complete=true；validate-only 只驗 dataset，不能取代這個排程驗收：
-
-```powershell
-$plan = Get-Content 'evaluation/interview/plans/reliability-validation-five.json' -Raw -Encoding utf8 | ConvertFrom-Json
-$runMode = '--dry-run'
-$stamp = Get-Date -Format 'yyyyMMdd-HHmmss-fff'
-$outputRoot = 'runtime-data/interview-reliability-five-' + $stamp
-foreach ($entry in $plan.entries) {
-    $name = $entry.case_id + '-' + $entry.group + '-' + $entry.script_version + '.json'
-    $output = Join-Path $outputRoot $name
-    & $python scripts/run_interview_experiment.py --dataset $plan.dataset_path --config $entry.config_path `
-        --case-id $entry.case_id --group $entry.group --script-version $entry.script_version $runMode --output $output
-    if ($LASTEXITCODE -ne 0) { throw ('Condition failed: ' + $name) }
-}
-```
-
-本次實際離線執行產物：`runtime-data/interview-reliability-five-offline-final-20261213/`，使用最終 runtime fingerprint；五個條件均 schedule=1、model_calls=0、completed 且 disclosure_complete=true。原始檔留在 ignored runtime-data，未納入 Git。先前 `...27c9be92/` 是舊 WIP 產物，不代表本次 fingerprint。
-
-## 驗收紀錄
-
-本次離線驗收結果、hash 保護清單及限制列於[訪談可靠性驗收紀錄](../validation/interview-reliability-acceptance.md)。舊歷史計畫要求的 `runtime-data/interview-plan/*/live/ledger.json` 與 run artifacts 不在此 checkout；`tests/test_interview_plan.py` 會因缺少原始且 hash 匹配的歷史檔而失敗。不要以固定腳本實驗輸出代替，也不要略過或放寬正式 hash gate。
-
-後續取得 API 與預算明確授權後，先重跑上述 preflight，再將迴圈中的 `$runMode` 明確改為 `'--live'`，並重新產生 `$stamp`／全新輸出路徑。沿用專案既有的本地環境變數注入方式提供 `OPENAI_API_KEY`，不把憑證寫入 config 或貼入對話。本次沒有執行該 live 命令；實機結果必須另存原始輸出、每次修復、summary／partial handoff、tokens、耗時與成本完整性，不能取代原 24 場分數。

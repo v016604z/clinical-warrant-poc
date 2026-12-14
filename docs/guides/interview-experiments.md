@@ -43,7 +43,7 @@ Runner 只把 task policy 和 knowledge bundle 中標示為 `public` 的完整�
 ```powershell
 $env:PYTHONPATH = Join-Path $PWD 'src'
 New-Item -ItemType Directory -Force runtime-data | Out-Null
-$python = 'C:\GitHub\clinical-warrant-poc\.venv-interview\Scripts\python.exe'
+$python = '.\.venv-interview\Scripts\python.exe'
 
 & $python scripts/run_interview_experiment.py --dataset tests/fixtures/interview_engineering --validate-only
 & $python scripts/run_interview_experiment.py --dataset tests/fixtures/interview_engineering --dry-run --output runtime-data/engineering-run.json
@@ -59,18 +59,11 @@ $python = 'C:\GitHub\clinical-warrant-poc\.venv-interview\Scripts\python.exe'
 & $python scripts/export_interview_review.py --run runtime-data/engineering-run.json --output runtime-data/reviews.jsonl
 ```
 
-For a fixed blind-review subset, repeat `--case-id` once per case (for example, `--case-id DEV-003 --case-id DEV-005`). The exporter requires every selected case to have exactly one scheduled session for each of the three groups and two script versions, and requires visible messages in all six sessions; it rejects unknown/duplicate case IDs or an incomplete case instead of silently shrinking the subset. Without `--case-id`, the original behavior exports all sessions with visible messages. Public review rows omit `version` so it cannot directly reveal a script variant, and they do not add explicit `case_id`, group, session, or script-version fields. They retain model-visible `public_metadata.anonymous_id` so reviewers can check summary claims against the initial metadata; it may identify the case. This is group/variant blinding, not case blinding. The separate local mapping retains case, group, and variant identity. Give reviewers only the blind JSONL and annotation instructions, never the mapping sidecar.
+For a selected blind-review subset, repeat `--case-id` once per case. The exporter requires every selected case to have exactly one scheduled session for each of the three groups and two script versions, and requires visible messages in all six sessions; it rejects unknown/duplicate case IDs or an incomplete case instead of silently shrinking the subset. Without `--case-id`, it exports all sessions with visible messages. Public review rows omit `version` so it cannot directly reveal a script variant, and do not add explicit `case_id`, group, session, or script-version fields. They retain model-visible `public_metadata.anonymous_id` so reviewers can check summary claims against the initial metadata; it may identify the case. This is group/variant blinding, not case blinding. The separate local mapping retains case, group, and variant identity. Give reviewers only the blind JSONL and annotation instructions, never the mapping sidecar.
 
 By default, the review export contains visible dialogue and model outputs but no independent reference criteria. The locked package's reference files contain additional private data and must not be handed over unchanged. Do not use private simulator state as gold.
 
-When the matching locked package is available, add `--reference-dataset PACKAGE` to create `reviews.jsonl.references.jsonl` and `reviews.jsonl.provenance.json`. For the fixed 24-row subset, repeat `--case-id` for each selected case and pass the package path, for example:
-
-```powershell
-& $python scripts/export_interview_review.py --run runtime-data/formal-run.json `
-  --output runtime-data/reviews-24.jsonl `
-  --case-id DEV-003 --case-id DEV-005 --case-id DEV-006 --case-id DEV-007 `
-  --reference-dataset evaluation/interview/development/dev_hiv_interview_v2_cdc_general_education_20261212
-```
+When the exact locked package used for a run is available, add `--reference-dataset PACKAGE` to create `reviews.jsonl.references.jsonl` and `reviews.jsonl.provenance.json`. Do not substitute a package from a different run or version. The original 24-session v3 baseline is part of the [fixed-script 48 archive](interview-fixed-script-48.md); use its archived records for that cohort.
 
 The reference sidecar is joined only by `review_id`; it projects the package's `source_private.review_reference` allowlist and source hashes. It contains no explicit case ID, group, variant, session, mapping, profile values, simulator state, or model-generated candidate. `required_if_revealed` lists conditional criteria only: assessors must decide from the visible dialogue whether each fact was actually revealed, and must not treat a hidden fact as known or require it in a summary solely because it appears in a private profile. References marked `researcher_provisional_not_clinician_gold` remain provisional; `clinical_review_required: true` is accompanied by `clinical_review_status: pending` and must be confirmed by an appropriate reviewer before treating clinical criteria as settled. The provenance manifest links the run, blind rows, mapping, annotation template, and reference sidecar hashes; it does not replace the existing annotation-to-mapping hash check. Keep the mapping researcher-only; the blind transcript, reference sidecar, pending template, and review instructions form the reviewer packet.
 
@@ -105,5 +98,3 @@ unknown、declined、未問的資料不會增加可回答項目的分子；`answ
 配對單位是基本個案。同一 group 的 centralized、distributed 兩版先在版本內等權平均；只有 A+、B 的四個版本值都可評時，才計算該案 `B − A+`。一組版本若混有已評分與 N/A，視為未完整配對並列出缺值原因。報表列平均數、中位數，及依指標方向計算的改善／相同／較差個案數。pending 或 N/A 不會被當成零或正確；不產生加權總分或顯著性檢定。成本、失敗與未執行場次另外按組別列出。
 
 正式研究仍需研究端提供：封存個案包、development／held-out split、同源 task policy、knowledge bundle、reference spec/評分單位、各比例的人工判讀規則與模型／提示設定凍結方式。工程 fixture 和 mock run 不能替代正式資料，也不能作臨床或模型效能結論。
-
-See [interview-live-preflight.md](interview-live-preflight.md) for the non-live DEV-005 proposal config and live API authorization checklist.

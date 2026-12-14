@@ -8,8 +8,10 @@ from __future__ import annotations
 import argparse
 import csv
 import hashlib
+import io
 import json
 import re
+import subprocess
 import sys
 import zipfile
 from collections import Counter
@@ -20,12 +22,15 @@ from xml.etree import ElementTree
 
 ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_ARCHIVE = ROOT / "evaluation-results/fixed-script-48"
-DEFAULT_HANDOFF_ZIP = ROOT / "handoff/interview-experiment-48.zip"
+HANDOFF_ZIP_REPOSITORY_PATH = "handoff/interview-experiment-48.zip"
+HANDOFF_ZIP_SOURCE_COMMIT = "14d33516e42d2828b73c9c778648dba42dd9e94c"
+EXPECTED_HANDOFF_ZIP_SHA256 = "56ad1c8a0193d0d6c292eb6d3f5fe7898650fa131cc2957f58cb025a839780a0"
 DEFAULT_V3_RUNTIME = ROOT / "runtime-data/interview-reliability-24-20261214-010147"
 DEFAULT_V4_RUNTIME = ROOT / "runtime-data/interview-reliability-v4-live-20261214-01"
-DEFAULT_V3_DATASET = ROOT / "evaluation/interview/development/dev_hiv_interview_v3_fixed_script_20261213"
 DEFAULT_V4_DATASET = ROOT / "evaluation/interview/development/dev_hiv_interview_v4_fixed_script_8cases"
 EXPECTED_SUPPLEMENT_RUN_SHA256 = "5651ad33cdba33926eda5b891e58830937163c01b910634e09499ffff3f46ec4"
+EXPECTED_V3_MANIFEST_SHA256 = "204bda73fc3b37e3127bd75503eba3d7bfe8ec99b4b23c7360229d900ce0019d"
+EXPECTED_OLD_GITATTRIBUTES_SHA256 = "fc55a023b2a3b50d95b57cc5137c36a57a9adfa7f2c800fff9278578f69bc18f"
 CASES = ("DEV-001", "DEV-002", "DEV-003", "DEV-004", "DEV-005", "DEV-006", "DEV-007", "DEV-008")
 GROUPS = ("A", "A+", "B")
 VERSIONS = ("centralized", "distributed")
@@ -103,9 +108,9 @@ def verify_artifact_manifest(archive: Path) -> dict[str, Any]:
         raise VerificationError("缺少 artifact_manifest.json")
     if not (archive / ".gitattributes").is_file():
         raise VerificationError("封存缺少 .gitattributes")
-    source_attributes = ROOT / "evaluation-results/fixed-script-24/.gitattributes"
-    if source_attributes.is_file() and (archive / ".gitattributes").read_bytes() != source_attributes.read_bytes():
-        raise VerificationError("封存 .gitattributes 未逐位元沿用既有24場封存")
+    attributes = (archive / ".gitattributes").read_bytes()
+    if len(attributes) != 143 or sha256(attributes) != EXPECTED_OLD_GITATTRIBUTES_SHA256:
+        raise VerificationError(".gitattributes SHA-256/size does not match the pinned legacy manifest")
     if any(path.is_symlink() for path in archive.rglob("*")):
         raise VerificationError("封存含 symlink，拒絕追隨封存目錄外內容")
     manifest = read_json(manifest_path)
@@ -521,13 +526,72 @@ def _verify_run_statistics(archive: Path, stats: dict[str, Any], selected_lineag
             "v4_early_stops": v4_early_stops}
 
 
-def verify_source_copies(archive: Path, handoff_zip: Path, v3_runtime: Path, v4_runtime: Path,
-                         v3_dataset: Path, v4_dataset: Path) -> dict[str, Any]:
+def _verify_archived_v3(archive: Path) -> int:
+    v3_archived = archive / "researcher-only/raw/source-packages/v3"
+    v4_archived = archive / "researcher-only/raw/source-packages/v4"
+    v3_manifest_path = v3_archived / "manifest.json"
+    v4_manifest_path = v4_archived / "manifest.json"
+    v3_manifest = read_json(v3_manifest_path)
+    v4_manifest = read_json(v4_manifest_path)
+    if (sha256(v3_manifest_path.read_bytes()) != EXPECTED_V3_MANIFEST_SHA256
+            or v4_manifest.get("legacy_source_manifest_sha256") != EXPECTED_V3_MANIFEST_SHA256):
+        raise VerificationError("archive v3 manifest SHA-256 does not match v4 legacy source lock")
+    if v4_manifest.get("legacy_source_dataset") != "evaluation/interview/development/dev_hiv_interview_v3_fixed_script_20261213":
+        raise VerificationError("v4 legacy source dataset version/path lock mismatch")
+    legacy_files = v3_manifest.get("files")
+    current_files = v4_manifest.get("files")
+    if not isinstance(legacy_files, dict) or not isinstance(current_files, dict):
+        raise VerificationError("archive v3/v4 manifest.files schema invalid")
+    archived_v3_files = {path.relative_to(v3_archived).as_posix(): path
+                         for path in v3_archived.rglob("*") if path.is_file()}
+    expected_v3_files = set(legacy_files) | {"manifest.json"}
+    if set(archived_v3_files) != expected_v3_files:
+        raise VerificationError("archive v3 package inventory differs from locked manifest")
+    for relative, entry in legacy_files.items():
+        archived_file = archived_v3_files[relative]
+        if sha256(archived_file.read_bytes()) != entry.get("sha256"):
+            raise VerificationError(f"archive v3 source file manifest hash mismatch: {relative}")
+        if current_files.get(relative) != entry:
+            raise VerificationError(f"archive v3 legacy file v4 manifest lock mismatch: {relative}")
+    return len(archived_v3_files)
+
+
+def _handoff_zip_bytes(handoff_zip: Path | None) -> bytes:
+    """Read the pinned handoff ZIP from an explicit file or its trusted Git blob."""
+    if handoff_zip is None:
+        spec = f"{HANDOFF_ZIP_SOURCE_COMMIT}:{HANDOFF_ZIP_REPOSITORY_PATH}"
+        try:
+            result = subprocess.run(
+                ["git", "-C", str(ROOT), "cat-file", "blob", spec],
+                check=False, capture_output=True,
+            )
+        except OSError:
+            raise VerificationError("無法讀取固定提交中的 handoff ZIP Git blob") from None
+        if result.returncode != 0:
+            raise VerificationError("固定提交中的 handoff ZIP Git blob 缺漏或無法讀取")
+        payload = result.stdout
+    else:
+        if not handoff_zip.is_file():
+            raise VerificationError(f"找不到交接 ZIP：{handoff_zip}")
+        try:
+            payload = handoff_zip.read_bytes()
+        except OSError:
+            raise VerificationError(f"無法讀取交接 ZIP：{handoff_zip}") from None
+
+    actual_sha256 = sha256(payload)
+    if actual_sha256 != EXPECTED_HANDOFF_ZIP_SHA256:
+        raise VerificationError(
+            f"交接 ZIP SHA-256 不符：預期={EXPECTED_HANDOFF_ZIP_SHA256}，實際={actual_sha256}"
+        )
+    return payload
+
+
+def verify_source_copies(archive: Path, handoff_zip: Path | None, v3_runtime: Path, v4_runtime: Path,
+                         v3_dataset: Path | None, v4_dataset: Path) -> dict[str, Any]:
     """Compare all 45 handoff ZIP members byte-for-byte with runtime and archive copies."""
-    if not handoff_zip.is_file():
-        raise VerificationError(f"找不到交接 ZIP：{handoff_zip}")
+    zip_payload = _handoff_zip_bytes(handoff_zip)
     try:
-        zf = zipfile.ZipFile(handoff_zip)
+        zf = zipfile.ZipFile(io.BytesIO(zip_payload))
     except zipfile.BadZipFile:
         raise VerificationError("交接 ZIP 損毀") from None
     with zf:
@@ -566,8 +630,13 @@ def verify_source_copies(archive: Path, handoff_zip: Path, v3_runtime: Path, v4_
                     raise VerificationError(f"handoff ZIP source 與{label}副本 bytes 不同：{name}")
             rows.append({"member": name, "size_bytes": len(payload), "sha256": sha256(payload)})
 
+    v3_count = _verify_archived_v3(archive)
     package_rows = []
     for label, source in (("v3", v3_dataset), ("v4", v4_dataset)):
+        if label == "v3" and source is None:
+            package_rows.append({"dataset": label, "files": v3_count, "verified": True,
+                                 "external_crosscheck": False})
+            continue
         archived = archive / f"researcher-only/raw/source-packages/{label}"
         if not source.is_dir() or not archived.is_dir():
             raise VerificationError(f"{label} source package 在 runtime 或 archive 缺漏")
@@ -579,7 +648,7 @@ def verify_source_copies(archive: Path, handoff_zip: Path, v3_runtime: Path, v4_
             if source_path.read_bytes() != archived_files[relative].read_bytes():
                 raise VerificationError(f"{label} source package bytes 不符：{relative}")
         package_rows.append({"dataset": label, "files": len(source_files), "verified": True})
-    return {"zip_sha256": sha256(handoff_zip.read_bytes()), "zip_entries": 45,
+    return {"zip_sha256": sha256(zip_payload), "zip_entries": 45,
             "zip_runtime_archive_bytes_match": True, "source_packages": package_rows}
 
 
@@ -1123,9 +1192,9 @@ def verify_supplement(archive: Path, supplement_dir: Path | None = None) -> dict
     return print_result
 
 
-def verify_archive(archive_dir: Path, *, handoff_zip: Path = DEFAULT_HANDOFF_ZIP,
+def verify_archive(archive_dir: Path, *, handoff_zip: Path | None = None,
                    v3_runtime: Path = DEFAULT_V3_RUNTIME, v4_runtime: Path = DEFAULT_V4_RUNTIME,
-                   v3_dataset: Path = DEFAULT_V3_DATASET, v4_dataset: Path = DEFAULT_V4_DATASET,
+                   v3_dataset: Path | None = None, v4_dataset: Path = DEFAULT_V4_DATASET,
                    supplement_dir: Path | None = None) -> dict[str, Any]:
     archive = archive_dir.resolve()
     if not archive.is_dir():
@@ -1322,10 +1391,11 @@ def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--archive-dir", type=Path, default=DEFAULT_ARCHIVE,
                         help="整合封存資料夾（唯讀）")
-    parser.add_argument("--handoff-zip", type=Path, default=DEFAULT_HANDOFF_ZIP)
+    parser.add_argument("--handoff-zip", type=Path,
+                        help="外部 handoff ZIP（必須是固定 SHA-256；未指定時使用固定 Git blob）")
     parser.add_argument("--v3-runtime-dir", type=Path, default=DEFAULT_V3_RUNTIME)
     parser.add_argument("--v4-runtime-dir", type=Path, default=DEFAULT_V4_RUNTIME)
-    parser.add_argument("--v3-dataset-dir", type=Path, default=DEFAULT_V3_DATASET)
+    parser.add_argument("--v3-dataset-dir", type=Path)
     parser.add_argument("--v4-dataset-dir", type=Path, default=DEFAULT_V4_DATASET)
     parser.add_argument("--supplement-dir", type=Path,
                         help="獨立補充 reviewer package 位置（預覽驗收；基準 archive 仍由 --archive-dir 指定）")

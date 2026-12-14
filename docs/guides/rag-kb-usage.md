@@ -60,13 +60,13 @@ python -m clinical_warrant.modules.knowledge_base.bundle_exporter publish-review
 
 未知更新日期仍維持 null 並阻止核准；`attachment_dependency`、parser 或 snapshot 未驗證等其他 quality flags 仍阻止 Bundle 發布。專案目前沒有獨立的 KB quality review CLI；這些 flags 必須依來源證據修正原始輸入或 parser/快照驗證問題，然後以新路徑重跑 KB build 和 validate。不能手動改寫生成的 KB JSONL，也不能用 Bundle review 覆蓋未解決的 KB flags。明確 `prohibited` 的重用權利不能發布。`approved` 僅表示該來源已通過記錄在案的來源、範圍與用途審查；規則仍為空，除非另有具證據的規則審查。
 
-要把已發布 Bundle 接到開發實驗，建立新的資料包目錄，不要改寫 `dev_hiv_interview_v1`。鎖定命令會複製原開發資料包、載入已發布 Bundle、更新 `manifest.json` 的版本與 SHA-256，再重新載入驗證；同一資料包的 A、A+、B 都從同一份 Bundle 提供衛教來源。
+要把已發布 Bundle 接到開發實驗，從目前保留的 CDC development package 建立新目錄，不要改寫來源 package。鎖定命令會複製原 package、載入已發布 Bundle、更新 `manifest.json` 的版本與 SHA-256，再重新載入驗證；同一資料包的 A、A+、B 都從同一份 Bundle 提供衛教來源。已移除的 `dev_hiv_interview_v1` 不再是可用輸入；此處使用的來源是另一版本，不能當作 v1 的重建。
 
 ```powershell
 python tools/lock_interview_knowledge_bundle.py `
-  --source-dataset evaluation/interview/development/dev_hiv_interview_v1 `
-  --bundle evaluation-runs/interview-knowledge/snapshot-20261209-verified/published/knowledge_bundle.json `
-  --output-dir evaluation/interview/development/dev_hiv_interview_v2_cdc_20261209
+  --source-dataset evaluation/interview/development/dev_hiv_interview_v2_cdc_general_education_20261212 `
+  --bundle docs/reviews/cdc-faq-dev8-release-20261212/knowledge_bundle.json `
+  --output-dir evaluation/interview/development/dev_hiv_interview_v3_cdc_20261215
 ```
 
 目標資料包必須是新路徑；輸出 Manifest 會保存 Bundle `version`、檔案 SHA-256 與來源資料包 Manifest SHA-256，Runner 的 run record 也會記錄該 Manifest hash 及所有檔案 hash。已宣告 status 的 Bundle 只有 `approved` 可供 live run；candidate、awaiting、未知或 null status、未核准來源、空 `allowed_uses` 與不符合現有 `evaluate_rule` 契約的規則都會在建立 run 檔前被拒絕。舊資料包未宣告 Bundle status 仍可重現舊工程流程；dry-run 也保留舊資料包的離線驗證行為。

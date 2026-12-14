@@ -18,15 +18,14 @@ from clinical_warrant.shared.domain.interview_contracts import (
 )
 
 
-ARCHIVE = Path(__file__).resolve().parents[2] / "evaluation-results/fixed-script-24/run.json"
 FAILURES = [("DEV-006", Group.B, "extract"), ("DEV-005", Group.B, "finalize"),
             ("DEV-007", Group.B, "extract"), ("DEV-005", Group.A, "respond"),
             ("DEV-006", Group.A, "respond")]
 
 
 @pytest.fixture(scope="module")
-def archive():
-    return json.loads(ARCHIVE.read_text(encoding="utf-8"))
+def archive(fixed_script_24_run_bytes):
+    return json.loads(fixed_script_24_run_bytes)
 
 
 def failed_stage(archive, case, group, stage):

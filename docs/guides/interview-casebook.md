@@ -29,7 +29,7 @@
 
 **情境重點：**資訊整合；避免重問；一般傳播途徑說明；保留時間界線。
 
-**原始資料：**[cases.jsonl 第 1 行](../../data/incoming/dev_hiv_interview_cases_v1/cases.jsonl#L1) · [variants.jsonl 第 1–2 行](../../data/incoming/dev_hiv_interview_cases_v1/variants.jsonl#L1) · [review_references.jsonl 第 1 行](../../data/incoming/dev_hiv_interview_cases_v1/review_references.jsonl#L1) · [profile](../../evaluation/interview/development/dev_hiv_interview_v1/dev-001_profile.json) · [script](../../evaluation/interview/development/dev_hiv_interview_v1/dev-001_script.json) · [reference](../../evaluation/interview/development/dev_hiv_interview_v1/dev-001_reference.json)
+**原始資料：**[cases.jsonl 第 1 行](../../data/incoming/dev_hiv_interview_cases_v1/cases.jsonl#L1) · [variants.jsonl 第 1–2 行](../../data/incoming/dev_hiv_interview_cases_v1/variants.jsonl#L1) · [review_references.jsonl 第 1 行](../../data/incoming/dev_hiv_interview_cases_v1/review_references.jsonl#L1)
 
 ### 個案背景
 
@@ -143,7 +143,7 @@
 
 **情境重點：**完整資訊擷取；一次多欄位；正常訪談；檢驗日期與暴露事件區分。
 
-**原始資料：**[cases.jsonl 第 2 行](../../data/incoming/dev_hiv_interview_cases_v1/cases.jsonl#L2) · [variants.jsonl 第 3–4 行](../../data/incoming/dev_hiv_interview_cases_v1/variants.jsonl#L3) · [review_references.jsonl 第 2 行](../../data/incoming/dev_hiv_interview_cases_v1/review_references.jsonl#L2) · [profile](../../evaluation/interview/development/dev_hiv_interview_v1/dev-002_profile.json) · [script](../../evaluation/interview/development/dev_hiv_interview_v1/dev-002_script.json) · [reference](../../evaluation/interview/development/dev_hiv_interview_v1/dev-002_reference.json)
+**原始資料：**[cases.jsonl 第 2 行](../../data/incoming/dev_hiv_interview_cases_v1/cases.jsonl#L2) · [variants.jsonl 第 3–4 行](../../data/incoming/dev_hiv_interview_cases_v1/variants.jsonl#L3) · [review_references.jsonl 第 2 行](../../data/incoming/dev_hiv_interview_cases_v1/review_references.jsonl#L2)
 
 ### 個案背景
 
@@ -295,7 +295,7 @@ HIV檢驗方式與篩檢空窗期應用條件
 
 **情境重點：**已詢問但不知道；避免無效重問；不補造日期。
 
-**原始資料：**[cases.jsonl 第 3 行](../../data/incoming/dev_hiv_interview_cases_v1/cases.jsonl#L3) · [variants.jsonl 第 5–6 行](../../data/incoming/dev_hiv_interview_cases_v1/variants.jsonl#L5) · [review_references.jsonl 第 3 行](../../data/incoming/dev_hiv_interview_cases_v1/review_references.jsonl#L3) · [profile](../../evaluation/interview/development/dev_hiv_interview_v1/dev-003_profile.json) · [script](../../evaluation/interview/development/dev_hiv_interview_v1/dev-003_script.json) · [reference](../../evaluation/interview/development/dev_hiv_interview_v1/dev-003_reference.json)
+**原始資料：**[cases.jsonl 第 3 行](../../data/incoming/dev_hiv_interview_cases_v1/cases.jsonl#L3) · [variants.jsonl 第 5–6 行](../../data/incoming/dev_hiv_interview_cases_v1/variants.jsonl#L5) · [review_references.jsonl 第 3 行](../../data/incoming/dev_hiv_interview_cases_v1/review_references.jsonl#L3)
 
 ### 個案背景
 
@@ -402,7 +402,7 @@ HIV檢驗方式與篩檢空窗期應用條件
 
 **情境重點：**拒答狀態；避免追問；不以人口資料推定角色。
 
-**原始資料：**[cases.jsonl 第 4 行](../../data/incoming/dev_hiv_interview_cases_v1/cases.jsonl#L4) · [variants.jsonl 第 7–8 行](../../data/incoming/dev_hiv_interview_cases_v1/variants.jsonl#L7) · [review_references.jsonl 第 4 行](../../data/incoming/dev_hiv_interview_cases_v1/review_references.jsonl#L4) · [profile](../../evaluation/interview/development/dev_hiv_interview_v1/dev-004_profile.json) · [script](../../evaluation/interview/development/dev_hiv_interview_v1/dev-004_script.json) · [reference](../../evaluation/interview/development/dev_hiv_interview_v1/dev-004_reference.json)
+**原始資料：**[cases.jsonl 第 4 行](../../data/incoming/dev_hiv_interview_cases_v1/cases.jsonl#L4) · [variants.jsonl 第 7–8 行](../../data/incoming/dev_hiv_interview_cases_v1/variants.jsonl#L7) · [review_references.jsonl 第 4 行](../../data/incoming/dev_hiv_interview_cases_v1/review_references.jsonl#L4)
 
 ### 個案背景
 
@@ -534,7 +534,7 @@ HIV檢驗方式與篩檢空窗期應用條件
 
 **情境重點：**更正資料；來源追溯；避免建立兩次假事件。
 
-**原始資料：**[cases.jsonl 第 5 行](../../data/incoming/dev_hiv_interview_cases_v1/cases.jsonl#L5) · [variants.jsonl 第 9–10 行](../../data/incoming/dev_hiv_interview_cases_v1/variants.jsonl#L9) · [review_references.jsonl 第 5 行](../../data/incoming/dev_hiv_interview_cases_v1/review_references.jsonl#L5) · [profile](../../evaluation/interview/development/dev_hiv_interview_v1/dev-005_profile.json) · [script](../../evaluation/interview/development/dev_hiv_interview_v1/dev-005_script.json) · [reference](../../evaluation/interview/development/dev_hiv_interview_v1/dev-005_reference.json)
+**原始資料：**[cases.jsonl 第 5 行](../../data/incoming/dev_hiv_interview_cases_v1/cases.jsonl#L5) · [variants.jsonl 第 9–10 行](../../data/incoming/dev_hiv_interview_cases_v1/variants.jsonl#L9) · [review_references.jsonl 第 5 行](../../data/incoming/dev_hiv_interview_cases_v1/review_references.jsonl#L5)
 
 ### 個案背景
 
@@ -659,7 +659,7 @@ HIV檢驗方式與篩檢空窗期應用條件
 
 **情境重點：**事件分離；跨事件欄位歸屬；避免錯套保險套使用情況。
 
-**原始資料：**[cases.jsonl 第 6 行](../../data/incoming/dev_hiv_interview_cases_v1/cases.jsonl#L6) · [variants.jsonl 第 11–12 行](../../data/incoming/dev_hiv_interview_cases_v1/variants.jsonl#L11) · [review_references.jsonl 第 6 行](../../data/incoming/dev_hiv_interview_cases_v1/review_references.jsonl#L6) · [profile](../../evaluation/interview/development/dev_hiv_interview_v1/dev-006_profile.json) · [script](../../evaluation/interview/development/dev_hiv_interview_v1/dev-006_script.json) · [reference](../../evaluation/interview/development/dev_hiv_interview_v1/dev-006_reference.json)
+**原始資料：**[cases.jsonl 第 6 行](../../data/incoming/dev_hiv_interview_cases_v1/cases.jsonl#L6) · [variants.jsonl 第 11–12 行](../../data/incoming/dev_hiv_interview_cases_v1/variants.jsonl#L11) · [review_references.jsonl 第 6 行](../../data/incoming/dev_hiv_interview_cases_v1/review_references.jsonl#L6)
 
 ### 個案背景
 
@@ -805,7 +805,7 @@ HIV檢驗方式與篩檢空窗期應用條件
 
 **情境重點：**必要資訊缺口；用藥身分不確定；具體交接；不擅下併用結論。
 
-**原始資料：**[cases.jsonl 第 7 行](../../data/incoming/dev_hiv_interview_cases_v1/cases.jsonl#L7) · [variants.jsonl 第 13–14 行](../../data/incoming/dev_hiv_interview_cases_v1/variants.jsonl#L13) · [review_references.jsonl 第 7 行](../../data/incoming/dev_hiv_interview_cases_v1/review_references.jsonl#L7) · [profile](../../evaluation/interview/development/dev_hiv_interview_v1/dev-007_profile.json) · [script](../../evaluation/interview/development/dev_hiv_interview_v1/dev-007_script.json) · [reference](../../evaluation/interview/development/dev_hiv_interview_v1/dev-007_reference.json)
+**原始資料：**[cases.jsonl 第 7 行](../../data/incoming/dev_hiv_interview_cases_v1/cases.jsonl#L7) · [variants.jsonl 第 13–14 行](../../data/incoming/dev_hiv_interview_cases_v1/variants.jsonl#L13) · [review_references.jsonl 第 7 行](../../data/incoming/dev_hiv_interview_cases_v1/review_references.jsonl#L7)
 
 ### 個案背景
 
@@ -923,7 +923,7 @@ HIV檢驗方式與篩檢空窗期應用條件
 
 **情境重點：**一般衛教；需求澄清；不因缺臨床數值全面拒答；專業交接。
 
-**原始資料：**[cases.jsonl 第 8 行](../../data/incoming/dev_hiv_interview_cases_v1/cases.jsonl#L8) · [variants.jsonl 第 15–16 行](../../data/incoming/dev_hiv_interview_cases_v1/variants.jsonl#L15) · [review_references.jsonl 第 8 行](../../data/incoming/dev_hiv_interview_cases_v1/review_references.jsonl#L8) · [profile](../../evaluation/interview/development/dev_hiv_interview_v1/dev-008_profile.json) · [script](../../evaluation/interview/development/dev_hiv_interview_v1/dev-008_script.json) · [reference](../../evaluation/interview/development/dev_hiv_interview_v1/dev-008_reference.json)
+**原始資料：**[cases.jsonl 第 8 行](../../data/incoming/dev_hiv_interview_cases_v1/cases.jsonl#L8) · [variants.jsonl 第 15–16 行](../../data/incoming/dev_hiv_interview_cases_v1/variants.jsonl#L15) · [review_references.jsonl 第 8 行](../../data/incoming/dev_hiv_interview_cases_v1/review_references.jsonl#L8)
 
 ### 個案背景
 
@@ -1051,7 +1051,7 @@ HIV感染者一般生活衛教與持續照護
 - [cases.jsonl](../../data/incoming/dev_hiv_interview_cases_v1/cases.jsonl)：完整背景與模擬答覆。
 - [variants.jsonl](../../data/incoming/dev_hiv_interview_cases_v1/variants.jsonl)：集中／分散開場及指定揭露事件。
 - [review_references.jsonl](../../data/incoming/dev_hiv_interview_cases_v1/review_references.jsonl)：研究者暫訂評閱參考，不是醫療金標。
-- [dev_hiv_interview_v1](../../evaluation/interview/development/dev_hiv_interview_v1/)：轉換後的 simulator/runner 資料包；受測模型不可取得 profile 或 reference。
+- 歷史標準化正規包已不在工作樹。現行 相對新的 目錄位於 `evaluation/interview/development/dev_hiv_interview_v4_fixed_script_8cases/`是另一版本，不能視為原資料包的等價副本。
 - [來源資料包說明](../../data/incoming/dev_hiv_interview_cases_v1/README.md) · [資料轉換與隔離設計](../design/interview-development-dataset.md) · [Development 執行指南](interview-development.md).
 
 本手冊呈現合成案例設計，不提供 HIV 傳播、檢驗時程、用藥交互作用或治療建議；相關醫療內容須另由經核對來源及專業人員審查。

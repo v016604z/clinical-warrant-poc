@@ -28,7 +28,7 @@ src/clinical_warrant/
 contracts/interview/v1/        # 對外 JSON 契約
 web/                           # React、TypeScript、Vite 前端
 data/archive/                  # 歷史來源與研究資料
-evaluation/interview/          # 版本鎖定的訪談資料包與計畫
+evaluation/interview/          # 訪談資料包與 v3 baseline / v4 開發來源
 evaluation-results/            # 已封存的研究執行與評閱資料
 scripts/ tools/                # 執行、匯出、建置與封存檢查工具
 tests/                         # 離線 Python 測試
@@ -78,14 +78,14 @@ OpenAI API smoke test 預設略過。只有明確設定 `RUN_OPENAI_API_SMOKE=1`
 
 ## 訪談實驗
 
-`scripts/run_interview_experiment.py` 可驗證版本鎖定的資料包，或以 mock 執行離線流程。下列命令只驗證工程 fixture，不呼叫模型：
+目前一般訪談實驗 CLI 是 `scripts/run_interview_experiment.py`。它驗證指定資料包或執行指定條件；預設及 `--dry-run` 使用 mock，只有明確提供 live 設定才會呼叫模型。以下命令只驗證／執行工程 fixture，不呼叫模型：
 
 ```powershell
 .\.venv-interview\Scripts\python.exe scripts/run_interview_experiment.py --dataset tests/fixtures/interview_engineering --validate-only
 .\.venv-interview\Scripts\python.exe scripts/run_interview_experiment.py --dataset tests/fixtures/interview_engineering --dry-run --output runtime-data/interview-run.json
 ```
 
-研究資料包、計畫與結果位於 `evaluation/interview/` 和 `evaluation-results/`。執行前須遵守資料包與來源指紋鎖；已封存資料不得覆寫。評閱匯出、計分、固定腳本批次及 48 場結果的操作方式見[實驗指南](docs/guides/interview-experiments.md)、[固定腳本 48 場紀錄](docs/guides/interview-fixed-script-48.md)與[可靠性驗收](docs/validation/interview-reliability-acceptance.md)。離線 fake 或合成資料只驗證工程流程，不構成模型、醫療或臨床效能證據。
+已完成的固定腳本 48 場封存位於 [`evaluation-results/fixed-script-48/`](evaluation-results/fixed-script-48/README.md)，包含 24 場 v3 baseline 與 24 場 v4 新增案例條件；該 24 場 v3 baseline 是現行研究來源，不是已淘汰的 v2 pilot plan。補充診斷、替換後 selected 48 與 all-consumed 統計見[補充封存紀錄](evaluation-results/fixed-script-48/supplement/README.md)。原始 48 場與補充分析分開保存，未以補跑結果覆寫原統計。prompt v4/v7、A/A+/B 設計、封存驗證與重現命令見[固定腳本研究指南](docs/guides/interview-fixed-script-48.md)。其他資料包的匯出、盲化與計分方式見[實驗指南](docs/guides/interview-experiments.md)。離線 fake 或合成資料只驗證工程流程，不構成模型、醫療或臨床效能證據。
 
 ## Knowledge Base
 

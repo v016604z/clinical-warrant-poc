@@ -6,7 +6,10 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 SOURCE_V2 = ROOT / "evaluation/interview/development/dev_hiv_interview_v2_cdc_general_education_20261212"
-SOURCE_V3 = ROOT / "evaluation/interview/development/dev_hiv_interview_v3_fixed_script_20261213"
+SOURCE_V3 = ROOT / "evaluation-results/fixed-script-48/researcher-only/raw/source-packages/v3"
+# Preserve the original v4 provenance field, independently of the archived copy's location.
+V3_ORIGIN = "evaluation/interview/development/dev_hiv_interview_v3_fixed_script_20261213"
+V3_MANIFEST_SHA256 = "204bda73fc3b37e3127bd75503eba3d7bfe8ec99b4b23c7360229d900ce0019d"
 TARGET = ROOT / "evaluation/interview/development/dev_hiv_interview_v4_fixed_script_8cases"
 CASE_IDS = tuple(f"DEV-{n:03}" for n in range(1, 9))
 LEGACY_CASES = ("DEV-003", "DEV-005", "DEV-006", "DEV-007")
@@ -90,6 +93,8 @@ def build(target=TARGET):
         raise FileExistsError(f"refusing to overwrite {target}")
     v2 = load_dataset(SOURCE_V2)
     v3 = load_dataset(SOURCE_V3)
+    if v3["manifest_sha256"] != V3_MANIFEST_SHA256:
+        raise ValueError("archived v3 manifest does not match the original v4 source lock")
     source_v2_manifest = v2["manifest"]
     source_v3_manifest = v3["manifest"]
     target.mkdir(parents=True)
@@ -168,7 +173,7 @@ def build(target=TARGET):
         "source_packages": {
             "v2": {"path": str(SOURCE_V2.relative_to(ROOT)).replace("\\", "/"),
                    "manifest_sha256": v2["manifest_sha256"]},
-            "v3": {"path": str(SOURCE_V3.relative_to(ROOT)).replace("\\", "/"),
+            "v3": {"path": V3_ORIGIN,
                    "manifest_sha256": v3["manifest_sha256"]},
         },
         "legacy_case_byte_copy_source": "v3",
@@ -192,7 +197,7 @@ def build(target=TARGET):
         "disclosure_mode": "fixed_script",
         "source_dataset": str(SOURCE_V2.relative_to(ROOT)).replace("\\", "/"),
         "source_manifest_sha256": v2["manifest_sha256"],
-        "legacy_source_dataset": str(SOURCE_V3.relative_to(ROOT)).replace("\\", "/"),
+        "legacy_source_dataset": V3_ORIGIN,
         "legacy_source_manifest_sha256": v3["manifest_sha256"],
         "task_policy": source_v3_manifest["task_policy"],
         "knowledge_bundle": source_v3_manifest["knowledge_bundle"],

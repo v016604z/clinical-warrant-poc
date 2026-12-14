@@ -1,10 +1,8 @@
 import json
-from pathlib import Path
 
 import pytest
 
 from clinical_warrant.bootstrap.interview import build_interview_lifecycle
-from clinical_warrant.modules.interview_evaluation.dataset import load_dataset
 from clinical_warrant.modules.interview_evaluation import runner as runner_module
 from clinical_warrant.modules.interview_evaluation.runner import run_experiment
 from clinical_warrant.modules.interview_evaluation.review import export_reviews
@@ -12,10 +10,6 @@ from clinical_warrant.modules.interview_evaluation.scoring import score_experime
 from clinical_warrant.modules.interview_evaluation.reporting import write_report
 from clinical_warrant.modules.interview_evaluation.scoring import metric_value
 from clinical_warrant.modules.interview_evaluation.smoke_agent import VisibleContextFakeAgent
-
-
-ROOT = Path(__file__).resolve().parents[2]
-PACKAGE = ROOT / "evaluation/interview/development/dev_hiv_interview_v1"
 
 
 def test_unclarified_important_information_metric_uses_only_human_units():
@@ -79,14 +73,16 @@ def _private_strings(dataset):
     return {value for value in values if len(value) >= 30 and any(mark in value for mark in ("。", "？", "！"))}
 
 
-def test_development_smoke_runs_all_48_sessions_and_keeps_hidden_inputs_out_of_context(tmp_path):
-    dataset = load_dataset(PACKAGE)
+def test_v2_development_smoke_runs_all_48_sessions_and_keeps_hidden_inputs_out_of_context(
+    tmp_path, v2_development_package
+):
+    package_path, dataset = v2_development_package
     agent = CapturingVisibleAgent(_private_strings(dataset))
     config = {"model": "offline-fake", "max_rounds": 12, "max_calls": 40,
               "max_output_tokens": 2048, "time_anchor": dataset["manifest"]["time_anchor"],
               "max_attempts": 1, "mode": "mock"}
     output = tmp_path / "development-48.json"
-    run = run_experiment(PACKAGE, output, config=config,
+    run = run_experiment(package_path, output, config=config,
                          lifecycle_factory=build_interview_lifecycle, dry_run=True, agent=agent)
 
     assert len(run["schedule"]) == 48
@@ -151,27 +147,27 @@ def test_development_smoke_runs_all_48_sessions_and_keeps_hidden_inputs_out_of_c
                 if disclosure.get("question_turn_id"):
                     assert disclosure["question_turn_id"] in assistant_ids
     with pytest.raises(FileExistsError):
-        run_experiment(PACKAGE, output, config=config,
+        run_experiment(package_path, output, config=config,
                        lifecycle_factory=build_interview_lifecycle, dry_run=True, agent=agent)
 
 
-def test_development_case_filter_schedules_only_one_case(tmp_path):
-    package = load_dataset(PACKAGE)
+def test_v2_development_case_filter_schedules_only_one_case(tmp_path, v2_development_package):
+    package_path, package = v2_development_package
     config = {"model": "offline-fake", "max_rounds": 12, "max_calls": 40,
               "max_output_tokens": 2048, "time_anchor": package["manifest"]["time_anchor"],
               "max_attempts": 1, "mode": "mock"}
-    run = run_experiment(PACKAGE, tmp_path / "d5.json", config=config,
+    run = run_experiment(package_path, tmp_path / "d5.json", config=config,
                          lifecycle_factory=build_interview_lifecycle, case_id="DEV-005",
                          dry_run=True, agent=VisibleContextFakeAgent())
     assert len(run["schedule"]) == 6
     assert {task["case_id"] for task in run["schedule"]} == {"DEV-005"}
     with pytest.raises(ValueError, match="case_id not found"):
-        run_experiment(PACKAGE, tmp_path / "missing.json", config=config,
+        run_experiment(package_path, tmp_path / "missing.json", config=config,
                        lifecycle_factory=build_interview_lifecycle, case_id="DEV-999", dry_run=True)
 
 
-def test_factory_failure_keeps_elapsed_unknown_calls_and_can_be_reviewed(tmp_path):
-    dataset = load_dataset(PACKAGE)
+def test_factory_failure_keeps_elapsed_unknown_calls_and_can_be_reviewed(tmp_path, v2_development_package):
+    package_path, dataset = v2_development_package
     config = {"model": "offline-fake", "max_rounds": 12, "max_calls": 40,
               "max_output_tokens": 2048, "time_anchor": dataset["manifest"]["time_anchor"],
               "max_attempts": 1, "mode": "mock"}
@@ -180,7 +176,7 @@ def test_factory_failure_keeps_elapsed_unknown_calls_and_can_be_reviewed(tmp_pat
         raise RuntimeError("factory unavailable")
 
     run_path = tmp_path / "factory-failure.json"
-    run = run_experiment(PACKAGE, run_path, config=config, lifecycle_factory=failed_factory,
+    run = run_experiment(package_path, run_path, config=config, lifecycle_factory=failed_factory,
                          dry_run=True, case_id="DEV-001")
     assert run["status"] == "failed"
     assert run["schedule"][0]["status"] == "failed" and run["schedule"][0]["elapsed_ms"] >= 0
@@ -196,8 +192,8 @@ def test_factory_failure_keeps_elapsed_unknown_calls_and_can_be_reviewed(tmp_pat
 
 
 @pytest.mark.parametrize("private_key", ["hidden_profile", "source_private"])
-def test_private_public_data_rejected_before_agent_call(tmp_path, monkeypatch, private_key):
-    dataset = load_dataset(PACKAGE)
+def test_private_public_data_rejected_before_agent_call(tmp_path, monkeypatch, private_key, v2_development_package):
+    package_path, dataset = v2_development_package
     dataset["task_policy"] = {"public": {private_key: {"must_not_escape": True}}}
     monkeypatch.setattr(runner_module, "load_dataset", lambda _: dataset)
 
@@ -208,7 +204,7 @@ def test_private_public_data_rejected_before_agent_call(tmp_path, monkeypatch, p
         def finalize(self, context, end_reason):
             raise AssertionError("agent must not receive private task data")
 
-    run = run_experiment(PACKAGE, tmp_path / f"private-{private_key}.json",
+    run = run_experiment(package_path, tmp_path / f"private-{private_key}.json",
                          config={"model": "offline-fake", "max_rounds": 12, "max_calls": 40,
                                  "max_output_tokens": 2048, "time_anchor": dataset["manifest"]["time_anchor"],
                                  "max_attempts": 1, "mode": "mock"},

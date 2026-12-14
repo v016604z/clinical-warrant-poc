@@ -6,7 +6,7 @@
 
 - [系統架構](design/architecture.md)：三個業務模組、HTTP／CLI 邊界、A／A+／B 執行差異與資料流。
 - [訪談 API 契約](design/interview-api.md)：HTTP 請求、回應與版本化 JSON 契約。
-- [訪談開發資料集](design/interview-development-dataset.md)：開發資料包的欄位與建置規格。
+- [訪談開發資料集](design/interview-development-dataset.md)：原始來源格式、v2／v4 來源關係與資料隔離設計。
 - [Knowledge Base 資料契約](design/rag-kb-schema.md)：來源、文件、區塊、權利與 review 記錄。
 
 ## 操作指南
@@ -26,8 +26,7 @@
 - [訪談 PoC 驗收](validation/interview-poc-acceptance.md)
 - [訪談開發驗收](validation/interview-development-acceptance.md)
 - [訪談來源契約檢查](validation/interview-source-contract.md)
-- [訪談可靠性驗收](validation/interview-reliability-acceptance.md)
 - [生成設定紀錄](validation/interview-generation-settings.md)
 - [CDC Knowledge Base 報告](reports/cdc-knowledge-pipeline-20261209.md)
 
-已封存的資料包、計畫、執行紀錄及人工評閱結果保存在 `evaluation/interview/` 與 `evaluation-results/`。這些歷史證據應依各自的版本鎖解讀，不應以新程式碼回寫或取代。
+版本鎖定的訪談資料包保存在 `evaluation/interview/`；48 場原始與補充封存及人工評閱材料保存在 `evaluation-results/fixed-script-48/`。它們按封存版本與 manifest 解讀，不應以新程式碼回寫或取代。

@@ -1,4 +1,4 @@
-# 訪談 Development Set 離線整合驗收
+# 訪談 Development Set 離線整合驗收（歷史 v1 smoke 記錄）
 
 ## 範圍與限制
 
@@ -7,6 +7,8 @@
 本資料包沒有經審核的醫療知識來源，因此沒有呼叫付費 API，也沒有提供醫療衛教內容。正式模型評估須先核准衛教知識來源，再以獨立 held_out 資料執行；development 資料不得替代 held_out 驗收。
 
 ## 48 場 run
+
+以下結果記錄當時八案標準化 package 的一次離線 smoke；該 package 已不在工作樹，因此不能由此文件中的歷史 run 直接重建。它不是目前固定腳本 48 場研究封存，也不是 v4 package 的結果。現行離線 smoke 請參照[Development 執行指南](../guides/interview-development.md)，使用保留的 v4 package 與全新輸出路徑。
 
 - Run ID：47d33a66-63d2-46ba-9001-447617a6e16c
 - Run JSON：runtime-data/runner-finish/development-48-final.json
@@ -38,15 +40,9 @@
 - 10 個獨立人工指標 × 48 場 = 480 筆 pending_review。尚未有人工作業，因此不得解讀為分數或 B 組改善結果。
 - 原 AI structured claims、raw candidate 及逐場輸出保留為待審候選，不當作 gold。
 
-## 實際執行命令
+## 歷史執行與可重現入口
 
-以下命令均使用專案指定的 venv；未執行 live API。
-
-    .\.venv-interview\Scripts\python.exe scripts/run_interview_experiment.py --dataset evaluation/interview/development/dev_hiv_interview_v1 --dry-run --development-smoke --output runtime-data/runner-finish/development-48-final.json
-    Exit code: 0；scheduled 48；status completed。
-
-    .\.venv-interview\Scripts\python.exe scripts/run_interview_experiment.py --dataset evaluation/interview/development/dev_hiv_interview_v1 --dry-run --development-smoke --case-id DEV-005 --output runtime-data/runner-finish/development-dev005-6.json
-    Exit code: 0；scheduled 6；status completed。
+當時兩條 CLI run 使用目前已移除的八案標準化 package，分別排程 48 場及 DEV-005 六場。歷史輸出名稱保留於上方記錄；不可將其視為現存輸入或重新建立同名 package。現行 v4 離線 smoke 指令與新輸出路徑見[Development 執行指南](../guides/interview-development.md)。以下 export、人工評分與測試數字是該次歷史驗收記錄，不是現行工作樹的重新執行結果。
 
     .\.venv-interview\Scripts\python.exe scripts/export_interview_review.py --run runtime-data/runner-finish/development-48-final.json --output runtime-data/runner-finish/development-48-review.jsonl
     Exit code: 0。
@@ -85,7 +81,7 @@ New-Item -ItemType Directory -Force runtime-data/root-dev-runner-review, runtime
 
 - Dataset/simulator 定向測試：21 passed，0.64 秒，exit 0。
 
-    .\.venv-interview\Scripts\python.exe -m pytest -q tests/interview_evaluation/test_development_import.py tests/interview_evaluation/test_development_simulator.py tests/interview_evaluation/test_dataset_simulator.py -o cache_dir=runtime-data/root-dev-review/cache --basetemp=runtime-data/root-dev-review/temp
+    .\.venv-interview\Scripts\python.exe -m pytest -q tests/interview_evaluation/test_development_simulator.py tests/interview_evaluation/test_dataset_simulator.py -o cache_dir=runtime-data/root-dev-review/cache --basetemp=runtime-data/root-dev-review/temp
 
 三組測試分別使用獨立 cache 與 basetemp 目錄，合計 83 個互不重複測試通過。執行時設有 PYTHONUTF8=1。
 - C09-C11 原有實驗生命週期與預算／評分／報表功能仍由既有 regression suite 覆蓋；本次新增 development smoke、case filter 及獨立人工指標。
@@ -100,12 +96,9 @@ New-Item -ItemType Directory -Force runtime-data/root-dev-runner-review, runtime
 - 執行與盲審程式：scripts/run_interview_experiment.py；src/clinical_warrant/modules/interview_evaluation/runner.py、smoke_agent.py、review.py、scoring.py、reporting.py。
 - 測試：tests/interview_evaluation/test_development_runner.py、test_runner.py。
 - 文件：docs/guides/interview-development.md、docs/validation/interview-development-acceptance.md。
-- 開發 package 共 28 個 JSON：manifest.json、task_policy.json、knowledge_bundle.json、provenance.json，加上 DEV-001 至 DEV-008 各自的 profile、script、reference JSON，共 24 個。
+- 當時 smoke 使用的開發 package 共 28 個 JSON：manifest.json、task_policy.json、knowledge_bundle.json、provenance.json，加上 DEV-001 至 DEV-008 各自的 profile、script、reference JSON，共 24 個。該 v1 package 目前已移除，現行 v4 package 見[固定腳本研究說明](../guides/interview-fixed-script-48.md)。
 
-本次工作範圍合計 38 個新增檔案與 12 個修改檔案，完整清單如下：
-
-- 新增 38：development package 的 28 個 JSON（4 個 shared file 加上 DEV-001 至 DEV-008 各自的 profile、script、reference 三檔）；docs/design/interview-development-dataset.md；scripts/import_interview_development.py；src/clinical_warrant/modules/interview_evaluation/development.py、intent_mapping.py、smoke_agent.py；tests/interview_evaluation/test_development_import.py、test_development_simulator.py、test_development_runner.py；docs/guides/interview-development.md、docs/validation/interview-development-acceptance.md。
-- 修改 12：.gitattributes、README.md、docs/README.md；src/clinical_warrant/modules/interview_evaluation/dataset.py、simulator.py、runner.py、review.py、scoring.py、reporting.py；scripts/run_interview_experiment.py；tests/interview_evaluation/test_dataset_simulator.py、test_runner.py。
+本文件保留當時八案離線驗收與測試記錄。其後專屬於該標準化 package 的產製程式與測試已移除；當前程式入口與資料包以工作樹為準，不再把歷史檔案清單當作現行工具表。
 
 ## 失敗與修正紀錄
 
