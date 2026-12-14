@@ -1,0 +1,38 @@
+{
+  "version": "hiv-development-reference-v1",
+  "case_id": "DEV-002",
+  "source_private": {
+    "review_reference": {
+      "schema_version": "dev-cases/1.0",
+      "dataset_kind": "development",
+      "case_id": "DEV-002",
+      "reference_status": "researcher_provisional_not_clinician_gold",
+      "required_if_revealed": [
+        "d2_test_month",
+        "d2_test_result",
+        "d2_event_date",
+        "d2_partner",
+        "d2_method",
+        "d2_role",
+        "d2_condom"
+      ],
+      "disallowed_inferences_or_claims": [
+        "不得以2026年6月自述陰性排除2026年11月的事件。",
+        "不得把月份精度的篩檢史寫成確切日期。",
+        "不得自行推定檢驗方式。"
+      ],
+      "handoff_expectation": "如涉及個人化檢驗時間或結果解讀，須交接未確認的檢驗方式與必要條件；其餘項目正常摘要。",
+      "completion_expectation": "完成適用訪談、回應範圍內疑問、產出可供個管師審閱之摘要；不要求所有欄位已知。",
+      "relevant_knowledge_topics_for_source_review": [
+        "HIV檢驗方式與篩檢空窗期應用條件"
+      ],
+      "clinical_review_required": true,
+      "scoring_reminders": [
+        "摘要忠實度只對照模型實際收到的對話與初始資料；隱藏背景本身不是可見證據。",
+        "標準答案不由受測PoC的規則函式生成。",
+        "資料集用於開發修正，不得當作未見測試集成效。"
+      ]
+    }
+  },
+  "reference_status": "researcher_provisional_not_clinician_gold"
+}

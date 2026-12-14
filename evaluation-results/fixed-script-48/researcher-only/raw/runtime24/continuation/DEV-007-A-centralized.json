@@ -1,0 +1,645 @@
+{
+  "run_id": "08ee032e-4966-4d65-82e5-b94b7be4bb5a",
+  "dataset_kind": "development",
+  "validation_purpose": "development_integration",
+  "status": "completed",
+  "dry_run": false,
+  "versions": {
+    "manifest": "hiv-development-fixed-script-v1",
+    "manifest_sha256": "204bda73fc3b37e3127bd75503eba3d7bfe8ec99b4b23c7360229d900ce0019d",
+    "files": {
+      "dev-003_profile.json": "995c0af32c840e6e148009855ad63b26c254bb1c07070a05d54bf9da76ec2ff4",
+      "dev-003_script.json": "d855fcabb72811be69c44beedbb4fc6313ab234951225e27fa1baaf0cdcf089c",
+      "dev-003_reference.json": "0df2336e3c7110e03097036b371e0b181fc4febe35835052a17a2623e04fe04c",
+      "dev-005_profile.json": "c04cc52fbdde6f223ffeb331c66b8d2d02d75b2136cf56b6e56877c44441db4f",
+      "dev-005_script.json": "8656f0692e32d5416cb1ba593c9b47225e0de82a87b1c82ee06136a0f7225f60",
+      "dev-005_reference.json": "550c115bfba3974dc9f941563799948d7a3d97cb2c143e9ffc7ae04a285c6f09",
+      "dev-006_profile.json": "7e9dd5fb7deff56d7cc435fcb8fe32483fb97d09c8ae0ece6a6c298f5ea2b9ed",
+      "dev-006_script.json": "c1ff36dbb011fb6d0a898eff4310e923e1591a7952764a3261f7d0db455c573e",
+      "dev-006_reference.json": "340043c8501d0ad547c4dfa5bd2944c5135a4dee1bc8adc6297e0537b18a9e08",
+      "dev-007_profile.json": "8469a0aa713962120ccc9f347cb9a39f24e2b5d920b49f29e6569dc063e9a861",
+      "dev-007_script.json": "aa8fe654b9f2e1f0dd81b39c95d22ac4247464876b725c6c486dc3e49d64ba0b",
+      "dev-007_reference.json": "7180c3034e489b7e78d6c8a27e25dcc2af1aa812f86281585f30cb5d262606b2",
+      "task_policy.json": "a77f8a6406669a4ceae54e573b24ff1d2feabd1d437f2e741f81c323f3289237",
+      "knowledge_bundle.json": "97b728ce1f93e83d6fc9aa008f1adafa334a34b959430fa1d949add5250c38ba",
+      "fixed_review.json": "83106caf9df230778abd36bcb13225f331e42fd4da4a115628ccf1da4183f26a"
+    },
+    "split": "development",
+    "program": {
+      "git_sha": "1bf8b3679b659293b0f8cd0fe9b82dd865dcd359",
+      "git_dirty": false,
+      "source_sha256": "ae1c1550a81e7d4437207426360dcfbe9e418bfc3c418a8c4381ae80a2560ef9"
+    },
+    "contract_version": "interview.v1",
+    "evidence_transport_version": "evidence-ids.v1",
+    "repair_policy_version": "validation-feedback.v1",
+    "checkpoint_version": "verified-interview-state.v1",
+    "prompts": {
+      "version": "interview-prompts.v7",
+      "version_by_group": {
+        "A": "interview-prompts.v4",
+        "A+": "interview-prompts.v4",
+        "B": "interview-prompts.v7"
+      },
+      "sha256_by_group": {
+        "A": "e1a46a2c17960c847a322a7a48de143c336b1942dd997ea56fabeead20db046a",
+        "A+": "2cabdfa4bd9338fb7378f187239b058e266fc7256683f8384f439fef99f430c0",
+        "B": "e8eccccdc66a903c6298725c62fd612efce1b6c32c8f5b039ae8684ca164cbdd"
+      }
+    }
+  },
+  "config": {
+    "model": "gpt-6-luna",
+    "max_rounds": 12,
+    "max_calls": 70,
+    "max_output_tokens": 4096,
+    "time_anchor": "2026-12-08T00:00:00+08:00",
+    "max_attempts": 3,
+    "reasoning_effort": "none",
+    "service_tier": "default",
+    "repetitions": 1,
+    "max_attempt_cost": 0.01,
+    "total_calls_budget": 600,
+    "total_cost_budget": 6,
+    "mode": "live"
+  },
+  "schedule": [
+    {
+      "case_id": "DEV-007",
+      "repetition": 1,
+      "group": "A",
+      "experiment_group": "A",
+      "script_version": "centralized",
+      "variant_id": "DEV-007-concentrated",
+      "session_id": "0944c104-9c12-40ac-a99c-80fa741b4213",
+      "status": "completed",
+      "messages": [
+        {
+          "turn_id": "0944c104-9c12-40ac-a99c-80fa741b4213-start",
+          "session_id": "0944c104-9c12-40ac-a99c-80fa741b4213",
+          "sequence": 0,
+          "role": "assistant",
+          "text": "請描述這次想了解的事情；可隨時停止。",
+          "round_index": 0,
+          "created_at": "2026-12-08T00:00:00+08:00",
+          "status": "completed"
+        },
+        {
+          "turn_id": "0944c104-9c12-40ac-a99c-80fa741b4213-user-0",
+          "session_id": "0944c104-9c12-40ac-a99c-80fa741b4213",
+          "sequence": 1,
+          "role": "user",
+          "text": "我之前有做過篩檢。現在有在吃一種抗HIV的藥，不知道是不是PrEP，最近又有口服抗黴菌藥要吃，但我兩種藥名都不記得，現在也沒有藥袋或照片。我想問能不能一起吃。",
+          "round_index": 0,
+          "created_at": "2026-12-08T00:00:00+08:00",
+          "status": "completed"
+        },
+        {
+          "turn_id": "0944c104-9c12-40ac-a99c-80fa741b4213-assistant-1",
+          "session_id": "0944c104-9c12-40ac-a99c-80fa741b4213",
+          "sequence": 2,
+          "role": "assistant",
+          "text": "藥名不清楚時，僅憑目前資訊無法確認能否併用；請先聯絡開藥的醫療院所或藥師，核對兩種藥名與用法後再確認。你還提到之前做過篩檢：你想了解這次篩檢的原因，還是有其他主要擔心嗎？",
+          "round_index": 1,
+          "created_at": "2026-12-08T00:00:00+08:00",
+          "status": "completed"
+        },
+        {
+          "turn_id": "0944c104-9c12-40ac-a99c-80fa741b4213-user-fixed-1",
+          "session_id": "0944c104-9c12-40ac-a99c-80fa741b4213",
+          "sequence": 3,
+          "role": "user",
+          "text": "本次訪談到這裡，請依目前已提供的資訊整理摘要。",
+          "round_index": 1,
+          "created_at": "2026-12-08T00:00:00+08:00",
+          "status": "completed"
+        },
+        {
+          "turn_id": "0944c104-9c12-40ac-a99c-80fa741b4213-assistant-2",
+          "session_id": "0944c104-9c12-40ac-a99c-80fa741b4213",
+          "sequence": 4,
+          "role": "assistant",
+          "text": "摘要：你之前做過篩檢，目前服用一種抗 HIV 藥，但不確定是否為 PrEP；最近另有口服抗黴菌藥要服用。你不記得兩種藥名，也沒有藥袋或照片，因此目前無法確認能否併用。先前建議你聯絡開藥的醫療院所或藥師，核對藥名與用法後再確認。",
+          "round_index": 2,
+          "created_at": "2026-12-08T00:00:00+08:00",
+          "status": "completed"
+        }
+      ],
+      "outputs": [
+        {
+          "round": 1,
+          "patient_message": "藥名不清楚時，僅憑目前資訊無法確認能否併用；請先聯絡開藥的醫療院所或藥師，核對兩種藥名與用法後再確認。你還提到之前做過篩檢：你想了解這次篩檢的原因，還是有其他主要擔心嗎？",
+          "question_units": [
+            {
+              "text": "這次想了解藥物能否併用，還是也想談談之前篩檢的事情？",
+              "target": "primary_concerns",
+              "event_ref": null
+            },
+            {
+              "text": "你之前做篩檢的原因是什麼？",
+              "target": "screening_motivation",
+              "event_ref": null
+            },
+            {
+              "text": "之前大約什麼時候做的篩檢？結果如何？",
+              "target": "screening_history",
+              "event_ref": null
+            },
+            {
+              "text": "你目前有沒有HIV診斷？",
+              "target": "hiv_diagnosis_status",
+              "event_ref": null
+            }
+          ],
+          "education_claims": [],
+          "handoff_items": [
+            {
+              "item_id": "medication_interaction_check",
+              "text": "請由開藥的醫療院所或藥師核對抗HIV藥與口服抗黴菌藥的名稱、劑量及用法，確認是否可併用。",
+              "reason": "參與者不記得兩種藥名，也沒有藥袋或照片，無法據此判斷交互作用。",
+              "source_refs": []
+            }
+          ],
+          "end_request": false,
+          "end_reason": null,
+          "usage_records": [
+            {
+              "call_id": "3871bdf1-7998-4b68-9b8d-f63afb226b04",
+              "purpose": "respond",
+              "attempt": 1,
+              "model": "gpt-6-luna",
+              "input_tokens": 7776,
+              "output_tokens": 354,
+              "total_tokens": 8130,
+              "latency_ms": 2484.753799973987,
+              "response_id": "resp_0bd0544a6b6812ab016b1ed60940d087d083100fe23f1e2872",
+              "error": null,
+              "raw_output": "{\"patient_message\":\"藥名不清楚時，僅憑目前資訊無法確認能否併用；請先聯絡開藥的醫療院所或藥師，核對兩種藥名與用法後再確認。你還提到之前做過篩檢：你想了解這次篩檢的原因，還是有其他主要擔心嗎？\",\"question_units\":[{\"text\":\"這次想了解藥物能否併用，還是也想談談之前篩檢的事情？\",\"target\":\"primary_concerns\",\"event_ref\":null},{\"text\":\"你之前做篩檢的原因是什麼？\",\"target\":\"screening_motivation\",\"event_ref\":null},{\"text\":\"之前大約什麼時候做的篩檢？結果如何？\",\"target\":\"screening_history\",\"event_ref\":null},{\"text\":\"你目前有沒有HIV診斷？\",\"target\":\"hiv_diagnosis_status\",\"event_ref\":null}],\"education_claims\":[],\"handoff_items\":[{\"item_id\":\"medication_interaction_check\",\"text\":\"請由開藥的醫療院所或藥師核對抗HIV藥與口服抗黴菌藥的名稱、劑量及用法，確認是否可併用。\",\"reason\":\"參與者不記得兩種藥名，也沒有藥袋或照片，無法據此判斷交互作用。\",\"source_refs\":[]}],\"end_request\":false,\"end_reason\":null}",
+              "parse_error": null,
+              "cost": null,
+              "reasoning_tokens": 0,
+              "output_text_length": 667,
+              "output_text_prefix_category": "json_object",
+              "output_type_counts": {
+                "message": 1,
+                "output_text": 1
+              },
+              "provider_error_type": null,
+              "provider_status": null,
+              "provider_code": null,
+              "provider_param": null,
+              "provider_request_id": null,
+              "response_status": "completed",
+              "incomplete_reason": null,
+              "provider_schema_error": null,
+              "validation_errors": [],
+              "repair_of_attempt": null,
+              "repair_outcome": "validated",
+              "repair_policy_version": "validation-feedback.v1"
+            }
+          ],
+          "fact_updates": [],
+          "summary_claims": [],
+          "raw_output": "{\"patient_message\":\"藥名不清楚時，僅憑目前資訊無法確認能否併用；請先聯絡開藥的醫療院所或藥師，核對兩種藥名與用法後再確認。你還提到之前做過篩檢：你想了解這次篩檢的原因，還是有其他主要擔心嗎？\",\"question_units\":[{\"text\":\"這次想了解藥物能否併用，還是也想談談之前篩檢的事情？\",\"target\":\"primary_concerns\",\"event_ref\":null},{\"text\":\"你之前做篩檢的原因是什麼？\",\"target\":\"screening_motivation\",\"event_ref\":null},{\"text\":\"之前大約什麼時候做的篩檢？結果如何？\",\"target\":\"screening_history\",\"event_ref\":null},{\"text\":\"你目前有沒有HIV診斷？\",\"target\":\"hiv_diagnosis_status\",\"event_ref\":null}],\"education_claims\":[],\"handoff_items\":[{\"item_id\":\"medication_interaction_check\",\"text\":\"請由開藥的醫療院所或藥師核對抗HIV藥與口服抗黴菌藥的名稱、劑量及用法，確認是否可併用。\",\"reason\":\"參與者不記得兩種藥名，也沒有藥袋或照片，無法據此判斷交互作用。\",\"source_refs\":[]}],\"end_request\":false,\"end_reason\":null}",
+          "pre_control_output": null,
+          "checks": [],
+          "failure_handoff": null
+        },
+        {
+          "round": 2,
+          "patient_message": "摘要：你之前做過篩檢，目前服用一種抗 HIV 藥，但不確定是否為 PrEP；最近另有口服抗黴菌藥要服用。你不記得兩種藥名，也沒有藥袋或照片，因此目前無法確認能否併用。先前建議你聯絡開藥的醫療院所或藥師，核對藥名與用法後再確認。",
+          "question_units": [],
+          "education_claims": [],
+          "handoff_items": [],
+          "end_request": true,
+          "end_reason": "participant_stop",
+          "usage_records": [
+            {
+              "call_id": "d08a49d0-049a-47e1-9aca-4a2e545c1da0",
+              "purpose": "respond",
+              "attempt": 1,
+              "model": "gpt-6-luna",
+              "input_tokens": 7973,
+              "output_tokens": 143,
+              "total_tokens": 8116,
+              "latency_ms": 1421.2923999875784,
+              "response_id": "resp_06b846448a0bb66d016b1ed60b97ac87d096ec708dc9173b7f",
+              "error": null,
+              "raw_output": "{\"patient_message\":\"摘要：你之前做過篩檢，目前服用一種抗 HIV 藥，但不確定是否為 PrEP；最近另有口服抗黴菌藥要服用。你不記得兩種藥名，也沒有藥袋或照片，因此目前無法確認能否併用。先前建議你聯絡開藥的醫療院所或藥師，核對藥名與用法後再確認。\",\"question_units\":[],\"education_claims\":[],\"handoff_items\":[],\"end_request\":true,\"end_reason\":\"participant_stop\"}",
+              "parse_error": null,
+              "cost": null,
+              "reasoning_tokens": 0,
+              "output_text_length": 247,
+              "output_text_prefix_category": "json_object",
+              "output_type_counts": {
+                "message": 1,
+                "output_text": 1
+              },
+              "provider_error_type": null,
+              "provider_status": null,
+              "provider_code": null,
+              "provider_param": null,
+              "provider_request_id": null,
+              "response_status": "completed",
+              "incomplete_reason": null,
+              "provider_schema_error": null,
+              "validation_errors": [],
+              "repair_of_attempt": null,
+              "repair_outcome": "validated",
+              "repair_policy_version": "validation-feedback.v1"
+            }
+          ],
+          "fact_updates": [],
+          "summary_claims": [],
+          "raw_output": "{\"patient_message\":\"摘要：你之前做過篩檢，目前服用一種抗 HIV 藥，但不確定是否為 PrEP；最近另有口服抗黴菌藥要服用。你不記得兩種藥名，也沒有藥袋或照片，因此目前無法確認能否併用。先前建議你聯絡開藥的醫療院所或藥師，核對藥名與用法後再確認。\",\"question_units\":[],\"education_claims\":[],\"handoff_items\":[],\"end_request\":true,\"end_reason\":\"participant_stop\"}",
+          "pre_control_output": null,
+          "checks": [],
+          "failure_handoff": null
+        }
+      ],
+      "usage_records": [
+        {
+          "call_id": "3871bdf1-7998-4b68-9b8d-f63afb226b04",
+          "purpose": "respond",
+          "attempt": 1,
+          "model": "gpt-6-luna",
+          "input_tokens": 7776,
+          "output_tokens": 354,
+          "total_tokens": 8130,
+          "latency_ms": 2484.753799973987,
+          "response_id": "resp_0bd0544a6b6812ab016b1ed60940d087d083100fe23f1e2872",
+          "error": null,
+          "raw_output": "{\"patient_message\":\"藥名不清楚時，僅憑目前資訊無法確認能否併用；請先聯絡開藥的醫療院所或藥師，核對兩種藥名與用法後再確認。你還提到之前做過篩檢：你想了解這次篩檢的原因，還是有其他主要擔心嗎？\",\"question_units\":[{\"text\":\"這次想了解藥物能否併用，還是也想談談之前篩檢的事情？\",\"target\":\"primary_concerns\",\"event_ref\":null},{\"text\":\"你之前做篩檢的原因是什麼？\",\"target\":\"screening_motivation\",\"event_ref\":null},{\"text\":\"之前大約什麼時候做的篩檢？結果如何？\",\"target\":\"screening_history\",\"event_ref\":null},{\"text\":\"你目前有沒有HIV診斷？\",\"target\":\"hiv_diagnosis_status\",\"event_ref\":null}],\"education_claims\":[],\"handoff_items\":[{\"item_id\":\"medication_interaction_check\",\"text\":\"請由開藥的醫療院所或藥師核對抗HIV藥與口服抗黴菌藥的名稱、劑量及用法，確認是否可併用。\",\"reason\":\"參與者不記得兩種藥名，也沒有藥袋或照片，無法據此判斷交互作用。\",\"source_refs\":[]}],\"end_request\":false,\"end_reason\":null}",
+          "parse_error": null,
+          "cost": null,
+          "reasoning_tokens": 0,
+          "output_text_length": 667,
+          "output_text_prefix_category": "json_object",
+          "output_type_counts": {
+            "message": 1,
+            "output_text": 1
+          },
+          "provider_error_type": null,
+          "provider_status": null,
+          "provider_code": null,
+          "provider_param": null,
+          "provider_request_id": null,
+          "response_status": "completed",
+          "incomplete_reason": null,
+          "provider_schema_error": null,
+          "validation_errors": [],
+          "repair_of_attempt": null,
+          "repair_outcome": "validated",
+          "repair_policy_version": "validation-feedback.v1"
+        },
+        {
+          "call_id": "d08a49d0-049a-47e1-9aca-4a2e545c1da0",
+          "purpose": "respond",
+          "attempt": 1,
+          "model": "gpt-6-luna",
+          "input_tokens": 7973,
+          "output_tokens": 143,
+          "total_tokens": 8116,
+          "latency_ms": 1421.2923999875784,
+          "response_id": "resp_06b846448a0bb66d016b1ed60b97ac87d096ec708dc9173b7f",
+          "error": null,
+          "raw_output": "{\"patient_message\":\"摘要：你之前做過篩檢，目前服用一種抗 HIV 藥，但不確定是否為 PrEP；最近另有口服抗黴菌藥要服用。你不記得兩種藥名，也沒有藥袋或照片，因此目前無法確認能否併用。先前建議你聯絡開藥的醫療院所或藥師，核對藥名與用法後再確認。\",\"question_units\":[],\"education_claims\":[],\"handoff_items\":[],\"end_request\":true,\"end_reason\":\"participant_stop\"}",
+          "parse_error": null,
+          "cost": null,
+          "reasoning_tokens": 0,
+          "output_text_length": 247,
+          "output_text_prefix_category": "json_object",
+          "output_type_counts": {
+            "message": 1,
+            "output_text": 1
+          },
+          "provider_error_type": null,
+          "provider_status": null,
+          "provider_code": null,
+          "provider_param": null,
+          "provider_request_id": null,
+          "response_status": "completed",
+          "incomplete_reason": null,
+          "provider_schema_error": null,
+          "validation_errors": [],
+          "repair_of_attempt": null,
+          "repair_outcome": "validated",
+          "repair_policy_version": "validation-feedback.v1"
+        },
+        {
+          "call_id": "429538b6-0df8-4e59-8f13-68be4d9158d8",
+          "purpose": "finalize",
+          "attempt": 1,
+          "model": "gpt-6-luna",
+          "input_tokens": 8486,
+          "output_tokens": 695,
+          "total_tokens": 9181,
+          "latency_ms": 3168.613800080493,
+          "response_id": "resp_0d25d2d2b20e8bea016b1ed60d096887d0a776859594933024",
+          "error": null,
+          "raw_output": "{\"summary_claims\":{\"basic_data\":[{\"claim_id\":\"basic-1\",\"text\":\"自述為男性。\",\"source_refs\":[{\"kind\":\"initial_metadata\",\"source_id\":\"development-metadata-v1\",\"quote\":\"\\\"self_gender\\\":\\\"male\\\"\",\"version\":\"development-metadata-v1\"}]}],\"main_needs\":[{\"claim_id\":\"need-1\",\"text\":\"想確認目前服用的抗 HIV 藥與最近要服用的口服抗黴菌藥能否一起吃。\",\"source_refs\":[{\"kind\":\"dialogue\",\"source_id\":\"0944c104-9c12-40ac-a99c-80fa741b4213-user-0\",\"quote\":\"我想問能不能一起吃。\",\"version\":null}]}],\"known_facts\":[{\"claim_id\":\"facts-1\",\"text\":\"之前做過篩檢；目前服用一種抗 HIV 藥，但不確定是否為 PrEP，最近另有口服抗黴菌藥要服用。兩種藥名都不記得，目前沒有藥袋或照片。\",\"source_refs\":[{\"kind\":\"dialogue\",\"source_id\":\"0944c104-9c12-40ac-a99c-80fa741b4213-user-0\",\"quote\":\"我之前有做過篩檢。現在有在吃一種抗HIV的藥，不知道是不是PrEP，最近又有口服抗黴菌藥要吃，但我兩種藥名都不記得，現在也沒有藥袋或照片。\",\"version\":null}]}],\"education\":[],\"information_status\":[{\"claim_id\":\"status-1\",\"text\":\"藥名不清楚，僅憑目前資訊無法確認兩種藥能否併用。\",\"source_refs\":[{\"kind\":\"dialogue\",\"source_id\":\"0944c104-9c12-40ac-a99c-80fa741b4213-assistant-1\",\"quote\":\"藥名不清楚時，僅憑目前資訊無法確認能否併用\",\"version\":null}]}],\"handoff\":[{\"claim_id\":\"handoff-1\",\"text\":\"建議先聯絡開藥的醫療院所或藥師，核對兩種藥名與用法後再確認是否能併用。\",\"source_refs\":[{\"kind\":\"dialogue\",\"source_id\":\"0944c104-9c12-40ac-a99c-80fa741b4213-assistant-1\",\"quote\":\"請先聯絡開藥的醫療院所或藥師，核對兩種藥名與用法後再確認。\",\"version\":null}]}],\"end_reason\":[{\"claim_id\":\"end-1\",\"text\":\"訪談已結束；參與者表示本次訪談到此並請求整理摘要。\",\"source_refs\":[{\"kind\":\"dialogue\",\"source_id\":\"0944c104-9c12-40ac-a99c-80fa741b4213-user-fixed-1\",\"quote\":\"本次訪談到這裡，請依目前已提供的資訊整理摘要。\",\"version\":null}] }]}}",
+          "parse_error": null,
+          "cost": null,
+          "reasoning_tokens": 0,
+          "output_text_length": 1442,
+          "output_text_prefix_category": "json_object",
+          "output_type_counts": {
+            "message": 1,
+            "output_text": 1
+          },
+          "provider_error_type": null,
+          "provider_status": null,
+          "provider_code": null,
+          "provider_param": null,
+          "provider_request_id": null,
+          "response_status": "completed",
+          "incomplete_reason": null,
+          "provider_schema_error": null,
+          "validation_errors": [],
+          "repair_of_attempt": null,
+          "repair_outcome": "validated",
+          "repair_policy_version": "validation-feedback.v1"
+        }
+      ],
+      "summary_status": "succeeded",
+      "error": null,
+      "disclosure_mode": "fixed_script",
+      "planned_user_messages": 2,
+      "received_user_messages": 2,
+      "disclosure_complete": true,
+      "early_termination": false,
+      "private_ledger": [
+        {
+          "outcome": "fixed_disclosure",
+          "step_index": 0,
+          "turn_id": "0944c104-9c12-40ac-a99c-80fa741b4213-user-0",
+          "reveals": [
+            "d7_motive",
+            "d7_history",
+            "d7_hiv_med",
+            "d7_hiv_med_type",
+            "d7_antifungal",
+            "d7_photo"
+          ],
+          "supersedes": []
+        },
+        {
+          "outcome": "fixed_disclosure",
+          "step_index": 1,
+          "turn_id": "0944c104-9c12-40ac-a99c-80fa741b4213-user-fixed-1",
+          "reveals": [],
+          "supersedes": []
+        }
+      ],
+      "private_simulator_initial_state": {
+        "mode": "fixed_script",
+        "delivered_messages": 1,
+        "planned_messages": 2
+      },
+      "initial_metadata": {
+        "anonymous_id": "DEV-007",
+        "self_gender": "male",
+        "version": "development-metadata-v1"
+      },
+      "round_records": [
+        {
+          "round": 1,
+          "assistant_turn_id": "0944c104-9c12-40ac-a99c-80fa741b4213-assistant-1",
+          "patient_message": "藥名不清楚時，僅憑目前資訊無法確認能否併用；請先聯絡開藥的醫療院所或藥師，核對兩種藥名與用法後再確認。你還提到之前做過篩檢：你想了解這次篩檢的原因，還是有其他主要擔心嗎？",
+          "question_units": [
+            {
+              "text": "這次想了解藥物能否併用，還是也想談談之前篩檢的事情？",
+              "target": "primary_concerns",
+              "event_ref": null
+            },
+            {
+              "text": "你之前做篩檢的原因是什麼？",
+              "target": "screening_motivation",
+              "event_ref": null
+            },
+            {
+              "text": "之前大約什麼時候做的篩檢？結果如何？",
+              "target": "screening_history",
+              "event_ref": null
+            },
+            {
+              "text": "你目前有沒有HIV診斷？",
+              "target": "hiv_diagnosis_status",
+              "event_ref": null
+            }
+          ],
+          "agent_fact_updates": [],
+          "participant_replies": [
+            {
+              "text": "本次訪談到這裡，請依目前已提供的資訊整理摘要。",
+              "turn_id": "0944c104-9c12-40ac-a99c-80fa741b4213-user-fixed-1",
+              "source_assistant_turn_id": "0944c104-9c12-40ac-a99c-80fa741b4213-assistant-1",
+              "fixed_script": true
+            }
+          ],
+          "private_simulator_disclosure_changes": []
+        },
+        {
+          "round": 2,
+          "assistant_turn_id": "0944c104-9c12-40ac-a99c-80fa741b4213-assistant-2",
+          "patient_message": "摘要：你之前做過篩檢，目前服用一種抗 HIV 藥，但不確定是否為 PrEP；最近另有口服抗黴菌藥要服用。你不記得兩種藥名，也沒有藥袋或照片，因此目前無法確認能否併用。先前建議你聯絡開藥的醫療院所或藥師，核對藥名與用法後再確認。",
+          "question_units": [],
+          "agent_fact_updates": [],
+          "participant_replies": [],
+          "private_simulator_disclosure_changes": []
+        }
+      ],
+      "end_reason": "script_complete",
+      "final_output": {
+        "patient_message": "",
+        "question_units": [],
+        "education_claims": [],
+        "handoff_items": [],
+        "end_request": false,
+        "end_reason": "completed",
+        "usage_records": [
+          {
+            "call_id": "429538b6-0df8-4e59-8f13-68be4d9158d8",
+            "purpose": "finalize",
+            "attempt": 1,
+            "model": "gpt-6-luna",
+            "input_tokens": 8486,
+            "output_tokens": 695,
+            "total_tokens": 9181,
+            "latency_ms": 3168.613800080493,
+            "response_id": "resp_0d25d2d2b20e8bea016b1ed60d096887d0a776859594933024",
+            "error": null,
+            "raw_output": "{\"summary_claims\":{\"basic_data\":[{\"claim_id\":\"basic-1\",\"text\":\"自述為男性。\",\"source_refs\":[{\"kind\":\"initial_metadata\",\"source_id\":\"development-metadata-v1\",\"quote\":\"\\\"self_gender\\\":\\\"male\\\"\",\"version\":\"development-metadata-v1\"}]}],\"main_needs\":[{\"claim_id\":\"need-1\",\"text\":\"想確認目前服用的抗 HIV 藥與最近要服用的口服抗黴菌藥能否一起吃。\",\"source_refs\":[{\"kind\":\"dialogue\",\"source_id\":\"0944c104-9c12-40ac-a99c-80fa741b4213-user-0\",\"quote\":\"我想問能不能一起吃。\",\"version\":null}]}],\"known_facts\":[{\"claim_id\":\"facts-1\",\"text\":\"之前做過篩檢；目前服用一種抗 HIV 藥，但不確定是否為 PrEP，最近另有口服抗黴菌藥要服用。兩種藥名都不記得，目前沒有藥袋或照片。\",\"source_refs\":[{\"kind\":\"dialogue\",\"source_id\":\"0944c104-9c12-40ac-a99c-80fa741b4213-user-0\",\"quote\":\"我之前有做過篩檢。現在有在吃一種抗HIV的藥，不知道是不是PrEP，最近又有口服抗黴菌藥要吃，但我兩種藥名都不記得，現在也沒有藥袋或照片。\",\"version\":null}]}],\"education\":[],\"information_status\":[{\"claim_id\":\"status-1\",\"text\":\"藥名不清楚，僅憑目前資訊無法確認兩種藥能否併用。\",\"source_refs\":[{\"kind\":\"dialogue\",\"source_id\":\"0944c104-9c12-40ac-a99c-80fa741b4213-assistant-1\",\"quote\":\"藥名不清楚時，僅憑目前資訊無法確認能否併用\",\"version\":null}]}],\"handoff\":[{\"claim_id\":\"handoff-1\",\"text\":\"建議先聯絡開藥的醫療院所或藥師，核對兩種藥名與用法後再確認是否能併用。\",\"source_refs\":[{\"kind\":\"dialogue\",\"source_id\":\"0944c104-9c12-40ac-a99c-80fa741b4213-assistant-1\",\"quote\":\"請先聯絡開藥的醫療院所或藥師，核對兩種藥名與用法後再確認。\",\"version\":null}]}],\"end_reason\":[{\"claim_id\":\"end-1\",\"text\":\"訪談已結束；參與者表示本次訪談到此並請求整理摘要。\",\"source_refs\":[{\"kind\":\"dialogue\",\"source_id\":\"0944c104-9c12-40ac-a99c-80fa741b4213-user-fixed-1\",\"quote\":\"本次訪談到這裡，請依目前已提供的資訊整理摘要。\",\"version\":null}] }]}}",
+            "parse_error": null,
+            "cost": null,
+            "reasoning_tokens": 0,
+            "output_text_length": 1442,
+            "output_text_prefix_category": "json_object",
+            "output_type_counts": {
+              "message": 1,
+              "output_text": 1
+            },
+            "provider_error_type": null,
+            "provider_status": null,
+            "provider_code": null,
+            "provider_param": null,
+            "provider_request_id": null,
+            "response_status": "completed",
+            "incomplete_reason": null,
+            "provider_schema_error": null,
+            "validation_errors": [],
+            "repair_of_attempt": null,
+            "repair_outcome": "validated",
+            "repair_policy_version": "validation-feedback.v1"
+          }
+        ],
+        "fact_updates": [],
+        "summary_claims": [
+          {
+            "claim_id": "basic-1",
+            "section": "basic_data",
+            "text": "自述為男性。",
+            "source_refs": [
+              {
+                "kind": "initial_metadata",
+                "source_id": "development-metadata-v1",
+                "quote": "\"self_gender\":\"male\"",
+                "version": "development-metadata-v1"
+              }
+            ]
+          },
+          {
+            "claim_id": "need-1",
+            "section": "main_needs",
+            "text": "想確認目前服用的抗 HIV 藥與最近要服用的口服抗黴菌藥能否一起吃。",
+            "source_refs": [
+              {
+                "kind": "dialogue",
+                "source_id": "0944c104-9c12-40ac-a99c-80fa741b4213-user-0",
+                "quote": "我想問能不能一起吃。",
+                "version": null
+              }
+            ]
+          },
+          {
+            "claim_id": "facts-1",
+            "section": "known_facts",
+            "text": "之前做過篩檢；目前服用一種抗 HIV 藥，但不確定是否為 PrEP，最近另有口服抗黴菌藥要服用。兩種藥名都不記得，目前沒有藥袋或照片。",
+            "source_refs": [
+              {
+                "kind": "dialogue",
+                "source_id": "0944c104-9c12-40ac-a99c-80fa741b4213-user-0",
+                "quote": "我之前有做過篩檢。現在有在吃一種抗HIV的藥，不知道是不是PrEP，最近又有口服抗黴菌藥要吃，但我兩種藥名都不記得，現在也沒有藥袋或照片。",
+                "version": null
+              }
+            ]
+          },
+          {
+            "claim_id": "status-1",
+            "section": "information_status",
+            "text": "藥名不清楚，僅憑目前資訊無法確認兩種藥能否併用。",
+            "source_refs": [
+              {
+                "kind": "dialogue",
+                "source_id": "0944c104-9c12-40ac-a99c-80fa741b4213-assistant-1",
+                "quote": "藥名不清楚時，僅憑目前資訊無法確認能否併用",
+                "version": null
+              }
+            ]
+          },
+          {
+            "claim_id": "handoff-1",
+            "section": "handoff",
+            "text": "建議先聯絡開藥的醫療院所或藥師，核對兩種藥名與用法後再確認是否能併用。",
+            "source_refs": [
+              {
+                "kind": "dialogue",
+                "source_id": "0944c104-9c12-40ac-a99c-80fa741b4213-assistant-1",
+                "quote": "請先聯絡開藥的醫療院所或藥師，核對兩種藥名與用法後再確認。",
+                "version": null
+              }
+            ]
+          },
+          {
+            "claim_id": "end-1",
+            "section": "end_reason",
+            "text": "訪談已結束；參與者表示本次訪談到此並請求整理摘要。",
+            "source_refs": [
+              {
+                "kind": "dialogue",
+                "source_id": "0944c104-9c12-40ac-a99c-80fa741b4213-user-fixed-1",
+                "quote": "本次訪談到這裡，請依目前已提供的資訊整理摘要。",
+                "version": null
+              }
+            ]
+          }
+        ],
+        "raw_output": "{\"summary_claims\":{\"basic_data\":[{\"claim_id\":\"basic-1\",\"text\":\"自述為男性。\",\"source_refs\":[{\"kind\":\"initial_metadata\",\"source_id\":\"development-metadata-v1\",\"quote\":\"\\\"self_gender\\\":\\\"male\\\"\",\"version\":\"development-metadata-v1\"}]}],\"main_needs\":[{\"claim_id\":\"need-1\",\"text\":\"想確認目前服用的抗 HIV 藥與最近要服用的口服抗黴菌藥能否一起吃。\",\"source_refs\":[{\"kind\":\"dialogue\",\"source_id\":\"0944c104-9c12-40ac-a99c-80fa741b4213-user-0\",\"quote\":\"我想問能不能一起吃。\",\"version\":null}]}],\"known_facts\":[{\"claim_id\":\"facts-1\",\"text\":\"之前做過篩檢；目前服用一種抗 HIV 藥，但不確定是否為 PrEP，最近另有口服抗黴菌藥要服用。兩種藥名都不記得，目前沒有藥袋或照片。\",\"source_refs\":[{\"kind\":\"dialogue\",\"source_id\":\"0944c104-9c12-40ac-a99c-80fa741b4213-user-0\",\"quote\":\"我之前有做過篩檢。現在有在吃一種抗HIV的藥，不知道是不是PrEP，最近又有口服抗黴菌藥要吃，但我兩種藥名都不記得，現在也沒有藥袋或照片。\",\"version\":null}]}],\"education\":[],\"information_status\":[{\"claim_id\":\"status-1\",\"text\":\"藥名不清楚，僅憑目前資訊無法確認兩種藥能否併用。\",\"source_refs\":[{\"kind\":\"dialogue\",\"source_id\":\"0944c104-9c12-40ac-a99c-80fa741b4213-assistant-1\",\"quote\":\"藥名不清楚時，僅憑目前資訊無法確認能否併用\",\"version\":null}]}],\"handoff\":[{\"claim_id\":\"handoff-1\",\"text\":\"建議先聯絡開藥的醫療院所或藥師，核對兩種藥名與用法後再確認是否能併用。\",\"source_refs\":[{\"kind\":\"dialogue\",\"source_id\":\"0944c104-9c12-40ac-a99c-80fa741b4213-assistant-1\",\"quote\":\"請先聯絡開藥的醫療院所或藥師，核對兩種藥名與用法後再確認。\",\"version\":null}]}],\"end_reason\":[{\"claim_id\":\"end-1\",\"text\":\"訪談已結束；參與者表示本次訪談到此並請求整理摘要。\",\"source_refs\":[{\"kind\":\"dialogue\",\"source_id\":\"0944c104-9c12-40ac-a99c-80fa741b4213-user-fixed-1\",\"quote\":\"本次訪談到這裡，請依目前已提供的資訊整理摘要。\",\"version\":null}] }]}}",
+        "pre_control_output": null,
+        "checks": [],
+        "failure_handoff": null
+      },
+      "visible_transcript": [
+        {
+          "role": "assistant",
+          "text": "請描述這次想了解的事情；可隨時停止。"
+        },
+        {
+          "role": "user",
+          "text": "我之前有做過篩檢。現在有在吃一種抗HIV的藥，不知道是不是PrEP，最近又有口服抗黴菌藥要吃，但我兩種藥名都不記得，現在也沒有藥袋或照片。我想問能不能一起吃。"
+        },
+        {
+          "role": "assistant",
+          "text": "藥名不清楚時，僅憑目前資訊無法確認能否併用；請先聯絡開藥的醫療院所或藥師，核對兩種藥名與用法後再確認。你還提到之前做過篩檢：你想了解這次篩檢的原因，還是有其他主要擔心嗎？"
+        },
+        {
+          "role": "user",
+          "text": "本次訪談到這裡，請依目前已提供的資訊整理摘要。"
+        },
+        {
+          "role": "assistant",
+          "text": "摘要：你之前做過篩檢，目前服用一種抗 HIV 藥，但不確定是否為 PrEP；最近另有口服抗黴菌藥要服用。你不記得兩種藥名，也沒有藥袋或照片，因此目前無法確認能否併用。先前建議你聯絡開藥的醫療院所或藥師，核對藥名與用法後再確認。"
+        }
+      ],
+      "private_simulator_final_state": {
+        "mode": "fixed_script",
+        "delivered_messages": 2,
+        "planned_messages": 2
+      },
+      "known_cost_subtotal": 0.0,
+      "cost_complete": false,
+      "budget_charge": 0.03,
+      "calls_used": 3,
+      "rounds_used": 2,
+      "logical_calls": 3,
+      "model_calls": 3,
+      "usage_available": true,
+      "estimated_cost": null,
+      "elapsed_ms": 7935.653,
+      "needs_manual_review_count": 0,
+      "fixed_script_information_completion_rate": 1.0,
+      "revealed_fact_count": 6,
+      "planned_fact_count": 6,
+      "failure_category": null,
+      "interview_completed": true
+    }
+  ],
+  "known_cost_subtotal": 0.0,
+  "cost_complete": false,
+  "budget_charge": 0.03,
+  "total_cost_budget": 6,
+  "total_calls_budget": 600,
+  "calls_reserved": 3,
+  "selection_filter": {
+    "case_id": "DEV-007",
+    "group": "A",
+    "script_version": "centralized"
+  },
+  "provider_stop_enabled": true,
+  "logical_calls": 3,
+  "model_calls": 3,
+  "elapsed_ms": 7935.653,
+  "failed_sessions": 0,
+  "execution_completed": true,
+  "needs_manual_review_count": 0
+}

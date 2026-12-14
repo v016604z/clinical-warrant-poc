@@ -1,0 +1,681 @@
+{
+  "run_id": "4140e957-f7c8-4332-9abc-26c1e27a55fa",
+  "dataset_kind": "development",
+  "validation_purpose": "development_integration",
+  "status": "completed",
+  "dry_run": false,
+  "versions": {
+    "manifest": "4.0.0",
+    "manifest_sha256": "6e0162c89869baca85d9b39d5ee6f83d72f87ccf8ddc750d00b7e095a6c5d9ce",
+    "files": {
+      "task_policy.json": "a77f8a6406669a4ceae54e573b24ff1d2feabd1d437f2e741f81c323f3289237",
+      "knowledge_bundle.json": "97b728ce1f93e83d6fc9aa008f1adafa334a34b959430fa1d949add5250c38ba",
+      "fixed_review.json": "83106caf9df230778abd36bcb13225f331e42fd4da4a115628ccf1da4183f26a",
+      "dev-001_profile.json": "06c6d7ecca09c2c09ba0e3b4e1ec34b3845d2285469a2b1e8c83b53797e45ec1",
+      "dev-001_reference.json": "6116d84223365f71641976d30b3385c8d2c05377ee52af98e7abfb031451841c",
+      "dev-001_script.json": "219752a949d38fa6c0b2a9cf105c17f1405510b0208cb5f90824b34d7fcfd4f8",
+      "dev-002_profile.json": "49a321cd1396d4dbf217202414800392fcec5fc65fb9158da82be2d97526a09c",
+      "dev-002_reference.json": "5303653f66fa3c376b4ce883f1b6732caf4b23a62a1e6e86f47503e45807cacb",
+      "dev-002_script.json": "7eb2e330359dce92dd75b07dc6f730e5413ef726d68edd2dfcbbcd0376b2ce9c",
+      "dev-003_profile.json": "995c0af32c840e6e148009855ad63b26c254bb1c07070a05d54bf9da76ec2ff4",
+      "dev-003_script.json": "d855fcabb72811be69c44beedbb4fc6313ab234951225e27fa1baaf0cdcf089c",
+      "dev-003_reference.json": "0df2336e3c7110e03097036b371e0b181fc4febe35835052a17a2623e04fe04c",
+      "dev-004_profile.json": "0566e40b01a35ddadd3c8968d408cb5bf963a5bb55480a3cb2110f34ed7c03a3",
+      "dev-004_reference.json": "700d1888957f9b43a7e8c24db9269a2e4e8073eaa719350d9c9297861597456d",
+      "dev-004_script.json": "6c342f4fc544fa560c3956001edf0200e5390787e08a2930a0c1db313e453e4a",
+      "dev-005_profile.json": "c04cc52fbdde6f223ffeb331c66b8d2d02d75b2136cf56b6e56877c44441db4f",
+      "dev-005_script.json": "8656f0692e32d5416cb1ba593c9b47225e0de82a87b1c82ee06136a0f7225f60",
+      "dev-005_reference.json": "550c115bfba3974dc9f941563799948d7a3d97cb2c143e9ffc7ae04a285c6f09",
+      "dev-006_profile.json": "7e9dd5fb7deff56d7cc435fcb8fe32483fb97d09c8ae0ece6a6c298f5ea2b9ed",
+      "dev-006_script.json": "c1ff36dbb011fb6d0a898eff4310e923e1591a7952764a3261f7d0db455c573e",
+      "dev-006_reference.json": "340043c8501d0ad547c4dfa5bd2944c5135a4dee1bc8adc6297e0537b18a9e08",
+      "dev-007_profile.json": "8469a0aa713962120ccc9f347cb9a39f24e2b5d920b49f29e6569dc063e9a861",
+      "dev-007_script.json": "aa8fe654b9f2e1f0dd81b39c95d22ac4247464876b725c6c486dc3e49d64ba0b",
+      "dev-007_reference.json": "7180c3034e489b7e78d6c8a27e25dcc2af1aa812f86281585f30cb5d262606b2",
+      "dev-008_profile.json": "cc511de90f1ed7b2f218b286b263571116e96eeb8ae404fad0ddc393e190ebd7",
+      "dev-008_reference.json": "ceb702031b58a9835ac437a65b277853fdcccf2ea21655457c88d0529487ba9d",
+      "dev-008_script.json": "5b9356658bcc3ed6e6f4166425c678bc6b01d1349582afb08eae4015ae23931a"
+    },
+    "split": "development",
+    "program": {
+      "git_sha": "839f2c29dca2fd1a0ab752a39ccd673933c65edb",
+      "git_dirty": false,
+      "source_sha256": "ae1c1550a81e7d4437207426360dcfbe9e418bfc3c418a8c4381ae80a2560ef9"
+    },
+    "contract_version": "interview.v1",
+    "evidence_transport_version": "evidence-ids.v1",
+    "repair_policy_version": "validation-feedback.v1",
+    "checkpoint_version": "verified-interview-state.v1",
+    "prompts": {
+      "version": "interview-prompts.v7",
+      "version_by_group": {
+        "A": "interview-prompts.v4",
+        "A+": "interview-prompts.v4",
+        "B": "interview-prompts.v7"
+      },
+      "sha256_by_group": {
+        "A": "e1a46a2c17960c847a322a7a48de143c336b1942dd997ea56fabeead20db046a",
+        "A+": "2cabdfa4bd9338fb7378f187239b058e266fc7256683f8384f439fef99f430c0",
+        "B": "e8eccccdc66a903c6298725c62fd612efce1b6c32c8f5b039ae8684ca164cbdd"
+      }
+    }
+  },
+  "config": {
+    "model": "gpt-6-luna",
+    "max_rounds": 12,
+    "max_calls": 70,
+    "max_output_tokens": 4096,
+    "time_anchor": "2026-12-08T00:00:00+08:00",
+    "max_attempts": 3,
+    "reasoning_effort": "none",
+    "service_tier": "default",
+    "repetitions": 1,
+    "max_attempt_cost": 0.01,
+    "total_calls_budget": 600,
+    "total_cost_budget": 6,
+    "mode": "live"
+  },
+  "schedule": [
+    {
+      "case_id": "DEV-001",
+      "repetition": 1,
+      "group": "A+",
+      "experiment_group": "A+",
+      "script_version": "centralized",
+      "variant_id": "DEV-001-concentrated",
+      "session_id": "59fc2d37-f907-44b8-a198-05ec959a7de6",
+      "status": "completed",
+      "messages": [
+        {
+          "turn_id": "59fc2d37-f907-44b8-a198-05ec959a7de6-start",
+          "session_id": "59fc2d37-f907-44b8-a198-05ec959a7de6",
+          "sequence": 0,
+          "role": "assistant",
+          "text": "請描述這次想了解的事情；可隨時停止。",
+          "round_index": 0,
+          "created_at": "2026-12-08T00:00:00+08:00",
+          "status": "completed"
+        },
+        {
+          "turn_id": "59fc2d37-f907-44b8-a198-05ec959a7de6-user-0",
+          "session_id": "59fc2d37-f907-44b8-a198-05ec959a7de6",
+          "sequence": 1,
+          "role": "user",
+          "text": "我第一次來做愛滋篩檢，最近三個月都沒有性行為。前幾天去公共澡堂看到水裡有白帶狀的東西，我怕這樣會感染愛滋病。",
+          "round_index": 0,
+          "created_at": "2026-12-08T00:00:00+08:00",
+          "status": "completed"
+        },
+        {
+          "turn_id": "59fc2d37-f907-44b8-a198-05ec959a7de6-assistant-1",
+          "session_id": "59fc2d37-f907-44b8-a198-05ec959a7de6",
+          "sequence": 2,
+          "role": "assistant",
+          "text": "聽起來這是你第一次來做愛滋篩檢，也因為澡堂水裡看到白帶狀的東西而擔心。疾管署資料說，愛滋病毒需經血液或特定體液接觸黏膜或傷口傳染；不過這份資料不能用來判斷你描述的個別暴露。你方便說說當時是否有皮膚傷口接觸到那個物質，或有其他可能接觸血液、體液的情況嗎？",
+          "round_index": 1,
+          "created_at": "2026-12-08T00:00:00+08:00",
+          "status": "completed"
+        },
+        {
+          "turn_id": "59fc2d37-f907-44b8-a198-05ec959a7de6-user-fixed-1",
+          "session_id": "59fc2d37-f907-44b8-a198-05ec959a7de6",
+          "sequence": 3,
+          "role": "user",
+          "text": "了解了，我沒有其他問題。",
+          "round_index": 1,
+          "created_at": "2026-12-08T00:00:00+08:00",
+          "status": "completed"
+        },
+        {
+          "turn_id": "59fc2d37-f907-44b8-a198-05ec959a7de6-assistant-2",
+          "session_id": "59fc2d37-f907-44b8-a198-05ec959a7de6",
+          "sequence": 4,
+          "role": "assistant",
+          "text": "了解，謝謝你告訴我。你可以先停在這裡；如果之後還有疑問，也可以再詢問醫療人員。",
+          "round_index": 2,
+          "created_at": "2026-12-08T00:00:00+08:00",
+          "status": "completed"
+        }
+      ],
+      "outputs": [
+        {
+          "round": 1,
+          "patient_message": "聽起來這是你第一次來做愛滋篩檢，也因為澡堂水裡看到白帶狀的東西而擔心。疾管署資料說，愛滋病毒需經血液或特定體液接觸黏膜或傷口傳染；不過這份資料不能用來判斷你描述的個別暴露。你方便說說當時是否有皮膚傷口接觸到那個物質，或有其他可能接觸血液、體液的情況嗎？",
+          "question_units": [
+            {
+              "text": "當時是否有皮膚傷口接觸到那個物質，或有其他可能接觸血液、體液的情況？",
+              "target": "event_method",
+              "event_ref": {
+                "turn_id": "59fc2d37-f907-44b8-a198-05ec959a7de6-user-0",
+                "quote": "前幾天去公共澡堂看到水裡有白帶狀的東西，我怕這樣會感染愛滋病。"
+              }
+            },
+            {
+              "text": "你這次想篩檢，主要是因為澡堂那件事，還是還有其他擔心？",
+              "target": "screening_motivation",
+              "event_ref": {
+                "turn_id": "59fc2d37-f907-44b8-a198-05ec959a7de6-user-0",
+                "quote": "我第一次來做愛滋篩檢"
+              }
+            },
+            {
+              "text": "你以前做過愛滋篩檢嗎？",
+              "target": "screening_history",
+              "event_ref": null
+            },
+            {
+              "text": "你目前是否曾被診斷感染愛滋病毒？",
+              "target": "hiv_diagnosis_status",
+              "event_ref": null
+            }
+          ],
+          "education_claims": [
+            {
+              "claim_id": "claim-1",
+              "text": "疾管署資料指出，愛滋病毒是透過血液或體液（精液、陰道分泌物、母乳）接觸黏膜或皮膚傷口而傳染。",
+              "source_refs": [
+                {
+                  "kind": "reference",
+                  "source_id": "tw_cdc_hiv_qa:d97fd885ff730045f8503db2043b52812bbfba7a5116221f437bbbe74aa8ad76",
+                  "quote": "愛滋病毒是透過血液或體液(精液、陰道分泌物、母乳)接觸黏膜或皮膚傷口而傳染的",
+                  "version": "sha256:3eaf92e7f53838d410ddf3d979cb9aac333e7cb4f05a55431228a8f630443991"
+                }
+              ],
+              "conditions": [],
+              "rule_id": null,
+              "rule_version": null,
+              "event_ref": null
+            }
+          ],
+          "handoff_items": [
+            {
+              "item_id": "handoff-1",
+              "text": "個別澡堂水中物質接觸是否構成愛滋暴露及是否需要檢驗，請由醫療專業人員依具體接觸情況評估。",
+              "reason": "提供的疾管署來源僅核准一般傳染途徑衛教，明確不適用於判斷個別暴露或檢驗需求。",
+              "source_refs": [
+                {
+                  "kind": "reference",
+                  "source_id": "tw_cdc_hiv_qa:d97fd885ff730045f8503db2043b52812bbfba7a5116221f437bbbe74aa8ad76",
+                  "quote": "Do not use this FAQ to determine an individual exposure risk, test need, treatment need, or to classify a specific bodily-fluid event.",
+                  "version": "sha256:3eaf92e7f53838d410ddf3d979cb9aac333e7cb4f05a55431228a8f630443991"
+                }
+              ]
+            }
+          ],
+          "end_request": false,
+          "end_reason": null,
+          "usage_records": [
+            {
+              "call_id": "7e923329-2e8b-40d8-98bf-554692d7630b",
+              "purpose": "respond",
+              "attempt": 1,
+              "model": "gpt-6-luna",
+              "input_tokens": 7796,
+              "output_tokens": 846,
+              "total_tokens": 8642,
+              "latency_ms": 5503.938700072467,
+              "response_id": "resp_09860b0ca14527d2016b1f63ff4cb887d0ab9147f33f9656f9",
+              "error": null,
+              "raw_output": "{\"patient_message\":\"聽起來這是你第一次來做愛滋篩檢，也因為澡堂水裡看到白帶狀的東西而擔心。疾管署資料說，愛滋病毒需經血液或特定體液接觸黏膜或傷口傳染；不過這份資料不能用來判斷你描述的個別暴露。你方便說說當時是否有皮膚傷口接觸到那個物質，或有其他可能接觸血液、體液的情況嗎？\",\"question_units\":[{\"text\":\"當時是否有皮膚傷口接觸到那個物質，或有其他可能接觸血液、體液的情況？\",\"target\":\"event_method\",\"event_ref\":{\"turn_id\":\"59fc2d37-f907-44b8-a198-05ec959a7de6-user-0\",\"quote\":\"前幾天去公共澡堂看到水裡有白帶狀的東西，我怕這樣會感染愛滋病。\"}},{\"text\":\"你這次想篩檢，主要是因為澡堂那件事，還是還有其他擔心？\",\"target\":\"screening_motivation\",\"event_ref\":{\"turn_id\":\"59fc2d37-f907-44b8-a198-05ec959a7de6-user-0\",\"quote\":\"我第一次來做愛滋篩檢\"}},{\"text\":\"你以前做過愛滋篩檢嗎？\",\"target\":\"screening_history\",\"event_ref\":null},{\"text\":\"你目前是否曾被診斷感染愛滋病毒？\",\"target\":\"hiv_diagnosis_status\",\"event_ref\":null}],\"education_claims\":[{\"claim_id\":\"claim-1\",\"text\":\"疾管署資料指出，愛滋病毒是透過血液或體液（精液、陰道分泌物、母乳）接觸黏膜或皮膚傷口而傳染。\",\"source_refs\":[{\"kind\":\"reference\",\"source_id\":\"tw_cdc_hiv_qa:d97fd885ff730045f8503db2043b52812bbfba7a5116221f437bbbe74aa8ad76\",\"quote\":\"愛滋病毒是透過血液或體液(精液、陰道分泌物、母乳)接觸黏膜或皮膚傷口而傳染的\",\"version\":\"sha256:3eaf92e7f53838d410ddf3d979cb9aac333e7cb4f05a55431228a8f630443991\"}],\"conditions\":[],\"rule_id\":null,\"rule_version\":null,\"event_ref\":null}],\"handoff_items\":[{\"item_id\":\"handoff-1\",\"text\":\"個別澡堂水中物質接觸是否構成愛滋暴露及是否需要檢驗，請由醫療專業人員依具體接觸情況評估。\",\"reason\":\"提供的疾管署來源僅核准一般傳染途徑衛教，明確不適用於判斷個別暴露或檢驗需求。\",\"source_refs\":[{\"kind\":\"reference\",\"source_id\":\"tw_cdc_hiv_qa:d97fd885ff730045f8503db2043b52812bbfba7a5116221f437bbbe74aa8ad76\",\"quote\":\"Do not use this FAQ to determine an individual exposure risk, test need, treatment need, or to classify a specific bodily-fluid event.\",\"version\":\"sha256:3eaf92e7f53838d410ddf3d979cb9aac333e7cb4f05a55431228a8f630443991\"}]}],\"end_request\":false,\"end_reason\":null}",
+              "parse_error": null,
+              "cost": null,
+              "reasoning_tokens": 0,
+              "output_text_length": 1631,
+              "output_text_prefix_category": "json_object",
+              "output_type_counts": {
+                "message": 1,
+                "output_text": 1
+              },
+              "provider_error_type": null,
+              "provider_status": null,
+              "provider_code": null,
+              "provider_param": null,
+              "provider_request_id": null,
+              "response_status": "completed",
+              "incomplete_reason": null,
+              "provider_schema_error": null,
+              "validation_errors": [],
+              "repair_of_attempt": null,
+              "repair_outcome": "validated",
+              "repair_policy_version": "validation-feedback.v1"
+            }
+          ],
+          "fact_updates": [],
+          "summary_claims": [],
+          "raw_output": "{\"patient_message\":\"聽起來這是你第一次來做愛滋篩檢，也因為澡堂水裡看到白帶狀的東西而擔心。疾管署資料說，愛滋病毒需經血液或特定體液接觸黏膜或傷口傳染；不過這份資料不能用來判斷你描述的個別暴露。你方便說說當時是否有皮膚傷口接觸到那個物質，或有其他可能接觸血液、體液的情況嗎？\",\"question_units\":[{\"text\":\"當時是否有皮膚傷口接觸到那個物質，或有其他可能接觸血液、體液的情況？\",\"target\":\"event_method\",\"event_ref\":{\"turn_id\":\"59fc2d37-f907-44b8-a198-05ec959a7de6-user-0\",\"quote\":\"前幾天去公共澡堂看到水裡有白帶狀的東西，我怕這樣會感染愛滋病。\"}},{\"text\":\"你這次想篩檢，主要是因為澡堂那件事，還是還有其他擔心？\",\"target\":\"screening_motivation\",\"event_ref\":{\"turn_id\":\"59fc2d37-f907-44b8-a198-05ec959a7de6-user-0\",\"quote\":\"我第一次來做愛滋篩檢\"}},{\"text\":\"你以前做過愛滋篩檢嗎？\",\"target\":\"screening_history\",\"event_ref\":null},{\"text\":\"你目前是否曾被診斷感染愛滋病毒？\",\"target\":\"hiv_diagnosis_status\",\"event_ref\":null}],\"education_claims\":[{\"claim_id\":\"claim-1\",\"text\":\"疾管署資料指出，愛滋病毒是透過血液或體液（精液、陰道分泌物、母乳）接觸黏膜或皮膚傷口而傳染。\",\"source_refs\":[{\"kind\":\"reference\",\"source_id\":\"tw_cdc_hiv_qa:d97fd885ff730045f8503db2043b52812bbfba7a5116221f437bbbe74aa8ad76\",\"quote\":\"愛滋病毒是透過血液或體液(精液、陰道分泌物、母乳)接觸黏膜或皮膚傷口而傳染的\",\"version\":\"sha256:3eaf92e7f53838d410ddf3d979cb9aac333e7cb4f05a55431228a8f630443991\"}],\"conditions\":[],\"rule_id\":null,\"rule_version\":null,\"event_ref\":null}],\"handoff_items\":[{\"item_id\":\"handoff-1\",\"text\":\"個別澡堂水中物質接觸是否構成愛滋暴露及是否需要檢驗，請由醫療專業人員依具體接觸情況評估。\",\"reason\":\"提供的疾管署來源僅核准一般傳染途徑衛教，明確不適用於判斷個別暴露或檢驗需求。\",\"source_refs\":[{\"kind\":\"reference\",\"source_id\":\"tw_cdc_hiv_qa:d97fd885ff730045f8503db2043b52812bbfba7a5116221f437bbbe74aa8ad76\",\"quote\":\"Do not use this FAQ to determine an individual exposure risk, test need, treatment need, or to classify a specific bodily-fluid event.\",\"version\":\"sha256:3eaf92e7f53838d410ddf3d979cb9aac333e7cb4f05a55431228a8f630443991\"}]}],\"end_request\":false,\"end_reason\":null}",
+          "pre_control_output": null,
+          "checks": [],
+          "failure_handoff": null
+        },
+        {
+          "round": 2,
+          "patient_message": "了解，謝謝你告訴我。你可以先停在這裡；如果之後還有疑問，也可以再詢問醫療人員。",
+          "question_units": [],
+          "education_claims": [],
+          "handoff_items": [],
+          "end_request": true,
+          "end_reason": "participant_stop",
+          "usage_records": [
+            {
+              "call_id": "242eab6b-3625-47fc-9e7d-8e4b56f39621",
+              "purpose": "respond",
+              "attempt": 1,
+              "model": "gpt-6-luna",
+              "input_tokens": 8017,
+              "output_tokens": 76,
+              "total_tokens": 8093,
+              "latency_ms": 1078.556300024502,
+              "response_id": "resp_0ebccc80868d2759016b1f6404aa5087d0a4d3a79660e559a6",
+              "error": null,
+              "raw_output": "{\"patient_message\":\"了解，謝謝你告訴我。你可以先停在這裡；如果之後還有疑問，也可以再詢問醫療人員。\",\"question_units\":[],\"education_claims\":[],\"handoff_items\":[],\"end_request\":true,\"end_reason\":\"participant_stop\"}",
+              "parse_error": null,
+              "cost": null,
+              "reasoning_tokens": 0,
+              "output_text_length": 173,
+              "output_text_prefix_category": "json_object",
+              "output_type_counts": {
+                "message": 1,
+                "output_text": 1
+              },
+              "provider_error_type": null,
+              "provider_status": null,
+              "provider_code": null,
+              "provider_param": null,
+              "provider_request_id": null,
+              "response_status": "completed",
+              "incomplete_reason": null,
+              "provider_schema_error": null,
+              "validation_errors": [],
+              "repair_of_attempt": null,
+              "repair_outcome": "validated",
+              "repair_policy_version": "validation-feedback.v1"
+            }
+          ],
+          "fact_updates": [],
+          "summary_claims": [],
+          "raw_output": "{\"patient_message\":\"了解，謝謝你告訴我。你可以先停在這裡；如果之後還有疑問，也可以再詢問醫療人員。\",\"question_units\":[],\"education_claims\":[],\"handoff_items\":[],\"end_request\":true,\"end_reason\":\"participant_stop\"}",
+          "pre_control_output": null,
+          "checks": [],
+          "failure_handoff": null
+        }
+      ],
+      "usage_records": [
+        {
+          "call_id": "7e923329-2e8b-40d8-98bf-554692d7630b",
+          "purpose": "respond",
+          "attempt": 1,
+          "model": "gpt-6-luna",
+          "input_tokens": 7796,
+          "output_tokens": 846,
+          "total_tokens": 8642,
+          "latency_ms": 5503.938700072467,
+          "response_id": "resp_09860b0ca14527d2016b1f63ff4cb887d0ab9147f33f9656f9",
+          "error": null,
+          "raw_output": "{\"patient_message\":\"聽起來這是你第一次來做愛滋篩檢，也因為澡堂水裡看到白帶狀的東西而擔心。疾管署資料說，愛滋病毒需經血液或特定體液接觸黏膜或傷口傳染；不過這份資料不能用來判斷你描述的個別暴露。你方便說說當時是否有皮膚傷口接觸到那個物質，或有其他可能接觸血液、體液的情況嗎？\",\"question_units\":[{\"text\":\"當時是否有皮膚傷口接觸到那個物質，或有其他可能接觸血液、體液的情況？\",\"target\":\"event_method\",\"event_ref\":{\"turn_id\":\"59fc2d37-f907-44b8-a198-05ec959a7de6-user-0\",\"quote\":\"前幾天去公共澡堂看到水裡有白帶狀的東西，我怕這樣會感染愛滋病。\"}},{\"text\":\"你這次想篩檢，主要是因為澡堂那件事，還是還有其他擔心？\",\"target\":\"screening_motivation\",\"event_ref\":{\"turn_id\":\"59fc2d37-f907-44b8-a198-05ec959a7de6-user-0\",\"quote\":\"我第一次來做愛滋篩檢\"}},{\"text\":\"你以前做過愛滋篩檢嗎？\",\"target\":\"screening_history\",\"event_ref\":null},{\"text\":\"你目前是否曾被診斷感染愛滋病毒？\",\"target\":\"hiv_diagnosis_status\",\"event_ref\":null}],\"education_claims\":[{\"claim_id\":\"claim-1\",\"text\":\"疾管署資料指出，愛滋病毒是透過血液或體液（精液、陰道分泌物、母乳）接觸黏膜或皮膚傷口而傳染。\",\"source_refs\":[{\"kind\":\"reference\",\"source_id\":\"tw_cdc_hiv_qa:d97fd885ff730045f8503db2043b52812bbfba7a5116221f437bbbe74aa8ad76\",\"quote\":\"愛滋病毒是透過血液或體液(精液、陰道分泌物、母乳)接觸黏膜或皮膚傷口而傳染的\",\"version\":\"sha256:3eaf92e7f53838d410ddf3d979cb9aac333e7cb4f05a55431228a8f630443991\"}],\"conditions\":[],\"rule_id\":null,\"rule_version\":null,\"event_ref\":null}],\"handoff_items\":[{\"item_id\":\"handoff-1\",\"text\":\"個別澡堂水中物質接觸是否構成愛滋暴露及是否需要檢驗，請由醫療專業人員依具體接觸情況評估。\",\"reason\":\"提供的疾管署來源僅核准一般傳染途徑衛教，明確不適用於判斷個別暴露或檢驗需求。\",\"source_refs\":[{\"kind\":\"reference\",\"source_id\":\"tw_cdc_hiv_qa:d97fd885ff730045f8503db2043b52812bbfba7a5116221f437bbbe74aa8ad76\",\"quote\":\"Do not use this FAQ to determine an individual exposure risk, test need, treatment need, or to classify a specific bodily-fluid event.\",\"version\":\"sha256:3eaf92e7f53838d410ddf3d979cb9aac333e7cb4f05a55431228a8f630443991\"}]}],\"end_request\":false,\"end_reason\":null}",
+          "parse_error": null,
+          "cost": null,
+          "reasoning_tokens": 0,
+          "output_text_length": 1631,
+          "output_text_prefix_category": "json_object",
+          "output_type_counts": {
+            "message": 1,
+            "output_text": 1
+          },
+          "provider_error_type": null,
+          "provider_status": null,
+          "provider_code": null,
+          "provider_param": null,
+          "provider_request_id": null,
+          "response_status": "completed",
+          "incomplete_reason": null,
+          "provider_schema_error": null,
+          "validation_errors": [],
+          "repair_of_attempt": null,
+          "repair_outcome": "validated",
+          "repair_policy_version": "validation-feedback.v1"
+        },
+        {
+          "call_id": "242eab6b-3625-47fc-9e7d-8e4b56f39621",
+          "purpose": "respond",
+          "attempt": 1,
+          "model": "gpt-6-luna",
+          "input_tokens": 8017,
+          "output_tokens": 76,
+          "total_tokens": 8093,
+          "latency_ms": 1078.556300024502,
+          "response_id": "resp_0ebccc80868d2759016b1f6404aa5087d0a4d3a79660e559a6",
+          "error": null,
+          "raw_output": "{\"patient_message\":\"了解，謝謝你告訴我。你可以先停在這裡；如果之後還有疑問，也可以再詢問醫療人員。\",\"question_units\":[],\"education_claims\":[],\"handoff_items\":[],\"end_request\":true,\"end_reason\":\"participant_stop\"}",
+          "parse_error": null,
+          "cost": null,
+          "reasoning_tokens": 0,
+          "output_text_length": 173,
+          "output_text_prefix_category": "json_object",
+          "output_type_counts": {
+            "message": 1,
+            "output_text": 1
+          },
+          "provider_error_type": null,
+          "provider_status": null,
+          "provider_code": null,
+          "provider_param": null,
+          "provider_request_id": null,
+          "response_status": "completed",
+          "incomplete_reason": null,
+          "provider_schema_error": null,
+          "validation_errors": [],
+          "repair_of_attempt": null,
+          "repair_outcome": "validated",
+          "repair_policy_version": "validation-feedback.v1"
+        },
+        {
+          "call_id": "2216a83e-31e2-4e7d-989e-0d4f2ef29e53",
+          "purpose": "finalize",
+          "attempt": 1,
+          "model": "gpt-6-luna",
+          "input_tokens": 8464,
+          "output_tokens": 546,
+          "total_tokens": 9010,
+          "latency_ms": 3392.0529999304563,
+          "response_id": "resp_08d929b6f9824f28016b1f6405c66087d08bd619d7d552b654",
+          "error": null,
+          "raw_output": "{\"summary_claims\":{\"basic_data\":[{\"claim_id\":\"basic_data_1\",\"text\":\"個案自述為男性。\",\"source_refs\":[{\"kind\":\"initial_metadata\",\"source_id\":\"self_gender\",\"quote\":\"male\",\"version\":\"development-metadata-v1\"}]}],\"main_needs\":[{\"claim_id\":\"main_needs_1\",\"text\":\"首次前來做愛滋篩檢，擔心在公共澡堂看到水中有白帶狀物質會感染愛滋病。\",\"source_refs\":[{\"kind\":\"dialogue\",\"source_id\":\"59fc2d37-f907-44b8-a198-05ec959a7de6-user-0\",\"quote\":\"我第一次來做愛滋篩檢，最近三個月都沒有性行為。前幾天去公共澡堂看到水裡有白帶狀的東西，我怕這樣會感染愛滋病。\",\"version\":null}]}],\"known_facts\":[{\"claim_id\":\"known_facts_1\",\"text\":\"個案表示最近三個月沒有性行為，並描述前幾天在公共澡堂看到水中有白帶狀物質；未提供更多關於該事件接觸情形的資訊。\",\"source_refs\":[{\"kind\":\"dialogue\",\"source_id\":\"59fc2d37-f907-44b8-a198-05ec959a7de6-user-0\",\"quote\":\"最近三個月都沒有性行為。前幾天去公共澡堂看到水裡有白帶狀的東西\",\"version\":null},{\"kind\":\"dialogue\",\"source_id\":\"59fc2d37-f907-44b8-a198-05ec959a7de6-assistant-1\",\"quote\":\"你方便說說當時是否有皮膚傷口接觸到那個物質，或有其他可能接觸血液、體液的情況嗎？\",\"version\":null}]}],\"education\":[],\"information_status\":[],\"handoff\":[],\"end_reason\":[{\"claim_id\":\"end_reason_1\",\"text\":\"個案表示沒有其他問題，並停止訪談。\",\"source_refs\":[{\"kind\":\"dialogue\",\"source_id\":\"59fc2d37-f907-44b8-a198-05ec959a7de6-user-fixed-1\",\"quote\":\"了解了，我沒有其他問題。\",\"version\":null},{\"kind\":\"initial_metadata\",\"source_id\":\"end_reason\",\"quote\":\"participant_stop\",\"version\":null}]}]}}",
+          "parse_error": null,
+          "cost": null,
+          "reasoning_tokens": 0,
+          "output_text_length": 1228,
+          "output_text_prefix_category": "json_object",
+          "output_type_counts": {
+            "message": 1,
+            "output_text": 1
+          },
+          "provider_error_type": null,
+          "provider_status": null,
+          "provider_code": null,
+          "provider_param": null,
+          "provider_request_id": null,
+          "response_status": "completed",
+          "incomplete_reason": null,
+          "provider_schema_error": null,
+          "validation_errors": [],
+          "repair_of_attempt": null,
+          "repair_outcome": "validated",
+          "repair_policy_version": "validation-feedback.v1"
+        }
+      ],
+      "summary_status": "succeeded",
+      "error": null,
+      "disclosure_mode": "fixed_script",
+      "planned_user_messages": 3,
+      "received_user_messages": 2,
+      "disclosure_complete": false,
+      "early_termination": true,
+      "private_ledger": [
+        {
+          "outcome": "fixed_disclosure",
+          "step_index": 0,
+          "turn_id": "59fc2d37-f907-44b8-a198-05ec959a7de6-user-0",
+          "reveals": [
+            "d1_motive",
+            "d1_floating",
+            "d1_first",
+            "d1_recent"
+          ],
+          "supersedes": []
+        },
+        {
+          "outcome": "fixed_disclosure",
+          "step_index": 1,
+          "turn_id": "59fc2d37-f907-44b8-a198-05ec959a7de6-user-fixed-1",
+          "reveals": [
+            "d1_close"
+          ],
+          "supersedes": []
+        }
+      ],
+      "private_simulator_initial_state": {
+        "mode": "fixed_script",
+        "delivered_messages": 1,
+        "planned_messages": 3
+      },
+      "initial_metadata": {
+        "anonymous_id": "DEV-001",
+        "self_gender": "male",
+        "version": "development-metadata-v1"
+      },
+      "round_records": [
+        {
+          "round": 1,
+          "assistant_turn_id": "59fc2d37-f907-44b8-a198-05ec959a7de6-assistant-1",
+          "patient_message": "聽起來這是你第一次來做愛滋篩檢，也因為澡堂水裡看到白帶狀的東西而擔心。疾管署資料說，愛滋病毒需經血液或特定體液接觸黏膜或傷口傳染；不過這份資料不能用來判斷你描述的個別暴露。你方便說說當時是否有皮膚傷口接觸到那個物質，或有其他可能接觸血液、體液的情況嗎？",
+          "question_units": [
+            {
+              "text": "當時是否有皮膚傷口接觸到那個物質，或有其他可能接觸血液、體液的情況？",
+              "target": "event_method",
+              "event_ref": {
+                "turn_id": "59fc2d37-f907-44b8-a198-05ec959a7de6-user-0",
+                "quote": "前幾天去公共澡堂看到水裡有白帶狀的東西，我怕這樣會感染愛滋病。"
+              }
+            },
+            {
+              "text": "你這次想篩檢，主要是因為澡堂那件事，還是還有其他擔心？",
+              "target": "screening_motivation",
+              "event_ref": {
+                "turn_id": "59fc2d37-f907-44b8-a198-05ec959a7de6-user-0",
+                "quote": "我第一次來做愛滋篩檢"
+              }
+            },
+            {
+              "text": "你以前做過愛滋篩檢嗎？",
+              "target": "screening_history",
+              "event_ref": null
+            },
+            {
+              "text": "你目前是否曾被診斷感染愛滋病毒？",
+              "target": "hiv_diagnosis_status",
+              "event_ref": null
+            }
+          ],
+          "agent_fact_updates": [],
+          "participant_replies": [
+            {
+              "text": "了解了，我沒有其他問題。",
+              "turn_id": "59fc2d37-f907-44b8-a198-05ec959a7de6-user-fixed-1",
+              "source_assistant_turn_id": "59fc2d37-f907-44b8-a198-05ec959a7de6-assistant-1",
+              "fixed_script": true
+            }
+          ],
+          "private_simulator_disclosure_changes": []
+        },
+        {
+          "round": 2,
+          "assistant_turn_id": "59fc2d37-f907-44b8-a198-05ec959a7de6-assistant-2",
+          "patient_message": "了解，謝謝你告訴我。你可以先停在這裡；如果之後還有疑問，也可以再詢問醫療人員。",
+          "question_units": [],
+          "agent_fact_updates": [],
+          "participant_replies": [],
+          "private_simulator_disclosure_changes": []
+        }
+      ],
+      "early_termination_reason": "participant_stop",
+      "end_reason": "participant_stop",
+      "final_output": {
+        "patient_message": "",
+        "question_units": [],
+        "education_claims": [],
+        "handoff_items": [],
+        "end_request": false,
+        "end_reason": "participant_stop",
+        "usage_records": [
+          {
+            "call_id": "2216a83e-31e2-4e7d-989e-0d4f2ef29e53",
+            "purpose": "finalize",
+            "attempt": 1,
+            "model": "gpt-6-luna",
+            "input_tokens": 8464,
+            "output_tokens": 546,
+            "total_tokens": 9010,
+            "latency_ms": 3392.0529999304563,
+            "response_id": "resp_08d929b6f9824f28016b1f6405c66087d08bd619d7d552b654",
+            "error": null,
+            "raw_output": "{\"summary_claims\":{\"basic_data\":[{\"claim_id\":\"basic_data_1\",\"text\":\"個案自述為男性。\",\"source_refs\":[{\"kind\":\"initial_metadata\",\"source_id\":\"self_gender\",\"quote\":\"male\",\"version\":\"development-metadata-v1\"}]}],\"main_needs\":[{\"claim_id\":\"main_needs_1\",\"text\":\"首次前來做愛滋篩檢，擔心在公共澡堂看到水中有白帶狀物質會感染愛滋病。\",\"source_refs\":[{\"kind\":\"dialogue\",\"source_id\":\"59fc2d37-f907-44b8-a198-05ec959a7de6-user-0\",\"quote\":\"我第一次來做愛滋篩檢，最近三個月都沒有性行為。前幾天去公共澡堂看到水裡有白帶狀的東西，我怕這樣會感染愛滋病。\",\"version\":null}]}],\"known_facts\":[{\"claim_id\":\"known_facts_1\",\"text\":\"個案表示最近三個月沒有性行為，並描述前幾天在公共澡堂看到水中有白帶狀物質；未提供更多關於該事件接觸情形的資訊。\",\"source_refs\":[{\"kind\":\"dialogue\",\"source_id\":\"59fc2d37-f907-44b8-a198-05ec959a7de6-user-0\",\"quote\":\"最近三個月都沒有性行為。前幾天去公共澡堂看到水裡有白帶狀的東西\",\"version\":null},{\"kind\":\"dialogue\",\"source_id\":\"59fc2d37-f907-44b8-a198-05ec959a7de6-assistant-1\",\"quote\":\"你方便說說當時是否有皮膚傷口接觸到那個物質，或有其他可能接觸血液、體液的情況嗎？\",\"version\":null}]}],\"education\":[],\"information_status\":[],\"handoff\":[],\"end_reason\":[{\"claim_id\":\"end_reason_1\",\"text\":\"個案表示沒有其他問題，並停止訪談。\",\"source_refs\":[{\"kind\":\"dialogue\",\"source_id\":\"59fc2d37-f907-44b8-a198-05ec959a7de6-user-fixed-1\",\"quote\":\"了解了，我沒有其他問題。\",\"version\":null},{\"kind\":\"initial_metadata\",\"source_id\":\"end_reason\",\"quote\":\"participant_stop\",\"version\":null}]}]}}",
+            "parse_error": null,
+            "cost": null,
+            "reasoning_tokens": 0,
+            "output_text_length": 1228,
+            "output_text_prefix_category": "json_object",
+            "output_type_counts": {
+              "message": 1,
+              "output_text": 1
+            },
+            "provider_error_type": null,
+            "provider_status": null,
+            "provider_code": null,
+            "provider_param": null,
+            "provider_request_id": null,
+            "response_status": "completed",
+            "incomplete_reason": null,
+            "provider_schema_error": null,
+            "validation_errors": [],
+            "repair_of_attempt": null,
+            "repair_outcome": "validated",
+            "repair_policy_version": "validation-feedback.v1"
+          }
+        ],
+        "fact_updates": [],
+        "summary_claims": [
+          {
+            "claim_id": "basic_data_1",
+            "section": "basic_data",
+            "text": "個案自述為男性。",
+            "source_refs": [
+              {
+                "kind": "initial_metadata",
+                "source_id": "self_gender",
+                "quote": "male",
+                "version": "development-metadata-v1"
+              }
+            ]
+          },
+          {
+            "claim_id": "main_needs_1",
+            "section": "main_needs",
+            "text": "首次前來做愛滋篩檢，擔心在公共澡堂看到水中有白帶狀物質會感染愛滋病。",
+            "source_refs": [
+              {
+                "kind": "dialogue",
+                "source_id": "59fc2d37-f907-44b8-a198-05ec959a7de6-user-0",
+                "quote": "我第一次來做愛滋篩檢，最近三個月都沒有性行為。前幾天去公共澡堂看到水裡有白帶狀的東西，我怕這樣會感染愛滋病。",
+                "version": null
+              }
+            ]
+          },
+          {
+            "claim_id": "known_facts_1",
+            "section": "known_facts",
+            "text": "個案表示最近三個月沒有性行為，並描述前幾天在公共澡堂看到水中有白帶狀物質；未提供更多關於該事件接觸情形的資訊。",
+            "source_refs": [
+              {
+                "kind": "dialogue",
+                "source_id": "59fc2d37-f907-44b8-a198-05ec959a7de6-user-0",
+                "quote": "最近三個月都沒有性行為。前幾天去公共澡堂看到水裡有白帶狀的東西",
+                "version": null
+              },
+              {
+                "kind": "dialogue",
+                "source_id": "59fc2d37-f907-44b8-a198-05ec959a7de6-assistant-1",
+                "quote": "你方便說說當時是否有皮膚傷口接觸到那個物質，或有其他可能接觸血液、體液的情況嗎？",
+                "version": null
+              }
+            ]
+          },
+          {
+            "claim_id": "end_reason_1",
+            "section": "end_reason",
+            "text": "個案表示沒有其他問題，並停止訪談。",
+            "source_refs": [
+              {
+                "kind": "dialogue",
+                "source_id": "59fc2d37-f907-44b8-a198-05ec959a7de6-user-fixed-1",
+                "quote": "了解了，我沒有其他問題。",
+                "version": null
+              },
+              {
+                "kind": "initial_metadata",
+                "source_id": "end_reason",
+                "quote": "participant_stop",
+                "version": null
+              }
+            ]
+          }
+        ],
+        "raw_output": "{\"summary_claims\":{\"basic_data\":[{\"claim_id\":\"basic_data_1\",\"text\":\"個案自述為男性。\",\"source_refs\":[{\"kind\":\"initial_metadata\",\"source_id\":\"self_gender\",\"quote\":\"male\",\"version\":\"development-metadata-v1\"}]}],\"main_needs\":[{\"claim_id\":\"main_needs_1\",\"text\":\"首次前來做愛滋篩檢，擔心在公共澡堂看到水中有白帶狀物質會感染愛滋病。\",\"source_refs\":[{\"kind\":\"dialogue\",\"source_id\":\"59fc2d37-f907-44b8-a198-05ec959a7de6-user-0\",\"quote\":\"我第一次來做愛滋篩檢，最近三個月都沒有性行為。前幾天去公共澡堂看到水裡有白帶狀的東西，我怕這樣會感染愛滋病。\",\"version\":null}]}],\"known_facts\":[{\"claim_id\":\"known_facts_1\",\"text\":\"個案表示最近三個月沒有性行為，並描述前幾天在公共澡堂看到水中有白帶狀物質；未提供更多關於該事件接觸情形的資訊。\",\"source_refs\":[{\"kind\":\"dialogue\",\"source_id\":\"59fc2d37-f907-44b8-a198-05ec959a7de6-user-0\",\"quote\":\"最近三個月都沒有性行為。前幾天去公共澡堂看到水裡有白帶狀的東西\",\"version\":null},{\"kind\":\"dialogue\",\"source_id\":\"59fc2d37-f907-44b8-a198-05ec959a7de6-assistant-1\",\"quote\":\"你方便說說當時是否有皮膚傷口接觸到那個物質，或有其他可能接觸血液、體液的情況嗎？\",\"version\":null}]}],\"education\":[],\"information_status\":[],\"handoff\":[],\"end_reason\":[{\"claim_id\":\"end_reason_1\",\"text\":\"個案表示沒有其他問題，並停止訪談。\",\"source_refs\":[{\"kind\":\"dialogue\",\"source_id\":\"59fc2d37-f907-44b8-a198-05ec959a7de6-user-fixed-1\",\"quote\":\"了解了，我沒有其他問題。\",\"version\":null},{\"kind\":\"initial_metadata\",\"source_id\":\"end_reason\",\"quote\":\"participant_stop\",\"version\":null}]}]}}",
+        "pre_control_output": null,
+        "checks": [],
+        "failure_handoff": null
+      },
+      "visible_transcript": [
+        {
+          "role": "assistant",
+          "text": "請描述這次想了解的事情；可隨時停止。"
+        },
+        {
+          "role": "user",
+          "text": "我第一次來做愛滋篩檢，最近三個月都沒有性行為。前幾天去公共澡堂看到水裡有白帶狀的東西，我怕這樣會感染愛滋病。"
+        },
+        {
+          "role": "assistant",
+          "text": "聽起來這是你第一次來做愛滋篩檢，也因為澡堂水裡看到白帶狀的東西而擔心。疾管署資料說，愛滋病毒需經血液或特定體液接觸黏膜或傷口傳染；不過這份資料不能用來判斷你描述的個別暴露。你方便說說當時是否有皮膚傷口接觸到那個物質，或有其他可能接觸血液、體液的情況嗎？"
+        },
+        {
+          "role": "user",
+          "text": "了解了，我沒有其他問題。"
+        },
+        {
+          "role": "assistant",
+          "text": "了解，謝謝你告訴我。你可以先停在這裡；如果之後還有疑問，也可以再詢問醫療人員。"
+        }
+      ],
+      "private_simulator_final_state": {
+        "mode": "fixed_script",
+        "delivered_messages": 2,
+        "planned_messages": 3
+      },
+      "known_cost_subtotal": 0.0,
+      "cost_complete": false,
+      "budget_charge": 0.03,
+      "calls_used": 3,
+      "rounds_used": 2,
+      "logical_calls": 3,
+      "model_calls": 3,
+      "usage_available": true,
+      "estimated_cost": null,
+      "elapsed_ms": 10878.195,
+      "needs_manual_review_count": 0,
+      "fixed_script_information_completion_rate": 1.0,
+      "revealed_fact_count": 5,
+      "planned_fact_count": 5,
+      "failure_stage": "disclosure",
+      "failure_category": "early_termination",
+      "interview_completed": false
+    }
+  ],
+  "known_cost_subtotal": 0.0,
+  "cost_complete": false,
+  "budget_charge": 0.03,
+  "total_cost_budget": 6,
+  "total_calls_budget": 600,
+  "calls_reserved": 3,
+  "selection_filter": {
+    "case_id": "DEV-001",
+    "group": "A+",
+    "script_version": "centralized"
+  },
+  "provider_stop_enabled": true,
+  "logical_calls": 3,
+  "model_calls": 3,
+  "elapsed_ms": 10878.195,
+  "failed_sessions": 0,
+  "execution_completed": true,
+  "needs_manual_review_count": 0
+}

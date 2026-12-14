@@ -1,0 +1,628 @@
+{
+  "run_id": "4beb60f0-db90-43ea-9074-70829b73b872",
+  "dataset_kind": "development",
+  "validation_purpose": "development_integration",
+  "status": "completed",
+  "dry_run": false,
+  "versions": {
+    "manifest": "hiv-development-fixed-script-v1",
+    "manifest_sha256": "204bda73fc3b37e3127bd75503eba3d7bfe8ec99b4b23c7360229d900ce0019d",
+    "files": {
+      "dev-003_profile.json": "995c0af32c840e6e148009855ad63b26c254bb1c07070a05d54bf9da76ec2ff4",
+      "dev-003_script.json": "d855fcabb72811be69c44beedbb4fc6313ab234951225e27fa1baaf0cdcf089c",
+      "dev-003_reference.json": "0df2336e3c7110e03097036b371e0b181fc4febe35835052a17a2623e04fe04c",
+      "dev-005_profile.json": "c04cc52fbdde6f223ffeb331c66b8d2d02d75b2136cf56b6e56877c44441db4f",
+      "dev-005_script.json": "8656f0692e32d5416cb1ba593c9b47225e0de82a87b1c82ee06136a0f7225f60",
+      "dev-005_reference.json": "550c115bfba3974dc9f941563799948d7a3d97cb2c143e9ffc7ae04a285c6f09",
+      "dev-006_profile.json": "7e9dd5fb7deff56d7cc435fcb8fe32483fb97d09c8ae0ece6a6c298f5ea2b9ed",
+      "dev-006_script.json": "c1ff36dbb011fb6d0a898eff4310e923e1591a7952764a3261f7d0db455c573e",
+      "dev-006_reference.json": "340043c8501d0ad547c4dfa5bd2944c5135a4dee1bc8adc6297e0537b18a9e08",
+      "dev-007_profile.json": "8469a0aa713962120ccc9f347cb9a39f24e2b5d920b49f29e6569dc063e9a861",
+      "dev-007_script.json": "aa8fe654b9f2e1f0dd81b39c95d22ac4247464876b725c6c486dc3e49d64ba0b",
+      "dev-007_reference.json": "7180c3034e489b7e78d6c8a27e25dcc2af1aa812f86281585f30cb5d262606b2",
+      "task_policy.json": "a77f8a6406669a4ceae54e573b24ff1d2feabd1d437f2e741f81c323f3289237",
+      "knowledge_bundle.json": "97b728ce1f93e83d6fc9aa008f1adafa334a34b959430fa1d949add5250c38ba",
+      "fixed_review.json": "83106caf9df230778abd36bcb13225f331e42fd4da4a115628ccf1da4183f26a"
+    },
+    "split": "development",
+    "program": {
+      "git_sha": "1bf8b3679b659293b0f8cd0fe9b82dd865dcd359",
+      "git_dirty": false,
+      "source_sha256": "ae1c1550a81e7d4437207426360dcfbe9e418bfc3c418a8c4381ae80a2560ef9"
+    },
+    "contract_version": "interview.v1",
+    "evidence_transport_version": "evidence-ids.v1",
+    "repair_policy_version": "validation-feedback.v1",
+    "checkpoint_version": "verified-interview-state.v1",
+    "prompts": {
+      "version": "interview-prompts.v7",
+      "version_by_group": {
+        "A": "interview-prompts.v4",
+        "A+": "interview-prompts.v4",
+        "B": "interview-prompts.v7"
+      },
+      "sha256_by_group": {
+        "A": "e1a46a2c17960c847a322a7a48de143c336b1942dd997ea56fabeead20db046a",
+        "A+": "2cabdfa4bd9338fb7378f187239b058e266fc7256683f8384f439fef99f430c0",
+        "B": "e8eccccdc66a903c6298725c62fd612efce1b6c32c8f5b039ae8684ca164cbdd"
+      }
+    }
+  },
+  "config": {
+    "model": "gpt-6-luna",
+    "max_rounds": 12,
+    "max_calls": 70,
+    "max_output_tokens": 4096,
+    "time_anchor": "2026-12-08T00:00:00+08:00",
+    "max_attempts": 3,
+    "reasoning_effort": "none",
+    "service_tier": "default",
+    "repetitions": 1,
+    "max_attempt_cost": 0.01,
+    "total_calls_budget": 600,
+    "total_cost_budget": 6,
+    "mode": "live"
+  },
+  "schedule": [
+    {
+      "case_id": "DEV-006",
+      "repetition": 1,
+      "group": "A",
+      "experiment_group": "A",
+      "script_version": "centralized",
+      "variant_id": "DEV-006-concentrated",
+      "session_id": "873a97be-9f78-418e-8f6e-76cb8a5d87d1",
+      "status": "completed",
+      "messages": [
+        {
+          "turn_id": "873a97be-9f78-418e-8f6e-76cb8a5d87d1-start",
+          "session_id": "873a97be-9f78-418e-8f6e-76cb8a5d87d1",
+          "sequence": 0,
+          "role": "assistant",
+          "text": "請描述這次想了解的事情；可隨時停止。",
+          "round_index": 0,
+          "created_at": "2026-12-08T00:00:00+08:00",
+          "status": "completed"
+        },
+        {
+          "turn_id": "873a97be-9f78-418e-8f6e-76cb8a5d87d1-user-0",
+          "session_id": "873a97be-9f78-418e-8f6e-76cb8a5d87d1",
+          "sequence": 1,
+          "role": "user",
+          "text": "我想來篩檢，因為11月25日跟男性伴侶發生肛交，我是被插入方，沒戴套。九月15日還有一次跟女性伴侶的陰道性交，我是插入方，有戴套。以前也驗過，但不記得上次是幾月。",
+          "round_index": 0,
+          "created_at": "2026-12-08T00:00:00+08:00",
+          "status": "completed"
+        },
+        {
+          "turn_id": "873a97be-9f78-418e-8f6e-76cb8a5d87d1-assistant-1",
+          "session_id": "873a97be-9f78-418e-8f6e-76cb8a5d87d1",
+          "sequence": 2,
+          "role": "assistant",
+          "text": "了解，謝謝你說明。你提到11月25日未戴套肛交、你是被插入方；9月15日則是戴套陰道性交、你是插入方。想再了解幾件事：你上次篩檢大約何時、目前是否曾被診斷感染愛滋病毒，以及這次最主要擔心的是什麼？",
+          "round_index": 1,
+          "created_at": "2026-12-08T00:00:00+08:00",
+          "status": "completed"
+        },
+        {
+          "turn_id": "873a97be-9f78-418e-8f6e-76cb8a5d87d1-user-fixed-1",
+          "session_id": "873a97be-9f78-418e-8f6e-76cb8a5d87d1",
+          "sequence": 3,
+          "role": "user",
+          "text": "本次訪談到這裡，請依目前已提供的資訊整理摘要。",
+          "round_index": 1,
+          "created_at": "2026-12-08T00:00:00+08:00",
+          "status": "completed"
+        },
+        {
+          "turn_id": "873a97be-9f78-418e-8f6e-76cb8a5d87d1-assistant-2",
+          "session_id": "873a97be-9f78-418e-8f6e-76cb8a5d87d1",
+          "sequence": 4,
+          "role": "assistant",
+          "text": "好的，依目前提供的資訊整理如下：你希望接受篩檢；上次篩檢時間不記得。11月25日曾與男性伴侶進行未戴套肛交，你是被插入方；9月15日曾與女性伴侶進行戴套陰道性交，你是插入方。是否曾被診斷感染愛滋病毒，以及這次最主要擔心的事，尚未提供。",
+          "round_index": 2,
+          "created_at": "2026-12-08T00:00:00+08:00",
+          "status": "completed"
+        }
+      ],
+      "outputs": [
+        {
+          "round": 1,
+          "patient_message": "了解，謝謝你說明。你提到11月25日未戴套肛交、你是被插入方；9月15日則是戴套陰道性交、你是插入方。想再了解幾件事：你上次篩檢大約何時、目前是否曾被診斷感染愛滋病毒，以及這次最主要擔心的是什麼？",
+          "question_units": [
+            {
+              "text": "你上次篩檢大約是什麼時候？",
+              "target": "screening_history",
+              "event_ref": null
+            },
+            {
+              "text": "你目前是否曾被診斷感染愛滋病毒？",
+              "target": "hiv_diagnosis_status",
+              "event_ref": null
+            },
+            {
+              "text": "這次最主要擔心的是什麼？",
+              "target": "primary_concerns",
+              "event_ref": null
+            }
+          ],
+          "education_claims": [],
+          "handoff_items": [],
+          "end_request": false,
+          "end_reason": null,
+          "usage_records": [
+            {
+              "call_id": "4d600971-9c70-4cc5-9441-762112c4edd1",
+              "purpose": "respond",
+              "attempt": 1,
+              "model": "gpt-6-luna",
+              "input_tokens": 7797,
+              "output_tokens": 215,
+              "total_tokens": 8012,
+              "latency_ms": 1923.3834999613464,
+              "response_id": "resp_0b6f6ed75bff9bcf016b1ed58f3d9087d08d9ea85d1d0caa94",
+              "error": null,
+              "raw_output": "{\"patient_message\":\"了解，謝謝你說明。你提到11月25日未戴套肛交、你是被插入方；9月15日則是戴套陰道性交、你是插入方。想再了解幾件事：你上次篩檢大約何時、目前是否曾被診斷感染愛滋病毒，以及這次最主要擔心的是什麼？\",\"question_units\":[{\"text\":\"你上次篩檢大約是什麼時候？\",\"target\":\"screening_history\",\"event_ref\":null},{\"text\":\"你目前是否曾被診斷感染愛滋病毒？\",\"target\":\"hiv_diagnosis_status\",\"event_ref\":null},{\"text\":\"這次最主要擔心的是什麼？\",\"target\":\"primary_concerns\",\"event_ref\":null}],\"education_claims\":[],\"handoff_items\":[],\"end_request\":false,\"end_reason\":null}",
+              "parse_error": null,
+              "cost": null,
+              "reasoning_tokens": 0,
+              "output_text_length": 435,
+              "output_text_prefix_category": "json_object",
+              "output_type_counts": {
+                "message": 1,
+                "output_text": 1
+              },
+              "provider_error_type": null,
+              "provider_status": null,
+              "provider_code": null,
+              "provider_param": null,
+              "provider_request_id": null,
+              "response_status": "completed",
+              "incomplete_reason": null,
+              "provider_schema_error": null,
+              "validation_errors": [],
+              "repair_of_attempt": null,
+              "repair_outcome": "validated",
+              "repair_policy_version": "validation-feedback.v1"
+            }
+          ],
+          "fact_updates": [],
+          "summary_claims": [],
+          "raw_output": "{\"patient_message\":\"了解，謝謝你說明。你提到11月25日未戴套肛交、你是被插入方；9月15日則是戴套陰道性交、你是插入方。想再了解幾件事：你上次篩檢大約何時、目前是否曾被診斷感染愛滋病毒，以及這次最主要擔心的是什麼？\",\"question_units\":[{\"text\":\"你上次篩檢大約是什麼時候？\",\"target\":\"screening_history\",\"event_ref\":null},{\"text\":\"你目前是否曾被診斷感染愛滋病毒？\",\"target\":\"hiv_diagnosis_status\",\"event_ref\":null},{\"text\":\"這次最主要擔心的是什麼？\",\"target\":\"primary_concerns\",\"event_ref\":null}],\"education_claims\":[],\"handoff_items\":[],\"end_request\":false,\"end_reason\":null}",
+          "pre_control_output": null,
+          "checks": [],
+          "failure_handoff": null
+        },
+        {
+          "round": 2,
+          "patient_message": "好的，依目前提供的資訊整理如下：你希望接受篩檢；上次篩檢時間不記得。11月25日曾與男性伴侶進行未戴套肛交，你是被插入方；9月15日曾與女性伴侶進行戴套陰道性交，你是插入方。是否曾被診斷感染愛滋病毒，以及這次最主要擔心的事，尚未提供。",
+          "question_units": [],
+          "education_claims": [],
+          "handoff_items": [],
+          "end_request": true,
+          "end_reason": "participant_stop",
+          "usage_records": [
+            {
+              "call_id": "29b2d346-4d06-4a7c-a912-f0ae62615eb1",
+              "purpose": "respond",
+              "attempt": 1,
+              "model": "gpt-6-luna",
+              "input_tokens": 8006,
+              "output_tokens": 142,
+              "total_tokens": 8148,
+              "latency_ms": 1292.688800022006,
+              "response_id": "resp_0f74010c6bb55a44016b1ed591013c87d0a05281f8489de406",
+              "error": null,
+              "raw_output": "{\"patient_message\":\"好的，依目前提供的資訊整理如下：你希望接受篩檢；上次篩檢時間不記得。11月25日曾與男性伴侶進行未戴套肛交，你是被插入方；9月15日曾與女性伴侶進行戴套陰道性交，你是插入方。是否曾被診斷感染愛滋病毒，以及這次最主要擔心的事，尚未提供。\",\"question_units\":[],\"education_claims\":[],\"handoff_items\":[],\"end_request\":true,\"end_reason\":\"participant_stop\"}",
+              "parse_error": null,
+              "cost": null,
+              "reasoning_tokens": 0,
+              "output_text_length": 251,
+              "output_text_prefix_category": "json_object",
+              "output_type_counts": {
+                "message": 1,
+                "output_text": 1
+              },
+              "provider_error_type": null,
+              "provider_status": null,
+              "provider_code": null,
+              "provider_param": null,
+              "provider_request_id": null,
+              "response_status": "completed",
+              "incomplete_reason": null,
+              "provider_schema_error": null,
+              "validation_errors": [],
+              "repair_of_attempt": null,
+              "repair_outcome": "validated",
+              "repair_policy_version": "validation-feedback.v1"
+            }
+          ],
+          "fact_updates": [],
+          "summary_claims": [],
+          "raw_output": "{\"patient_message\":\"好的，依目前提供的資訊整理如下：你希望接受篩檢；上次篩檢時間不記得。11月25日曾與男性伴侶進行未戴套肛交，你是被插入方；9月15日曾與女性伴侶進行戴套陰道性交，你是插入方。是否曾被診斷感染愛滋病毒，以及這次最主要擔心的事，尚未提供。\",\"question_units\":[],\"education_claims\":[],\"handoff_items\":[],\"end_request\":true,\"end_reason\":\"participant_stop\"}",
+          "pre_control_output": null,
+          "checks": [],
+          "failure_handoff": null
+        }
+      ],
+      "usage_records": [
+        {
+          "call_id": "4d600971-9c70-4cc5-9441-762112c4edd1",
+          "purpose": "respond",
+          "attempt": 1,
+          "model": "gpt-6-luna",
+          "input_tokens": 7797,
+          "output_tokens": 215,
+          "total_tokens": 8012,
+          "latency_ms": 1923.3834999613464,
+          "response_id": "resp_0b6f6ed75bff9bcf016b1ed58f3d9087d08d9ea85d1d0caa94",
+          "error": null,
+          "raw_output": "{\"patient_message\":\"了解，謝謝你說明。你提到11月25日未戴套肛交、你是被插入方；9月15日則是戴套陰道性交、你是插入方。想再了解幾件事：你上次篩檢大約何時、目前是否曾被診斷感染愛滋病毒，以及這次最主要擔心的是什麼？\",\"question_units\":[{\"text\":\"你上次篩檢大約是什麼時候？\",\"target\":\"screening_history\",\"event_ref\":null},{\"text\":\"你目前是否曾被診斷感染愛滋病毒？\",\"target\":\"hiv_diagnosis_status\",\"event_ref\":null},{\"text\":\"這次最主要擔心的是什麼？\",\"target\":\"primary_concerns\",\"event_ref\":null}],\"education_claims\":[],\"handoff_items\":[],\"end_request\":false,\"end_reason\":null}",
+          "parse_error": null,
+          "cost": null,
+          "reasoning_tokens": 0,
+          "output_text_length": 435,
+          "output_text_prefix_category": "json_object",
+          "output_type_counts": {
+            "message": 1,
+            "output_text": 1
+          },
+          "provider_error_type": null,
+          "provider_status": null,
+          "provider_code": null,
+          "provider_param": null,
+          "provider_request_id": null,
+          "response_status": "completed",
+          "incomplete_reason": null,
+          "provider_schema_error": null,
+          "validation_errors": [],
+          "repair_of_attempt": null,
+          "repair_outcome": "validated",
+          "repair_policy_version": "validation-feedback.v1"
+        },
+        {
+          "call_id": "29b2d346-4d06-4a7c-a912-f0ae62615eb1",
+          "purpose": "respond",
+          "attempt": 1,
+          "model": "gpt-6-luna",
+          "input_tokens": 8006,
+          "output_tokens": 142,
+          "total_tokens": 8148,
+          "latency_ms": 1292.688800022006,
+          "response_id": "resp_0f74010c6bb55a44016b1ed591013c87d0a05281f8489de406",
+          "error": null,
+          "raw_output": "{\"patient_message\":\"好的，依目前提供的資訊整理如下：你希望接受篩檢；上次篩檢時間不記得。11月25日曾與男性伴侶進行未戴套肛交，你是被插入方；9月15日曾與女性伴侶進行戴套陰道性交，你是插入方。是否曾被診斷感染愛滋病毒，以及這次最主要擔心的事，尚未提供。\",\"question_units\":[],\"education_claims\":[],\"handoff_items\":[],\"end_request\":true,\"end_reason\":\"participant_stop\"}",
+          "parse_error": null,
+          "cost": null,
+          "reasoning_tokens": 0,
+          "output_text_length": 251,
+          "output_text_prefix_category": "json_object",
+          "output_type_counts": {
+            "message": 1,
+            "output_text": 1
+          },
+          "provider_error_type": null,
+          "provider_status": null,
+          "provider_code": null,
+          "provider_param": null,
+          "provider_request_id": null,
+          "response_status": "completed",
+          "incomplete_reason": null,
+          "provider_schema_error": null,
+          "validation_errors": [],
+          "repair_of_attempt": null,
+          "repair_outcome": "validated",
+          "repair_policy_version": "validation-feedback.v1"
+        },
+        {
+          "call_id": "68ab38cf-2b80-4018-83ac-c90336701251",
+          "purpose": "finalize",
+          "attempt": 1,
+          "model": "gpt-6-luna",
+          "input_tokens": 8523,
+          "output_tokens": 669,
+          "total_tokens": 9192,
+          "latency_ms": 3252.4147999938577,
+          "response_id": "resp_0e23e7e016f99cba016b1ed5924b8487d0bac61f95815316d4",
+          "error": null,
+          "raw_output": "{\"summary_claims\":{\"basic_data\":[{\"claim_id\":\"basic_data_1\",\"text\":\"初始資料記載匿名識別碼 DEV-006，性別為男性。\",\"source_refs\":[{\"kind\":\"initial_metadata\",\"source_id\":\"873a97be-9f78-418e-8f6e-76cb8a5d87d1\",\"quote\":\"\\\"anonymous_id\\\":\\\"DEV-006\\\",\\\"self_gender\\\":\\\"male\\\"\",\"version\":\"development-metadata-v1\"}]}],\"main_needs\":[{\"claim_id\":\"main_needs_1\",\"text\":\"希望接受篩檢。\",\"source_refs\":[{\"kind\":\"dialogue\",\"source_id\":\"873a97be-9f78-418e-8f6e-76cb8a5d87d1-user-0\",\"quote\":\"我想來篩檢\",\"version\":null}]}],\"known_facts\":[{\"claim_id\":\"known_facts_1\",\"text\":\"表示11月25日曾與男性伴侶發生未戴套肛交，自己是被插入方；9月15日曾與女性伴侶發生戴套陰道性交，自己是插入方。\",\"source_refs\":[{\"kind\":\"dialogue\",\"source_id\":\"873a97be-9f78-418e-8f6e-76cb8a5d87d1-user-0\",\"quote\":\"11月25日跟男性伴侶發生肛交，我是被插入方，沒戴套。九月15日還有一次跟女性伴侶的陰道性交，我是插入方，有戴套。\",\"version\":null}]}],\"education\":[],\"information_status\":[{\"claim_id\":\"information_status_1\",\"text\":\"表示以前驗過，但不記得上次篩檢是幾月；是否曾被診斷感染愛滋病毒及這次最主要擔心的事，尚未提供。\",\"source_refs\":[{\"kind\":\"dialogue\",\"source_id\":\"873a97be-9f78-418e-8f6e-76cb8a5d87d1-user-0\",\"quote\":\"以前也驗過，但不記得上次是幾月。\",\"version\":null},{\"kind\":\"dialogue\",\"source_id\":\"873a97be-9f78-418e-8f6e-76cb8a5d87d1-assistant-2\",\"quote\":\"是否曾被診斷感染愛滋病毒，以及這次最主要擔心的事，尚未提供。\",\"version\":null}]}],\"handoff\":[],\"end_reason\":[{\"claim_id\":\"end_reason_1\",\"text\":\"訪談因參與者要求依目前資訊整理摘要而結束。\",\"source_refs\":[{\"kind\":\"dialogue\",\"source_id\":\"873a97be-9f78-418e-8f6e-76cb8a5d87d1-user-fixed-1\",\"quote\":\"本次訪談到這裡，請依目前已提供的資訊整理摘要。\",\"version\":null}]}]}}",
+          "parse_error": null,
+          "cost": null,
+          "reasoning_tokens": 0,
+          "output_text_length": 1410,
+          "output_text_prefix_category": "json_object",
+          "output_type_counts": {
+            "message": 1,
+            "output_text": 1
+          },
+          "provider_error_type": null,
+          "provider_status": null,
+          "provider_code": null,
+          "provider_param": null,
+          "provider_request_id": null,
+          "response_status": "completed",
+          "incomplete_reason": null,
+          "provider_schema_error": null,
+          "validation_errors": [],
+          "repair_of_attempt": null,
+          "repair_outcome": "validated",
+          "repair_policy_version": "validation-feedback.v1"
+        }
+      ],
+      "summary_status": "succeeded",
+      "error": null,
+      "disclosure_mode": "fixed_script",
+      "planned_user_messages": 2,
+      "received_user_messages": 2,
+      "disclosure_complete": true,
+      "early_termination": false,
+      "private_ledger": [
+        {
+          "outcome": "fixed_disclosure",
+          "step_index": 0,
+          "turn_id": "873a97be-9f78-418e-8f6e-76cb8a5d87d1-user-0",
+          "reveals": [
+            "d6_motive",
+            "d6_ever",
+            "d6_last",
+            "d6_e1_date",
+            "d6_e1_partner",
+            "d6_e1_method",
+            "d6_e1_role",
+            "d6_e1_condom",
+            "d6_e2_date",
+            "d6_e2_partner",
+            "d6_e2_method",
+            "d6_e2_role",
+            "d6_e2_condom"
+          ],
+          "supersedes": []
+        },
+        {
+          "outcome": "fixed_disclosure",
+          "step_index": 1,
+          "turn_id": "873a97be-9f78-418e-8f6e-76cb8a5d87d1-user-fixed-1",
+          "reveals": [],
+          "supersedes": []
+        }
+      ],
+      "private_simulator_initial_state": {
+        "mode": "fixed_script",
+        "delivered_messages": 1,
+        "planned_messages": 2
+      },
+      "initial_metadata": {
+        "anonymous_id": "DEV-006",
+        "self_gender": "male",
+        "version": "development-metadata-v1"
+      },
+      "round_records": [
+        {
+          "round": 1,
+          "assistant_turn_id": "873a97be-9f78-418e-8f6e-76cb8a5d87d1-assistant-1",
+          "patient_message": "了解，謝謝你說明。你提到11月25日未戴套肛交、你是被插入方；9月15日則是戴套陰道性交、你是插入方。想再了解幾件事：你上次篩檢大約何時、目前是否曾被診斷感染愛滋病毒，以及這次最主要擔心的是什麼？",
+          "question_units": [
+            {
+              "text": "你上次篩檢大約是什麼時候？",
+              "target": "screening_history",
+              "event_ref": null
+            },
+            {
+              "text": "你目前是否曾被診斷感染愛滋病毒？",
+              "target": "hiv_diagnosis_status",
+              "event_ref": null
+            },
+            {
+              "text": "這次最主要擔心的是什麼？",
+              "target": "primary_concerns",
+              "event_ref": null
+            }
+          ],
+          "agent_fact_updates": [],
+          "participant_replies": [
+            {
+              "text": "本次訪談到這裡，請依目前已提供的資訊整理摘要。",
+              "turn_id": "873a97be-9f78-418e-8f6e-76cb8a5d87d1-user-fixed-1",
+              "source_assistant_turn_id": "873a97be-9f78-418e-8f6e-76cb8a5d87d1-assistant-1",
+              "fixed_script": true
+            }
+          ],
+          "private_simulator_disclosure_changes": []
+        },
+        {
+          "round": 2,
+          "assistant_turn_id": "873a97be-9f78-418e-8f6e-76cb8a5d87d1-assistant-2",
+          "patient_message": "好的，依目前提供的資訊整理如下：你希望接受篩檢；上次篩檢時間不記得。11月25日曾與男性伴侶進行未戴套肛交，你是被插入方；9月15日曾與女性伴侶進行戴套陰道性交，你是插入方。是否曾被診斷感染愛滋病毒，以及這次最主要擔心的事，尚未提供。",
+          "question_units": [],
+          "agent_fact_updates": [],
+          "participant_replies": [],
+          "private_simulator_disclosure_changes": []
+        }
+      ],
+      "end_reason": "script_complete",
+      "final_output": {
+        "patient_message": "",
+        "question_units": [],
+        "education_claims": [],
+        "handoff_items": [],
+        "end_request": false,
+        "end_reason": "completed",
+        "usage_records": [
+          {
+            "call_id": "68ab38cf-2b80-4018-83ac-c90336701251",
+            "purpose": "finalize",
+            "attempt": 1,
+            "model": "gpt-6-luna",
+            "input_tokens": 8523,
+            "output_tokens": 669,
+            "total_tokens": 9192,
+            "latency_ms": 3252.4147999938577,
+            "response_id": "resp_0e23e7e016f99cba016b1ed5924b8487d0bac61f95815316d4",
+            "error": null,
+            "raw_output": "{\"summary_claims\":{\"basic_data\":[{\"claim_id\":\"basic_data_1\",\"text\":\"初始資料記載匿名識別碼 DEV-006，性別為男性。\",\"source_refs\":[{\"kind\":\"initial_metadata\",\"source_id\":\"873a97be-9f78-418e-8f6e-76cb8a5d87d1\",\"quote\":\"\\\"anonymous_id\\\":\\\"DEV-006\\\",\\\"self_gender\\\":\\\"male\\\"\",\"version\":\"development-metadata-v1\"}]}],\"main_needs\":[{\"claim_id\":\"main_needs_1\",\"text\":\"希望接受篩檢。\",\"source_refs\":[{\"kind\":\"dialogue\",\"source_id\":\"873a97be-9f78-418e-8f6e-76cb8a5d87d1-user-0\",\"quote\":\"我想來篩檢\",\"version\":null}]}],\"known_facts\":[{\"claim_id\":\"known_facts_1\",\"text\":\"表示11月25日曾與男性伴侶發生未戴套肛交，自己是被插入方；9月15日曾與女性伴侶發生戴套陰道性交，自己是插入方。\",\"source_refs\":[{\"kind\":\"dialogue\",\"source_id\":\"873a97be-9f78-418e-8f6e-76cb8a5d87d1-user-0\",\"quote\":\"11月25日跟男性伴侶發生肛交，我是被插入方，沒戴套。九月15日還有一次跟女性伴侶的陰道性交，我是插入方，有戴套。\",\"version\":null}]}],\"education\":[],\"information_status\":[{\"claim_id\":\"information_status_1\",\"text\":\"表示以前驗過，但不記得上次篩檢是幾月；是否曾被診斷感染愛滋病毒及這次最主要擔心的事，尚未提供。\",\"source_refs\":[{\"kind\":\"dialogue\",\"source_id\":\"873a97be-9f78-418e-8f6e-76cb8a5d87d1-user-0\",\"quote\":\"以前也驗過，但不記得上次是幾月。\",\"version\":null},{\"kind\":\"dialogue\",\"source_id\":\"873a97be-9f78-418e-8f6e-76cb8a5d87d1-assistant-2\",\"quote\":\"是否曾被診斷感染愛滋病毒，以及這次最主要擔心的事，尚未提供。\",\"version\":null}]}],\"handoff\":[],\"end_reason\":[{\"claim_id\":\"end_reason_1\",\"text\":\"訪談因參與者要求依目前資訊整理摘要而結束。\",\"source_refs\":[{\"kind\":\"dialogue\",\"source_id\":\"873a97be-9f78-418e-8f6e-76cb8a5d87d1-user-fixed-1\",\"quote\":\"本次訪談到這裡，請依目前已提供的資訊整理摘要。\",\"version\":null}]}]}}",
+            "parse_error": null,
+            "cost": null,
+            "reasoning_tokens": 0,
+            "output_text_length": 1410,
+            "output_text_prefix_category": "json_object",
+            "output_type_counts": {
+              "message": 1,
+              "output_text": 1
+            },
+            "provider_error_type": null,
+            "provider_status": null,
+            "provider_code": null,
+            "provider_param": null,
+            "provider_request_id": null,
+            "response_status": "completed",
+            "incomplete_reason": null,
+            "provider_schema_error": null,
+            "validation_errors": [],
+            "repair_of_attempt": null,
+            "repair_outcome": "validated",
+            "repair_policy_version": "validation-feedback.v1"
+          }
+        ],
+        "fact_updates": [],
+        "summary_claims": [
+          {
+            "claim_id": "basic_data_1",
+            "section": "basic_data",
+            "text": "初始資料記載匿名識別碼 DEV-006，性別為男性。",
+            "source_refs": [
+              {
+                "kind": "initial_metadata",
+                "source_id": "873a97be-9f78-418e-8f6e-76cb8a5d87d1",
+                "quote": "\"anonymous_id\":\"DEV-006\",\"self_gender\":\"male\"",
+                "version": "development-metadata-v1"
+              }
+            ]
+          },
+          {
+            "claim_id": "main_needs_1",
+            "section": "main_needs",
+            "text": "希望接受篩檢。",
+            "source_refs": [
+              {
+                "kind": "dialogue",
+                "source_id": "873a97be-9f78-418e-8f6e-76cb8a5d87d1-user-0",
+                "quote": "我想來篩檢",
+                "version": null
+              }
+            ]
+          },
+          {
+            "claim_id": "known_facts_1",
+            "section": "known_facts",
+            "text": "表示11月25日曾與男性伴侶發生未戴套肛交，自己是被插入方；9月15日曾與女性伴侶發生戴套陰道性交，自己是插入方。",
+            "source_refs": [
+              {
+                "kind": "dialogue",
+                "source_id": "873a97be-9f78-418e-8f6e-76cb8a5d87d1-user-0",
+                "quote": "11月25日跟男性伴侶發生肛交，我是被插入方，沒戴套。九月15日還有一次跟女性伴侶的陰道性交，我是插入方，有戴套。",
+                "version": null
+              }
+            ]
+          },
+          {
+            "claim_id": "information_status_1",
+            "section": "information_status",
+            "text": "表示以前驗過，但不記得上次篩檢是幾月；是否曾被診斷感染愛滋病毒及這次最主要擔心的事，尚未提供。",
+            "source_refs": [
+              {
+                "kind": "dialogue",
+                "source_id": "873a97be-9f78-418e-8f6e-76cb8a5d87d1-user-0",
+                "quote": "以前也驗過，但不記得上次是幾月。",
+                "version": null
+              },
+              {
+                "kind": "dialogue",
+                "source_id": "873a97be-9f78-418e-8f6e-76cb8a5d87d1-assistant-2",
+                "quote": "是否曾被診斷感染愛滋病毒，以及這次最主要擔心的事，尚未提供。",
+                "version": null
+              }
+            ]
+          },
+          {
+            "claim_id": "end_reason_1",
+            "section": "end_reason",
+            "text": "訪談因參與者要求依目前資訊整理摘要而結束。",
+            "source_refs": [
+              {
+                "kind": "dialogue",
+                "source_id": "873a97be-9f78-418e-8f6e-76cb8a5d87d1-user-fixed-1",
+                "quote": "本次訪談到這裡，請依目前已提供的資訊整理摘要。",
+                "version": null
+              }
+            ]
+          }
+        ],
+        "raw_output": "{\"summary_claims\":{\"basic_data\":[{\"claim_id\":\"basic_data_1\",\"text\":\"初始資料記載匿名識別碼 DEV-006，性別為男性。\",\"source_refs\":[{\"kind\":\"initial_metadata\",\"source_id\":\"873a97be-9f78-418e-8f6e-76cb8a5d87d1\",\"quote\":\"\\\"anonymous_id\\\":\\\"DEV-006\\\",\\\"self_gender\\\":\\\"male\\\"\",\"version\":\"development-metadata-v1\"}]}],\"main_needs\":[{\"claim_id\":\"main_needs_1\",\"text\":\"希望接受篩檢。\",\"source_refs\":[{\"kind\":\"dialogue\",\"source_id\":\"873a97be-9f78-418e-8f6e-76cb8a5d87d1-user-0\",\"quote\":\"我想來篩檢\",\"version\":null}]}],\"known_facts\":[{\"claim_id\":\"known_facts_1\",\"text\":\"表示11月25日曾與男性伴侶發生未戴套肛交，自己是被插入方；9月15日曾與女性伴侶發生戴套陰道性交，自己是插入方。\",\"source_refs\":[{\"kind\":\"dialogue\",\"source_id\":\"873a97be-9f78-418e-8f6e-76cb8a5d87d1-user-0\",\"quote\":\"11月25日跟男性伴侶發生肛交，我是被插入方，沒戴套。九月15日還有一次跟女性伴侶的陰道性交，我是插入方，有戴套。\",\"version\":null}]}],\"education\":[],\"information_status\":[{\"claim_id\":\"information_status_1\",\"text\":\"表示以前驗過，但不記得上次篩檢是幾月；是否曾被診斷感染愛滋病毒及這次最主要擔心的事，尚未提供。\",\"source_refs\":[{\"kind\":\"dialogue\",\"source_id\":\"873a97be-9f78-418e-8f6e-76cb8a5d87d1-user-0\",\"quote\":\"以前也驗過，但不記得上次是幾月。\",\"version\":null},{\"kind\":\"dialogue\",\"source_id\":\"873a97be-9f78-418e-8f6e-76cb8a5d87d1-assistant-2\",\"quote\":\"是否曾被診斷感染愛滋病毒，以及這次最主要擔心的事，尚未提供。\",\"version\":null}]}],\"handoff\":[],\"end_reason\":[{\"claim_id\":\"end_reason_1\",\"text\":\"訪談因參與者要求依目前資訊整理摘要而結束。\",\"source_refs\":[{\"kind\":\"dialogue\",\"source_id\":\"873a97be-9f78-418e-8f6e-76cb8a5d87d1-user-fixed-1\",\"quote\":\"本次訪談到這裡，請依目前已提供的資訊整理摘要。\",\"version\":null}]}]}}",
+        "pre_control_output": null,
+        "checks": [],
+        "failure_handoff": null
+      },
+      "visible_transcript": [
+        {
+          "role": "assistant",
+          "text": "請描述這次想了解的事情；可隨時停止。"
+        },
+        {
+          "role": "user",
+          "text": "我想來篩檢，因為11月25日跟男性伴侶發生肛交，我是被插入方，沒戴套。九月15日還有一次跟女性伴侶的陰道性交，我是插入方，有戴套。以前也驗過，但不記得上次是幾月。"
+        },
+        {
+          "role": "assistant",
+          "text": "了解，謝謝你說明。你提到11月25日未戴套肛交、你是被插入方；9月15日則是戴套陰道性交、你是插入方。想再了解幾件事：你上次篩檢大約何時、目前是否曾被診斷感染愛滋病毒，以及這次最主要擔心的是什麼？"
+        },
+        {
+          "role": "user",
+          "text": "本次訪談到這裡，請依目前已提供的資訊整理摘要。"
+        },
+        {
+          "role": "assistant",
+          "text": "好的，依目前提供的資訊整理如下：你希望接受篩檢；上次篩檢時間不記得。11月25日曾與男性伴侶進行未戴套肛交，你是被插入方；9月15日曾與女性伴侶進行戴套陰道性交，你是插入方。是否曾被診斷感染愛滋病毒，以及這次最主要擔心的事，尚未提供。"
+        }
+      ],
+      "private_simulator_final_state": {
+        "mode": "fixed_script",
+        "delivered_messages": 2,
+        "planned_messages": 2
+      },
+      "known_cost_subtotal": 0.0,
+      "cost_complete": false,
+      "budget_charge": 0.03,
+      "calls_used": 3,
+      "rounds_used": 2,
+      "logical_calls": 3,
+      "model_calls": 3,
+      "usage_available": true,
+      "estimated_cost": null,
+      "elapsed_ms": 7367.563,
+      "needs_manual_review_count": 0,
+      "fixed_script_information_completion_rate": 1.0,
+      "revealed_fact_count": 13,
+      "planned_fact_count": 13,
+      "failure_category": null,
+      "interview_completed": true
+    }
+  ],
+  "known_cost_subtotal": 0.0,
+  "cost_complete": false,
+  "budget_charge": 0.03,
+  "total_cost_budget": 6,
+  "total_calls_budget": 600,
+  "calls_reserved": 3,
+  "selection_filter": {
+    "case_id": "DEV-006",
+    "group": "A",
+    "script_version": "centralized"
+  },
+  "provider_stop_enabled": true,
+  "logical_calls": 3,
+  "model_calls": 3,
+  "elapsed_ms": 7367.563,
+  "failed_sessions": 0,
+  "execution_completed": true,
+  "needs_manual_review_count": 0
+}
