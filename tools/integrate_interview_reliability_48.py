@@ -1,4 +1,4 @@
-﻿"""Validate, blind, summarize, and archive the fixed-script 48-session study.
+"""Validate, blind, summarize, and archive the fixed-script 48-session study.
 
 This tool is deliberately fail-closed. It never calls a model and never edits
 runtime, prompt, rule, knowledge, or prior evaluation artifacts. It creates the
@@ -25,13 +25,14 @@ import zipfile
 
 
 ROOT = Path(__file__).resolve().parents[1]
-DEFAULT_RUNTIME = ROOT / "runtime-data/interview-reliability-24-20261214-010147"
-DEFAULT_V4_BATCH = ROOT / "runtime-data/interview-reliability-v4-live-20261214-01"
-DEFAULT_V4_DATASET = ROOT / "evaluation/interview/development/dev_hiv_interview_v4_fixed_script_8cases"
-DEFAULT_V3_DATASET = ROOT / "evaluation/interview/development/dev_hiv_interview_v3_fixed_script_20261213"
-DEFAULT_CONFIG = DEFAULT_RUNTIME / "config.json"
-DEFAULT_OLD_ARCHIVE = ROOT / "evaluation-results/fixed-script-24"
 DEFAULT_OUTPUT = ROOT / "evaluation-results/fixed-script-48"
+ARCHIVED_RAW = DEFAULT_OUTPUT / "researcher-only/raw"
+DEFAULT_RUNTIME = ARCHIVED_RAW / "runtime24"
+DEFAULT_V4_BATCH = ARCHIVED_RAW / "v4"
+V4_BATCH_NAME = "interview-reliability-v4-live-20261214-01"
+DEFAULT_V4_DATASET = ROOT / "evaluation/interview/development/dev_hiv_interview_v4_fixed_script_8cases"
+DEFAULT_V3_DATASET = ARCHIVED_RAW / "source-packages/v3"
+DEFAULT_CONFIG = DEFAULT_RUNTIME / "config.json"
 
 OLD_CASES = ("DEV-003", "DEV-005", "DEV-006", "DEV-007")
 NEW_CASES = ("DEV-001", "DEV-002", "DEV-004", "DEV-008")
@@ -55,6 +56,8 @@ PRICES = {"input_per_million_usd": 0.10, "output_per_million_usd": 0.50,
           "price_source_url": "https://developers.openai.com/api/docs/pricing",
           "pricing_model": "gpt-6-luna"}
 EXPECTED_RUNTIME_SOURCE_SHA256 = "ae1c1550a81e7d4437207426360dcfbe9e418bfc3c418a8c4381ae80a2560ef9"
+EXPECTED_LEGACY_ARCHIVE_GIT_COMMIT = "881d1a9c07d0571ca8dee08259e6ab379b857cca"
+EXPECTED_PRIOR_MANIFEST_SHA256 = "0a8e2c6d2d413e4a10d4e099acda78f0079d2b52db206e20939c973ffa6cbcc3"
 
 METRIC_KEYS = (
     "summary_faithfulness", "summary_completeness",
@@ -197,7 +200,7 @@ def validate_condition_matrix(records: Sequence[SessionRecord], expected: set[tu
 
 
 def _load_runtime_sources(runtime_dir: Path) -> tuple[list[RunFile], list[SessionRecord], list[SessionRecord]]:
-    main = load_run_file(runtime_dir / "run.json")
+    main = load_run_file(runtime_dir / ("main-run.json" if runtime_dir == DEFAULT_RUNTIME else "run.json"))
     diagnostic = load_run_file(runtime_dir / "diagnostic-DEV-005-B-centralized.json")
     if main.run.get("dry_run") is not False or diagnostic.run.get("dry_run") is not False:
         raise IntegrationError("舊 24 正式來源的 run.json 與 diagnostic 必須為 live")
@@ -256,7 +259,9 @@ def _resolve_v4_batch_run(batch_dir: Path, path_value: Any,
         raise IntegrationError(f"v4 ledger 缺少 run 路徑：{identity}")
     recorded_parts = tuple(part for part in re.split(r"[\\/]", path_value) if part not in {"", "."})
     expected_name = f"{identity[0]}-{identity[1]}-{identity[2]}.json"
-    if ".." in recorded_parts or len(recorded_parts) < 2 or recorded_parts[-2:] != (batch_dir.name, expected_name):
+    # The archived copy has a shorter directory name. The original ledger still pins the live batch.
+    recorded_batch = V4_BATCH_NAME if batch_dir == DEFAULT_V4_BATCH else batch_dir.name
+    if ".." in recorded_parts or len(recorded_parts) < 2 or recorded_parts[-2:] != (recorded_batch, expected_name):
         raise IntegrationError(f"v4 ledger run path 尾端與 batch/condition 不符：{identity}")
     resolved_batch = batch_dir.resolve()
     run_path = (resolved_batch / expected_name).resolve()
@@ -1040,7 +1045,7 @@ def _copy_raw_inputs(stage: Path, runtime_dir: Path, old_runs: Sequence[RunFile]
         else:
             rel = Path("runtime24") / run_file.path.name
         copied.append(_copy_exact(run_file.path, raw_root / rel, stage))
-    dry_run = runtime_dir / "dry-run.json"
+    dry_run = runtime_dir / ("reference-only-dry-run.json" if runtime_dir == DEFAULT_RUNTIME else "dry-run.json")
     if dry_run.is_file():
         copied.append(_copy_exact(dry_run, raw_root / "runtime24/reference-only-dry-run.json", stage))
     copied.append(_copy_exact(config_path, raw_root / "runtime24/config.json", stage))
@@ -1172,16 +1177,16 @@ def _render_xlsx(node_exe: Path, node_search_root: Path | None, builder: Path, p
 
 def integrate(*, runtime_dir: Path = DEFAULT_RUNTIME, batch_dir: Path = DEFAULT_V4_BATCH,
               v4_dataset_dir: Path = DEFAULT_V4_DATASET, v3_dataset_dir: Path = DEFAULT_V3_DATASET,
-              config_path: Path = DEFAULT_CONFIG, old_archive: Path = DEFAULT_OLD_ARCHIVE,
+              config_path: Path = DEFAULT_CONFIG, old_archive: Path | None = None,
               output_dir: Path = DEFAULT_OUTPUT, node_exe: Path | None = None,
               node_search_root: Path | None = None, verify_only: bool = False) -> dict[str, Any]:
     runtime_dir, batch_dir = runtime_dir.resolve(), batch_dir.resolve()
     v4_dataset_dir, v3_dataset_dir = v4_dataset_dir.resolve(), v3_dataset_dir.resolve()
-    config_path, old_archive, output_dir = config_path.resolve(), old_archive.resolve(), output_dir.resolve()
-    if output_dir.exists():
-        raise IntegrationError(f"封存目錄已存在，拒絕覆寫：{output_dir}")
-    if not old_archive.is_dir():
-        raise IntegrationError(f"缺少既有 24 場封存，無法驗證其未被覆寫：{old_archive}")
+    config_path, output_dir = config_path.resolve(), output_dir.resolve()
+    if output_dir.exists() and not verify_only:
+        raise IntegrationError(f"refusing to overwrite existing archive: {output_dir}")
+    if old_archive is None and not verify_only:
+        raise IntegrationError(f"rebuilding requires --old-archive from Git {EXPECTED_LEGACY_ARCHIVE_GIT_COMMIT}")
 
     old_runs, old_selected, old_all_sessions = _load_runtime_sources(runtime_dir)
     v4_ledger, v4_runs, new_selected = _v4_sources(batch_dir)
@@ -1194,27 +1199,45 @@ def integrate(*, runtime_dir: Path = DEFAULT_RUNTIME, batch_dir: Path = DEFAULT_
 
     v3, _ = _read_dataset_package(v3_dataset_dir, set(OLD_CASES))
     v4, v4_package_files = _read_dataset_package(v4_dataset_dir, set(ALL_CASES))
+    # The archived v3 package is the historical source of truth. Its manifest
+    # hash is independently pinned by the v4 manifest provenance, and every
+    # shared legacy file must also match the v4 package's locked file entry.
+    legacy_manifest_sha = v4["manifest"].get("legacy_source_manifest_sha256")
+    if legacy_manifest_sha != v3["manifest_sha256"]:
+        raise IntegrationError("封存 v3 manifest SHA-256 與 v4 legacy source lock 不符")
+    v3_entries = v3["manifest"].get("files", {})
+    v4_entries = v4["manifest"].get("files", {})
+    if not isinstance(v3_entries, dict) or not isinstance(v4_entries, dict):
+        raise IntegrationError("v3/v4 dataset manifest.files 格式錯誤")
+    for relative, entry in v3_entries.items():
+        if v4_entries.get(relative) != entry:
+            raise IntegrationError(f"v3 legacy file 與 v4 manifest lock 不符：{relative}")
     if set(v4["case_ids"]) != set(ALL_CASES):
         raise IntegrationError("v4 dataset 必須恰有 DEV-001 至 DEV-008 八案")
     if v4_dataset_dir.name != "dev_hiv_interview_v4_fixed_script_8cases":
         raise IntegrationError("v4 dataset 路徑名稱不符鎖定的八案版本")
     lineage = _validate_lineage(old_selected, new_selected, v3, v4, config_path)
 
-    # Verify the previous archive's source manifest before starting a new archive.
-    old_manifest_path = old_archive / "archive_manifest.json"
-    if not old_manifest_path.is_file():
-        raise IntegrationError("舊 fixed-script-24 archive_manifest.json 缺失")
-    old_manifest_raw = old_manifest_path.read_bytes()
-    old_manifest = _json_from_bytes(old_manifest_raw, str(old_manifest_path))
-    for item in old_manifest.get("artifacts", []):
-        if not isinstance(item, dict) or not isinstance(item.get("path"), str):
-            raise IntegrationError("舊 archive manifest 格式錯誤")
-        archived = old_archive / item["path"]
-        if not archived.is_file() or sha256_file(archived) != item.get("sha256"):
-            raise IntegrationError(f"舊 fixed-script-24 artifact hash 不符：{item.get('path')}")
-    old_archive_integrity = {"manifest_sha256": sha256_bytes(old_manifest_raw),
-                             "manifest_artifact_count": len(old_manifest.get("artifacts", [])),
-                             "verified": True}
+    # The 48-session archive retains the prior inventory, not all 54 original artifacts.
+    old_manifest_path = (DEFAULT_RUNTIME / "prior-archive-manifest.json" if old_archive is None
+                         else old_archive / "archive_manifest.json")
+    if not old_manifest_path.is_file() or sha256_file(old_manifest_path) != EXPECTED_PRIOR_MANIFEST_SHA256:
+        raise IntegrationError(f"missing or changed prior archive manifest: {old_manifest_path}")
+    old_manifest = _json_from_bytes(old_manifest_path.read_bytes(), str(old_manifest_path))
+    old_archive_integrity = {"manifest_sha256": EXPECTED_PRIOR_MANIFEST_SHA256,
+                             "manifest_artifact_count": len(old_manifest["artifacts"]),
+                             "verified": False}
+    if old_archive is None:
+        old_archive_integrity.update(status="manifest_only", required_git_commit=EXPECTED_LEGACY_ARCHIVE_GIT_COMMIT)
+    else:
+        for item in old_manifest["artifacts"]:
+            if not isinstance(item, dict) or not isinstance(item.get("path"), str):
+                raise IntegrationError("舊 archive manifest 格式錯誤")
+            archived = old_archive / item["path"]
+            if (not archived.is_file() or archived.stat().st_size != item["bytes"]
+                    or sha256_file(archived) != item["sha256"]):
+                raise IntegrationError(f"missing or changed historical artifact: {item['path']}")
+        old_archive_integrity["verified"] = True
 
     all_consumed = [*old_all_sessions]
     # Dry-run is not usage; diagnostic and continuation are already represented
@@ -1411,7 +1434,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     parser.add_argument("--v4-dataset", type=Path, default=DEFAULT_V4_DATASET)
     parser.add_argument("--v3-dataset", type=Path, default=DEFAULT_V3_DATASET)
     parser.add_argument("--config", type=Path, default=DEFAULT_CONFIG)
-    parser.add_argument("--old-archive", type=Path, default=DEFAULT_OLD_ARCHIVE)
+    parser.add_argument("--old-archive", type=Path, help="Full legacy archive from Git 881d1a9 for rebuilding")
     parser.add_argument("--output-dir", type=Path, default=DEFAULT_OUTPUT)
     parser.add_argument("--node-exe", type=Path)
     parser.add_argument("--node-search-root", type=Path)

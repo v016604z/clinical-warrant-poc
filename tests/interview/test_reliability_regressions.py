@@ -2,7 +2,6 @@
 from __future__ import annotations
 
 import json
-from pathlib import Path
 
 import pytest
 from jsonschema import Draft202012Validator, ValidationError
@@ -11,14 +10,13 @@ from clinical_warrant.modules.interview.infrastructure.model_agent import ModelI
 from clinical_warrant.shared.domain.interview_contracts import Group, Message, RunConfig, VisibleContext
 
 
-ARCHIVE = Path(__file__).resolve().parents[2] / "evaluation-results" / "fixed-script-24" / "run.json"
 R07_SESSION = "a423bb8d-3119-4e2d-a385-f2fd17f70e7b"  # DEV-006 / B / distributed
 R11_SESSION = "08fd50b9-0642-4f85-ac9a-829a64fc5d1a"  # DEV-005 / B / distributed
 R20_SESSION = "a5a144b2-4f2b-4aff-8661-9084cdf8726f"  # DEV-007 / B / distributed
 
 
-def _archived_failed_stage(session_id: str, purpose: str):
-    run = json.loads(ARCHIVE.read_text(encoding="utf-8"))
+def _archived_failed_stage(run_bytes: bytes, session_id: str, purpose: str):
+    run = json.loads(run_bytes)
     task = next(item for item in run["schedule"] if item["session_id"] == session_id)
     record = next(item for item in task["usage_records"]
                   if item["purpose"] == purpose and item.get("parse_error"))
@@ -59,8 +57,8 @@ def _source_index_values(value):
     return result
 
 
-def test_archived_r07_extract_index_failure_is_located_and_old_transport_is_rejected():
-    task, record, raw = _archived_failed_stage(R07_SESSION, "extract")
+def test_archived_r07_extract_index_failure_is_located_and_old_transport_is_rejected(fixed_script_24_run_bytes):
+    task, record, raw = _archived_failed_stage(fixed_script_24_run_bytes, R07_SESSION, "extract")
     assert task["case_id"] == "DEV-006"
     assert record["parse_error"] == "invalid source catalogue index"
     assert max(_source_index_values(raw)) == 15  # The archived failing row cites index 15.
@@ -71,8 +69,8 @@ def test_archived_r07_extract_index_failure_is_located_and_old_transport_is_reje
         _agent()._extract_state(raw, context)
 
 
-def test_archived_r11_finalize_index_failure_is_located_and_old_transport_is_rejected():
-    task, record, raw = _archived_failed_stage(R11_SESSION, "finalize")
+def test_archived_r11_finalize_index_failure_is_located_and_old_transport_is_rejected(fixed_script_24_run_bytes):
+    task, record, raw = _archived_failed_stage(fixed_script_24_run_bytes, R11_SESSION, "finalize")
     assert task["case_id"] == "DEV-005"
     assert record["parse_error"] == "invalid source catalogue index"
     assert max(_source_index_values(raw)) == 43  # The archived failing row cites index 43.
@@ -82,8 +80,8 @@ def test_archived_r11_finalize_index_failure_is_located_and_old_transport_is_rej
         _agent()._summary_claims(raw, context)
 
 
-def test_typed_extract_references_restore_from_one_snapshot_and_reject_cross_catalogue_ids():
-    task, _, _ = _archived_failed_stage(R07_SESSION, "extract")
+def test_typed_extract_references_restore_from_one_snapshot_and_reject_cross_catalogue_ids(fixed_script_24_run_bytes):
+    task, _, _ = _archived_failed_stage(fixed_script_24_run_bytes, R07_SESSION, "extract")
     context = _context(task)
     agent = _agent()
     snapshot = agent._catalogue_snapshot(context)
@@ -109,8 +107,8 @@ def test_typed_extract_references_restore_from_one_snapshot_and_reject_cross_cat
             agent._extract_state(invalid, context, snapshot)
 
 
-def test_typed_time_roundtrip_is_tied_to_dialogue_and_cannot_be_used_as_source_id():
-    task, _, _ = _archived_failed_stage(R11_SESSION, "finalize")
+def test_typed_time_roundtrip_is_tied_to_dialogue_and_cannot_be_used_as_source_id(fixed_script_24_run_bytes):
+    task, _, _ = _archived_failed_stage(fixed_script_24_run_bytes, R11_SESSION, "finalize")
     context = _context(task)
     agent = _agent()
     snapshot = agent._catalogue_snapshot(context)
@@ -135,8 +133,8 @@ def test_typed_time_roundtrip_is_tied_to_dialogue_and_cannot_be_used_as_source_i
             agent._extract_state(invalid, context, snapshot)
 
 
-def test_typed_r11_summary_repair_restores_exact_dialogue_source():
-    task, _, _ = _archived_failed_stage(R11_SESSION, "finalize")
+def test_typed_r11_summary_repair_restores_exact_dialogue_source(fixed_script_24_run_bytes):
+    task, _, _ = _archived_failed_stage(fixed_script_24_run_bytes, R11_SESSION, "finalize")
     context = _context(task)
     agent = _agent()
     snapshot = agent._catalogue_snapshot(context)
@@ -155,8 +153,8 @@ def test_typed_r11_summary_repair_restores_exact_dialogue_source():
     assert claim.source_refs[0].quote == source["quote"]
 
 
-def test_archived_r20_status_value_conflict_remains_invalid_after_transport_translation():
-    task, record, raw = _archived_failed_stage(R20_SESSION, "extract")
+def test_archived_r20_status_value_conflict_remains_invalid_after_transport_translation(fixed_script_24_run_bytes):
+    task, record, raw = _archived_failed_stage(fixed_script_24_run_bytes, R20_SESSION, "extract")
     assert task["case_id"] == "DEV-007"
     assert record["parse_error"] == "non-known facts must not contain a value"
     row = next(item for item in raw["fact_updates"]

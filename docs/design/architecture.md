@@ -56,6 +56,6 @@ Knowledge Base CLI 由 `clinical-warrant kb build`、`kb merge`、`kb validate` 
 
 ## 實驗與評閱
 
-`scripts/run_interview_experiment.py` 驗證資料包並執行指定條件；預設及 `--dry-run` 使用 mock。只有明確指定 live 設定才會建立模型呼叫。`scripts/run_interview_plan.py` 與 `scripts/run_fixed_interview_plan.py` 執行版本鎖定計畫；`tools/run_interview_reliability_batch.py` 管理固定批次。這些工具檢查案例、提示與來源指紋，保存完整排程、執行狀態及 provenance；歷史鎖不應為了配合新版程式而重算或改寫。
+`scripts/run_interview_experiment.py` 驗證資料包並執行指定條件；預設及 `--dry-run` 使用 mock。只有明確指定 live 設定才會建立模型呼叫。`scripts/run_interview_plan.py` 執行版本鎖定計畫；`tools/run_interview_reliability_batch.py` 管理固定批次。這些工具檢查案例、提示與來源指紋，保存完整排程、執行狀態及 provenance；歷史鎖不應為了配合新版程式而重算或改寫。
 
 盲評流程由 `scripts/export_interview_review.py` 匯出評閱材料，再由研究端保存 mapping 與 annotation，最後使用 `scripts/score_interview_experiment.py` 產生報告。受評材料不應帶入組別或內部欄位。人工評分留白表示尚待評閱；合成資料或 fake agent 的 dry-run 只證明工程流程可執行，不能當作模型表現或研究成效。

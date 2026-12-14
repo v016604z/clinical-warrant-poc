@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import shutil
 import sys
 import zipfile
 from pathlib import Path
@@ -14,6 +15,39 @@ import verify_interview_archive_48 as verify  # noqa: E402
 
 def _hash(path: Path) -> str:
     return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def test_archived_sources_cover_48_without_certifying_the_removed_archive(tmp_path):
+    import integrate_interview_reliability_48 as integration
+
+    result = integration.integrate(verify_only=True)
+    assert result["selected_sessions"] == result["selected_unique_session_ids"] == 48
+    assert result["reviewer_assignment_counts"] == [24, 24]
+    assert result["old_archive_integrity"]["verified"] is False
+    assert result["old_archive_integrity"]["status"] == "manifest_only"
+    with pytest.raises(integration.IntegrationError, match="prior archive manifest"):
+        integration.integrate(verify_only=True, old_archive=tmp_path)
+
+
+def test_archived_v3_requires_locked_manifest_and_exact_file_inventory(tmp_path):
+    relative = Path("researcher-only/raw/source-packages")
+    packages = tmp_path / relative
+    shutil.copytree(verify.DEFAULT_ARCHIVE / relative, packages)
+    assert verify._verify_archived_v3(tmp_path) == 16
+
+    extra = packages / "v3/unlisted.json"
+    extra.write_bytes(b"{}")
+    with pytest.raises(verify.VerificationError, match="inventory"):
+        verify._verify_archived_v3(tmp_path)
+    extra.unlink()
+    source = packages / "v3/dev-003_script.json"
+    source.write_bytes(source.read_bytes() + b" ")
+    with pytest.raises(verify.VerificationError, match="file manifest hash"):
+        verify._verify_archived_v3(tmp_path)
+    manifest = packages / "v3/manifest.json"
+    manifest.write_bytes(manifest.read_bytes() + b" ")
+    with pytest.raises(verify.VerificationError, match="manifest SHA-256"):
+        verify._verify_archived_v3(tmp_path)
 
 
 def _mapping_rows() -> list[dict[str, object]]:
@@ -33,7 +67,7 @@ def _mapping_rows() -> list[dict[str, object]]:
 def test_artifact_manifest_verifies_every_file_and_detects_mutation(tmp_path):
     archive = tmp_path / "archive"
     archive.mkdir()
-    (archive / ".gitattributes").write_bytes((verify.ROOT / "evaluation-results/fixed-script-24/.gitattributes").read_bytes())
+    (archive / ".gitattributes").write_bytes((verify.ROOT / "evaluation-results/fixed-script-48/.gitattributes").read_bytes())
     content = archive / "README.md"
     content.write_text("archive", encoding="utf-8")
     reviewer_dir = archive / "reviewer-1"
@@ -60,7 +94,7 @@ def test_artifact_manifest_verifies_every_file_and_detects_mutation(tmp_path):
 def test_manifest_does_not_ignore_arbitrary_tilde_dollar_file(tmp_path):
     archive = tmp_path / "archive"
     archive.mkdir()
-    (archive / ".gitattributes").write_bytes((verify.ROOT / "evaluation-results/fixed-script-24/.gitattributes").read_bytes())
+    (archive / ".gitattributes").write_bytes((verify.ROOT / "evaluation-results/fixed-script-48/.gitattributes").read_bytes())
     (archive / "README.md").write_text("archive", encoding="utf-8")
     (archive / "~$not-an-excel-review-lock.xlsx").write_bytes(b"arbitrary")
     manifest = {"algorithm": "sha256", "artifacts": [

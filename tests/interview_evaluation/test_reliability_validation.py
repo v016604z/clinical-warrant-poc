@@ -6,6 +6,7 @@ import pytest
 
 from clinical_warrant.bootstrap.interview import build_interview_lifecycle
 from clinical_warrant.modules.interview_evaluation.runner import run_experiment
+from clinical_warrant.modules.interview_evaluation import load_dataset
 from clinical_warrant.modules.interview_evaluation.summary import summary_text
 from clinical_warrant.modules.interview.infrastructure.model_agent import ModelInterviewAgent
 from clinical_warrant.modules.interview.application.lifecycle import Lifecycle
@@ -13,7 +14,8 @@ from clinical_warrant.shared.domain.interview_contracts import Group
 
 
 ROOT = Path(__file__).resolve().parents[2]
-PACKAGE = ROOT / "evaluation/interview/development/dev_hiv_interview_v3_fixed_script_20261213"
+PACKAGE = ROOT / "evaluation/interview/development/dev_hiv_interview_v4_fixed_script_8cases"
+ARCHIVED_V3 = ROOT / "evaluation-results/fixed-script-48/researcher-only/raw/source-packages/v3"
 NON_FIXED_PACKAGE = ROOT / "evaluation/interview/development/dev_hiv_interview_v2_cdc_general_education_20261212"
 CONFIG = {"model": "offline", "max_rounds": 7, "max_calls": 66, "max_output_tokens": 4096,
           "max_attempts": 3, "time_anchor": "2026-12-08T00:00:00+08:00"}
@@ -116,13 +118,16 @@ def test_non_fixed_failed_turn_stops_before_participant_disclosure_and_finalize(
 
 def test_five_sidecar_conditions_have_exact_dry_run_schedules_and_zero_model_calls(tmp_path):
     plan = json.loads((ROOT / "evaluation/interview/plans/reliability-validation-five.json").read_text(encoding="utf-8"))
+    assert plan["dataset_path"] == "evaluation/interview/development/dev_hiv_interview_v3_fixed_script_20261213"
+    # Loading the archived package verifies every file against its source manifest.
+    assert load_dataset(ARCHIVED_V3)["manifest_sha256"] == plan["dataset_manifest_sha256"]
     assert [(item["case_id"], item["group"]) for item in plan["entries"]] == [
         ("DEV-006", "B"), ("DEV-005", "B"), ("DEV-007", "B"), ("DEV-005", "A"), ("DEV-006", "A")]
     assert sum(item["max_calls"] for item in plan["entries"]) == 225
     for index, entry in enumerate(plan["entries"]):
         config = json.loads((ROOT / entry["config_path"]).read_text(encoding="utf-8"))
         assert config["max_attempts"] == 3 and config["max_calls"] == entry["max_calls"]
-        run = run_experiment(ROOT / plan["dataset_path"], tmp_path / f"dry-{index}.json", config=config,
+        run = run_experiment(ARCHIVED_V3, tmp_path / f"dry-{index}.json", config=config,
             lifecycle_factory=build_interview_lifecycle, case_id=entry["case_id"], group=entry["group"],
             script_version=entry["script_version"])
         assert len(run["schedule"]) == 1 and run["schedule"][0]["model_calls"] == 0

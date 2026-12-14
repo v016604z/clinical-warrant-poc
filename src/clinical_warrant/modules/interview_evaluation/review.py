@@ -31,7 +31,13 @@ def export_reviews(run_path: str | Path, output_path: str | Path,
         raise ValueError("run file has no valid identity or schedule")
     schedule = run["schedule"]
     fixed = all(task.get("disclosure_mode") == "fixed_script" for task in schedule if task.get("messages"))
-    fixed = fixed and run.get("versions", {}).get("manifest", "").startswith("hiv-development-fixed-script")
+    versions = run.get("versions", {})
+    # The eight-case package uses a numeric version, unlike the earlier named manifests.
+    fixed = fixed and (
+        versions.get("manifest", "").startswith("hiv-development-fixed-script")
+        or (versions.get("manifest") == "4.0.0" and versions.get("manifest_sha256")
+            == "6e0162c89869baca85d9b39d5ee6f83d72f87ccf8ddc750d00b7e095a6c5d9ce")
+    )
     if case_ids is not None:
         if len(case_ids) != len(set(case_ids)):
             raise ValueError("case_ids must be unique")

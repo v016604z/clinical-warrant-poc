@@ -6,7 +6,7 @@ from clinical_warrant.modules.interview_evaluation.fixed_script import END_MESSA
 from tools.build_fixed_interview_v4_8cases import build
 
 ROOT = Path(__file__).resolve().parents[2]
-V3 = ROOT / "evaluation/interview/development/dev_hiv_interview_v3_fixed_script_20261213"
+V3 = ROOT / "evaluation-results/fixed-script-48/researcher-only/raw/source-packages/v3"
 V4 = ROOT / "evaluation/interview/development/dev_hiv_interview_v4_fixed_script_8cases"
 LEGACY_CASES = ("DEV-003", "DEV-005", "DEV-006", "DEV-007")
 NEW_CASES = ("DEV-001", "DEV-002", "DEV-004", "DEV-008")
@@ -45,7 +45,12 @@ def test_frozen_four_cases_are_byte_identical_to_v3():
 def test_manifest_preserves_source_case_metadata_and_shared_locked_files():
     package = load_dataset(V4)
     sources = {"v2": load_dataset(ROOT / package["manifest"]["source_dataset"]),
-               "v3": load_dataset(ROOT / package["manifest"]["legacy_source_dataset"])}
+               "v3": load_dataset(V3)}
+    assert sources["v3"]["manifest_sha256"] == package["manifest"]["legacy_source_manifest_sha256"]
+    assert package["manifest"]["provenance"]["source_packages"]["v3"] == {
+        "path": package["manifest"]["legacy_source_dataset"],
+        "manifest_sha256": sources["v3"]["manifest_sha256"],
+    }
     cases = {case["case_id"]: case for case in package["manifest"]["cases"]}
     for case_id, case in cases.items():
         source = sources["v3" if case_id in LEGACY_CASES else "v2"]

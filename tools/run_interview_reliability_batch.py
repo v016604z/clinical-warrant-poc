@@ -35,7 +35,7 @@ MAX_CALLS_PER_CONDITION = 70
 DEFAULT_DATASET = Path("evaluation/interview/development") / EXPECTED_DATASET_NAME
 DEFAULT_CONFIG = Path("runtime-data/interview-reliability-24-20261214-010147/config.json")
 DEFAULT_HISTORY = Path("runtime-data/interview-reliability-24-20261214-010147")
-V3_DATASET = Path("evaluation/interview/development/dev_hiv_interview_v3_fixed_script_20261213")
+V3_DATASET = Path("evaluation-results/fixed-script-48/researcher-only/raw/source-packages/v3")
 EXPECTED_NORMAL_CALLS = 184
 EXPECTED_MAX_CALLS = 552
 
