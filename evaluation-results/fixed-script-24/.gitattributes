@@ -1,2 +1,0 @@
-# Preserve study artifact bytes and recorded SHA-256 across platforms.
-* -text whitespace=blank-at-eol,blank-at-eof,space-before-tab,cr-at-eol
