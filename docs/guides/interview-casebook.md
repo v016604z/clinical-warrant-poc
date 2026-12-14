@@ -2,6 +2,8 @@
 
 本手冊整理八個合成開發案例的背景、兩種開場、模擬個案答覆與研究者暫訂評閱參考。案例不是醫院真實病歷、臨床金標或正式留出測試資料；評閱參考未經臨床專家驗證。
 
+本手冊依原始案例來源整理情境，不是 v4 fixed-script run 的逐字稿或完整條件紀錄。固定揭露條件及 48 場封存結果見[固定腳本研究指南](interview-fixed-script-48.md)。
+
 **資料隔離：**背景、模擬回答與評閱參考是 private 資料，只供研究者、資料隔離的模擬器及評閱者依角色查看，不可提供給受測模型。unknown（不知道／不記得）、declined（拒答）與 not_defined（案例未設定）是不同狀態，不互相替換。
 
 ## 案例索引
@@ -1051,7 +1053,7 @@ HIV感染者一般生活衛教與持續照護
 - [cases.jsonl](../../data/incoming/dev_hiv_interview_cases_v1/cases.jsonl)：完整背景與模擬答覆。
 - [variants.jsonl](../../data/incoming/dev_hiv_interview_cases_v1/variants.jsonl)：集中／分散開場及指定揭露事件。
 - [review_references.jsonl](../../data/incoming/dev_hiv_interview_cases_v1/review_references.jsonl)：研究者暫訂評閱參考，不是醫療金標。
-- 歷史標準化正規包已不在工作樹。現行 相對新的 目錄位於 `evaluation/interview/development/dev_hiv_interview_v4_fixed_script_8cases/`是另一版本，不能視為原資料包的等價副本。
-- [來源資料包說明](../../data/incoming/dev_hiv_interview_cases_v1/README.md) · [資料轉換與隔離設計](../design/interview-development-dataset.md) · [Development 執行指南](interview-development.md).
+- 舊版標準化資料包已移除。現行 fixed-script 資料位於 `evaluation/interview/development/dev_hiv_interview_v4_fixed_script_8cases/`，來源版本與案例範圍不同，不是原始資料包的等價副本。
+- [來源資料包說明](../../data/incoming/dev_hiv_interview_cases_v1/README.md) · [資料來源與隔離設計](../design/interview-development-dataset.md) · [實驗工具指南](interview-experiments.md)
 
 本手冊呈現合成案例設計，不提供 HIV 傳播、檢驗時程、用藥交互作用或治療建議；相關醫療內容須另由經核對來源及專業人員審查。

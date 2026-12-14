@@ -1,59 +1,34 @@
-# 訪談 PoC 開發與交付
+# 訪談 PoC 本機操作
 
-本指南說明目前訪談 API 與研究實驗工具的操作方式。HTTP 請求／回應契約見 [API 交接](frontend-api-handoff.md) 與 `contracts/interview/v1/`；實驗資料、盲評與計分流程見[實驗工具指南](interview-experiments.md)。
+本指南說明本機 FastAPI 服務的啟動與瀏覽器整合驗收。HTTP 契約見[前端 API 交接](frontend-api-handoff.md)及 `contracts/interview/v1/`；資料包、離線 runner、JSONL 盲評與計分見[實驗工具指南](interview-experiments.md)。
 
-## 環境
+## 環境與安裝
 
-一般環境使用 Python 3.10 以上，安裝：
+需要 Python 3.10 以上。依[專案 README](../../README.md)在 repository 根目錄建立 `.venv`，並安裝列出的開發與 HTTP 依賴；README 的 extras 也包含本指南 live 模式使用的 OpenAI adapter。
 
-```powershell
-python -m venv .venv-interview
-.\.venv-interview\Scripts\python.exe -m pip install -e ".[dev,interview,openai]"
-```
+API 預設以 SQLite 保存 session，資料庫位於 `runtime-data/interview-demo.sqlite3`。`runtime-data/` 與虛擬環境均不納入版本控制。
 
-`.venv-interview` 是此功能組使用的虛擬環境範例；`.tools`、`.venv-interview`、`.worktrees`、`runtime-data` 都由 Git 忽略。訪談資料庫預設為 `runtime-data/interview-demo.sqlite3`。
-
-預設 mock／dry-run 不呼叫付費 API。live 重用既有後端憑證設定；憑證不得放進前端、資料包或實驗產物。精確入口與最新驗收記錄見 [工程驗收](../validation/interview-poc-acceptance.md)。
-
-## 啟動 API
+## 啟動本機 API
 
 ```powershell
-.\.venv-interview\Scripts\python.exe -m clinical_warrant.interfaces.http --mode mock
+& .\.venv\Scripts\python.exe -m clinical_warrant.interfaces.http --mode mock
 ```
 
-預設 `127.0.0.1:8000`、單一 worker；OpenAPI `/openapi.json`，互動文件 `/docs`。可用 `--db`、`--host`、`--port` 指定開發位置。前端開發來源預設允許 `localhost:5173`／`127.0.0.1:5173`。API 不包含帳號或正式部署設定。
+預設監聽 `127.0.0.1:8000`、單一 worker；OpenAPI 位於 `/openapi.json`，互動文件位於 `/docs`。可用 `--db`、`--host`、`--port` 指定本機位置。後端 `--mode mock` 是真實 HTTP 服務與 SQLite，和前端瀏覽器內的 localStorage mock 不同。此 PoC 不含帳號或正式部署設定。
 
-live 入口需明確設定：
+## 前端瀏覽器驗收
+
+`web/README.md` 記錄前端安裝、型別檢查、build、瀏覽器 mock 測試與 real HTTP 測試的目前指令。real HTTP 測試使用隔離的 mock server 和暫存 SQLite，不呼叫 live 模型 API。typecheck、build、mock 瀏覽器測試與 real HTTP 測試是不同驗收項目，應分別記錄結果。
+
+## Live API 設定
+
+Live 模式須明確提供研究端設定檔及後端憑證：
 
 ```powershell
-.\.venv-interview\Scripts\python.exe -m clinical_warrant.interfaces.http --mode live --config runtime-data/api-config.json
+& .\.venv\Scripts\python.exe -m clinical_warrant.interfaces.http `
+  --mode live --config runtime-data/api-config.json
 ```
 
-設定 JSON 包含 `run_config`、`task_policy`、`knowledge_bundle`。`run_config` 必須給定研究端指定的 model、max_rounds、max_calls、max_output_tokens、time_anchor、max_attempts；時間需有時區。新 runtime 的 SDK retries 固定為 0，有限外層重試逐 attempt 計數。model 及上限不能由 dry-run 默默帶入 live。
+設定檔包含 `run_config`、`task_policy` 與 `knowledge_bundle`。`run_config` 指定 model、回合與呼叫上限、輸出 token 上限、時間錨點及重試次數；API 設定也可帶入經驗證的 `reasoning_effort` 與 `service_tier`。SDK retry 固定為 0，由 runner 逐次管理有限重試。憑證只存於研究端後端環境，不得放進前端、資料包或 run 產物。
 
-來源 bundle 為版本化 `sources`／`rules` 陣列，項目使用 id、version、完整 text／statement／template、allowed_uses。受限規則另給 required_fields、premises、exceptions、limitations；每個條件格式為 `{field_key, operator:"equals", value}`。只有明列 global_fields 才可使用初始資料，其他欄位須同一公開事件。來源模板須包含全部必要限制；目前採完整模板比對，不支援自由改寫的語意驗證。具體臨床值及條件由研究端提供。
-
-每個 API session 另存私有 runtime manifest 與主張檢核紀錄；設定改版不會透明套到舊訪談。模型送出前先保存 attempt 預留，重啟時未完成 attempt 保留 interrupted 與未知用量。模型失敗保留原文，成功後才一起提交新事實及回覆；人工修訂不進模型歷程。
-
-## 實驗入口
-
-```powershell
-.\.venv-interview\Scripts\python.exe scripts/run_interview_experiment.py --dataset tests/fixtures/interview_engineering --validate-only
-.\.venv-interview\Scripts\python.exe scripts/run_interview_experiment.py --dataset tests/fixtures/interview_engineering --dry-run --output runtime-data/interview-run.json
-.\.venv-interview\Scripts\python.exe scripts/export_interview_review.py --run runtime-data/interview-run.json --output runtime-data/review.jsonl
-.\.venv-interview\Scripts\python.exe scripts/score_interview_experiment.py --run runtime-data/interview-run.json --mapping runtime-data/review.jsonl.mapping.json --annotations runtime-data/review.jsonl.annotations.json --output runtime-data/metrics.json
-```
-
-每次執行換新的輸出路徑；已存在的 run、評閱與報告不覆寫。review JSONL 交給評閱者，mapping 留在研究端分開保存；annotation template 預設全部 pending_review。人工判讀完整可見文字與原始摘要後另存 annotations，再執行計分。上述工程包是一個基本個案、兩版本、三組共六場，不是研究樣本；正式資料包使用相同 `--dataset` 入口。詳細格式與標註欄位見[實驗工具指南](interview-experiments.md)。
-
-CLI run 另記 Git SHA、是否有未提交內容、實際 Python 原始碼雜湊、三組提示雜湊、共同契約版本與資料包雜湊。這些是重現依據，不是評分正解。研究端應固定版本後另建新 run，不能回填或覆寫舊結果。
-
-live runner 入口為同一支 script 加 `--live --config PATH_TO_RUN_CONFIG`，明確提供共同模型、上限與時間基準；dry-run 不呼叫模型。live 執行前須確認研究授權、資料範圍、模型設定與預算，並使用新的輸出路徑。
-
-## 正式實驗前檢查
-
-- 使用經審閱並有 manifest 的資料包、Knowledge Bundle 與設定；執行前驗證版本及雜湊。
-- 固定模型、生成設定、停止政策與呼叫／費用上限；任何變更建立新計畫與新 run。
-- 人工審閱前將結果視為工程／研究資料，不宣稱臨床驗證或組別勝出。
-
-前端程式位於 `web/`，API wire format 與瀏覽器端資料轉換細節見[前端 API 交接](frontend-api-handoff.md)。
+正式或付費呼叫前，須另行核准資料範圍、模型設定與預算；mock 驗收不能代替模型品質或臨床驗證。

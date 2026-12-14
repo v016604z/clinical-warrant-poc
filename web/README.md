@@ -14,7 +14,7 @@ npm install
 npm run dev
 ```
 
-Vite 預設網址為 `http://localhost:5173`。開發伺服器會將同源 `/api` 請求代理到 `http://127.0.0.1:8000`。若後端在其他位置，啟動前設定 `VITE_API_PROXY_TARGET`，例如 `http://127.0.0.1:8001`。
+Vite 預設網址為 `http://localhost:5173`；目前 `dev` script 的 `--host 0.0.0.0` 會監聽所有網路介面。若只需本機瀏覽器，可執行 `npm.cmd exec -- vite --host 127.0.0.1`，直接將 Vite 綁定 loopback。開發伺服器會將同源 `/api` 請求代理到 `http://127.0.0.1:8000`。若後端在其他位置，啟動前設定 `VITE_API_PROXY_TARGET`，例如 `http://127.0.0.1:8001`。
 
 ## API 模式
 
@@ -22,12 +22,10 @@ Vite 預設網址為 `http://localhost:5173`。開發伺服器會將同源 `/api
 
 real transport 預設使用同源 `/api/v1`，由 Vite proxy 轉送，可避免開發環境跨來源 CORS。只有要直接連線其他 API origin 時才設定 `VITE_API_BASE_URL`：它是服務 origin，不要附加 `/api/v1`。後端目前只允許 `http://localhost:5173` 與 `http://127.0.0.1:5173` 的 CORS 來源；其他瀏覽器來源可能無法讀取 API 回應。模型憑證不得放在前端環境變數。
 
-後端獨立安裝及 SQLite 預設位置為 repo 根目錄下的 `runtime-data/interview-demo.sqlite3`。在 repo 根目錄啟動真實 HTTP mock server：
+後端環境依[專案 README](../README.md)在 repo 根目錄建立共用 `.venv` 並安裝依賴；預設 SQLite 位置為 `runtime-data/interview-demo.sqlite3`。在 repo 根目錄啟動真實 HTTP mock server：
 
 ```powershell
-python -m venv .venv-interview
-.\.venv-interview\Scripts\python.exe -m pip install -e ".[dev,interview,openai]"
-.\.venv-interview\Scripts\python.exe -m clinical_warrant.interfaces.http --mode mock
+.\.venv\Scripts\python.exe -m clinical_warrant.interfaces.http --mode mock
 ```
 
 可用 `--db`、`--host`、`--port` 指定資料庫與監聽位置。live mode 需後端明確提供 config，並只在研究端設定模型憑證；細節見上述後端指南。

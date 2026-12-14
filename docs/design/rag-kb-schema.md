@@ -1,6 +1,6 @@
 # RAG Knowledge Base 資料契約 v1
 
-本文件定義 RAG Knowledge Base 的資料契約。`schema_version` 固定為字串 `"1.0"`；契約、Adapter、清洗、切分去重、run／manifest 驗證與 `kb build/merge/validate` CLI 已完成。Commit 6 CDC 與跨來源端到端驗收曾記錄全套 pytest 384 passed、1 skipped（真實模型 smoke test 為 opt-in）；詳見[驗收紀錄與使用指南](../guides/rag-kb-usage.md)。
+本文件定義 RAG Knowledge Base 的資料契約。`schema_version` 固定為字串 `"1.0"`；契約涵蓋 Adapter、清洗、切分去重、run／manifest 驗證及 `kb build/merge/validate` CLI。操作流程與來源審查限制見[Knowledge Base 操作指南](../guides/rag-kb-usage.md)。
 
 ## 1. 用途、來源與權限
 
@@ -280,7 +280,7 @@ KnowledgeChunk：本文共 5 個 code points，完整區間 `[0:5]`：
 }
 ```
 
-### 4.3 Commit 2 的 Python Adapter API
+### 4.3 Python Adapter API
 
 `adapt(record)` 回傳一筆 SourceRecord；`read_jsonl(path)` 逐筆回傳，遇到非法 UTF-8、BOM、空行、非 object、重複 key、非有限數值、無效 Unicode 或來源驗證錯誤時，拋出含檔案路徑及行號的 KnowledgeBaseValidationError，不靜默跳過。設定錯誤在建立 Adapter 時拒收。這一階段只映射來源並驗證 QA payload hash；CDC snapshot 路徑及 manifest digest 僅驗證形狀／對應，不讀 raw bytes，不能宣稱已核對快照完整性。完整 snapshot hash 驗證與索引準入仍屬後續 Pipeline 工作。
 
@@ -317,7 +317,7 @@ FAQ 優先完整 QA；其他型別優先保留完整文件。超過 max_chars �
 
 來源更新日期未知或偏舊只記錄審查提示，不直接認定內容錯誤。時間敏感項加 time_sensitive；若政策要求審查則 needs_review。staleness 的判定參考日與門檻必須是明確輸入設定，保存於 manifest，不能偷偷使用現在日期影響可重現輸出。ready 與 approved 各自獨立，附件、權利或時間審查的放行依第 2.2 節紀錄。
 
-### 5.1 Commit 3 的 Python 清洗與品質 API
+### 5.1 Python 清洗與品質 API
 
 `clean_source_record(source)` 依 content_type/cleaning_profile 回傳 frozen `CleanedContent(title, body_text, flags, cleaning_version, review_flags=())`。review_flags 必須為 flags 子集，明確標記 table、無法保真的清單、HTML 結構或殘留模板需要審查；一般 comment/script/style 移除記錄不因此阻擋。
 
@@ -363,9 +363,9 @@ report 必須可對帳：build 的 `input_count = document_count + rejected_coun
 
 輸出不得指向來源檔或來源根目錄；新 run 已存在即失敗。先在同一檔案系統的暫存目錄產出、驗證全部內容與 hash，通過後才原子發布，避免半成品成為正式 KB。不覆寫來源目錄中的 qa.jsonl、manifest.json、raw 或既有 run。單筆失敗保留 issues/rejected 於失敗診斷目錄；strict 有 error 時非零退出，不發布 complete=true；非 strict 可發布已排除錯誤紀錄的完整 run，但拒收與計數必須如實揭露。merge conflict 預設為整次失敗，不可靜默套用非 strict 放行。
 
-## 7. 後續實作驗收案例
+## 7. 驗證案例
 
-以下是後續 Commit 的驗收要求，並非此文件階段已實作的功能：
+以下案例描述契約實作及驗證時應維持的行為：
 
 | 案例 | 必須驗證的結果 |
 | --- | --- |
@@ -380,8 +380,6 @@ report 必須可對帳：build 的 `input_count = document_count + rejected_coun
 | 同 ID 同版本／不同版本／metadata 不同 | 完全相同才去重；不同版本或 metadata 預設明確衝突。 |
 | 跨來源同文 | 保留各自文件與引用，只標重複。 |
 | 改 chunk、manifest hash 或引用 | validate 重算後偵測損壞；與既有 decide/evaluate baseline 無回歸。 |
-
-Commit 1 原先驗證文件範例、hash/offset 與連結；KB CLI、run IO 與 Commit 6 端到端驗收均已完成，測試結果及使用限制見[使用與驗收指南](../guides/rag-kb-usage.md)。
 
 ### KB CLI 與 run 檔案
 

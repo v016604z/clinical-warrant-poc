@@ -1,6 +1,6 @@
 # 訪談可靠性離線驗收與後續驗證
 
-固定腳本研究與補充結果見[48 場封存](../../evaluation-results/fixed-script-48/README.md)及[八案 v4 資料包](../../evaluation/interview/development/dev_hiv_interview_v4_fixed_script_8cases/)。封存的 24 場 v3 baseline 是目前研究比較的一部分，與已淘汰的舊 v2 pilot plan 不同；baseline 原始來源與 run 保存在封存的 `researcher-only/raw/runtime24/`。
+固定腳本研究與補充結果見[48 場封存](../../evaluation-results/fixed-script-48/README.md)及[八案 v4 資料包](../../evaluation/interview/development/dev_hiv_interview_v4_fixed_script_8cases/)。封存包含 24 場 v3 baseline 與 24 場 v4 新條件；原始來源與 run 保存在 `researcher-only/raw/`。
 
 ## 驗證錯誤修復
 
@@ -16,9 +16,11 @@
 
 ## 離線驗收
 
+依[專案 README](../../README.md)在 repository 根目錄建立 `.venv` 並安裝開發依賴；其中 `dev` extra 提供 pytest，`interview` extra 提供測試所需的 HTTP 與 schema 套件。本指南沿用該環境，不另建第二個虛擬環境。
+
 ```powershell
-.\.venv-interview\Scripts\python.exe -m pytest tests/interview/test_reliability_regressions.py tests/interview/test_fact_status_contract.py tests/interview/test_validation_retry.py -q
-.\.venv-interview\Scripts\python.exe -m pytest tests/interview tests/interview_evaluation tests/test_interview_contracts.py tests/test_interview_integration.py tests/test_architecture.py tests/test_package_interview_review.py tests/test_interview_knowledge_bundle_exporter.py -q
+.\.venv\Scripts\python.exe -m pytest tests/interview/test_reliability_regressions.py tests/interview/test_fact_status_contract.py tests/interview/test_validation_retry.py -q
+.\.venv\Scripts\python.exe -m pytest tests/interview tests/interview_evaluation tests/test_interview_contracts.py tests/test_interview_integration.py tests/test_architecture.py tests/test_package_interview_review.py tests/test_interview_knowledge_bundle_exporter.py -q
 ```
 
 回歸測試涵蓋驗證修復、事實狀態、來源證據與訪談整合。`temporal_fields` 的能力及未宣告欄位限制見[來源契約](../validation/interview-source-contract.md)。
@@ -26,12 +28,12 @@
 五個既有 sidecar 條件另有版本鎖定的離線重驗：設定位於 `evaluation/interview/configs/reliability-five/`，條件索引為 `evaluation/interview/plans/reliability-validation-five.json`。測試會從 48 場封存載入 v3 資料包，核對 manifest SHA-256，並以離線 runner 對五個條件各做一次零模型呼叫 dry-run；這不是重新執行舊 live 批次。
 
 ```powershell
-.\.venv-interview\Scripts\python.exe -m pytest -q tests/interview_evaluation/test_reliability_validation.py::test_five_sidecar_conditions_have_exact_dry_run_schedules_and_zero_model_calls
+.\.venv\Scripts\python.exe -m pytest -q tests/interview_evaluation/test_reliability_validation.py::test_five_sidecar_conditions_have_exact_dry_run_schedules_and_zero_model_calls
 ```
 
 ## 後續實機驗證
 
-Live 執行須另有明確授權、設定及預算，並使用新的 runtime 輸出路徑。設定中的預留額與停止門檻是本機 accounting controls，不是供應商費率、硬性支出上限或實際帳單；執行前應核對當時的模型設定與價格，保留原有實驗鎖。沒有足夠 usage 時成本完整性應維持 incomplete。
+Live 執行須另有明確授權與設定，並使用新的 runtime 輸出路徑。不得改寫既有實驗鎖或歷史結果。
 
 公開 task policy 的欄位若有變更，需建立新版本並記錄 hash；不得回寫已封存實驗使用的政策或結果。
 

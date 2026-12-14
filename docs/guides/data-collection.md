@@ -2,7 +2,7 @@
 
 本文件說明如何從衛生福利部疾病管制署（CDC）指定的愛滋主題頁，蒐集公開問答作為研究參考語料。蒐集器只走核准的主題分支，不抓全站；產出的資料不是臨床標準答案，也不可當作臨床 gold label。
 
-目前 checkout 已封存 `data/archive/datasets/tw_cdc_hiv_qa/snapshot-20261209/`，包含原始 HTML、QA 資料與 manifest；此快照不是 runtime package resource。需要更新資料時可依下列範圍使用既有 crawler，將新輸出另存至 `data/archive/datasets/`，不要覆寫已封存快照。
+目前 checkout 已封存 `data/archive/datasets/tw_cdc_hiv_qa/snapshot-20261209/`，包含原始 HTML、QA 資料與 manifest；此快照不是 runtime package resource。2026-12-09 的完整快照含 13/13 個範圍路由、119 筆 FAQ 與 2 個重用政策頁快照；核對細節見下方。後續來源審查及 Bundle 發布是另外的步驟，請見 [Knowledge Base 操作指南](rag-kb-usage.md)。需要更新資料時，將新輸出另存到 `data/archive/datasets/tw_cdc_hiv_qa/` 下的新 snapshot 目錄，不要覆寫已封存快照。
 
 ## 範圍與來源
 
@@ -25,40 +25,52 @@
 
 ## 執行
 
-使用 Python 3.10 以上版本，在隔離環境安裝 collector extra；它只增加 HTML parser，不會安裝模型：
+使用 Python 3.10 以上版本。依[專案 README](../../README.md)在 repository 根目錄建立 `.venv`；README 的安裝 extras 已包含 collector 所需的 HTML parser。以下新蒐集命令會對 CDC 發出網路請求；不會重用或覆寫已有 snapshot：
 
 ```powershell
-python -m pip install -e ".[collect]"
-python tools/crawl_cdc_hiv_qa.py --output-dir data/archive/datasets/tw_cdc_hiv_qa
+$snapshotId = "snapshot-$(Get-Date -Format 'yyyyMMdd-HHmmss')"
+$snapshotPath = "data/archive/datasets/tw_cdc_hiv_qa/$snapshotId"
+& .\.venv\Scripts\python.exe tools/crawl_cdc_hiv_qa.py --output-dir $snapshotPath
 ```
 
-預設不覆寫已存在的輸出目錄。確認要延續既有蒐集時才使用 `--resume`：它會重新檢查 robots.txt；hash 驗證通過的 raw HTML（含授權來源頁）會從快照重用，只有缺頁或 hash 不符才會重新請求。需要全新快照時請指定新的輸出目錄。`--resume` 會更新 manifest 的本次執行時間，逐題原始蒐集時間則保留在 `qa.jsonl` 的 `collected_at_utc`。
+輸出目錄已存在時，crawler 會停止。若要延續一次不完整的蒐集，`--resume` 必須指向同一個 snapshot 目錄，且該目錄內已有 `manifest.json` 與 `qa.jsonl`；不要指向 `tw_cdc_hiv_qa/` 父目錄。可先將下面的 placeholder 換成實際的不完整 snapshot 路徑：
 
 ```powershell
-python tools/crawl_cdc_hiv_qa.py --output-dir data/archive/datasets/tw_cdc_hiv_qa --resume
+$incompleteSnapshot = 'data/archive/datasets/tw_cdc_hiv_qa/snapshot-<既有不完整快照識別碼>'
+if (!(Test-Path (Join-Path $incompleteSnapshot 'manifest.json')) -or !(Test-Path (Join-Path $incompleteSnapshot 'qa.jsonl'))) {
+  throw 'Resume requires the exact existing snapshot directory with manifest.json and qa.jsonl.'
+}
+& .\.venv\Scripts\python.exe tools/crawl_cdc_hiv_qa.py --output-dir $incompleteSnapshot --resume
 ```
 
-每次蒐集輸出原始頁面快照、逐題 `qa.jsonl` 和 `manifest.json`。每筆 QA 包含穩定識別、題目、answer text/HTML、來源頁與分類、逐題 CDC 更新日期（可為 null）、UTC 蒐集時間、內容 hash、附件 metadata 與 raw 路徑；manifest 記錄逐頁 HTTP 狀態、hash、題數、重複/錯誤資訊、robots/授權聲明及是否完整。部分成功會留下可檢查的輸出，但不代表六個分支都已完整蒐集；請先檢查 manifest 的 complete 狀態。欄位名稱以程式輸出的 schema 為準。
+`--resume` 會重新檢查 robots.txt，因此仍需網路。只重用 hash 驗證通過的 raw HTML；缺頁或 hash 不符才重新請求。它會更新 manifest 的本次執行時間；原始逐題蒐集時間保留在 `qa.jsonl` 的 `collected_at_utc`。
 
-## 一次蒐集並產生候選 Bundle
+每次蒐集輸出原始頁面快照、逐題 `qa.jsonl` 和 `manifest.json`。每筆 QA 包含穩定識別、題目、answer text/HTML、來源頁與分類、逐題 CDC 更新日期（可為 null）、UTC 蒐集時間、內容 hash、附件 metadata 與 raw 路徑；manifest 記錄逐頁 HTTP 狀態、hash、題數、重複/錯誤資訊、robots/授權聲明及是否完整。部分成功會留下可檢查的輸出；檢查 manifest 的 `complete`、HTTP 狀態及錯誤記錄，不要只看 FAQ 數量。FAQ 數量是每次觀察值，不是程式固定常數；欄位名稱以程式輸出的 schema 為準。
 
-指定全新的 snapshot、KB run 與候選 Bundle 路徑。整合模式會依序執行 crawler、標準 `kb build`、`kb validate` 和 Interview candidate export；任一階段失敗都會以非零結束，候選目錄不得當成核准知識使用。日期請填本次操作的參考日；`usage-decision` 預設為 `unknown`，不會因為資料已取得就推定重用權利。
+## 離線核對封存快照
+
+以下命令只讀取已封存 snapshot，不連線、不改寫檔案；檢查 manifest 的路由狀態，並逐一比對 HTML 與政策頁的 SHA-256 及 QA 筆數：
 
 ```powershell
-python tools/crawl_cdc_hiv_qa.py `
-  --output-dir data/archive/datasets/tw_cdc_hiv_qa/snapshot-20261209 `
-  --build-kb `
-  --kb-output evaluation-runs/kb-cdc/snapshot-20261209 `
-  --bundle-output evaluation-runs/interview-knowledge/snapshot-20261209 `
-  --intended-use interview_public_education_review `
-  --usage-decision unknown `
-  --as-of 2026-12-09 `
-  --stale-after-days 1095
+$snapshotPath = 'data/archive/datasets/tw_cdc_hiv_qa/snapshot-20261209'
+$manifest = Get-Content -Raw -Encoding UTF8 (Join-Path $snapshotPath 'manifest.json') | ConvertFrom-Json
+if (!$manifest.complete -or @($manifest.pages | Where-Object { $_.status -ne 200 }).Count -gt 0) {
+  throw 'Snapshot manifest is incomplete or contains a non-200 route.'
+}
+$entries = @($manifest.pages | Where-Object { $_.raw_snapshot }) + @($manifest.policy_provenance)
+foreach ($entry in $entries) {
+  $rawPath = Join-Path $snapshotPath $entry.raw_snapshot
+  if (!(Test-Path -LiteralPath $rawPath)) { throw "Missing raw snapshot: $($entry.raw_snapshot)" }
+  $actual = (Get-FileHash -LiteralPath $rawPath -Algorithm SHA256).Hash.ToLowerInvariant()
+  if ($actual -ne $entry.html_sha256) { throw "Raw snapshot hash mismatch: $($entry.raw_snapshot)" }
+}
+$expectedFaqs = ($manifest.pages | Measure-Object -Property qa_count -Sum).Sum
+$actualFaqs = @(Get-Content -Encoding UTF8 (Join-Path $snapshotPath 'qa.jsonl') | Where-Object { $_.Trim() }).Count
+if ($actualFaqs -ne $expectedFaqs) { throw "FAQ row count mismatch: $actualFaqs vs $expectedFaqs" }
+"Verified $($entries.Count) raw HTML snapshots and $actualFaqs FAQ rows."
 ```
 
-三個輸出路徑都必須是新路徑，不會覆寫歷史 Snapshot 或 Run。若網路不可用，crawler 會保留失敗頁面的 manifest 記錄；離線測試使用 repository HTML fixtures，不可將 fixture 結果描述為最新官方抓取。
-
-2026-12-09 真實蒐集取得 119 筆 FAQ，來源快照位於 `data/archive/datasets/tw_cdc_hiv_qa/snapshot-20261209/`。經快照 hash 驗證的 KB run 位於 `evaluation-runs/kb-cdc/snapshot-20261209-verified/`，candidate 位於 `evaluation-runs/interview-knowledge/snapshot-20261209-verified/`。該 run 有 119 documents、119 needs_review、0 ready、0 chunks、0 rejected；rights_unknown、stale、time_sensitive 與 attachment_dependency flags 尚未解決，因此沒有可供 live 使用的核准 Bundle。完整抓取與驗證命令及限制記於 [CDC pipeline run report](../reports/cdc-knowledge-pipeline-20261209.md)。後續重跑請換成全新的 snapshot/KB/bundle 路徑，並比較新舊 manifest。
+2026-12-09 封存快照的 manifest 記錄 13 個路由皆為 HTTP 200（11 個問答頁、2 個分類頁）、2 個重用政策頁及 119 筆 FAQ；原始目錄有 15 個 HTML 檔，均可由上方命令對帳。完整快照／KB 分析另見 [CDC pipeline run report](../reports/cdc-knowledge-pipeline-20261209.md)。來源審查及後續 4-source Bundle 的狀態見 [Knowledge Base 操作指南](rag-kb-usage.md)；它們不改寫這份原始 snapshot。
 
 ## 使用與授權限制
 

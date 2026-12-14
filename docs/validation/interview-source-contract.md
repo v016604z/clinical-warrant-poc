@@ -1,44 +1,40 @@
-﻿# Interview source and fact transport contract
+# 訪談來源與事實傳輸契約
 
-## Summary transport (prompt version v4)
+本文件說明既有結構化輸出與本機驗證規則，不變更 `interview.v1` 對外資料契約。A／A+ 使用 `interview-prompts.v4`，B 使用 `interview-prompts.v7`；三組摘要沿用相同欄位形狀，但 B 的來源驗證較嚴格。
 
-Finalize output uses `summary_claims` as an object with exactly seven required keys: `basic_data`, `main_needs`, `known_facts`, `education`, `information_status`, `handoff`, and `end_reason`. Each value is an array containing zero or one claim. A claim contains `claim_id`, `text`, and `source_refs`; the model does not supply a section field. The parser projects each claim under its key back into the existing summary claim domain type. Empty arrays represent sections with no supported content.
+## 摘要輸出格式
 
-For B, each non-empty claim in the first six sections still requires at least one explicit visible source reference; `end_reason` retains its existing exception. A, A+, and B use the same summary transport shape, while their strategy prompts and source validation remain unchanged. The strict schema constrains the response format but does not guarantee model or API success.
+Finalize 的 `summary_claims` 必須恰有七個鍵：`basic_data`、`main_needs`、`known_facts`、`education`、`information_status`、`handoff`、`end_reason`。每個值都是零或一筆 claim 的陣列；claim 只含 `claim_id`、`text`、`source_refs`，不含 section。空陣列表示沒有足夠證據的內容。
 
-## Temporal precision
+B 的前六個摘要區塊若有 claim，必須提供可見來源；`end_reason` 例外。結構化 schema 只限制輸出形狀，不保證模型或 API 一定成功。
 
-`time_precision`, when present, is restricted to `year`, `month`, `day`, `relative`, `unknown`, or `datetime`. A KNOWN temporal fact requires a non-null precision. If `time_text` is null, precision must also be null. Non-KNOWN temporal evidence retains its existing nullable precision behavior.
+## 時間精度與傳輸
 
-## B temporal facts
+`time_precision` 可為 `year`、`month`、`day`、`relative`、`unknown` 或 `datetime`。KNOWN 時間事實若有值，必須同時有精度；`time_text` 為 null 時，`time_precision` 也必須為 null。
 
-For a B fact with a non-null `time_text`, the model transport must set `value` to null. In `evidence-ids.v1`, temporal transport selects a visible `{time_id: TIME_*}` or an exact dialogue `{source_id: SRC_*, start, end}` span. The parser first restores and validates every source reference, then checks that the decoded time is a non-empty substring of a cited visible dialogue quote. Only after those checks, a KNOWN fact's stored `value` is derived from that exact literal text. A non-null transported value is rejected, even when it equals the text; it is never silently overwritten. The original model output remains available through the existing raw-output retention path.
+B 的時間事實若有 `time_text`，傳輸中的 `value` 必須為 null，並選擇可見來源中的 `TIME_*` 識別碼，或可見對話來源的 `{source_id: SRC_*, start, end}` 範圍。本機先還原並驗證來源，再確認時間文字是所引對話內容的原文片段；只有通過驗證後，才從原文字面建立 KNOWN 值。不能補年份、轉成 ISO 日期或翻譯文字。傳輸中的 `value` 若不是 null，會被拒絕，不會自動覆寫。
 
-The current wire decoder rejects raw `time_text` strings, including exact source strings; these are valid only after decoding into the internal DTO. There is no implicit legacy-wire fallback. Historical raw outputs remain archival test data, not newly valid typed responses.
+原始模型輸出不可直接傳 `time_text` 字串；只有解碼到內部 DTO 後才是有效資料。沒有舊格式相容 fallback。若 `time_text` 為 null，KNOWN 非時間事實須有非 null JSON scalar，其他狀態的值必須為 null。
 
-When `time_text` is null, a KNOWN non-temporal fact uses a non-null JSON scalar; UNKNOWN and other non-KNOWN statuses require a null value. An optional public `task_policy.temporal_fields` is a unique list of non-empty field keys. The local parser rejects KNOWN scalar-only updates for these declared temporal fields, so a declared `date` cannot bypass literal-time validation using `value="2026-11-10", time_text=null`.
+公開 `task_policy.temporal_fields` 若存在，必須是唯一且非空字串的欄位清單；清單中的 KNOWN 時間欄位不能以 scalar `value` 繞過字面時間驗證。欄位名稱本身不會被用來猜測時間性質；未宣告欄位仍按來源和狀態規則驗證。新增時間欄位須另建有版本的 policy。
 
-The field vocabulary remains open: `core_targets` and `required_fields` are not exhaustive type declarations. Without `time_text` or an explicit public declaration, the program cannot reliably classify an arbitrary field as temporal; it does not guess from names, case profiles or reference labels. The provider schema expresses status/value/time dependencies with nested `anyOf`, single-state enums and null types. Excluding declared temporal keys from the open generic branch would require an unsupported condition such as `not`; that exclusion is enforced locally and described in the prompt. A schema-valid response still undergoes the complete source/state validation. Existing locked policies are unchanged; any new temporal declarations require a new versioned validation configuration.
+例：可見來源為 `11/10` 時，選取該時間識別碼或精確對話範圍，傳 `value=null` 並提供原有精度。驗證後保存的 KNOWN 值是 `11/10`，不加年份、不轉格式。
 
-Example: if the visible source says `11/10`, select its exact TIME entry (or dialogue span), send `value=null` and the stated precision. The stored KNOWN fact value becomes `11/10`; no year, ISO date, or translation is added. Internal `FactUpdate`/state objects retain that validated literal value, rather than the wire-level null.
+## 六種事實狀態
 
-## Information states (B prompt version v7)
-
-| Status | Meaning | Transport value |
+| 狀態 | 意義 | 傳輸值 |
 | --- | --- | --- |
-| `known` | Explicitly confirmed, including negative answers | Non-null scalar, or null with validated literal-time transport |
-| `not_obtained` | Not yet obtained | null |
-| `unknown` | Explicitly does not know | null |
-| `declined` | Explicitly declines to answer | null |
-| `not_applicable` | The stated applicability conditions exclude this item | null |
-| `unresolved` | Requires clarification | null |
+| `known` | 明確確認，包含明確否定 | 非 null scalar；時間事實可用通過驗證的 literal-time transport |
+| `not_obtained` | 尚未取得 | null |
+| `unknown` | 明確不知道 | null |
+| `declined` | 拒答 | null |
+| `not_applicable` | 已述適用條件排除該項 | null |
+| `unresolved` | 尚待釐清 | null |
 
-For example, no packaging or photo available is `known + false`; a drug name that the person does not know is `unknown + null`. Neither answer establishes a drug name or an interaction conclusion. `false` and `0` are valid known values and are never treated as missing. A non-KNOWN update with a value is rejected, rather than rewritten or promoted. KNOWN and explicit uncertainty/refusal/applicability states require visible evidence; `not_obtained` can be recorded without it. The domain state independently checks update status/value/evidence before applying a batch. Its internally generated conflict history remains unresolved and is not promoted into a known rule premise.
+例如，沒有藥袋或照片是 `known + false`；不知道藥名是 `unknown + null`。兩者都不能推出藥名或交互作用。`false` 和 `0` 都是有效的已知值。非 KNOWN 狀態若帶值會被拒絕，不會改寫成其他狀態。除 `not_obtained` 外，狀態需要可見證據；事實狀態器也會在套用更新批次前檢查狀態、值與證據。
 
-These prompt and fact-schema changes apply to B. A/A+ retain their original v4 prompts, digest and response flow.
+## B 的來源參照
 
-## B source references
+B 的對話來源參照使用實際可見訊息的 `turn_id`，並以該訊息的完整原文作 `quote`。Metadata 參照必須精確對應允許公開欄位的非空字串值。知識來源參照須使用可見來源的 ID、版本與原文片段。
 
-A B dialogue `SourceRef` uses the exact full text of its cited visible turn as `quote`, with the matching visible `turn_id`. Metadata references use an exact non-empty string value from an allowed public metadata field. Knowledge reference quote behavior remains unchanged. These schema constraints make citations reproducible; they do not establish that a generated claim is true or clinically appropriate. Human review remains required.
-
-The schema and local validator still enforce visible source identity and quote checks. This transport change does not establish that any model run will succeed.
+來源識別碼與原文比對可供重現，但不證明模型主張正確或符合臨床情境；仍需人工審查。輸出 schema 與本機驗證均保留對可見來源身分及 quote 的檢查。
